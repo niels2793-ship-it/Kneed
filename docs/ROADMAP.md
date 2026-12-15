@@ -13,8 +13,8 @@ Gebruik: zie [HANDLEIDING.md](HANDLEIDING.md).
 |---|---|---|
 | 1a | Naam Kneed, Nederlands, tracking eruit, startscherm opgeschoond | ✅ klaar |
 | 1b | Windows-programma met Tauri + automatische build op GitHub Actions (`.exe`-installer) | ✅ klaar |
-| 2 | Tab **Printen**: OrcaSlicer aansturen (STL → G-code), Creality-profielen, lagenvoorbeeld, printcontrole (bed/overhang), printbed in beeld, op vlak leggen | ✅ klaar |
-| 3 | Shapr3D-gevoel: rustige tab Ontwerpen, selectiebalk onderin, printbed in beeld, maten typen, camera op printformaat | 🟡 bezig (selectiebalk past zich aan: één onderdeel → vormen, meerdere → combineren; nog: vlakken direct selecteren) |
+| 2 | Tab **Printen**: OrcaSlicer aansturen (STL → G-code), Creality-profielen, lagenvoorbeeld, printcontrole (bed/overhang), printbed in beeld, op vlak leggen, filamentkosten, 3MF importeren en exporteren (meerdere onderdelen/kleuren) | ✅ klaar |
+| 3 | Shapr3D-gevoel: rustige tab Ontwerpen, selectiebalk onderin, printbed in beeld, maten typen, camera op printformaat, afmetingen in de selectiebalk, slepen op ronde maten | 🟡 bezig (selectiebalk past zich aan: één onderdeel → vormen, meerdere → combineren; nog: vlakken direct selecteren) |
 | 4 | AI: Nederlandstalige assistent, printadvies (tool `check_printability`), printinstellingen zetten (`set_print_settings`: materiaal, vulling, support, brim, automatisch draaien), zelf slicen (`slice_model`) en het resultaat lezen (`get_last_slice`) | 🟡 basis klaar |
 | 5 | Afwerking: eigen logo (✅), melding bij nieuwe versie (✅, werkt pas als de repo openbaar is; volledig automatisch bijwerken vraagt een ondertekensleutel als GitHub-secret), printer via wifi (✅ Creality-protocol voor de K2 + Klipper/Moonraker; nog niet op een echte printer getest), installer (✅ basis), sneltoetsen (✅ K schets, E extruderen, Q duwen/trekken, B/Y/S/N blok/cilinder/bol/kegel, F afronden, Shift+C afschuinen, H uithollen, M verplaatsen, D meten, Ctrl+P printen, Ctrl+K AI) | 🟡 |
 

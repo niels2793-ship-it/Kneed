@@ -8,7 +8,7 @@ helpen, en slicen en versturen naar de printer (**Printen**).
 1. **Nieuw document** op het startscherm.
 2. Kies **Blok** (of druk op `B`) en klik op het printbed. Typ de maten: lengte `Enter`,
    breedte `Enter`, hoogte `Enter`.
-3. Klik op het onderdeel: onderin verschijnt de **selectiebalk** met wat je ermee kunt doen
+3. Klik op het onderdeel: onderin verschijnt de **selectiebalk** met de afmetingen en wat je ermee kunt doen
    (duwen/trekken, afronden, afschuinen, uithollen, verplaatsen, ...). Kies je twee of meer
    onderdelen, dan biedt de balk samenvoegen, uitsnijden en doorsnede aan.
 4. **Duwen/trekken** (`Q`): klik een vlak aan en sleep de pijl. De maat springt naar ronde
@@ -57,7 +57,7 @@ Open met **AI-assistent** (`Ctrl+K`) en vraag in gewone taal, bijvoorbeeld:
    het onderdeel draait zo dat dat vlak plat op het bed ligt.
 3. Rood in beeld = overhang die support nodig heeft. Het paneel biedt aan om support aan te
    zetten of het onderdeel automatisch te laten draaien.
-4. **Slicen**. Je ziet de printtijd, het filament en (met **Lagenvoorbeeld**) laag voor laag het
+4. **Slicen**. Je ziet de printtijd, het filament, de kosten (prijs per kg instelbaar) en (met **Lagenvoorbeeld**) laag voor laag het
    resultaat. **G-code opslaan** bewaart het bestand.
 5. **Meerdere kleuren (CFS)**: geef onderdelen een eigen kleur (Eigenschappen → Materiaal),
    vink de optie aan en kies per kleur het CFS-vak.
