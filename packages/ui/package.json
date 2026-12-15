@@ -9,6 +9,7 @@
         "@chili3d/element": "*"
     },
     "dependencies": {
-        "three": "0.187.0"
+        "three": "0.187.0",
+        "jszip": "^3.10.2"
     }
 }

@@ -25,6 +25,9 @@ pub struct SliceRequest {
     brim: Option<bool>,
     /// Let OrcaSlicer turn the part to the side that needs the least support.
     auto_orient: Option<bool>,
+    /// CFS slots in use (multi-colour, from a 3MF whose parts name their slot): the one
+    /// filament profile is loaded once per slot.
+    filament_slots: Option<u32>,
 }
 
 #[derive(Serialize, Default)]
@@ -36,6 +39,9 @@ pub struct SliceResult {
     filament_meters: Option<f64>,
     layers: Option<u64>,
     warnings: Vec<String>,
+    /// Grams per filament slot, in slot order.
+    slot_grams: Vec<f64>,
+    filament_changes: Option<u32>,
 }
 
 #[derive(Serialize)]
@@ -132,6 +138,12 @@ fn write_process(
         .map_err(|e| e.to_string())
 }
 
+/// The filament profile once per slot, as OrcaSlicer's --load-filaments takes them.
+fn filament_list(filament: &Path, slots: Option<u32>) -> String {
+    let one = filament.display().to_string();
+    vec![one; slots.unwrap_or(1).clamp(1, 16) as usize].join(";")
+}
+
 fn parse_duration(text: &str) -> Option<u64> {
     // "1d 2h 3m 4s" / "2h 5m 30s" / "45m 10s"
     let mut total = 0u64;
@@ -149,6 +161,11 @@ fn parse_duration(text: &str) -> Option<u64> {
     Some(total)
 }
 
+/// "5.41, 3.62" → [5.41, 3.62]: OrcaSlicer lists one value per filament slot.
+fn numbers(list: &str) -> Vec<f64> {
+    list.split(',').filter_map(|v| v.trim().parse().ok()).collect()
+}
+
 fn read_stats(gcode: &Path, result: &mut SliceResult) {
     let Ok(text) = fs::read_to_string(gcode) else { return };
     for line in text.lines() {
@@ -156,7 +173,11 @@ fn read_stats(gcode: &Path, result: &mut SliceResult) {
         if let Some(v) = rest.strip_prefix("total filament used [g] = ") {
             result.filament_grams = v.trim().parse().ok();
         } else if let Some(v) = rest.strip_prefix("filament used [mm] = ") {
-            result.filament_meters = v.trim().parse::<f64>().ok().map(|mm| mm / 1000.0);
+            result.filament_meters = Some(numbers(v).iter().sum::<f64>() / 1000.0);
+        } else if let Some(v) = rest.strip_prefix("filament used [g] = ") {
+            result.slot_grams = numbers(v);
+        } else if let Some(v) = rest.strip_prefix("total filament change = ") {
+            result.filament_changes = v.trim().parse().ok();
         } else if let Some(v) = rest.strip_prefix("total layers count = ") {
             result.layers = v.trim().parse().ok();
         } else if let Some(v) = rest.strip_prefix("estimated printing time (normal mode) = ") {
@@ -220,7 +241,9 @@ pub fn slicer_store_model(app: AppHandle, request: tauri::ipc::Request<'_>) -> R
         return Err("Model verwacht als bytes".into());
     };
     let dir = work_dir(&app)?;
-    let path = dir.join("model.stl");
+    // A 3MF (a zip: "PK") carries the parts of a multi-colour print; anything else is an STL.
+    let name = if bytes.starts_with(b"PK") { "model.3mf" } else { "model.stl" };
+    let path = dir.join(name);
     fs::write(&path, bytes).map_err(|e| e.to_string())?;
     Ok(path.display().to_string())
 }
@@ -247,6 +270,7 @@ fn run_slice(slicer: &Path, profiles: &Path, request: &SliceRequest) -> Result<S
     let process = dir.join("process.json");
     write_process(&profile_path(profiles, &request.process)?, &process, request)?;
 
+    let is_3mf = model.extension().and_then(|e| e.to_str()) == Some("3mf");
     let mut command = Command::new(slicer);
     command
         .arg("--slice")
@@ -256,9 +280,10 @@ fn run_slice(slicer: &Path, profiles: &Path, request: &SliceRequest) -> Result<S
         .arg("--load-settings")
         .arg(format!("{};{}", printer.display(), process.display()))
         .arg("--load-filaments")
-        .arg(&filament)
+        .arg(filament_list(&filament, request.filament_slots))
+        // A 3MF holds its parts where Kneed drew them, on the bed already; an STL gets placed.
         .arg("--arrange")
-        .arg("1")
+        .arg(if is_3mf { "0" } else { "1" })
         .arg("--orient")
         .arg(if request.auto_orient.unwrap_or(false) { "1" } else { "0" })
         .arg(&model);
@@ -327,6 +352,18 @@ mod tests {
     use super::*;
 
     #[test]
+    fn loads_the_filament_once_per_slot() {
+        assert_eq!(filament_list(Path::new("f.json"), None), "f.json");
+        assert_eq!(filament_list(Path::new("f.json"), Some(3)), "f.json;f.json;f.json");
+    }
+
+    #[test]
+    fn reads_a_list_per_slot() {
+        assert_eq!(numbers(" 5.41, 3.62"), vec![5.41, 3.62]);
+        assert_eq!(numbers("12"), vec![12.0]);
+    }
+
+    #[test]
     fn parses_durations() {
         assert_eq!(parse_duration("1h 2m 3s"), Some(3723));
         assert_eq!(parse_duration("1d 0h 0m 1s"), Some(86401));
@@ -353,6 +390,7 @@ mod tests {
             supports: Some(false),
             brim: Some(true),
             auto_orient: Some(true),
+            filament_slots: None,
         };
         let result = run_slice(Path::new(&orca), &profiles, &request).unwrap();
         assert!(Path::new(&result.gcode_path).exists());

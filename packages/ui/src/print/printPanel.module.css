@@ -141,3 +141,17 @@
     padding-top: 12px;
     border-top: 1px solid var(--border-color);
 }
+
+.slotRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.swatch {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+}

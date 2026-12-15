@@ -36,5 +36,6 @@ Basis: [Chili3D](https://github.com/xiangechen/chili3d) (AGPL-3.0), Open CASCADE
 - Standaardprinter: **Creality K2 0.4 (met CFS)** — de printer van de eigenaar. Creality-protocol: upload `POST http://<ip>/upload/<naam>`, starten via websocket `ws://<ip>:9999` (`opGcodeFile`).
 - `fetch-slicer.mjs` corrigeert waarden buiten Orca's bereik (K2: `retraction_distances_when_cut` 30 → 18) en laat printers zonder bruikbare profielen weg; alle 115 overige slicen.
 - Overhangen rood in het werkvlak: `overhangTriangles` (core) → event `kneed-overhang` → `OverhangOverlay` (three).
+- Meerdere kleuren (CFS): elke kleur → vak (`colorSlots.ts`), onderdelen als één 3MF-object met delen (`threeMf.ts`, `Metadata/model_settings.config` met `extruder` per deel), Orca met hetzelfde filamentprofiel per vak en `--arrange 0`. Nog na te gaan op de echte K2: of starten via `opGcodeFile` de vakken goed koppelt.
 - Automatisch draaien: OrcaSlicer `--orient 1`.
 - Lokaal testen op Linux: `KNEED_ORCA=/pad/naar/orca-slicer cargo test` in `src-tauri`.

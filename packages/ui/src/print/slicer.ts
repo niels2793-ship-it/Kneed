@@ -49,9 +49,14 @@ export interface SliceOptions {
     brim: boolean;
     /** Let the slicer turn the part to the side that needs the least support. */
     autoOrient: boolean;
+    /** Filament slots in use, for a multi-colour 3MF; the one filament profile fills each. */
+    filamentSlots?: number;
 }
 
 export interface SliceResult {
+    /** Grams per filament slot, in slot order. */
+    slotGrams?: number[];
+    filamentChanges?: number;
     gcodePath: string;
     printSeconds?: number;
     filamentGrams?: number;

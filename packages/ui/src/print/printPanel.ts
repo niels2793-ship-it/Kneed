@@ -19,6 +19,7 @@ import {
 } from "@chili3d/core";
 import { button, div, input, label, option, select, span } from "@chili3d/element";
 import { FloatPanel } from "../floatPanel";
+import { ColorSlots, nodeColor } from "./colorSlots";
 import { parseGcode } from "./gcode";
 import { GcodePreview } from "./gcodePreview";
 import { NetworkSend } from "./networkSend";
@@ -33,6 +34,7 @@ import {
     Slicer,
     type SlicerCatalog,
 } from "./slicer";
+import { build3mf, type ColorPart } from "./threeMf";
 
 const STORAGE_KEY = "kneed.print";
 
@@ -52,6 +54,7 @@ interface PrintSettings {
     brim: boolean;
     autoOrient: boolean;
     showOverhang: boolean;
+    multiColor: boolean;
 }
 
 function loadSettings(): PrintSettings {
@@ -64,6 +67,7 @@ function loadSettings(): PrintSettings {
         brim: false,
         autoOrient: false,
         showOverhang: true,
+        multiColor: false,
     };
     try {
         return { ...fallback, ...JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") };
@@ -84,6 +88,8 @@ export class PrintPanel extends HTMLElement {
     private readonly brimInput = input({ type: "checkbox" });
     private readonly orientInput = input({ type: "checkbox" });
     private readonly overhangInput = input({ type: "checkbox" });
+    private readonly multiColorInput = input({ type: "checkbox" });
+    private readonly colorSlots = new ColorSlots();
     private readonly sliceButton = button({ className: style.primary });
     private readonly saveButton = button({ className: style.secondary });
     private readonly previewButton = button({ className: style.secondary });
@@ -131,6 +137,8 @@ export class PrintPanel extends HTMLElement {
             this.checkbox("print.brim", this.brimInput),
             this.checkbox("print.autoOrient", this.orientInput),
             this.checkbox("print.showOverhang", this.overhangInput),
+            this.checkbox("print.multiColor", this.multiColorInput),
+            this.colorSlots,
             div({ className: style.buttons }, this.sliceButton, this.saveButton),
             div({ className: style.buttons }, this.previewButton),
         );
@@ -148,6 +156,10 @@ export class PrintPanel extends HTMLElement {
         this.supportsInput.onchange = () => this.save();
         this.brimInput.onchange = () => this.save();
         this.orientInput.onchange = () => this.save();
+        this.multiColorInput.onchange = () => {
+            this.save();
+            this.refreshColors();
+        };
         this.overhangInput.onchange = () => {
             this.save();
             if (!this.settings.showOverhang) showOverhang(undefined);
@@ -163,6 +175,8 @@ export class PrintPanel extends HTMLElement {
         this.brimInput.checked = this.settings.brim;
         this.orientInput.checked = this.settings.autoOrient;
         this.overhangInput.checked = this.settings.showOverhang;
+        this.multiColorInput.checked = this.settings.multiColor;
+        this.refreshColors();
         if (!isDesktop()) {
             this.disable("print.desktopOnly");
             return;
@@ -237,6 +251,7 @@ export class PrintPanel extends HTMLElement {
             brim: this.brimInput.checked,
             autoOrient: this.orientInput.checked,
             showOverhang: this.overhangInput.checked,
+            multiColor: this.multiColorInput.checked,
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(this.settings));
         this.publishBed();
@@ -280,8 +295,9 @@ export class PrintPanel extends HTMLElement {
         try {
             const stl = await this.exportStl();
             if (!stl || !this.checkModel(stl)) return;
-            const modelPath = await Slicer.storeModel(stl);
-            this.lastResult = await Slicer.slice(modelPath, this.settings);
+            const model = this.settings.multiColor ? await this.colorModel() : { bytes: stl, slots: 1 };
+            const modelPath = await Slicer.storeModel(model.bytes);
+            this.lastResult = await Slicer.slice(modelPath, { ...this.settings, filamentSlots: model.slots });
             this.showResult(this.lastResult);
             this.saveButton.disabled = false;
             this.previewButton.disabled = false;
@@ -295,6 +311,32 @@ export class PrintPanel extends HTMLElement {
         } finally {
             this.sliceButton.disabled = false;
         }
+    }
+
+    /** Shows the colour → slot list while multi-colour printing is on. */
+    private refreshColors() {
+        const document = getCurrentApplication().activeView?.document;
+        this.colorSlots.hidden = !this.settings.multiColor || !document;
+        if (document && this.settings.multiColor) this.colorSlots.show(document, printableNodes(document));
+    }
+
+    /** Every part on its own, in one 3MF that names each part's slot, centred on the bed. */
+    private async colorModel(): Promise<{ bytes: Uint8Array; slots: number }> {
+        const app = getCurrentApplication();
+        const document = app.activeView?.document;
+        if (!document) throw new Error(I18n.translate("print.noDocument"));
+        const nodes = printableNodes(document);
+        this.colorSlots.show(document, nodes);
+        const parts: ColorPart[] = [];
+        for (const node of nodes) {
+            const data = await app.dataExchange.export(".stl binary", [node]);
+            if (!data) throw new Error(I18n.translate("print.exportFailed"));
+            const stl = new Uint8Array(await new Blob(data).arrayBuffer());
+            parts.push({ name: node.name, slot: this.colorSlots.slotOf(nodeColor(document, node)), stl });
+        }
+        const bed = bedSize(this.catalog?.printers.find((p) => p.file === this.printerSelect.value));
+        const offset = { x: (bed?.width ?? 0) / 2, y: (bed?.depth ?? 0) / 2 };
+        return { bytes: await build3mf(parts, offset), slots: Math.max(...parts.map((p) => p.slot)) };
     }
 
     /** Stops a part too big for the bed; warns, with a one-click fix, about overhangs left without supports. */
@@ -352,19 +394,28 @@ export class PrintPanel extends HTMLElement {
     }
 
     private showResult(result: SliceResult) {
-        const rows: [I18nKeys, string][] = [];
-        if (result.printSeconds !== undefined) rows.push(["print.time", formatDuration(result.printSeconds)]);
+        const t = (key: I18nKeys, ...args: unknown[]) => I18n.translate(key, ...args);
+        const rows: [string, string][] = [];
+        if (result.printSeconds !== undefined)
+            rows.push([t("print.time"), formatDuration(result.printSeconds)]);
         if (result.filamentGrams !== undefined) {
             const meters =
                 result.filamentMeters === undefined ? "" : ` · ${result.filamentMeters.toFixed(2)} m`;
-            rows.push(["print.weight", `${result.filamentGrams.toFixed(1)} g${meters}`]);
+            rows.push([t("print.weight"), `${result.filamentGrams.toFixed(1)} g${meters}`]);
         }
-        if (result.layers !== undefined) rows.push(["print.layers", String(result.layers)]);
+        const slots = result.slotGrams ?? [];
+        if (slots.length > 1) {
+            slots.forEach((grams, i) => {
+                if (grams > 0) rows.push([t("print.slotGrams", i + 1), `${grams.toFixed(1)} g`]);
+            });
+            rows.push([t("print.colorChanges"), String(result.filamentChanges ?? 0)]);
+        }
+        if (result.layers !== undefined) rows.push([t("print.layers"), String(result.layers)]);
         this.result.replaceChildren(
-            ...rows.map(([key, value]) =>
+            ...rows.map(([label, value]) =>
                 div(
                     { className: style.row },
-                    span({ textContent: new Localize(key) }),
+                    span({ textContent: label }),
                     span({ className: style.value, textContent: value }),
                 ),
             ),
