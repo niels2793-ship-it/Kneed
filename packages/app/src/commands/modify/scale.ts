@@ -27,6 +27,17 @@ export function scaleFactor(text: string): number | undefined {
     return value / 100;
 }
 
+/** The factor that makes a side of `current` mm come out at the typed size; undefined when unusable. */
+export function factorForSize(current: number, text: string): number | undefined {
+    const value = Number(text.replace("mm", "").replace(",", ".").trim());
+    if (!Number.isFinite(value) || value <= 0 || current <= 0) return undefined;
+    const factor = value / current;
+    const percent = factor * 100;
+    return percent < SCALE_LIMITS.min || percent > SCALE_LIMITS.max ? undefined : factor;
+}
+
+const trim = (value: number) => String(Math.round(value * 100) / 100);
+
 /**
  * Uniform scale about the middle of the bottom of `box`, so a part on the bed stays on the bed
  * and in its place.
@@ -69,21 +80,57 @@ export class ScaleCommand extends MultistepCommand {
             PubSub.default.pub("showToast", "toast.select.noSelected");
             return;
         }
-        const field = input({ value: "100", onkeydown: (e) => e.stopPropagation() });
+        this.ask(nodes, box);
+    }
+
+    /** The dialog: a percentage, or one side in mm; the other fields follow, the scale stays uniform. */
+    private ask(nodes: VisualNode[], box: BoundingBox) {
+        const sides = [box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z];
+        let factor: number | undefined = 1;
+        const percent = input({
+            value: "100",
+            style: { width: "70px" },
+            onkeydown: (e) => e.stopPropagation(),
+        });
+        const fields = sides.map((side) =>
+            input({ value: trim(side), style: { width: "70px" }, onkeydown: (e) => e.stopPropagation() }),
+        );
+        const show = (from: HTMLInputElement) => {
+            if (factor === undefined) return;
+            if (from !== percent) percent.value = trim(factor * 100);
+            fields.forEach((field, i) => {
+                if (field !== from) field.value = trim(sides[i] * factor!);
+            });
+        };
+        percent.oninput = () => {
+            factor = scaleFactor(percent.value);
+            show(percent);
+        };
+        fields.forEach((field, i) => {
+            field.oninput = () => {
+                factor = factorForSize(sides[i], field.value);
+                show(field);
+            };
+        });
+        const row = (key: "prompt.scale" | "prompt.scale.size", ...children: HTMLElement[]) =>
+            div(
+                { style: { display: "flex", alignItems: "center", gap: "6px" } },
+                label({ textContent: I18n.translate(key), style: { minWidth: "150px" } }),
+                ...children,
+            );
         const content = div(
             { style: { display: "flex", flexDirection: "column", gap: "10px" } },
-            label({ textContent: I18n.translate("prompt.scale") }),
-            field,
+            row("prompt.scale", percent),
+            row("prompt.scale.size", ...fields),
         );
         PubSub.default.pub("showDialog", "command.modify.scale", content, () => {
-            const factor = scaleFactor(field.value);
             if (factor === undefined) {
                 PubSub.default.pub("showToast", "toast.scale.invalid");
                 return;
             }
             if (factor !== 1) this.apply(nodes, scaleAbout(box, factor));
         });
-        setTimeout(() => field.select(), 0);
+        setTimeout(() => percent.select(), 0);
     }
 
     private apply(nodes: VisualNode[], matrix: Matrix4) {

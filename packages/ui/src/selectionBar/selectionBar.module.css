@@ -51,6 +51,11 @@
     white-space: nowrap;
 }
 
+.size:hover {
+    cursor: pointer;
+    text-decoration: underline dotted;
+}
+
 .size:empty {
     display: none;
 }

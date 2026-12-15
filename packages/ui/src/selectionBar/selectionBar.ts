@@ -5,6 +5,7 @@ import {
     BoundingBox,
     type CommandKeys,
     CommandStore,
+    I18n,
     type IApplication,
     type IDocument,
     type INode,
@@ -73,7 +74,11 @@ function boxAround(parts: VisualNode[]): BoundingBox | undefined {
 export class SelectionBar extends HTMLElement {
     private document?: IDocument;
     private shown?: CommandKeys[];
-    private readonly size = div({ className: style.size });
+    private readonly size = div({
+        className: style.size,
+        title: I18n.translate("command.modify.scale"),
+        onclick: () => PubSub.default.pub("executeCommand", "modify.scale"),
+    });
     private readonly palette = div({ className: style.palette, hidden: true });
     private readonly colorTool = this.paletteTool();
 

@@ -626,6 +626,7 @@ export const I18N_KEYS = [
     "prompt.select.extendTarget",
     "prompt.select.faces",
     "prompt.scale",
+    "prompt.scale.size",
     "prompt.layFlat",
     "prompt.select.holeCenters",
     "prompt.select.lineEdge",

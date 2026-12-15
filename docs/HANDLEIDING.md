@@ -67,8 +67,9 @@ taal, bijvoorbeeld:
 2. **Op vlak leggen** (in de groep Printen en op de selectiebalk): klik een plat vlak aan en
    het onderdeel draait zo dat dat vlak plat op het bed ligt.
    **Op het bed zetten** zet zwevende of te diepe onderdelen precies op het bed (z = 0).
-   **Schalen** maakt een onderdeel groter of kleiner in procenten (bijv. 50 of 200); het blijft
-   op het bed staan.
+   **Schalen** maakt een onderdeel groter of kleiner in procenten (bijv. 50 of 200) of tot een
+   maat in mm (typ bijv. de breedte; de rest schaalt mee). Klik ook op de maat in de
+   selectiebalk. Het onderdeel blijft op het bed staan.
 3. Rood in beeld = overhang die support nodig heeft. Het paneel biedt aan om support aan te
    zetten of het onderdeel automatisch te laten draaien.
 4. **Slicen**. Je ziet de printtijd, het filament, de kosten (prijs per kg instelbaar) en (met **Lagenvoorbeeld**) laag voor laag het

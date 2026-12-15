@@ -2,7 +2,7 @@
 // See LICENSE file in the project root for full license information.
 
 import { BoundingBox, XYZ } from "@chili3d/core";
-import { scaleAbout, scaleFactor } from "../../src/commands/modify/scale";
+import { factorForSize, scaleAbout, scaleFactor } from "../../src/commands/modify/scale";
 
 describe("scaleFactor", () => {
     test.each([
@@ -31,5 +31,19 @@ describe("scaleAbout", () => {
     test("grows the part away from that point", () => {
         const corner = scaleAbout(box, 2).ofPoint(new XYZ({ x: 40, y: 20, z: 10 }));
         expect([corner.x, corner.y, corner.z]).toEqual([60, 30, 20]);
+    });
+});
+
+describe("factorForSize", () => {
+    test.each([
+        ["80", 40, 2],
+        ["20 mm", 40, 0.5],
+        ["12,5", 25, 0.5],
+    ])("%s for a %d mm side", (text, side, factor) => {
+        expect(factorForSize(side, text)).toBeCloseTo(factor);
+    });
+
+    test.each(["", "abc", "0", "-5", "100000"])("refuses %s", (text) => {
+        expect(factorForSize(40, text)).toBeUndefined();
     });
 });
