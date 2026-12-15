@@ -23,6 +23,8 @@ pub struct SliceRequest {
     infill_percent: Option<u32>,
     supports: Option<bool>,
     brim: Option<bool>,
+    /// Let OrcaSlicer turn the part to the side that needs the least support.
+    auto_orient: Option<bool>,
 }
 
 #[derive(Serialize, Default)]
@@ -258,7 +260,7 @@ fn run_slice(slicer: &Path, profiles: &Path, request: &SliceRequest) -> Result<S
         .arg("--arrange")
         .arg("1")
         .arg("--orient")
-        .arg("0")
+        .arg(if request.auto_orient.unwrap_or(false) { "1" } else { "0" })
         .arg(&model);
     #[cfg(windows)]
     {
@@ -343,6 +345,7 @@ mod tests {
             infill_percent: Some(20),
             supports: Some(false),
             brim: Some(true),
+            auto_orient: Some(true),
         };
         let result = run_slice(Path::new(&orca), &profiles, &request).unwrap();
         assert!(Path::new(&result.gcode_path).exists());

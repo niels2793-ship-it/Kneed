@@ -39,6 +39,8 @@ export interface SliceOptions {
     infillPercent: number;
     supports: boolean;
     brim: boolean;
+    /** Let the slicer turn the part to the side that needs the least support. */
+    autoOrient: boolean;
 }
 
 export interface SliceResult {

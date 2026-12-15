@@ -41,6 +41,7 @@ interface PrintSettings {
     infillPercent: number;
     supports: boolean;
     brim: boolean;
+    autoOrient: boolean;
 }
 
 function loadSettings(): PrintSettings {
@@ -51,6 +52,7 @@ function loadSettings(): PrintSettings {
         infillPercent: 15,
         supports: false,
         brim: false,
+        autoOrient: false,
     };
     try {
         return { ...fallback, ...JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") };
@@ -69,6 +71,7 @@ export class PrintPanel extends HTMLElement {
     private readonly infillInput = input({ className: style.number, type: "number", min: "0", max: "100" });
     private readonly supportsInput = input({ type: "checkbox" });
     private readonly brimInput = input({ type: "checkbox" });
+    private readonly orientInput = input({ type: "checkbox" });
     private readonly sliceButton = button({ className: style.primary });
     private readonly saveButton = button({ className: style.secondary });
     private readonly previewButton = button({ className: style.secondary });
@@ -108,6 +111,7 @@ export class PrintPanel extends HTMLElement {
             this.field("print.infill", this.infillInput),
             this.checkbox("print.supports", this.supportsInput),
             this.checkbox("print.brim", this.brimInput),
+            this.checkbox("print.autoOrient", this.orientInput),
             div({ className: style.buttons }, this.sliceButton, this.saveButton),
             div({ className: style.buttons }, this.previewButton),
         );
@@ -124,6 +128,7 @@ export class PrintPanel extends HTMLElement {
         this.infillInput.onchange = () => this.save();
         this.supportsInput.onchange = () => this.save();
         this.brimInput.onchange = () => this.save();
+        this.orientInput.onchange = () => this.save();
         this.sliceButton.onclick = () => void this.slice();
         this.saveButton.onclick = () => void this.saveGcode();
         this.previewButton.onclick = () => void this.showPreview();
@@ -133,6 +138,7 @@ export class PrintPanel extends HTMLElement {
         this.infillInput.value = String(this.settings.infillPercent);
         this.supportsInput.checked = this.settings.supports;
         this.brimInput.checked = this.settings.brim;
+        this.orientInput.checked = this.settings.autoOrient;
         if (!isDesktop()) {
             this.disable("print.desktopOnly");
             return;
@@ -205,6 +211,7 @@ export class PrintPanel extends HTMLElement {
             infillPercent: Number.isFinite(infill) ? Math.min(100, Math.max(0, infill)) : 15,
             supports: this.supportsInput.checked,
             brim: this.brimInput.checked,
+            autoOrient: this.orientInput.checked,
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(this.settings));
         this.publishBed();

@@ -719,5 +719,6 @@ export default {
         "print.overhang":
             "Ongeveer {0} cm² hangt steiler dan 45° boven de lucht. Zet ondersteuning aan, of draai het onderdeel zodat het op een platte kant ligt.",
         "print.enableSupports": "Ondersteuning aanzetten en opnieuw slicen",
+        "print.autoOrient": "Automatisch draaien voor minste ondersteuning",
     },
 } satisfies Locale;

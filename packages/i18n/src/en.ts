@@ -902,5 +902,6 @@ export default {
         "print.overhang":
             "About {0} cm² hangs over air at more than 45°. Turn on supports, or turn the part so it rests on a flat side.",
         "print.enableSupports": "Turn on supports and slice again",
+        "print.autoOrient": "Turn the part for the least support",
     },
 } satisfies Locale;
