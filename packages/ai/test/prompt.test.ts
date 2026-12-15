@@ -32,7 +32,7 @@ describe("buildSystemPrompt", () => {
         // document, and an external agent has no one to click New for it. Kneed's intro (the
         // user's language and the print rules) is the third, its check_printability tool the fourth.
         const { stable, volatile } = buildSystemPrompt();
-        expect(stable.length + volatile.length).toBeLessThan(9200);
+        expect(stable.length + volatile.length).toBeLessThan(9500);
     });
 
     test("keeps the creation-method catalog out of the resident half", () => {

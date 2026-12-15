@@ -81,3 +81,36 @@ export function matchMaterial(names: string[], material: string): number {
     if (Number.isFinite(best)) return best % n;
     return words.findIndex((w) => w.includes(wanted));
 }
+
+/** What the last slice made, kept for the assistant ("how long will it print?"). */
+export const LAST_SLICE_KEY = "kneed.lastSlice";
+
+export interface SliceSummary {
+    /** Profile names as the panel shows them. */
+    printer: string;
+    process: string;
+    filament: string;
+    infillPercent: number;
+    supports: boolean;
+    printSeconds?: number;
+    filamentGrams?: number;
+    filamentMeters?: number;
+    layers?: number;
+    slotGrams?: number[];
+    filamentChanges?: number;
+    /** When it was sliced (ISO time): a later edit makes it stale. */
+    slicedAt: string;
+}
+
+export function storeSliceSummary(summary: SliceSummary | undefined) {
+    if (summary === undefined) localStorage.removeItem(LAST_SLICE_KEY);
+    else localStorage.setItem(LAST_SLICE_KEY, JSON.stringify(summary));
+}
+
+export function loadSliceSummary(): SliceSummary | undefined {
+    try {
+        return JSON.parse(localStorage.getItem(LAST_SLICE_KEY) ?? "null") ?? undefined;
+    } catch {
+        return undefined;
+    }
+}

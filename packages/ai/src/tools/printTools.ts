@@ -6,6 +6,7 @@ import {
     changePrintSettings,
     checkStl,
     fitsBed,
+    loadSliceSummary,
     needsSupports,
     type PrintSettings,
     printableNodes,
@@ -52,6 +53,7 @@ export function buildPrintTools(): Tool[] {
             },
         },
         buildSetPrintSettingsTool(),
+        buildLastSliceTool(),
     ];
 }
 
@@ -93,6 +95,24 @@ function buildSetPrintSettingsTool(): Tool {
                 autoOrient: settings.autoOrient,
                 material: settings.material ?? null,
             });
+        },
+    };
+}
+
+/** The outcome of the last slice in the Printen panel: print time, filament, layers. */
+function buildLastSliceTool(): Tool {
+    return {
+        name: "get_last_slice",
+        description:
+            "Read the result of the last slice made in the Printen panel: printer, quality, filament, infill, supports, print time (seconds), filament used (grams, metres, per CFS slot), layers, colour changes and when it was sliced. A model edited after slicedAt has to be sliced again for current numbers.",
+        parameters: { type: "object", properties: {} },
+        handler: async () => {
+            const summary = loadSliceSummary();
+            if (!summary)
+                return JSON.stringify({
+                    error: "Nothing has been sliced yet: use Slicen in the Printen panel.",
+                });
+            return JSON.stringify(summary);
         },
     };
 }

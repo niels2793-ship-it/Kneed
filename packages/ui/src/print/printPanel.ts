@@ -19,7 +19,9 @@ import {
     printableNodes,
     publishBed,
     publishOverhang,
+    type SliceSummary,
     storePrintSettings,
+    storeSliceSummary,
 } from "@chili3d/core";
 import { button, div, input, label, option, select, span } from "@chili3d/element";
 import { FloatPanel } from "../floatPanel";
@@ -282,6 +284,7 @@ export class PrintPanel extends HTMLElement {
     private async slice() {
         this.save();
         this.lastResult = undefined;
+        storeSliceSummary(undefined);
         this.saveButton.disabled = true;
         this.previewButton.disabled = true;
         this.result.replaceChildren();
@@ -295,6 +298,7 @@ export class PrintPanel extends HTMLElement {
             const modelPath = await Slicer.storeModel(model.bytes);
             this.lastResult = await Slicer.slice(modelPath, { ...this.settings, filamentSlots: model.slots });
             this.showResult(this.lastResult);
+            storeSliceSummary(this.summaryOf(this.lastResult));
             this.saveButton.disabled = false;
             this.previewButton.disabled = false;
             this.network.setResult(
@@ -387,6 +391,25 @@ export class PrintPanel extends HTMLElement {
     private showError(text: string) {
         this.message.classList.add(style.error);
         this.message.textContent = text;
+    }
+
+    private summaryOf(result: SliceResult): SliceSummary {
+        const shown = (target: HTMLSelectElement) => target.selectedOptions[0]?.textContent ?? target.value;
+        const { printSeconds, filamentGrams, filamentMeters, layers, slotGrams, filamentChanges } = result;
+        return {
+            printer: shown(this.printerSelect),
+            process: shown(this.processSelect),
+            filament: shown(this.filamentSelect),
+            infillPercent: this.settings.infillPercent,
+            supports: this.settings.supports,
+            printSeconds,
+            filamentGrams,
+            filamentMeters,
+            layers,
+            slotGrams,
+            filamentChanges,
+            slicedAt: new Date().toISOString(),
+        };
     }
 
     private showResult(result: SliceResult) {
