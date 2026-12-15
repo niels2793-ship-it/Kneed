@@ -106,7 +106,10 @@ describe("Viewport double-click", () => {
 
         expect(view.detectVisual).toHaveBeenCalledWith(12, 34);
         expect(doc.visual.context.getNode).toHaveBeenCalledWith(visual);
-        expect(pubSubRecorder.pubs).toEqual([{ topic: "nodeDoubleClicked", args: [node] }]);
+        expect(pubSubRecorder.pubs).toEqual([
+            { topic: "nodeDoubleClicked", args: [node] },
+            { topic: "partDoubleClicked", args: [node] },
+        ]);
     });
 
     test("should let a session's handler take the double-click instead", () => {
@@ -142,7 +145,10 @@ describe("Viewport double-click", () => {
         dispatchDoubleClick(viewport, 12, 34);
 
         expect(doubleClick).not.toHaveBeenCalled();
-        expect(pubSubRecorder.pubs).toEqual([{ topic: "nodeDoubleClicked", args: [node] }]);
+        expect(pubSubRecorder.pubs).toEqual([
+            { topic: "nodeDoubleClicked", args: [node] },
+            { topic: "partDoubleClicked", args: [node] },
+        ]);
         expect(doc.visual.context.getNode).toHaveBeenCalled();
     });
 
