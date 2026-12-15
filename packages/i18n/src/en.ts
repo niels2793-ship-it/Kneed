@@ -892,5 +892,7 @@ export default {
         "print.noSlicer": "The slicer (OrcaSlicer) was not found in this installation.",
         "print.exportFailed": "The model could not be converted to STL",
         "print.hint": "Every visible solid in the document is placed on the bed and sliced.",
+        "mouse.middle": "Middle",
+        "document.defaultName": "Design",
     },
 } satisfies Locale;

@@ -843,6 +843,8 @@ export const I18N_KEYS = [
     "print.noSlicer",
     "print.exportFailed",
     "print.hint",
+    "mouse.middle",
+    "document.defaultName",
 ] as const;
 
 export type I18nKeys = (typeof I18N_KEYS)[number];

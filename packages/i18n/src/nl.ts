@@ -530,7 +530,7 @@ export default {
         "text.depth": "Diepte",
         "text.edit": "Tekst bewerken",
         "text.size": "Hoogte",
-        "prompt.default{0}{1}": "{0} om te schuiven, {1} om te draaien, scrollwiel om te zoomen",
+        "prompt.default{0}{1}": "{0}: schuiven · {1}: draaien · scrollwiel: zoomen",
         "prompt.deleteDocument{0}": "Wil je {0} verwijderen?",
         "prompt.dragToPressPull": "Sleep de pijl om de afstand te kiezen, of typ hem",
         "prompt.pressPull":
@@ -709,5 +709,7 @@ export default {
         "print.noSlicer": "De slicer (OrcaSlicer) is niet gevonden in deze installatie.",
         "print.exportFailed": "Het model kon niet naar STL omgezet worden",
         "print.hint": "Alle zichtbare volumes in het document worden op het bed gezet en gesliced.",
+        "mouse.middle": "Middelste muisknop",
+        "document.defaultName": "Ontwerp",
     },
 } satisfies Locale;

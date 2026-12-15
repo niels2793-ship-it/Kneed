@@ -73,7 +73,10 @@ export class Statusbar extends HTMLElement {
     private readonly setDefaultTip = () => {
         this._isDefaultTip = true;
         const { pan, rotate } = Navigation3D.navigationKeyMap();
-        I18n.set(this.tip, "textContent", "prompt.default{0}{1}", pan, rotate);
+        // The key map names the button "Middle" for matching; show it in the user's language.
+        const middle = I18n.translate("mouse.middle");
+        const label = (keys: string) => keys.replace("Middle", middle);
+        I18n.set(this.tip, "textContent", "prompt.default{0}{1}", label(pan), label(rotate));
     };
 }
 
