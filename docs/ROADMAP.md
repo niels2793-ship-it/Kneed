@@ -11,10 +11,10 @@ Basis: [Chili3D](https://github.com/xiangechen/chili3d) (AGPL-3.0), Open CASCADE
 |---|---|---|
 | 1a | Naam Kneed, Nederlands, tracking eruit, startscherm opgeschoond | ✅ klaar |
 | 1b | Windows-programma met Tauri + automatische build op GitHub Actions (`.exe`-installer) | ✅ klaar |
-| 2 | Tab **Printen**: OrcaSlicer aansturen (STL → G-code), Creality-profielen | ✅ basis klaar (nog: lagenvoorbeeld, printbed in beeld, printer via wifi) |
-| 3 | Shapr3D-gevoel: rustige gereedschapsbalk, slimme selectie, maten typen, printbed in beeld | ⬜ |
+| 2 | Tab **Printen**: OrcaSlicer aansturen (STL → G-code), Creality-profielen, lagenvoorbeeld, printcontrole (bed/overhang), printbed in beeld | ✅ klaar (nog: printer via wifi → fase 5) |
+| 3 | Shapr3D-gevoel: rustige tab Ontwerpen, selectiebalk onderin, printbed in beeld | 🟡 bezig (nog: maten typen, slimme selectie) |
 | 4 | AI: Nederlandstalige assistent, printadvies (overhang, oriëntatie) | ⬜ |
-| 5 | Afwerking: eigen logo, printer via wifi, installer, sneltoetsen | ⬜ |
+| 5 | Afwerking: eigen logo (✅), printer via wifi, installer (✅ basis), sneltoetsen | 🟡 |
 
 ## Werkafspraken
 
@@ -28,6 +28,8 @@ Basis: [Chili3D](https://github.com/xiangechen/chili3d) (AGPL-3.0), Open CASCADE
   `inherits`-ketens op naar `src-tauri/resources/profiles` (+ `catalog.json`). Met `--orca`
   pakt het ook OrcaSlicer zelf uit naar `src-tauri/resources/orca` (Windows-build).
 - `src-tauri/src/slicer.rs`: Tauri-opdrachten `slicer_status`, `slicer_catalog`,
-  `slicer_store_model` (STL als ruwe bytes), `slicer_slice`, `slicer_save_gcode`.
+  `slicer_store_model` (STL als ruwe bytes), `slicer_slice`, `slicer_save_gcode`, `slicer_read_gcode`.
+- `packages/ui/src/print/printCheck.ts`: controle vóór het slicen (past op het bed, overhang > 45°).
+- `packages/ui/src/print/gcode.ts` + `gcodePreview.ts`: lagenvoorbeeld.
 - `packages/ui/src/print/`: het paneel "Printen" (knop in het lint, groep Printen).
 - Lokaal testen op Linux: `KNEED_ORCA=/pad/naar/orca-slicer cargo test` in `src-tauri`.
