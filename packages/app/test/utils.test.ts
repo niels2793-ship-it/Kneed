@@ -44,7 +44,7 @@ describe("importFiles", () => {
             expect(newDocumentCalls.length).toBe(0);
         });
 
-        test("should create new Untitled document when no activeView", async () => {
+        test("should name the new document after the model when no view is open", async () => {
             const app = createMockApplication({
                 dataExchange: {
                     import: async (_document: IDocument, _files: File[] | FileList) => {},
@@ -60,7 +60,7 @@ describe("importFiles", () => {
 
             await importFiles(app, [new File([], "test.igs")]);
 
-            expect(newDocumentCalls).toEqual(["Untitled"]);
+            expect(newDocumentCalls).toEqual(["test"]);
         });
 
         test("should create new document when activeView is undefined", async () => {
@@ -77,7 +77,7 @@ describe("importFiles", () => {
 
             await importFiles(app, [new File([], "model.stl")]);
 
-            expect(newDocumentCalls).toEqual(["Untitled"]);
+            expect(newDocumentCalls).toEqual(["model"]);
         });
     });
 

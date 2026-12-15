@@ -4,7 +4,9 @@
 import { CAMERA_FLY_DURATION, I18n, type IApplication, PubSub, Transaction } from "@chili3d/core";
 
 export async function importFiles(application: IApplication, files: File[] | FileList) {
-    const document = application.activeView?.document ?? (await application.newDocument("Untitled"));
+    // Opened from the start screen there is no document yet: name the new one after the model.
+    const name = files[0]?.name.replace(/\.[^.]+$/, "") || "Untitled";
+    const document = application.activeView?.document ?? (await application.newDocument(name));
     PubSub.default.pub(
         "showPermanent",
         async () => {

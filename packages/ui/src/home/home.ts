@@ -55,6 +55,11 @@ const applicationCommands = new ObservableCollection<ApplicationCommand>(
         icon: "icon-folder",
         onclick: () => PubSub.default.pub("executeCommand", "doc.open"),
     },
+    {
+        display: "command.file.import",
+        icon: "icon-import",
+        onclick: () => PubSub.default.pub("executeCommand", "file.import"),
+    },
 );
 
 export class Home extends HTMLElement {

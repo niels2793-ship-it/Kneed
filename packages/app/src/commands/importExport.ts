@@ -27,11 +27,12 @@ export class Import implements ICommand {
     async execute(application: IApplication): Promise<void> {
         const extenstions = application.dataExchange.importFormats().join(",");
         const files = await readFilesAsync(extenstions, true);
-        if (!files.isOk || files.value.length === 0) {
-            alert(files.error);
+        // Closing the file picker is not an error worth a dialog.
+        if (!files.isOk) {
+            if (files.error !== "cancel") alert(files.error);
             return;
         }
-        importFiles(application, files.value);
+        if (files.value.length > 0) importFiles(application, files.value);
     }
 }
 
