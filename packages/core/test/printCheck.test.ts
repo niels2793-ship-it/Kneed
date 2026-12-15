@@ -3,6 +3,7 @@
 
 import { describe, expect, test } from "@rstest/core";
 import { checkStl, fitsBed, needsSupports, overhangTriangles } from "../src/print/printCheck";
+import { matchMaterial } from "../src/print/printSettings";
 
 type Tri = number[];
 
@@ -71,5 +72,27 @@ describe("fitsBed", () => {
 
     test("a long part fits when turned on a long bed", () => {
         expect(fitsBed([100, 300, 10], { width: 350, depth: 200 })).toBe(true);
+    });
+});
+
+describe("matchMaterial", () => {
+    const names = [
+        "Bambu PETG @K2",
+        "Generic PLA CF @K2",
+        "Generic PLA @K2",
+        "Generic PETG @K2",
+        "Creality Hyper PLA @K2",
+        "CR-PETG @K2",
+    ];
+
+    test.each([
+        ["PLA", 4],
+        ["petg", 5],
+        ["PLA-CF", 1],
+        ["Hyper", 4],
+        ["ASA", -1],
+        ["", -1],
+    ])("%s picks profile %i", (material, expected) => {
+        expect(matchMaterial(names, material)).toBe(expected);
     });
 });

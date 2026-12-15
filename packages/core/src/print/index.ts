@@ -3,3 +3,4 @@
 
 export * from "./printableNodes";
 export * from "./printCheck";
+export * from "./printSettings";

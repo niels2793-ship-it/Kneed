@@ -10,12 +10,16 @@ import {
     I18n,
     type I18nKeys,
     Localize,
+    loadPrintSettings,
+    matchMaterial,
     needsSupports,
     overhangTriangles,
+    PRINT_SETTINGS_EVENT,
     PubSub,
     printableNodes,
     publishBed,
     publishOverhang,
+    storePrintSettings,
 } from "@chili3d/core";
 import { button, div, input, label, option, select, span } from "@chili3d/element";
 import { FloatPanel } from "../floatPanel";
@@ -36,48 +40,13 @@ import {
 } from "./slicer";
 import { build3mf, type ColorPart } from "./threeMf";
 
-const STORAGE_KEY = "kneed.print";
-
 /** Paints (or, with none, clears) the overhangs in the 3D view and redraws it. */
 function showOverhang(triangles: Float32Array | undefined) {
     publishOverhang(triangles);
     getCurrentApplication().activeView?.update();
 }
-const DEFAULT_PRINTER = "Creality K2 0.4 nozzle";
-
-interface PrintSettings {
-    printer: string;
-    process: string;
-    filament: string;
-    infillPercent: number;
-    supports: boolean;
-    brim: boolean;
-    autoOrient: boolean;
-    showOverhang: boolean;
-    multiColor: boolean;
-}
-
-function loadSettings(): PrintSettings {
-    const fallback: PrintSettings = {
-        printer: DEFAULT_PRINTER,
-        process: "",
-        filament: "",
-        infillPercent: 15,
-        supports: false,
-        brim: false,
-        autoOrient: false,
-        showOverhang: true,
-        multiColor: false,
-    };
-    try {
-        return { ...fallback, ...JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") };
-    } catch {
-        return fallback;
-    }
-}
-
 export class PrintPanel extends HTMLElement {
-    private settings = loadSettings();
+    private settings = loadPrintSettings();
     private catalog?: SlicerCatalog;
     private lastResult?: SliceResult;
     private readonly printerSelect = select({ className: style.select });
@@ -109,8 +78,20 @@ export class PrintPanel extends HTMLElement {
 
     /** Closing the panel takes its red overhangs out of the view with it. */
     disconnectedCallback() {
+        window.removeEventListener(PRINT_SETTINGS_EVENT, this.onOutsideChange);
         showOverhang(undefined);
     }
+
+    connectedCallback() {
+        window.addEventListener(PRINT_SETTINGS_EVENT, this.onOutsideChange);
+    }
+
+    /** The assistant changed the settings: show them, and resolve a material it named. */
+    private readonly onOutsideChange = () => {
+        this.settings = loadPrintSettings();
+        this.showSettings();
+        if (this.catalog) this.fillPrinters();
+    };
 
     private field(title: I18nKeys, control: HTMLElement) {
         return label({ className: style.field }, span({ textContent: new Localize(title) }), control);
@@ -169,7 +150,7 @@ export class PrintPanel extends HTMLElement {
         this.previewButton.onclick = () => void this.showPreview();
     }
 
-    private async load() {
+    private showSettings() {
         this.infillInput.value = String(this.settings.infillPercent);
         this.supportsInput.checked = this.settings.supports;
         this.brimInput.checked = this.settings.brim;
@@ -177,6 +158,10 @@ export class PrintPanel extends HTMLElement {
         this.overhangInput.checked = this.settings.showOverhang;
         this.multiColorInput.checked = this.settings.multiColor;
         this.refreshColors();
+    }
+
+    private async load() {
+        this.showSettings();
         if (!isDesktop()) {
             this.disable("print.desktopOnly");
             return;
@@ -219,7 +204,18 @@ export class PrintPanel extends HTMLElement {
         const processes = compatibleWith(this.catalog?.processes ?? [], printer);
         const filaments = compatibleWith(this.catalog?.filaments ?? [], printer);
         this.fillSelect(this.processSelect, processes, this.settings.process, /Standard/);
-        this.fillSelect(this.filamentSelect, filaments, this.settings.filament, /PLA/);
+        this.fillSelect(this.filamentSelect, filaments, this.wantedFilament(filaments), /PLA/);
+        if (this.settings.material !== undefined) this.save();
+    }
+
+    private wantedFilament(filaments: CatalogEntry[]) {
+        const material = this.settings.material;
+        if (!material) return this.settings.filament;
+        const index = matchMaterial(
+            filaments.map((f) => f.name),
+            material,
+        );
+        return index >= 0 ? filaments[index].file : this.settings.filament;
     }
 
     private fillSelect(
@@ -253,7 +249,7 @@ export class PrintPanel extends HTMLElement {
             showOverhang: this.overhangInput.checked,
             multiColor: this.multiColorInput.checked,
         };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.settings));
+        storePrintSettings(this.settings);
         this.publishBed();
     }
 

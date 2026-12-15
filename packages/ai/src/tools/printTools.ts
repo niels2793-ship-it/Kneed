@@ -1,7 +1,16 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { type BedSize, checkStl, fitsBed, needsSupports, printableNodes, storedBed } from "@chili3d/core";
+import {
+    type BedSize,
+    changePrintSettings,
+    checkStl,
+    fitsBed,
+    needsSupports,
+    type PrintSettings,
+    printableNodes,
+    storedBed,
+} from "@chili3d/core";
 import type { Tool } from "../llm/types";
 import { getDocument } from "./documentContext";
 
@@ -42,5 +51,48 @@ export function buildPrintTools(): Tool[] {
                 });
             },
         },
+        buildSetPrintSettingsTool(),
     ];
+}
+
+const BOOLEAN_SETTINGS = ["supports", "brim", "autoOrient"] as const;
+
+/** The assistant's hand on the Printen panel: material, infill and the three on/off choices. */
+function buildSetPrintSettingsTool(): Tool {
+    return {
+        name: "set_print_settings",
+        description:
+            "Change the print settings of the Printen panel (they apply to the next slice): the filament material by name (e.g. PLA, PETG, ABS, TPU), the infill percentage, and whether to add supports, a brim, or let the slicer turn the part to its best side. Only the given fields change. Use it after check_printability when the advice is to change a setting, or when the user asks for one.",
+        parameters: {
+            type: "object",
+            properties: {
+                material: { type: "string", description: "Filament material, e.g. PLA, PETG, ABS, TPU." },
+                infillPercent: { type: "number", description: "Infill, 0-100 %." },
+                supports: { type: "boolean" },
+                brim: { type: "boolean" },
+                autoOrient: { type: "boolean", description: "Let the slicer choose the orientation." },
+            },
+        },
+        handler: async (args: Record<string, unknown>) => {
+            const changes: Partial<PrintSettings> = {};
+            const { material, infillPercent } = args;
+            if (typeof material === "string" && material.trim()) changes.material = material;
+            if (typeof infillPercent === "number" && Number.isFinite(infillPercent))
+                changes.infillPercent = infillPercent;
+            for (const key of BOOLEAN_SETTINGS) {
+                if (typeof args[key] === "boolean") changes[key] = args[key];
+            }
+            if (Object.keys(changes).length === 0)
+                return JSON.stringify({ error: "Give at least one setting to change." });
+            const settings = changePrintSettings(changes);
+            return JSON.stringify({
+                changed: Object.keys(changes),
+                infillPercent: settings.infillPercent,
+                supports: settings.supports,
+                brim: settings.brim,
+                autoOrient: settings.autoOrient,
+                material: settings.material ?? null,
+            });
+        },
+    };
 }
