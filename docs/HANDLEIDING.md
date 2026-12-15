@@ -65,7 +65,8 @@ maar één keer. Vraag daarna in gewone taal, bijvoorbeeld:
 4. **Slicen**. Je ziet de printtijd, het filament, de kosten (prijs per kg instelbaar) en (met **Lagenvoorbeeld**) laag voor laag het
    resultaat. **G-code opslaan** bewaart het bestand.
 5. **Meerdere kleuren (CFS)**: geef onderdelen een eigen kleur (knop **Kleur** op de selectiebalk),
-   vink de optie aan en kies per kleur het CFS-vak.
+   vink de optie aan en kies per kleur het CFS-vak. Of klik **Kleuren uit de CFS**: Kneed vraagt de printer
+   welk filament in elk vak zit en kiest per kleur het vak dat er het meest op lijkt.
 6. **Printer in het netwerk**: vul het IP-adres van de printer in, **Verbinding testen**, en
    daarna **Versturen en printen**. Daarna zie je hoe ver de print is en hoe lang hij nog duurt. Zie [THUIS-TESTEN.md](THUIS-TESTEN.md) voor de K2.
 

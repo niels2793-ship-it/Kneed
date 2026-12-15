@@ -8,6 +8,11 @@ import style from "./printPanel.module.css";
 import { formatDuration, type PrinterKind, type PrintProgress, type SliceResult, Slicer } from "./slicer";
 
 const HOST_KEY = "kneed.printerHost";
+
+/** The printer address last entered in the Printen panel; empty when none was. */
+export function printerHost(): string {
+    return localStorage.getItem(HOST_KEY) ?? "";
+}
 const KIND_KEY = "kneed.printerKind";
 const SOURCE_KEY = "kneed.printerSource";
 /** "0" is the spool holder; "1".."4" a CFS slot. */

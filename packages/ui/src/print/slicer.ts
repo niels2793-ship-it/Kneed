@@ -42,6 +42,14 @@ export interface PrintProgress {
     file?: string;
 }
 
+/** A filament slot of the printer's first CFS (src-tauri/src/printer.rs `CfsSlot`). */
+export interface CfsSlot {
+    slot: number;
+    /** The material type, e.g. "PLA"; empty when the slot holds no filament. */
+    kind: string;
+    color: string;
+}
+
 export interface SlicerStatus {
     slicerFound: boolean;
     slicerPath?: string;
@@ -102,6 +110,8 @@ export const Slicer = {
     readGcode: (path: string) => call<string>("slicer_read_gcode", { path }),
     /** A Klipper printer's Moonraker: its state, as a reachability check. */
     printerStatus: (host: string, kind: PrinterKind) => call<PrinterInfo>("printer_status", { host, kind }),
+    /** The filament loaded in each slot of a Creality printer's CFS. */
+    printerSlots: (host: string) => call<CfsSlot[]>("printer_slots", { host }),
     printerProgress: (host: string, kind: PrinterKind) =>
         call<PrintProgress>("printer_progress", { host, kind }),
     /** Uploads Kneed's own G-code to the printer and, with `start`, prints it at once. */

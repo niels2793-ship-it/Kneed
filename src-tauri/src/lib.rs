@@ -26,6 +26,7 @@ pub fn run() {
             printer::printer_status,
             printer::printer_send,
             printer::printer_progress,
+            printer::printer_slots,
             startup::startup_file_name,
             startup::startup_file_bytes,
             secrets::ai_key_load,

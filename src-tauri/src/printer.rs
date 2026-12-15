@@ -187,6 +187,34 @@ pub async fn printer_progress(host: String, kind: String) -> Result<PrintProgres
         .map_err(|e| e.to_string())?
 }
 
+/// A filament slot of the first CFS, numbered 1-4 as on the printer.
+#[derive(Serialize, Debug, PartialEq)]
+pub struct CfsSlot {
+    pub slot: u32,
+    pub kind: String,
+    pub color: String,
+}
+
+/// The slots of the first CFS unit; a slot without filament reports no material type.
+pub fn cfs_slots(slots: &[creality::Slot]) -> Vec<CfsSlot> {
+    slots
+        .iter()
+        .filter(|s| s.box_id == 1 && s.slot_id >= 0)
+        .map(|s| CfsSlot { slot: (s.slot_id + 1) as u32, kind: s.kind.clone(), color: s.color.to_lowercase() })
+        .collect()
+}
+
+#[tauri::command]
+pub async fn printer_slots(host: String) -> Result<Vec<CfsSlot>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let bare = bare_host(&host)?;
+        let address = bare.split(':').next().unwrap_or(&bare).to_string();
+        creality::query_slots(&address, creality::CONTROL_PORT).map(|slots| cfs_slots(&slots))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 /// A multipart/form-data body: the text fields, then the G-code as `file`.
 pub fn upload_body(fields: &[(&str, &str)], file_name: &str, gcode: &[u8]) -> Vec<u8> {
     let mut body = Vec::with_capacity(gcode.len() + 512);
@@ -291,6 +319,19 @@ mod tests {
     use super::*;
     use std::io::{Read, Write};
     use std::net::TcpListener;
+
+    #[test]
+    fn lists_the_first_cfs() {
+        let slots = vec![
+            creality::Slot { box_id: 0, slot_id: 0, kind: "PLA".into(), color: "#FFFFFF".into() },
+            creality::Slot { box_id: 1, slot_id: 0, kind: "PLA".into(), color: "#FF0000".into() },
+            creality::Slot { box_id: 1, slot_id: 2, kind: "PETG".into(), color: "#00FF00".into() },
+        ];
+        let got = cfs_slots(&slots);
+        assert_eq!(got.len(), 2);
+        assert_eq!(got[0], CfsSlot { slot: 1, kind: "PLA".into(), color: "#ff0000".into() });
+        assert_eq!(got[1].slot, 3);
+    }
 
     #[test]
     fn reads_moonraker_progress() {

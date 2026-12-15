@@ -11,7 +11,7 @@ Duurt ongeveer 10 minuten. Neem een klein testmodel, bijvoorbeeld een blok van 2
 4. **Eén kleur:** teken een blok, **Slicen**, kies "Printen uit CFS-vak N" (het vak met PLA),
    **Versturen en printen**. Verwacht: de K2 begint (eventueel na het opwarmen).
 5. **Twee kleuren:** twee blokken met een andere kleur (Eigenschappen → Materiaal),
-   vink "Meerdere kleuren (CFS)" aan, controleer de vakken, Slicen, Versturen en printen.
+   vink "Meerdere kleuren (CFS)" aan, klik **Kleuren uit de CFS** en controleer of elk vak klopt (soort filament en kleurvakje), Slicen, Versturen en printen.
    Verwacht: de K2 toont de kleurkoppeling en print met twee kleuren.
 
 6. **Voortgang:** tijdens het printen toont Kneed onder "Printer in het netwerk" het percentage
