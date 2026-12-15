@@ -55,6 +55,7 @@ taal, bijvoorbeeld:
   Printen-paneel klaar.
 - "Slice het en zeg hoe lang het duurt." — de assistent slicet met de instellingen van het
   Printen-paneel en noemt printtijd en filament. Versturen naar de printer doe je zelf.
+- "Hoe ver is mijn print?" — de assistent vraagt de printer om status, procent en resttijd.
 - "Maak een naambordje met een hartje erop." — de assistent kan vrije vormen als SVG-pad schetsen
   en optrekken.
 
