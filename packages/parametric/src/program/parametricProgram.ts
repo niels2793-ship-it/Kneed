@@ -42,6 +42,7 @@ import {
 } from "../sketch/sketchModel";
 import { SketchNode } from "../sketch/sketchNode";
 import { SketchSolver } from "../sketch/solver";
+import { svgPathEntities } from "../sketch/svgImport";
 
 /**
  * A parametric program: an ordered list of sketch and feature operations, driven from a
@@ -76,6 +77,8 @@ export interface SketchOp {
         /** Construction geometry: a constraint reference only — excluded from profiles and features. */
         construction?: boolean;
     }[];
+    /** An SVG path `d` in sketch (u, v) millimetres; its outline is added after `entities`. */
+    svgPath?: string;
     constraints?: {
         kind: string;
         refs: { entity: number; point: number }[];
@@ -385,10 +388,11 @@ function opEntityParams(type: SketchEntityType, params: number[]): number[] {
 }
 
 function buildSketchData(document: IDocument, op: SketchOp, plane: Plane): SketchData {
-    if (!Array.isArray(op.entities)) {
-        throw new Error("a sketch op needs an entities array");
+    const fromPath = typeof op.svgPath === "string" ? svgPathEntities(op.svgPath) : [];
+    if (!Array.isArray(op.entities) && fromPath.length === 0) {
+        throw new Error("a sketch op needs an entities array or an svgPath");
     }
-    const entities: SketchEntityData[] = op.entities.map((entity, index) => {
+    const drawn: SketchEntityData[] = (op.entities ?? []).map((entity, index) => {
         const params = opEntityParams(entity.type, entity.params);
         return {
             id: index + 1,
@@ -399,6 +403,10 @@ function buildSketchData(document: IDocument, op: SketchOp, plane: Plane): Sketc
             ...(entity.type === "nurbs" ? { nurbs: defaultNurbsSpec(params.length / 2) } : {}),
         };
     });
+    const entities = [
+        ...drawn,
+        ...fromPath.map((entity, index) => ({ ...entity, id: drawn.length + index + 1 })),
+    ];
     const data: SketchData = {
         entities,
         constraints: [],

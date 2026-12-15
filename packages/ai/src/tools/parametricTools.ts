@@ -58,6 +58,11 @@ const OPS_SCHEMA = {
                 required: ["type", "params"],
             },
         },
+        svgPath: {
+            type: "string",
+            description:
+                "Sketch only: an SVG path d (M L H V C S Q T A Z) in sketch (u, v) millimetres, y up, added after entities. Easiest for logos and freeform outlines; close each loop with Z.",
+        },
         constraints: {
             type: "array",
             description:

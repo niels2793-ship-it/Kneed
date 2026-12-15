@@ -526,3 +526,29 @@ describe("undo", () => {
         );
     });
 });
+
+describe("sketch from an SVG path", () => {
+    test("a path with a hole extrudes into a plate with that hole", () => {
+        const doc = newDoc();
+        const result = run(doc, [
+            {
+                op: "sketch",
+                id: "s1",
+                entities: [],
+                svgPath: "M0 0 H40 V20 H0 Z M10 5 H20 V15 H10 Z",
+            },
+            { op: "extrude", id: "b1", sketch: "s1", depth: 4 },
+        ]);
+        const body = createdBody(doc, result, "b1");
+        expect(body.featureItems()[0].error).toBeUndefined();
+        const shape = body.shape.unchecked()!;
+        const box = shape.boundingBox();
+        expect([box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z]).toEqual([
+            expect.closeTo(40, 3),
+            expect.closeTo(20, 3),
+            expect.closeTo(4, 3),
+        ]);
+        // 40 × 20 plate minus a 10 × 10 hole: the hole's four walls make 10 faces in all
+        expect(shape.findSubShapes(ShapeTypes.face).length).toBe(10);
+    });
+});

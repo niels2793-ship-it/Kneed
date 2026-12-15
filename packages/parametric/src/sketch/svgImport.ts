@@ -288,6 +288,16 @@ export function svgToSketch(text: string): SketchData | undefined {
     return { entities: normalize(placed, scale), constraints: [] };
 }
 
+/**
+ * The outline an SVG path `d` draws, taken as sketch (u, v) millimetres exactly as written —
+ * no flip, no move — for a caller that writes the path in sketch coordinates (the assistant).
+ */
+export function svgPathEntities(d: string): SketchEntityData[] {
+    const out = new Collector((p) => p);
+    walkPath(d, out);
+    return out.entities;
+}
+
 /** Scales to millimetres, flips y and puts the lower-left corner at the origin. */
 function normalize(entities: SketchEntityData[], scale: number): SketchEntityData[] {
     const xs: number[] = [];
