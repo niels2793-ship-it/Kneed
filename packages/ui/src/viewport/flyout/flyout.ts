@@ -71,12 +71,14 @@ export class Flyout extends HTMLElement {
         this._input.onCompleted(this.clearInput);
         this._onInputClose = options?.onClose;
         this.append(this._input);
-        setTimeout(() => {
-            // a readout leaves the keys where they are: nothing to focus, nothing to select
-            if (options?.takeFocus === false) return;
-            this._input?.focus();
-            if (options?.selectAll) this._input?.selectAll();
-        });
+        // a readout leaves the keys where they are: nothing to focus, nothing to select
+        if (options?.takeFocus === false) return;
+        // Focused at once, not on a later tick: a fast typist's next keys ("40,30" typed in one
+        // go) would otherwise land on the viewport, and each digit there opens a fresh box over
+        // this one. The key that opened the box is already its text; its sender keeps it from
+        // being typed a second time by preventing its default.
+        this._input.focus();
+        if (options?.selectAll) this._input.selectAll();
     };
 
     private readonly updateInput = (text: string) => {

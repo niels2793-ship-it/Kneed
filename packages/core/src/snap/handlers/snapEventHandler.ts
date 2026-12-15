@@ -326,6 +326,9 @@ export abstract class SnapEventHandler<D extends SnapData = SnapData> implements
 
     private handleNumericInput(view: IView, event: KeyboardEvent) {
         if (!["#", "-", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"].includes(event.key)) return;
+        // The box takes focus at once; without this the key would be typed into it a second time.
+        // (Optional: scripted callers hand over a bare { key } record.)
+        event.preventDefault?.();
 
         this._state = "inputing";
         PubSub.default.pub("showInput", event.key, (text: string) => {

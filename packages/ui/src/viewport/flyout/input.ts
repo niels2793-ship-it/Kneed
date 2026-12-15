@@ -58,8 +58,11 @@ export class Input extends HTMLElement implements IDisposable {
         return this.textbox.value;
     }
 
+    /** Focuses with the caret after the text, so what is typed next follows the opening key. */
     override focus() {
         this.textbox.focus();
+        const end = this.textbox.value.length;
+        this.textbox.setSelectionRange(end, end);
     }
 
     /** Takes the whole text, so the next thing typed replaces it rather than landing inside it. */
