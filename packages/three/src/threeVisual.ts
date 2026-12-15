@@ -11,6 +11,7 @@ import {
 } from "@chili3d/core";
 import { AxesHelper, Object3D, Scene } from "three";
 import { ThreeMeshExporter } from "./meshExporter";
+import { PrintBed } from "./printBed";
 import { ThreeHighlighter } from "./threeHighlighter";
 import { ThreeView } from "./threeView";
 import { ThreeViewHandler } from "./threeViewEventHandler";
@@ -46,7 +47,7 @@ export class ThreeVisual implements IVisual {
     initScene() {
         const scene = new Scene();
         const axisHelper = new AxesHelper(250);
-        scene.add(axisHelper);
+        scene.add(axisHelper, new PrintBed());
         return scene;
     }
 

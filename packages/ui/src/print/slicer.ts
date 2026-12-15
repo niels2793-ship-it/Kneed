@@ -8,6 +8,8 @@ export interface CatalogEntry {
     file: string;
     printerModel?: string;
     nozzle?: string;
+    /** OrcaSlicer's printable_area: corner points as "XxY" strings. */
+    bed?: string[] | string;
     compatible: string[];
     layerHeight?: string;
     filamentType?: string;
@@ -84,4 +86,22 @@ export function formatDuration(seconds: number): string {
     const h = Math.floor(seconds / 3600);
     const m = Math.round((seconds % 3600) / 60);
     return h > 0 ? `${h} u ${m} min` : `${m} min`;
+}
+
+export interface BedSize {
+    width: number;
+    depth: number;
+}
+
+/** The bounding size of OrcaSlicer's printable_area ("0x0", "220x0", ...). */
+export function bedSize(entry: CatalogEntry | undefined): BedSize | undefined {
+    if (!entry?.bed) return undefined;
+    const corners = Array.isArray(entry.bed) ? entry.bed : entry.bed.split(",");
+    const points = corners.map((c) => c.split("x").map(Number));
+    const xs = points.map((p) => p[0]).filter(Number.isFinite);
+    const ys = points.map((p) => p[1]).filter(Number.isFinite);
+    if (xs.length === 0 || ys.length === 0) return undefined;
+    const width = Math.max(...xs) - Math.min(...xs);
+    const depth = Math.max(...ys) - Math.min(...ys);
+    return width > 0 && depth > 0 ? { width, depth } : undefined;
 }

@@ -23,6 +23,8 @@ import { CommandContext } from "./ribbon/commandContext";
 import { Statusbar } from "./statusbar";
 import { LayoutViewport } from "./viewport";
 
+const CHAT_OPEN_KEY = "kneed.chatOpen";
+
 export class Editor extends HTMLElement {
     private readonly _viewportContainer: HTMLDivElement;
     private readonly _commandContextContainer = div({});
@@ -49,7 +51,9 @@ export class Editor extends HTMLElement {
         viewport.classList.add(style.viewport);
         this._viewportContainer = div({ className: style.viewportContainer }, viewport);
         this.render();
-        this.showChat();
+        // Kneed opens with the whole width for the model; the assistant is one click away
+        // (AI-assistent in the ribbon) and remembers being open.
+        if (localStorage.getItem(CHAT_OPEN_KEY) === "1") this.showChat();
     }
 
     private render() {
@@ -87,7 +91,10 @@ export class Editor extends HTMLElement {
     private ensureChatPanel(): ChatPanel {
         if (this.chatPanel) return this.chatPanel;
         const chat = new ChatPanel();
-        chat.onClose = () => this.hideChat();
+        chat.onClose = () => {
+            this.hideChat();
+            localStorage.setItem(CHAT_OPEN_KEY, "0");
+        };
         chat.onDock = () => this.dockChat();
         this.attachDragToDetach(chat.header);
         this.chatPanel = chat;
@@ -125,8 +132,10 @@ export class Editor extends HTMLElement {
     private readonly toggleChat = () => {
         if (this.chatDock || this.floatingChat) {
             this.hideChat();
+            localStorage.setItem(CHAT_OPEN_KEY, "0");
         } else {
             this.showChat();
+            localStorage.setItem(CHAT_OPEN_KEY, "1");
         }
     };
 

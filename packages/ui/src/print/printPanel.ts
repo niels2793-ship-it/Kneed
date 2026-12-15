@@ -17,6 +17,7 @@ import {
 import { button, div, input, label, option, select, span } from "@chili3d/element";
 import style from "./printPanel.module.css";
 import {
+    bedSize,
     type CatalogEntry,
     compatibleWith,
     formatDuration,
@@ -27,6 +28,9 @@ import {
 } from "./slicer";
 
 const STORAGE_KEY = "kneed.print";
+/** Shared with the 3D view's print bed (packages/three/src/printBed.ts). */
+const BED_STORAGE_KEY = "kneed.bed";
+const BED_CHANGED_EVENT = "kneed-bed-changed";
 const DEFAULT_PRINTER = "Creality Ender-3 V3 SE 0.4 nozzle";
 
 interface PrintSettings {
@@ -164,6 +168,7 @@ export class PrintPanel extends HTMLElement {
         if (chosen) this.printerSelect.value = chosen.file;
         this.settings.printer = this.printerSelect.value;
         this.fillDependentLists();
+        this.publishBed();
     }
 
     private selectedPrinterName() {
@@ -207,6 +212,15 @@ export class PrintPanel extends HTMLElement {
             brim: this.brimInput.checked,
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(this.settings));
+        this.publishBed();
+    }
+
+    private publishBed() {
+        const printer = this.catalog?.printers.find((p) => p.file === this.printerSelect.value);
+        const size = bedSize(printer);
+        if (!size) return;
+        localStorage.setItem(BED_STORAGE_KEY, JSON.stringify(size));
+        window.dispatchEvent(new Event(BED_CHANGED_EVENT));
     }
 
     private async exportStl(): Promise<Uint8Array | undefined> {
