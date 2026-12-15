@@ -26,6 +26,9 @@ export interface SlicerCatalog {
     filaments: CatalogEntry[];
 }
 
+/** Creality's own protocol (K1/K2 on stock firmware) or Klipper's Moonraker. */
+export type PrinterKind = "creality" | "moonraker";
+
 export interface PrinterInfo {
     state: string;
     hostname: string;
@@ -83,10 +86,10 @@ export const Slicer = {
     saveGcode: (source: string, target: string) => call<void>("slicer_save_gcode", { source, target }),
     readGcode: (path: string) => call<string>("slicer_read_gcode", { path }),
     /** A Klipper printer's Moonraker: its state, as a reachability check. */
-    printerStatus: (host: string) => call<PrinterInfo>("printer_status", { host }),
+    printerStatus: (host: string, kind: PrinterKind) => call<PrinterInfo>("printer_status", { host, kind }),
     /** Uploads Kneed's own G-code to the printer and, with `start`, prints it at once. */
-    printerSend: (host: string, gcodePath: string, name: string, start: boolean) =>
-        call<void>("printer_send", { host, gcodePath, name, start }),
+    printerSend: (host: string, kind: PrinterKind, gcodePath: string, name: string, start: boolean) =>
+        call<void>("printer_send", { host, kind, gcodePath, name, start }),
     /** The dialog plugin's own save dialog; resolves to null when cancelled. */
     askSavePath: (defaultPath: string) =>
         call<string | null>("plugin:dialog|save", {

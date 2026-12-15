@@ -359,6 +359,16 @@ mod tests {
         assert_eq!(result.layers, Some(100));
         assert!(result.print_seconds.unwrap() > 60);
         assert!(result.filament_grams.unwrap() > 1.0);
+
+        // The K2 (with CFS) profile only slices once fetch-slicer clamps its cutter retraction.
+        let k2 = SliceRequest {
+            printer: "machine/Creality K2 0.4 nozzle.json".into(),
+            process: "process/0.20mm Standard @Creality K2 0.4 nozzle.json".into(),
+            filament: "filament/CR-PLA @K2-all.json".into(),
+            ..request
+        };
+        let result = run_slice(Path::new(&orca), &profiles, &k2).unwrap();
+        assert_eq!(result.layers, Some(100));
     }
 
     fn cube_stl(size: f32) -> Vec<u8> {

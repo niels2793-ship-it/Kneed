@@ -33,7 +33,7 @@ import {
 } from "./slicer";
 
 const STORAGE_KEY = "kneed.print";
-const DEFAULT_PRINTER = "Creality Ender-3 V3 SE 0.4 nozzle";
+const DEFAULT_PRINTER = "Creality K2 0.4 nozzle";
 
 interface PrintSettings {
     printer: string;

@@ -5,7 +5,7 @@ import { type BedSize, checkStl, fitsBed, needsSupports, printableNodes, storedB
 import type { Tool } from "../llm/types";
 import { getDocument } from "./documentContext";
 
-const DEFAULT_BED: BedSize = { width: 220, depth: 220 };
+const DEFAULT_BED: BedSize = { width: 260, depth: 260, height: 260 };
 
 const round = (v: number) => Math.round(v * 10) / 10;
 

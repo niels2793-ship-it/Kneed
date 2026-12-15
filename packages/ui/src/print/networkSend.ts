@@ -3,11 +3,12 @@
 // Sends the sliced G-code to a Klipper printer on the network (Moonraker), from the Printen panel.
 
 import { I18n, Localize, PubSub } from "@chili3d/core";
-import { button, div, input, span } from "@chili3d/element";
+import { button, div, input, option, select, span } from "@chili3d/element";
 import style from "./printPanel.module.css";
-import { type SliceResult, Slicer } from "./slicer";
+import { type PrinterKind, type SliceResult, Slicer } from "./slicer";
 
 const HOST_KEY = "kneed.printerHost";
+const KIND_KEY = "kneed.printerKind";
 
 export class NetworkSend extends HTMLElement {
     private result?: SliceResult;
@@ -17,6 +18,11 @@ export class NetworkSend extends HTMLElement {
         type: "text",
         value: localStorage.getItem(HOST_KEY) ?? "",
     });
+    private readonly kindSelect = select(
+        { className: style.select },
+        option({ value: "creality", textContent: new Localize("print.kindCreality") }),
+        option({ value: "moonraker", textContent: new Localize("print.kindMoonraker") }),
+    );
     private readonly testButton = button({ className: style.secondary });
     private readonly sendButton = button({ className: style.primary });
     private readonly status = div({ className: style.hint });
@@ -28,13 +34,16 @@ export class NetworkSend extends HTMLElement {
         this.testButton.append(span({ textContent: new Localize("print.test") }));
         this.sendButton.append(span({ textContent: new Localize("print.send") }));
         this.sendButton.disabled = true;
+        this.kindSelect.value = localStorage.getItem(KIND_KEY) === "moonraker" ? "moonraker" : "creality";
         this.hostInput.onchange = () => localStorage.setItem(HOST_KEY, this.hostInput.value.trim());
+        this.kindSelect.onchange = () => localStorage.setItem(KIND_KEY, this.kindSelect.value);
         this.testButton.onclick = () => void this.test();
         this.sendButton.onclick = () => void this.send();
         this.append(
             div(
                 { className: style.field },
                 span({ textContent: new Localize("print.network") }),
+                this.kindSelect,
                 this.hostInput,
             ),
             div({ className: style.buttons }, this.testButton, this.sendButton),
@@ -49,6 +58,10 @@ export class NetworkSend extends HTMLElement {
         this.sendButton.disabled = result === undefined;
     }
 
+    private kind(): PrinterKind {
+        return this.kindSelect.value === "moonraker" ? "moonraker" : "creality";
+    }
+
     private host() {
         return this.hostInput.value.trim();
     }
@@ -56,7 +69,7 @@ export class NetworkSend extends HTMLElement {
     private async test() {
         this.say(I18n.translate("print.connecting"));
         try {
-            const info = await Slicer.printerStatus(this.host());
+            const info = await Slicer.printerStatus(this.host(), this.kind());
             this.say(I18n.translate("print.connected", info.hostname || this.host(), info.state));
         } catch (e) {
             this.say(String(e), true);
@@ -68,7 +81,7 @@ export class NetworkSend extends HTMLElement {
         this.sendButton.disabled = true;
         this.say(I18n.translate("print.sending"));
         try {
-            await Slicer.printerSend(this.host(), this.result.gcodePath, this.name, true);
+            await Slicer.printerSend(this.host(), this.kind(), this.result.gcodePath, this.name, true);
             this.say(I18n.translate("print.sent"));
             PubSub.default.pub("showToast", "print.sent");
         } catch (e) {

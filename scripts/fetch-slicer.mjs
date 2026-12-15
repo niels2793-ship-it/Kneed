@@ -71,6 +71,26 @@ function resolve(index, kind, name, depth = 0) {
     return merged;
 }
 
+/**
+ * Values some Creality profiles carry outside the range OrcaSlicer's own command line accepts
+ * (the GUI clamps them silently; --slice refuses with "Invalid parameter value(s)"). The K2's
+ * CFS cutter retraction is 30 where Orca 2.5.4 allows 10..18; the Sermoon D3 Pro leaves it empty.
+ * Each entry: [min, max, the value for an empty or non-numeric one (Orca's own default)].
+ */
+const RANGES = { retraction_distances_when_cut: [10, 18, 18] };
+
+function clampRanges(json) {
+    for (const [key, [min, max, fallback]] of Object.entries(RANGES)) {
+        if (json[key] === undefined) continue;
+        const clamp = (v) => {
+            const n = Number.parseFloat(v);
+            return String(Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback);
+        };
+        json[key] = Array.isArray(json[key]) ? json[key].map(clamp) : clamp(json[key]);
+    }
+    return json;
+}
+
 function safeName(name) {
     return name.replace(/[^A-Za-z0-9 .\-_@()]/g, "_");
 }
@@ -85,11 +105,17 @@ function writeProfiles(index) {
         if (json.instantiation !== "true") continue;
         const resolved = resolve(index, kind, name);
         if (!resolved) continue;
+        clampRanges(resolved);
         const file = `${kind}/${safeName(name)}.json`;
         fs.mkdirSync(path.join(out, kind), { recursive: true });
         fs.writeFileSync(path.join(out, file), JSON.stringify(resolved));
         listFor[kind].push(catalogEntry(name, file, resolved));
     }
+    // A printer no quality or no filament lists as compatible could not be sliced: leave it out.
+    const usable = (printer) =>
+        catalog.processes.some((p) => p.compatible.includes(printer.name)) &&
+        catalog.filaments.some((f) => f.compatible.includes(printer.name));
+    catalog.printers = catalog.printers.filter(usable);
     fs.writeFileSync(path.join(out, "catalog.json"), JSON.stringify(catalog));
     console.log(
         `profielen: ${catalog.printers.length} printers, ${catalog.processes.length} kwaliteiten, ${catalog.filaments.length} filamenten`,

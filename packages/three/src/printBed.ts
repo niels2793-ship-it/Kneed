@@ -17,7 +17,7 @@ import {
     PlaneGeometry,
 } from "three";
 
-const DEFAULT_BED: BedSize = { width: 220, depth: 220 };
+const DEFAULT_BED: BedSize = { width: 260, depth: 260, height: 260 };
 
 export function readBedSize(): BedSize {
     return storedBed() ?? DEFAULT_BED;

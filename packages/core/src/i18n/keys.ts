@@ -854,6 +854,8 @@ export const I18N_KEYS = [
     "print.autoOrient",
     "print.autoOrientShort",
     "print.network",
+    "print.kindCreality",
+    "print.kindMoonraker",
     "print.hostPlaceholder",
     "print.test",
     "print.connecting",

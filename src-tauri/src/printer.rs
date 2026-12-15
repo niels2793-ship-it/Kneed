@@ -1,7 +1,9 @@
 // Part of the Kneed project, under the AGPL-3.0 License.
 //
-// Sending G-code to a printer on the network through Moonraker, the API of Klipper printers
-// (Creality K1/K2 with Moonraker, Ender-3 V3 KE, Sonic Pad, ...).
+// Sending G-code to a printer on the network. Two protocols:
+// - Creality's own, as Creality Print and OrcaSlicer's "CrealityPrint" host speak it (K1/K2
+//   series on stock firmware): HTTP POST /upload/<name>, then a websocket on port 9999 to start.
+// - Moonraker, the API of Klipper printers (port 7125; rooted Creality, Sonic Pad, Voron, ...).
 
 use serde::Serialize;
 use std::{fs, path::Path, time::Duration};
@@ -9,11 +11,34 @@ use tauri::AppHandle;
 
 use crate::slicer::own_gcode;
 
-const DEFAULT_PORT: u16 = 7125;
 const BOUNDARY: &str = "----kneed-gcode-upload";
+const CREALITY_CONTROL_PORT: u16 = 9999;
 
-/// "192.168.1.20", "k1.local:7125" or "http://k1.local" → "http://k1.local:7125".
-pub fn base_url(host: &str) -> Result<String, String> {
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Kind {
+    Creality,
+    Moonraker,
+}
+
+impl Kind {
+    pub fn parse(kind: &str) -> Kind {
+        if kind == "moonraker" {
+            Kind::Moonraker
+        } else {
+            Kind::Creality
+        }
+    }
+
+    fn default_port(self) -> Option<u16> {
+        match self {
+            Kind::Creality => None,
+            Kind::Moonraker => Some(7125),
+        }
+    }
+}
+
+/// The printer's address without scheme or trailing slash: "192.168.1.20" or "k2.local:4408".
+fn bare_host(host: &str) -> Result<String, String> {
     let trimmed = host.trim().trim_end_matches('/');
     let bare = trimmed
         .strip_prefix("http://")
@@ -23,21 +48,27 @@ pub fn base_url(host: &str) -> Result<String, String> {
         && bare
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | ':' | '_'));
-    if !valid {
-        return Err("Vul het IP-adres of de naam van de printer in, bijvoorbeeld 192.168.1.20".into());
-    }
-    // Plain http: Moonraker on a home network serves no TLS, and Kneed carries no TLS stack.
-    if bare.contains(':') {
-        Ok(format!("http://{bare}"))
+    if valid {
+        Ok(bare.to_string())
     } else {
-        Ok(format!("http://{bare}:{DEFAULT_PORT}"))
+        Err("Vul het IP-adres van de printer in, bijvoorbeeld 192.168.1.20".into())
+    }
+}
+
+/// "192.168.1.20" → "http://192.168.1.20:7125" (Moonraker) or "http://192.168.1.20" (Creality).
+/// Plain http: printers on a home network serve no TLS, and Kneed carries no TLS stack.
+pub fn base_url(host: &str, kind: Kind) -> Result<String, String> {
+    let bare = bare_host(host)?;
+    match kind.default_port() {
+        Some(port) if !bare.contains(':') => Ok(format!("http://{bare}:{port}")),
+        _ => Ok(format!("http://{bare}")),
     }
 }
 
 fn agent() -> ureq::Agent {
     ureq::AgentBuilder::new()
         .timeout_connect(Duration::from_secs(4))
-        .timeout(Duration::from_secs(120))
+        .timeout(Duration::from_secs(180))
         .build()
 }
 
@@ -45,7 +76,7 @@ fn explain(error: ureq::Error) -> String {
     match error {
         ureq::Error::Status(code, _) => format!("De printer weigerde het verzoek (HTTP {code})"),
         ureq::Error::Transport(_) => {
-            "De printer is niet bereikbaar. Staat hij aan, in hetzelfde netwerk, en draait Moonraker (poort 7125)?".into()
+            "De printer is niet bereikbaar. Staat hij aan en zit hij in hetzelfde netwerk? Klopt het IP-adres (zie het scherm van de printer: Instellingen → Netwerk)?".into()
         }
     }
 }
@@ -57,32 +88,34 @@ pub struct PrinterInfo {
     hostname: String,
 }
 
-#[tauri::command]
-pub async fn printer_status(host: String) -> Result<PrinterInfo, String> {
-    let url = format!("{}/printer/info", base_url(&host)?);
-    tauri::async_runtime::spawn_blocking(move || {
-        let body: serde_json::Value = agent()
-            .get(&url)
-            .call()
-            .map_err(explain)?
-            .into_json()
-            .map_err(|e| e.to_string())?;
-        let result = &body["result"];
-        Ok(PrinterInfo {
-            state: result["state"].as_str().unwrap_or("onbekend").to_string(),
-            hostname: result["hostname"].as_str().unwrap_or("").to_string(),
-        })
+fn status_blocking(base: &str, kind: Kind) -> Result<PrinterInfo, String> {
+    let path = if kind == Kind::Moonraker { "printer/info" } else { "info" };
+    let response = agent().get(&format!("{base}/{path}")).call().map_err(explain)?;
+    let body: serde_json::Value = response.into_json().unwrap_or(serde_json::Value::Null);
+    let result = if kind == Kind::Moonraker { &body["result"] } else { &body };
+    let text = |key: &str| result[key].as_str().unwrap_or("").to_string();
+    let state = text("state");
+    Ok(PrinterInfo {
+        state: if state.is_empty() { "verbonden".into() } else { state },
+        hostname: [text("hostname"), text("model")].into_iter().find(|s| !s.is_empty()).unwrap_or_default(),
     })
-    .await
-    .map_err(|e| e.to_string())?
 }
 
-/// The multipart body Moonraker's /server/files/upload expects.
-pub fn upload_body(file_name: &str, gcode: &[u8], start: bool) -> Vec<u8> {
+#[tauri::command]
+pub async fn printer_status(host: String, kind: String) -> Result<PrinterInfo, String> {
+    let kind = Kind::parse(&kind);
+    let base = base_url(&host, kind)?;
+    tauri::async_runtime::spawn_blocking(move || status_blocking(&base, kind))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// A multipart/form-data body: the text fields, then the G-code as `file`.
+pub fn upload_body(fields: &[(&str, &str)], file_name: &str, gcode: &[u8]) -> Vec<u8> {
     let mut body = Vec::with_capacity(gcode.len() + 512);
-    if start {
+    for (name, value) in fields {
         body.extend_from_slice(
-            format!("--{BOUNDARY}\r\nContent-Disposition: form-data; name=\"print\"\r\n\r\ntrue\r\n").as_bytes(),
+            format!("--{BOUNDARY}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{value}\r\n").as_bytes(),
         );
     }
     body.extend_from_slice(
@@ -96,38 +129,79 @@ pub fn upload_body(file_name: &str, gcode: &[u8], start: bool) -> Vec<u8> {
     body
 }
 
-/// Keeps a file name Moonraker will store as is: letters, digits, '-', '_' and spaces.
+/// A file name both protocols store as is: letters, digits, '-' and '_' (spaces become '_',
+/// as Creality Print does).
 pub fn safe_file_name(name: &str) -> String {
     let cleaned: String = name
+        .trim()
         .chars()
-        .map(|c| if c.is_alphanumeric() || matches!(c, '-' | '_' | ' ') { c } else { '_' })
+        .map(|c| if c.is_alphanumeric() || matches!(c, '-' | '_') { c } else { '_' })
         .collect();
-    let cleaned = cleaned.trim();
-    format!("{}.gcode", if cleaned.is_empty() { "kneed" } else { cleaned })
+    format!("{}.gcode", if cleaned.is_empty() { "kneed" } else { &cleaned })
 }
 
-fn upload(url: &str, file_name: &str, gcode: &[u8], start: bool) -> Result<(), String> {
+fn post(url: &str, body: &[u8]) -> Result<(), String> {
     agent()
         .post(url)
         .set("Content-Type", &format!("multipart/form-data; boundary={BOUNDARY}"))
-        .send_bytes(&upload_body(file_name, gcode, start))
+        .send_bytes(body)
         .map_err(explain)?;
     Ok(())
+}
+
+/// The message Creality's control socket takes to print a file already uploaded.
+pub fn creality_start_message(file_name: &str) -> String {
+    serde_json::json!({
+        "method": "set",
+        "params": { "opGcodeFile": format!("printprt:/usr/data/printer_data/gcodes/{file_name}") }
+    })
+    .to_string()
+}
+
+fn creality_start(host: &str, port: u16, file_name: &str) -> Result<(), String> {
+    let name = host.split(':').next().unwrap_or(host);
+    let url = format!("ws://{name}:{port}/");
+    let refused = |e: tungstenite::Error| format!("Het bestand staat op de printer, maar starten lukte niet: {e}");
+    let (mut socket, _) = tungstenite::connect(url).map_err(refused)?;
+    socket
+        .send(tungstenite::Message::Text(creality_start_message(file_name)))
+        .map_err(refused)?;
+    let _ = socket.read();
+    let _ = socket.close(None);
+    Ok(())
+}
+
+fn send_blocking(host: &str, kind: Kind, gcode: &[u8], file_name: &str, start: bool) -> Result<(), String> {
+    let base = base_url(host, kind)?;
+    match kind {
+        Kind::Moonraker => {
+            let fields: &[(&str, &str)] = if start { &[("print", "true")] } else { &[] };
+            post(&format!("{base}/server/files/upload"), &upload_body(fields, file_name, gcode))
+        }
+        Kind::Creality => {
+            post(&format!("{base}/upload/{file_name}"), &upload_body(&[("path", "")], file_name, gcode))?;
+            if start {
+                creality_start(&bare_host(host)?, CREALITY_CONTROL_PORT, file_name)?;
+            }
+            Ok(())
+        }
+    }
 }
 
 #[tauri::command]
 pub async fn printer_send(
     app: AppHandle,
     host: String,
+    kind: String,
     gcode_path: String,
     name: String,
     start: bool,
 ) -> Result<(), String> {
-    let url = format!("{}/server/files/upload", base_url(&host)?);
+    let kind = Kind::parse(&kind);
     let path = own_gcode(&app, &gcode_path)?;
     tauri::async_runtime::spawn_blocking(move || {
         let gcode = fs::read(Path::new(&path)).map_err(|e| e.to_string())?;
-        upload(&url, &safe_file_name(&name), &gcode, start)
+        send_blocking(&host, kind, &gcode, &safe_file_name(&name), start)
     })
     .await
     .map_err(|e| e.to_string())?
@@ -136,29 +210,46 @@ pub async fn printer_send(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
 
     #[test]
-    fn builds_the_moonraker_url() {
-        assert_eq!(base_url("192.168.1.20").unwrap(), "http://192.168.1.20:7125");
-        assert_eq!(base_url(" k1.local:80/ ").unwrap(), "http://k1.local:80");
-        assert_eq!(base_url("http://k1.local").unwrap(), "http://k1.local:7125");
-        assert!(base_url("").is_err());
-        assert!(base_url("k1.local/../x").is_err());
+    fn builds_the_printer_url() {
+        assert_eq!(base_url("192.168.1.20", Kind::Moonraker).unwrap(), "http://192.168.1.20:7125");
+        assert_eq!(base_url("192.168.1.20", Kind::Creality).unwrap(), "http://192.168.1.20");
+        assert_eq!(base_url(" k1.local:80/ ", Kind::Moonraker).unwrap(), "http://k1.local:80");
+        assert_eq!(base_url("http://k2.local", Kind::Moonraker).unwrap(), "http://k2.local:7125");
+        assert!(base_url("", Kind::Creality).is_err());
+        assert!(base_url("k1.local/../x", Kind::Creality).is_err());
     }
 
     #[test]
     fn names_the_file_safely() {
-        assert_eq!(safe_file_name("Ontwerp 1"), "Ontwerp 1.gcode");
+        assert_eq!(safe_file_name("Ontwerp 1"), "Ontwerp_1.gcode");
         assert_eq!(safe_file_name("../a\"b"), "___a_b.gcode");
         assert_eq!(safe_file_name("  "), "kneed.gcode");
     }
 
     #[test]
-    fn uploads_to_a_listening_printer() {
-        use std::io::{Read, Write};
-        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        let port = listener.local_addr().unwrap().port();
-        let server = std::thread::spawn(move || {
+    fn writes_the_creality_start_message() {
+        let message: serde_json::Value = serde_json::from_str(&creality_start_message("a.gcode")).unwrap();
+        assert_eq!(message["method"], "set");
+        assert_eq!(message["params"]["opGcodeFile"], "printprt:/usr/data/printer_data/gcodes/a.gcode");
+    }
+
+    #[test]
+    fn asks_moonraker_to_print_only_when_told() {
+        let body = String::from_utf8(upload_body(&[("print", "true")], "a.gcode", b"G28")).unwrap();
+        assert!(body.contains("name=\"print\"\r\n\r\ntrue"));
+        assert!(body.contains("filename=\"a.gcode\""));
+        assert!(body.ends_with(&format!("--{BOUNDARY}--\r\n")));
+        let body = String::from_utf8(upload_body(&[], "a.gcode", b"G28")).unwrap();
+        assert!(!body.contains("name=\"print\""));
+    }
+
+    /// Accepts one HTTP request and answers 200; returns what it received.
+    fn one_request(listener: TcpListener) -> std::thread::JoinHandle<String> {
+        std::thread::spawn(move || {
             let (mut stream, _) = listener.accept().unwrap();
             let mut seen = Vec::new();
             let mut buf = [0u8; 4096];
@@ -169,29 +260,51 @@ mod tests {
                 }
                 seen.extend_from_slice(&buf[..n]);
             }
-            stream.write_all(b"HTTP/1.1 201 Created\r\nContent-Length: 2\r\n\r\n{}").unwrap();
+            stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}").unwrap();
             String::from_utf8_lossy(&seen).to_string()
-        });
-        let url = format!("{}/server/files/upload", base_url(&format!("127.0.0.1:{port}")).unwrap());
-        upload(&url, "cube.gcode", b"G28\nG1 X10", true).unwrap();
+        })
+    }
+
+    #[test]
+    fn uploads_to_moonraker() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let host = format!("127.0.0.1:{}", listener.local_addr().unwrap().port());
+        let server = one_request(listener);
+        send_blocking(&host, Kind::Moonraker, b"G28\nG1 X10", "cube.gcode", true).unwrap();
         let request = server.join().unwrap();
         assert!(request.starts_with("POST /server/files/upload HTTP/1.1"));
         assert!(request.contains("G28\nG1 X10"));
     }
 
     #[test]
-    fn reports_an_unreachable_printer() {
-        let error = upload("http://127.0.0.1:1/server/files/upload", "a.gcode", b"G28", false).unwrap_err();
-        assert!(error.contains("niet bereikbaar"));
+    fn uploads_to_a_creality_printer_without_starting() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let host = format!("127.0.0.1:{}", listener.local_addr().unwrap().port());
+        let server = one_request(listener);
+        send_blocking(&host, Kind::Creality, b"G28", "cube.gcode", false).unwrap();
+        let request = server.join().unwrap();
+        assert!(request.starts_with("POST /upload/cube.gcode HTTP/1.1"));
+        assert!(request.contains("name=\"path\""));
     }
 
     #[test]
-    fn asks_to_print_only_when_told() {
-        let body = String::from_utf8(upload_body("a.gcode", b"G28", true)).unwrap();
-        assert!(body.contains("name=\"print\"\r\n\r\ntrue"));
-        assert!(body.contains("filename=\"a.gcode\""));
-        assert!(body.ends_with(&format!("--{BOUNDARY}--\r\n")));
-        let body = String::from_utf8(upload_body("a.gcode", b"G28", false)).unwrap();
-        assert!(!body.contains("name=\"print\""));
+    fn starts_a_creality_print_over_the_control_socket() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let server = std::thread::spawn(move || {
+            let (stream, _) = listener.accept().unwrap();
+            let mut socket = tungstenite::accept(stream).unwrap();
+            let message = socket.read().unwrap().into_text().unwrap();
+            socket.send(tungstenite::Message::Text("{}".into())).unwrap();
+            message
+        });
+        creality_start("127.0.0.1", port, "cube.gcode").unwrap();
+        assert_eq!(server.join().unwrap(), creality_start_message("cube.gcode"));
+    }
+
+    #[test]
+    fn reports_an_unreachable_printer() {
+        let error = send_blocking("127.0.0.1:1", Kind::Moonraker, b"G28", "a.gcode", false).unwrap_err();
+        assert!(error.contains("niet bereikbaar"));
     }
 }

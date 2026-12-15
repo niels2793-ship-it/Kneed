@@ -14,7 +14,7 @@ Basis: [Chili3D](https://github.com/xiangechen/chili3d) (AGPL-3.0), Open CASCADE
 | 2 | Tab **Printen**: OrcaSlicer aansturen (STL → G-code), Creality-profielen, lagenvoorbeeld, printcontrole (bed/overhang), printbed in beeld | ✅ klaar |
 | 3 | Shapr3D-gevoel: rustige tab Ontwerpen, selectiebalk onderin, printbed in beeld, maten typen, camera op printformaat | 🟡 bezig (nog: slimme selectie) |
 | 4 | AI: Nederlandstalige assistent, printadvies (tool `check_printability`) | 🟡 basis klaar |
-| 5 | Afwerking: eigen logo (✅), printer via wifi (✅ Klipper/Moonraker; Creality-eigen protocol nog niet), installer (✅ basis), sneltoetsen | 🟡 |
+| 5 | Afwerking: eigen logo (✅), printer via wifi (✅ Creality-protocol voor de K2 + Klipper/Moonraker; nog niet op een echte printer getest), installer (✅ basis), sneltoetsen | 🟡 |
 
 ## Werkafspraken
 
@@ -33,5 +33,7 @@ Basis: [Chili3D](https://github.com/xiangechen/chili3d) (AGPL-3.0), Open CASCADE
 - `packages/ui/src/print/gcode.ts` + `gcodePreview.ts`: lagenvoorbeeld.
 - `packages/ui/src/print/`: het paneel "Printen" (knop in het lint, groep Printen).
 - `src-tauri/src/printer.rs`: `printer_status`/`printer_send` naar Moonraker (poort 7125), alleen G-code uit de eigen cache.
+- Standaardprinter: **Creality K2 0.4 (met CFS)** — de printer van de eigenaar. Creality-protocol: upload `POST http://<ip>/upload/<naam>`, starten via websocket `ws://<ip>:9999` (`opGcodeFile`).
+- `fetch-slicer.mjs` corrigeert waarden buiten Orca's bereik (K2: `retraction_distances_when_cut` 30 → 18) en laat printers zonder bruikbare profielen weg; alle 115 overige slicen.
 - Automatisch draaien: OrcaSlicer `--orient 1`.
 - Lokaal testen op Linux: `KNEED_ORCA=/pad/naar/orca-slicer cargo test` in `src-tauri`.
