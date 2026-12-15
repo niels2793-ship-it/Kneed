@@ -307,7 +307,7 @@ export class Editor extends HTMLElement {
             title: "print.title",
             content: new PrintPanel(),
             width,
-            height: 560,
+            height: 720,
             x: Math.max(0, window.innerWidth - width - this._chatWidth - 24),
             y: 140,
             onClose: () => {

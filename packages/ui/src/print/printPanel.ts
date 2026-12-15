@@ -19,6 +19,7 @@ import { button, div, input, label, option, select, span } from "@chili3d/elemen
 import { FloatPanel } from "../floatPanel";
 import { parseGcode } from "./gcode";
 import { GcodePreview } from "./gcodePreview";
+import { NetworkSend } from "./networkSend";
 import style from "./printPanel.module.css";
 import {
     bedSize,
@@ -79,11 +80,12 @@ export class PrintPanel extends HTMLElement {
     private readonly message = div({ className: style.message });
     private readonly result = div({ className: style.result });
     private readonly warning = div({ className: style.warning });
+    private readonly network = new NetworkSend();
 
     constructor() {
         super();
         this.className = style.root;
-        this.append(this.form(), this.warning, this.result, this.message);
+        this.append(this.form(), this.warning, this.result, this.message, this.network);
         this.wire();
         void this.load();
     }
@@ -250,6 +252,7 @@ export class PrintPanel extends HTMLElement {
         this.previewButton.disabled = true;
         this.result.replaceChildren();
         this.warning.replaceChildren();
+        this.network.setResult(undefined, "");
         this.showBusy(true);
         try {
             const stl = await this.exportStl();
@@ -259,6 +262,10 @@ export class PrintPanel extends HTMLElement {
             this.showResult(this.lastResult);
             this.saveButton.disabled = false;
             this.previewButton.disabled = false;
+            this.network.setResult(
+                this.lastResult,
+                getCurrentApplication().activeView?.document.name ?? "kneed",
+            );
             this.message.textContent = "";
         } catch (e) {
             this.showError(String(e));

@@ -1,5 +1,6 @@
 // Part of the Kneed project, under the AGPL-3.0 License.
 
+mod printer;
 mod slicer;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -13,6 +14,8 @@ pub fn run() {
             slicer::slicer_slice,
             slicer::slicer_save_gcode,
             slicer::slicer_read_gcode,
+            printer::printer_status,
+            printer::printer_send,
         ])
         .run(tauri::generate_context!())
         .expect("Kneed kon niet starten");

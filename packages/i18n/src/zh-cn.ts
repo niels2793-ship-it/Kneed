@@ -869,5 +869,13 @@ export default {
         "print.enableSupports": "Turn on supports",
         "print.autoOrient": "Turn the part for the least support",
         "print.autoOrientShort": "Turn it automatically",
+        "print.network": "Printer on the network (Klipper / Moonraker)",
+        "print.hostPlaceholder": "IP address, e.g. 192.168.1.20",
+        "print.test": "Test connection",
+        "print.connecting": "Connecting…",
+        "print.connected": "Connected to {0} ({1})",
+        "print.send": "Send and print",
+        "print.sending": "Sending…",
+        "print.sent": "Sent: the printer is starting",
     },
 } satisfies Locale;

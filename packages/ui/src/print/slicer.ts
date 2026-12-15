@@ -26,6 +26,11 @@ export interface SlicerCatalog {
     filaments: CatalogEntry[];
 }
 
+export interface PrinterInfo {
+    state: string;
+    hostname: string;
+}
+
 export interface SlicerStatus {
     slicerFound: boolean;
     slicerPath?: string;
@@ -77,6 +82,11 @@ export const Slicer = {
         call<SliceResult>("slicer_slice", { request: { modelPath, ...options } }),
     saveGcode: (source: string, target: string) => call<void>("slicer_save_gcode", { source, target }),
     readGcode: (path: string) => call<string>("slicer_read_gcode", { path }),
+    /** A Klipper printer's Moonraker: its state, as a reachability check. */
+    printerStatus: (host: string) => call<PrinterInfo>("printer_status", { host }),
+    /** Uploads Kneed's own G-code to the printer and, with `start`, prints it at once. */
+    printerSend: (host: string, gcodePath: string, name: string, start: boolean) =>
+        call<void>("printer_send", { host, gcodePath, name, start }),
     /** The dialog plugin's own save dialog; resolves to null when cancelled. */
     askSavePath: (defaultPath: string) =>
         call<string | null>("plugin:dialog|save", {

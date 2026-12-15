@@ -136,3 +136,8 @@
     background-color: rgba(255, 170, 0, 0.15);
     border-left: 3px solid #f0a000;
 }
+
+.network {
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+}

@@ -853,6 +853,14 @@ export const I18N_KEYS = [
     "print.enableSupports",
     "print.autoOrient",
     "print.autoOrientShort",
+    "print.network",
+    "print.hostPlaceholder",
+    "print.test",
+    "print.connecting",
+    "print.connected",
+    "print.send",
+    "print.sending",
+    "print.sent",
 ] as const;
 
 export type I18nKeys = (typeof I18N_KEYS)[number];

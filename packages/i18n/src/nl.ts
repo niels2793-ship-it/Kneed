@@ -721,5 +721,13 @@ export default {
         "print.enableSupports": "Ondersteuning aanzetten",
         "print.autoOrient": "Automatisch draaien voor minste ondersteuning",
         "print.autoOrientShort": "Automatisch draaien",
+        "print.network": "Printer in het netwerk (Klipper / Moonraker)",
+        "print.hostPlaceholder": "IP-adres, bijv. 192.168.1.20",
+        "print.test": "Verbinding testen",
+        "print.connecting": "Verbinden…",
+        "print.connected": "Verbonden met {0} ({1})",
+        "print.send": "Versturen en printen",
+        "print.sending": "Bezig met versturen…",
+        "print.sent": "Verstuurd: de printer begint",
     },
 } satisfies Locale;

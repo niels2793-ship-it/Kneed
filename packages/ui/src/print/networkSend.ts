@@ -1,0 +1,87 @@
+// Part of the Kneed project, under the AGPL-3.0 License.
+//
+// Sends the sliced G-code to a Klipper printer on the network (Moonraker), from the Printen panel.
+
+import { I18n, Localize, PubSub } from "@chili3d/core";
+import { button, div, input, span } from "@chili3d/element";
+import style from "./printPanel.module.css";
+import { type SliceResult, Slicer } from "./slicer";
+
+const HOST_KEY = "kneed.printerHost";
+
+export class NetworkSend extends HTMLElement {
+    private result?: SliceResult;
+    private name = "kneed";
+    private readonly hostInput = input({
+        className: style.number,
+        type: "text",
+        value: localStorage.getItem(HOST_KEY) ?? "",
+    });
+    private readonly testButton = button({ className: style.secondary });
+    private readonly sendButton = button({ className: style.primary });
+    private readonly status = div({ className: style.hint });
+
+    constructor() {
+        super();
+        this.className = `${style.form} ${style.network}`;
+        this.hostInput.placeholder = I18n.translate("print.hostPlaceholder");
+        this.testButton.append(span({ textContent: new Localize("print.test") }));
+        this.sendButton.append(span({ textContent: new Localize("print.send") }));
+        this.sendButton.disabled = true;
+        this.hostInput.onchange = () => localStorage.setItem(HOST_KEY, this.hostInput.value.trim());
+        this.testButton.onclick = () => void this.test();
+        this.sendButton.onclick = () => void this.send();
+        this.append(
+            div(
+                { className: style.field },
+                span({ textContent: new Localize("print.network") }),
+                this.hostInput,
+            ),
+            div({ className: style.buttons }, this.testButton, this.sendButton),
+            this.status,
+        );
+    }
+
+    /** The G-code a send would upload; none while slicing or after a failure. */
+    setResult(result: SliceResult | undefined, name: string) {
+        this.result = result;
+        this.name = name;
+        this.sendButton.disabled = result === undefined;
+    }
+
+    private host() {
+        return this.hostInput.value.trim();
+    }
+
+    private async test() {
+        this.say(I18n.translate("print.connecting"));
+        try {
+            const info = await Slicer.printerStatus(this.host());
+            this.say(I18n.translate("print.connected", info.hostname || this.host(), info.state));
+        } catch (e) {
+            this.say(String(e), true);
+        }
+    }
+
+    private async send() {
+        if (!this.result) return;
+        this.sendButton.disabled = true;
+        this.say(I18n.translate("print.sending"));
+        try {
+            await Slicer.printerSend(this.host(), this.result.gcodePath, this.name, true);
+            this.say(I18n.translate("print.sent"));
+            PubSub.default.pub("showToast", "print.sent");
+        } catch (e) {
+            this.say(String(e), true);
+        } finally {
+            this.sendButton.disabled = this.result === undefined;
+        }
+    }
+
+    private say(text: string, error = false) {
+        this.status.classList.toggle(style.error, error);
+        this.status.textContent = text;
+    }
+}
+
+customElements.define("kneed-network-send", NetworkSend);
