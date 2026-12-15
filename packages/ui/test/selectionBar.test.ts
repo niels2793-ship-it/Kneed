@@ -1,10 +1,11 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { type CommandKeys, PubSub } from "@chili3d/core";
+import { BoundingBox, type CommandKeys, PubSub } from "@chili3d/core";
 import { createMockApplication } from "@chili3d/core/test-utils";
 import { describe, expect, test } from "@rstest/core";
 import {
+    formatSize,
     MULTI_PART_TOOLS,
     SelectionBar,
     SINGLE_PART_TOOLS,
@@ -39,5 +40,17 @@ describe("SelectionBar", () => {
             PubSub.default.pub = original;
         }
         expect(ran).toEqual(["modify.move"]);
+    });
+});
+
+describe("formatSize", () => {
+    test("gives the size of the box in millimetres, to a tenth", () => {
+        const box = new BoundingBox({ x: 10, y: 0, z: 0 }, { x: 50, y: 20.04, z: 15.25 });
+
+        expect(formatSize(box)).toBe("40 × 20 × 15.3 mm");
+    });
+
+    test("says nothing without a box", () => {
+        expect(formatSize(undefined)).toBe("");
     });
 });

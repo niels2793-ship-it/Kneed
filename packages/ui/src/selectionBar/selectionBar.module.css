@@ -40,3 +40,17 @@
     width: 22px;
     height: 22px;
 }
+
+.size {
+    align-self: center;
+    padding: 0 10px;
+    border-right: 1px solid var(--border-color);
+    color: var(--foreground-color);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.size:empty {
+    display: none;
+}

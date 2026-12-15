@@ -2,6 +2,7 @@
 // See LICENSE file in the project root for full license information.
 
 import {
+    BoundingBox,
     type CommandKeys,
     CommandStore,
     type IApplication,
@@ -12,7 +13,7 @@ import {
     PubSub,
     VisualNode,
 } from "@chili3d/core";
-import { button, createIcon, span } from "@chili3d/element";
+import { button, createIcon, div, span } from "@chili3d/element";
 import style from "./selectionBar.module.css";
 
 /** The tools Shapr3D-style offers right where you are once one part is picked: shape it, place it. */
@@ -45,10 +46,27 @@ export function toolsFor(count: number): CommandKeys[] {
     return count > 1 ? MULTI_PART_TOOLS : SINGLE_PART_TOOLS;
 }
 
+const trim = (value: number) => String(Math.round(value * 10) / 10);
+
+/** "40 × 20 × 15 mm": the size of the box around the picked parts, as a 3D print needs it. */
+export function formatSize(box: BoundingBox | undefined): string {
+    if (!box) return "";
+    const size = [box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z];
+    return `${size.map(trim).join(" × ")} mm`;
+}
+
+function boxAround(parts: VisualNode[]): BoundingBox | undefined {
+    return parts.reduce<BoundingBox | undefined>(
+        (box, part) => BoundingBox.combine(box, part.boundingBox()),
+        undefined,
+    );
+}
+
 /** Shows a row of tools for the picked parts while nothing else runs; hides itself otherwise. */
 export class SelectionBar extends HTMLElement {
     private document?: IDocument;
     private shown?: CommandKeys[];
+    private readonly size = div({ className: style.size });
 
     constructor(readonly app: IApplication) {
         super();
@@ -103,14 +121,16 @@ export class SelectionBar extends HTMLElement {
         const nodes: INode[] = this.document?.selection.getSelectedNodes() ?? [];
         const parts = nodes.filter((node) => node instanceof VisualNode);
         this.hidden = parts.length === 0 || this.app.executingCommand !== undefined;
-        if (!this.hidden) this.showTools(toolsFor(parts.length));
+        if (this.hidden) return;
+        this.showTools(toolsFor(parts.length));
+        this.size.textContent = formatSize(boxAround(parts as VisualNode[]));
     }
 
     /** Puts these tools in the bar, unless they are there already. */
     showTools(tools: CommandKeys[]) {
         if (tools === this.shown) return;
         this.shown = tools;
-        this.replaceChildren(...tools.map((key) => this.tool(key)));
+        this.replaceChildren(this.size, ...tools.map((key) => this.tool(key)));
     }
 }
 
