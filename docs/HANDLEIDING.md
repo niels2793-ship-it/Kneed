@@ -46,6 +46,8 @@ Open met **AI-assistent** (`Ctrl+K`) en vraag in gewone taal, bijvoorbeeld:
   overhang er is.
 - "Print het in PETG met 20 % vulling en support." — de assistent zet de instellingen in het
   Printen-paneel klaar.
+- "Slice het en zeg hoe lang het duurt." — de assistent slicet met de instellingen van het
+  Printen-paneel en noemt printtijd en filament. Versturen naar de printer doe je zelf.
 
 ## Printen
 
