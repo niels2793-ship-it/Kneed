@@ -2,7 +2,7 @@
 // See LICENSE file in the project root for full license information.
 
 import { describe, expect, test } from "@rstest/core";
-import { checkStl, fitsBed, needsSupports } from "../src/print/printCheck";
+import { checkStl, fitsBed, needsSupports, overhangTriangles } from "../src/print/printCheck";
 
 type Tri = number[];
 
@@ -43,6 +43,12 @@ describe("checkStl", () => {
         const up: Tri[] = [[0, 0, 20, 10, 10, 20, 0, 10, 20]];
         const check = checkStl(stl([...downSquare(0), ...up]));
         expect(check!.overhangArea).toBe(0);
+    });
+
+    test("hands back exactly the overhanging triangles", () => {
+        const triangles = overhangTriangles(stl([...downSquare(0), ...downSquare(20)]));
+        expect(triangles.length).toBe(18);
+        expect(Array.from(triangles).filter((_, i) => i % 3 === 2)).toEqual([20, 20, 20, 20, 20, 20]);
     });
 
     test("rejects a truncated file", () => {

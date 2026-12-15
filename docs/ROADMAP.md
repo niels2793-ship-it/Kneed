@@ -35,5 +35,6 @@ Basis: [Chili3D](https://github.com/xiangechen/chili3d) (AGPL-3.0), Open CASCADE
 - `src-tauri/src/printer.rs`: `printer_status`/`printer_send` naar Moonraker (poort 7125), alleen G-code uit de eigen cache.
 - Standaardprinter: **Creality K2 0.4 (met CFS)** — de printer van de eigenaar. Creality-protocol: upload `POST http://<ip>/upload/<naam>`, starten via websocket `ws://<ip>:9999` (`opGcodeFile`).
 - `fetch-slicer.mjs` corrigeert waarden buiten Orca's bereik (K2: `retraction_distances_when_cut` 30 → 18) en laat printers zonder bruikbare profielen weg; alle 115 overige slicen.
+- Overhangen rood in het werkvlak: `overhangTriangles` (core) → event `kneed-overhang` → `OverhangOverlay` (three).
 - Automatisch draaien: OrcaSlicer `--orient 1`.
 - Lokaal testen op Linux: `KNEED_ORCA=/pad/naar/orca-slicer cargo test` in `src-tauri`.

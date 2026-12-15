@@ -868,6 +868,7 @@ export default {
             "About {0} cm² hangs over air at more than 45°. Turn on supports, or turn the part so it rests on a flat side.",
         "print.enableSupports": "Turn on supports",
         "print.autoOrient": "Turn the part for the least support",
+        "print.showOverhang": "Show overhangs in red",
         "print.autoOrientShort": "Turn it automatically",
         "print.network": "Printer on the network",
         "print.kindCreality": "Creality (K1 / K2, as Creality Print)",

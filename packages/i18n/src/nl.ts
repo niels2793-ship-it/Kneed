@@ -720,6 +720,7 @@ export default {
             "Ongeveer {0} cm² hangt steiler dan 45° boven de lucht. Zet ondersteuning aan, of draai het onderdeel zodat het op een platte kant ligt.",
         "print.enableSupports": "Ondersteuning aanzetten",
         "print.autoOrient": "Automatisch draaien voor minste ondersteuning",
+        "print.showOverhang": "Overhangen rood tonen",
         "print.autoOrientShort": "Automatisch draaien",
         "print.network": "Printer in het netwerk (wifi)",
         "print.kindCreality": "Creality (K1 / K2, zoals Creality Print)",

@@ -11,9 +11,11 @@ import {
     type I18nKeys,
     Localize,
     needsSupports,
+    overhangTriangles,
     PubSub,
     printableNodes,
     publishBed,
+    publishOverhang,
 } from "@chili3d/core";
 import { button, div, input, label, option, select, span } from "@chili3d/element";
 import { FloatPanel } from "../floatPanel";
@@ -33,6 +35,12 @@ import {
 } from "./slicer";
 
 const STORAGE_KEY = "kneed.print";
+
+/** Paints (or, with none, clears) the overhangs in the 3D view and redraws it. */
+function showOverhang(triangles: Float32Array | undefined) {
+    publishOverhang(triangles);
+    getCurrentApplication().activeView?.update();
+}
 const DEFAULT_PRINTER = "Creality K2 0.4 nozzle";
 
 interface PrintSettings {
@@ -43,6 +51,7 @@ interface PrintSettings {
     supports: boolean;
     brim: boolean;
     autoOrient: boolean;
+    showOverhang: boolean;
 }
 
 function loadSettings(): PrintSettings {
@@ -54,6 +63,7 @@ function loadSettings(): PrintSettings {
         supports: false,
         brim: false,
         autoOrient: false,
+        showOverhang: true,
     };
     try {
         return { ...fallback, ...JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") };
@@ -73,6 +83,7 @@ export class PrintPanel extends HTMLElement {
     private readonly supportsInput = input({ type: "checkbox" });
     private readonly brimInput = input({ type: "checkbox" });
     private readonly orientInput = input({ type: "checkbox" });
+    private readonly overhangInput = input({ type: "checkbox" });
     private readonly sliceButton = button({ className: style.primary });
     private readonly saveButton = button({ className: style.secondary });
     private readonly previewButton = button({ className: style.secondary });
@@ -88,6 +99,11 @@ export class PrintPanel extends HTMLElement {
         this.append(this.form(), this.warning, this.result, this.message, this.network);
         this.wire();
         void this.load();
+    }
+
+    /** Closing the panel takes its red overhangs out of the view with it. */
+    disconnectedCallback() {
+        showOverhang(undefined);
     }
 
     private field(title: I18nKeys, control: HTMLElement) {
@@ -114,6 +130,7 @@ export class PrintPanel extends HTMLElement {
             this.checkbox("print.supports", this.supportsInput),
             this.checkbox("print.brim", this.brimInput),
             this.checkbox("print.autoOrient", this.orientInput),
+            this.checkbox("print.showOverhang", this.overhangInput),
             div({ className: style.buttons }, this.sliceButton, this.saveButton),
             div({ className: style.buttons }, this.previewButton),
         );
@@ -131,6 +148,10 @@ export class PrintPanel extends HTMLElement {
         this.supportsInput.onchange = () => this.save();
         this.brimInput.onchange = () => this.save();
         this.orientInput.onchange = () => this.save();
+        this.overhangInput.onchange = () => {
+            this.save();
+            if (!this.settings.showOverhang) showOverhang(undefined);
+        };
         this.sliceButton.onclick = () => void this.slice();
         this.saveButton.onclick = () => void this.saveGcode();
         this.previewButton.onclick = () => void this.showPreview();
@@ -141,6 +162,7 @@ export class PrintPanel extends HTMLElement {
         this.supportsInput.checked = this.settings.supports;
         this.brimInput.checked = this.settings.brim;
         this.orientInput.checked = this.settings.autoOrient;
+        this.overhangInput.checked = this.settings.showOverhang;
         if (!isDesktop()) {
             this.disable("print.desktopOnly");
             return;
@@ -214,6 +236,7 @@ export class PrintPanel extends HTMLElement {
             supports: this.supportsInput.checked,
             brim: this.brimInput.checked,
             autoOrient: this.orientInput.checked,
+            showOverhang: this.overhangInput.checked,
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(this.settings));
         this.publishBed();
@@ -279,6 +302,7 @@ export class PrintPanel extends HTMLElement {
         this.warning.replaceChildren();
         const check = checkStl(stl);
         if (!check) return true;
+        showOverhang(this.settings.showOverhang ? overhangTriangles(stl) : undefined);
         const printer = this.catalog?.printers.find((p) => p.file === this.printerSelect.value);
         const bed = bedSize(printer);
         if (bed && !fitsBed(check.size, bed, bed.height)) {

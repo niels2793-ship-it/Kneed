@@ -48,22 +48,52 @@ function faceArea(p: number[]): { area: number; nz: number } {
     return { area: length / 2, nz: length === 0 ? 0 : cz / length };
 }
 
-export function checkStl(bytes: Uint8Array): PrintCheckData | undefined {
+function readStl(bytes: Uint8Array): { view: DataView; count: number } | undefined {
     if (bytes.byteLength < 84) return undefined;
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const count = view.getUint32(80, true);
     if (count === 0 || 84 + count * 50 > bytes.byteLength) return undefined;
-    const { min, max } = bounds(view, count);
+    return { view, count };
+}
+
+/** Steeper than the limit, facing down, and not resting on the bed at `floor`. */
+function isOverhang(p: number[], nz: number, floor: number) {
+    return nz < OVERHANG_NZ && Math.max(p[2], p[5], p[8]) > floor + BED_TOLERANCE;
+}
+
+export function checkStl(bytes: Uint8Array): PrintCheckData | undefined {
+    const stl = readStl(bytes);
+    if (!stl) return undefined;
+    const { min, max } = bounds(stl.view, stl.count);
     let overhangArea = 0;
     let totalArea = 0;
-    for (let t = 0; t < count; t++) {
-        const p = triangle(view, 84 + t * 50);
+    for (let t = 0; t < stl.count; t++) {
+        const p = triangle(stl.view, 84 + t * 50);
         const { area, nz } = faceArea(p);
         totalArea += area;
-        const top = Math.max(p[2], p[5], p[8]);
-        if (nz < OVERHANG_NZ && top > min[2] + BED_TOLERANCE) overhangArea += area;
+        if (isOverhang(p, nz, min[2])) overhangArea += area;
     }
     return { size: [max[0] - min[0], max[1] - min[1], max[2] - min[2]], overhangArea, totalArea };
+}
+
+/** The overhanging triangles themselves, nine floats each, to colour them in the 3D view. */
+export function overhangTriangles(bytes: Uint8Array): Float32Array {
+    const stl = readStl(bytes);
+    if (!stl) return new Float32Array();
+    const floor = bounds(stl.view, stl.count).min[2];
+    const out: number[] = [];
+    for (let t = 0; t < stl.count; t++) {
+        const p = triangle(stl.view, 84 + t * 50);
+        if (isOverhang(p, faceArea(p).nz, floor)) out.push(...p);
+    }
+    return new Float32Array(out);
+}
+
+/** Announces overhang triangles to draw over the model (none clears them). */
+export const OVERHANG_EVENT = "kneed-overhang";
+
+export function publishOverhang(triangles: Float32Array | undefined) {
+    window.dispatchEvent(new CustomEvent<Float32Array | undefined>(OVERHANG_EVENT, { detail: triangles }));
 }
 
 /** True when the part fits the bed in either orientation of its footprint. */

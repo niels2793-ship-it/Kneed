@@ -852,6 +852,7 @@ export const I18N_KEYS = [
     "print.overhang",
     "print.enableSupports",
     "print.autoOrient",
+    "print.showOverhang",
     "print.autoOrientShort",
     "print.network",
     "print.kindCreality",
