@@ -833,6 +833,7 @@ export const I18N_KEYS = [
     "print.infill",
     "print.pricePerKg",
     "print.cost",
+    "print.copies",
     "print.supports",
     "print.brim",
     "print.slice",

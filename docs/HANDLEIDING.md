@@ -52,7 +52,8 @@ Open met **AI-assistent** (`Ctrl+K`) en vraag in gewone taal, bijvoorbeeld:
 ## Printen
 
 1. **Printen** (`Ctrl+P`). Standaard staat de **Creality K2** ingesteld; kies anders je printer,
-   de kwaliteit en het filament.
+   de kwaliteit en het filament. Bij **Aantal kopieën** verdeelt de slicer meerdere stuks over
+   het bed.
 2. **Op vlak leggen** (in de groep Printen en op de selectiebalk): klik een plat vlak aan en
    het onderdeel draait zo dat dat vlak plat op het bed ligt.
 3. Rood in beeld = overhang die support nodig heeft. Het paneel biedt aan om support aan te

@@ -699,6 +699,7 @@ export default {
         "print.infill": "Vulling (%)",
         "print.pricePerKg": "Filamentprijs (per kg)",
         "print.cost": "Kosten",
+        "print.copies": "Aantal kopieën",
         "print.supports": "Ondersteuning",
         "print.brim": "Brim (beter hechten aan het bed)",
         "print.slice": "Slicen",

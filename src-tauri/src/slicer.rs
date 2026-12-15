@@ -28,6 +28,9 @@ pub struct SliceRequest {
     /// CFS slots in use (multi-colour, from a 3MF whose parts name their slot): the one
     /// filament profile is loaded once per slot.
     filament_slots: Option<u32>,
+    /// Lay the parts out over the bed. By default an STL is arranged and a 3MF (which holds its
+    /// parts where Kneed drew them) is not; a 3MF of several copies asks for it.
+    arrange: Option<bool>,
 }
 
 #[derive(Serialize, Default)]
@@ -281,9 +284,8 @@ fn run_slice(slicer: &Path, profiles: &Path, request: &SliceRequest) -> Result<S
         .arg(format!("{};{}", printer.display(), process.display()))
         .arg("--load-filaments")
         .arg(filament_list(&filament, request.filament_slots))
-        // A 3MF holds its parts where Kneed drew them, on the bed already; an STL gets placed.
         .arg("--arrange")
-        .arg(if is_3mf { "0" } else { "1" })
+        .arg(if request.arrange.unwrap_or(!is_3mf) { "1" } else { "0" })
         .arg("--orient")
         .arg(if request.auto_orient.unwrap_or(false) { "1" } else { "0" })
         .arg(&model);
@@ -391,6 +393,7 @@ mod tests {
             brim: Some(true),
             auto_orient: Some(true),
             filament_slots: None,
+            arrange: None,
         };
         let result = run_slice(Path::new(&orca), &profiles, &request).unwrap();
         assert!(Path::new(&result.gcode_path).exists());

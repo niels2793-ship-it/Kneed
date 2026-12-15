@@ -47,6 +47,8 @@ export interface SliceOptions {
     infillPercent: number;
     supports: boolean;
     brim: boolean;
+    /** Lay the parts out over the bed (several copies); by default only an STL is. */
+    arrange?: boolean;
     /** Let the slicer turn the part to the side that needs the least support. */
     autoOrient: boolean;
     /** Filament slots in use, for a multi-colour 3MF; the one filament profile fills each. */

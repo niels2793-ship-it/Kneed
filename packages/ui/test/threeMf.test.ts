@@ -36,6 +36,12 @@ describe("3MF for a multi-colour print", () => {
         expect(xml).toContain('<component objectid="1"/>');
     });
 
+    test("builds the assembly once per copy, for the slicer to lay out", () => {
+        const xml = modelXml([stlToMesh(square)], { x: 130, y: 130 }, 3);
+        expect(xml.match(/<item objectid="100000"/g)).toHaveLength(3);
+        expect(xml.match(/<object id="1" /g)).toHaveLength(1);
+    });
+
     test("names each part's slot", () => {
         const xml = settingsXml([
             { name: "Body & lid", slot: 1 },

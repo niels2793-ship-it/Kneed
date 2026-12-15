@@ -17,6 +17,8 @@ export interface PrintSettings {
     multiColor: boolean;
     /** What a kilogram of filament costs, for the cost line after a slice. */
     pricePerKg: number;
+    /** How many of the model to print at once; the slicer lays them out over the bed. */
+    copies: number;
     /**
      * A material asked for by name ("PETG") rather than by profile; the panel resolves it
      * against the filaments of the chosen printer the next time it fills its lists.
@@ -35,6 +37,7 @@ export const DEFAULT_PRINT_SETTINGS: PrintSettings = {
     showOverhang: true,
     multiColor: false,
     pricePerKg: 20,
+    copies: 1,
 };
 
 export function loadPrintSettings(): PrintSettings {

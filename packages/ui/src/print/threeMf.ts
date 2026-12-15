@@ -69,16 +69,21 @@ function meshXml(mesh: IndexedMesh): string {
 /** The object id of the assembly; its parts are 1..n. */
 const ASSEMBLY_ID = 100000;
 
-/** 3D/3dmodel.model: the parts, one assembly of them, placed with `offset` (bed centre, on z = 0). */
-export function modelXml(meshes: IndexedMesh[], offset: { x: number; y: number }): string {
+/**
+ * 3D/3dmodel.model: the parts, one assembly of them, placed with `offset` (bed centre, on z = 0).
+ * `copies` more than one builds the assembly that many times, all on the same spot: the slicer is
+ * then asked to arrange them over the bed.
+ */
+export function modelXml(meshes: IndexedMesh[], offset: { x: number; y: number }, copies = 1): string {
     const minZ = Math.min(...meshes.map((m) => m.minZ));
     const objects = meshes.map((m, i) => `<object id="${i + 1}" type="model">${meshXml(m)}</object>`);
     const components = meshes.map((_, i) => `<component objectid="${i + 1}"/>`).join("");
+    const item = `<item objectid="${ASSEMBLY_ID}" transform="1 0 0 0 1 0 0 0 1 ${offset.x} ${offset.y} ${-minZ}"/>`;
     return [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">',
         `<resources>${objects.join("")}<object id="${ASSEMBLY_ID}" type="model"><components>${components}</components></object></resources>`,
-        `<build><item objectid="${ASSEMBLY_ID}" transform="1 0 0 0 1 0 0 0 1 ${offset.x} ${offset.y} ${-minZ}"/></build>`,
+        `<build>${item.repeat(Math.max(1, Math.floor(copies)))}</build>`,
         "</model>",
     ].join("\n");
 }
@@ -104,7 +109,11 @@ const CONTENT_TYPES =
 const RELS =
     '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
 
-export async function build3mf(parts: ColorPart[], offset: { x: number; y: number }): Promise<Uint8Array> {
+export async function build3mf(
+    parts: ColorPart[],
+    offset: { x: number; y: number },
+    copies = 1,
+): Promise<Uint8Array> {
     const zip = new JSZip();
     zip.file("[Content_Types].xml", CONTENT_TYPES);
     zip.file("_rels/.rels", RELS);
@@ -113,6 +122,7 @@ export async function build3mf(parts: ColorPart[], offset: { x: number; y: numbe
         modelXml(
             parts.map((p) => stlToMesh(p.stl)),
             offset,
+            copies,
         ),
     );
     zip.file("Metadata/model_settings.config", settingsXml(parts));

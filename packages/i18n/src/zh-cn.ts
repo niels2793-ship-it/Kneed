@@ -847,6 +847,7 @@ export default {
         "print.infill": "Infill (%)",
         "print.pricePerKg": "Filament price (per kg)",
         "print.cost": "Cost",
+        "print.copies": "Copies",
         "print.supports": "Supports",
         "print.brim": "Brim (better bed adhesion)",
         "print.slice": "Slice",

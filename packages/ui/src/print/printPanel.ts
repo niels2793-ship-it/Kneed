@@ -60,6 +60,7 @@ export class PrintPanel extends HTMLElement {
     private readonly filamentSelect = select({ className: style.select });
     private readonly infillInput = input({ className: style.number, type: "number", min: "0", max: "100" });
     private readonly priceInput = input({ className: style.number, type: "number", min: "0", step: "0.5" });
+    private readonly copiesInput = input({ className: style.number, type: "number", min: "1", max: "50" });
     private readonly supportsInput = input({ type: "checkbox" });
     private readonly brimInput = input({ type: "checkbox" });
     private readonly orientInput = input({ type: "checkbox" });
@@ -133,6 +134,7 @@ export class PrintPanel extends HTMLElement {
             this.field("print.quality", this.processSelect),
             this.field("print.filament", this.filamentSelect),
             this.field("print.infill", this.infillInput),
+            this.field("print.copies", this.copiesInput),
             this.field("print.pricePerKg", this.priceInput),
             this.checkbox("print.supports", this.supportsInput),
             this.checkbox("print.brim", this.brimInput),
@@ -154,6 +156,7 @@ export class PrintPanel extends HTMLElement {
         this.processSelect.onchange = () => this.save();
         this.filamentSelect.onchange = () => this.save();
         this.infillInput.onchange = () => this.save();
+        this.copiesInput.onchange = () => this.save();
         this.priceInput.onchange = () => {
             this.save();
             if (this.lastResult) this.showResult(this.lastResult);
@@ -177,6 +180,7 @@ export class PrintPanel extends HTMLElement {
     private showSettings() {
         this.infillInput.value = String(this.settings.infillPercent);
         this.priceInput.value = String(this.settings.pricePerKg);
+        this.copiesInput.value = String(this.settings.copies);
         this.supportsInput.checked = this.settings.supports;
         this.brimInput.checked = this.settings.brim;
         this.orientInput.checked = this.settings.autoOrient;
@@ -264,6 +268,7 @@ export class PrintPanel extends HTMLElement {
     private save() {
         const infill = Number.parseInt(this.infillInput.value, 10);
         const price = Number.parseFloat(this.priceInput.value);
+        const copies = Number.parseInt(this.copiesInput.value, 10);
         this.settings = {
             printer: this.printerSelect.value,
             process: this.processSelect.value,
@@ -275,6 +280,7 @@ export class PrintPanel extends HTMLElement {
             showOverhang: this.overhangInput.checked,
             multiColor: this.multiColorInput.checked,
             pricePerKg: Number.isFinite(price) && price >= 0 ? price : 20,
+            copies: Number.isFinite(copies) ? Math.min(50, Math.max(1, copies)) : 1,
         };
         storePrintSettings(this.settings);
         this.publishBed();
@@ -319,9 +325,13 @@ export class PrintPanel extends HTMLElement {
         try {
             const stl = await this.exportStl();
             if (!stl || !this.checkModel(stl)) return;
-            const model = this.settings.multiColor ? await this.colorModel() : { bytes: stl, slots: 1 };
+            const model = await this.modelToSlice(stl);
             const modelPath = await Slicer.storeModel(model.bytes);
-            this.lastResult = await Slicer.slice(modelPath, { ...this.settings, filamentSlots: model.slots });
+            this.lastResult = await Slicer.slice(modelPath, {
+                ...this.settings,
+                filamentSlots: model.slots,
+                ...(this.settings.copies > 1 ? { arrange: true } : {}),
+            });
             this.showResult(this.lastResult);
             storeSliceSummary(this.summaryOf(this.lastResult));
             this.saveButton.disabled = false;
@@ -346,7 +356,23 @@ export class PrintPanel extends HTMLElement {
     }
 
     /** Every part on its own, in one 3MF that names each part's slot, centred on the bed. */
-    private async colorModel(): Promise<{ bytes: Uint8Array; slots: number }> {
+    /** The STL as it is, or a 3MF when the parts keep their colours or the model prints several times. */
+    private async modelToSlice(stl: Uint8Array): Promise<{ bytes: Uint8Array; slots: number }> {
+        const copies = this.settings.copies;
+        if (this.settings.multiColor) return this.colorModel(copies);
+        if (copies <= 1) return { bytes: stl, slots: 1 };
+        return {
+            bytes: await build3mf([{ name: "Kneed", slot: 1, stl }], this.bedCentre(), copies),
+            slots: 1,
+        };
+    }
+
+    private bedCentre() {
+        const bed = bedSize(this.catalog?.printers.find((p) => p.file === this.printerSelect.value));
+        return { x: (bed?.width ?? 0) / 2, y: (bed?.depth ?? 0) / 2 };
+    }
+
+    private async colorModel(copies: number): Promise<{ bytes: Uint8Array; slots: number }> {
         const app = getCurrentApplication();
         const document = app.activeView?.document;
         if (!document) throw new Error(I18n.translate("print.noDocument"));
@@ -359,9 +385,8 @@ export class PrintPanel extends HTMLElement {
             const stl = new Uint8Array(await new Blob(data).arrayBuffer());
             parts.push({ name: node.name, slot: this.colorSlots.slotOf(nodeColor(document, node)), stl });
         }
-        const bed = bedSize(this.catalog?.printers.find((p) => p.file === this.printerSelect.value));
-        const offset = { x: (bed?.width ?? 0) / 2, y: (bed?.depth ?? 0) / 2 };
-        return { bytes: await build3mf(parts, offset), slots: Math.max(...parts.map((p) => p.slot)) };
+        const slots = Math.max(...parts.map((p) => p.slot));
+        return { bytes: await build3mf(parts, this.bedCentre(), copies), slots };
     }
 
     /** Stops a part too big for the bed; warns, with a one-click fix, about overhangs left without supports. */

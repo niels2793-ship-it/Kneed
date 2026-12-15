@@ -76,11 +76,14 @@ function buildSetPrintSettingsTool(): Tool {
                 supports: { type: "boolean" },
                 brim: { type: "boolean" },
                 autoOrient: { type: "boolean", description: "Let the slicer choose the orientation." },
+                copies: { type: "number", description: "How many to print at once, 1-50." },
             },
         },
         handler: async (args: Record<string, unknown>) => {
             const changes: Partial<PrintSettings> = {};
-            const { material, infillPercent } = args;
+            const { material, infillPercent, copies } = args;
+            if (typeof copies === "number" && Number.isFinite(copies))
+                changes.copies = Math.min(50, Math.max(1, Math.round(copies)));
             if (typeof material === "string" && material.trim()) changes.material = material;
             if (typeof infillPercent === "number" && Number.isFinite(infillPercent))
                 changes.infillPercent = infillPercent;
@@ -96,6 +99,7 @@ function buildSetPrintSettingsTool(): Tool {
                 supports: settings.supports,
                 brim: settings.brim,
                 autoOrient: settings.autoOrient,
+                copies: settings.copies,
                 material: settings.material ?? null,
             });
         },
