@@ -218,9 +218,10 @@ export class PluginManager implements IPluginManager {
 
             Logger.info(`Plugin ${name} loaded successfully`);
         }).catch((err) => {
-            console.log(err);
-
-            alert(`Failed to load plugin ${name}: ${err}`);
+            // A toast, not an alert: a default plugin that needs the internet (the macro
+            // editor's CDN) must not stop an offline start with a dialog.
+            Logger.warn(`Failed to load plugin ${name}: ${err}`);
+            PubSub.default.pub("showToast", "error.default:{0}", `${name}: ${err}`);
         });
     }
 

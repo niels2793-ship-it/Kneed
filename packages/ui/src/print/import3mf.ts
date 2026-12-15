@@ -164,14 +164,15 @@ export async function read3mf(bytes: Uint8Array, baseName = "Deel"): Promise<Imp
     const rootPath = [...models].find(([, doc]) => doc === root)?.[0] ?? ROOT_MODEL;
     const objects = indexObjects(models);
     const parts: ImportedPart[] = [];
-    for (const item of byName(root, "item")) {
+    const items = byName(root, "item");
+    for (const item of items) {
         const key = `${pathAttribute(item) ?? rootPath}#${item.getAttribute("objectid")}`;
         parts.push(
             ...itemParts(
                 objects,
                 key,
                 parseMatrix(item.getAttribute("transform")),
-                `${baseName} ${parts.length + 1}`,
+                items.length === 1 ? baseName : `${baseName} ${parts.length + 1}`,
             ),
         );
     }
