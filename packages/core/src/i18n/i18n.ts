@@ -44,8 +44,9 @@ export class I18n {
         if (language) {
             return language;
         }
-
-        return "en";
+        const prefix = defaultLanguage.split("-")[0];
+        const byPrefix = languages.keys().find((key) => key.toLowerCase().split("-")[0] === prefix);
+        return byPrefix ?? "en";
     }
 
     static getLanguages(): Locale[] {

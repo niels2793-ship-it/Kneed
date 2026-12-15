@@ -65,9 +65,17 @@ describe("I18n", () => {
             expect(I18n.defaultLanguage()).toBe("en");
         });
 
-        test("should return 'en' if browser language does not match", () => {
+        test("should fall back to the base language when only the region differs", () => {
             Object.defineProperty(navigator, "language", {
                 value: "fr-FR",
+                writable: true,
+            });
+            expect(I18n.defaultLanguage()).toBe("fr");
+        });
+
+        test("should return 'en' if browser language does not match", () => {
+            Object.defineProperty(navigator, "language", {
+                value: "de-DE",
                 writable: true,
             });
             expect(I18n.defaultLanguage()).toBe("en");

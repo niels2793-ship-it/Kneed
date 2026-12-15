@@ -284,7 +284,6 @@ describe("ParametricRibbonProfiles", () => {
             "file.import",
             "file.export",
             "feature.variable",
-            "wechat.group",
             "ai.toggleChat",
         ]);
     });

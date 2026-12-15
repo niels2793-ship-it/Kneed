@@ -115,7 +115,7 @@ export class Home extends HTMLElement {
             svg({ icon: "icon-chili" }),
             div(
                 { className: style.logoText },
-                span({ className: style.wordmark, textContent: "CHILI3D" }),
+                span({ className: style.wordmark, textContent: "KNEED" }),
                 span({ className: style.version, textContent: `v${__APP_VERSION__}` }),
             ),
         );
@@ -201,19 +201,7 @@ export class Home extends HTMLElement {
                     rel: "noopener noreferrer",
                 },
                 svg({ icon: "icon-github" }),
-                label({ textContent: "GitHub" }),
-            ),
-            button(
-                {
-                    className: style.socialItem,
-                    onclick: () => {
-                        PubSub.default.pub("executeCommand", "wechat.group");
-                    },
-                },
-                svg({
-                    icon: "icon-wechatGroup",
-                }),
-                label({ textContent: new Localize("command.wechat.group") }),
+                label({ textContent: "Gebaseerd op Chili3D" }),
             ),
         );
     }

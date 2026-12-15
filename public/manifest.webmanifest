@@ -1,7 +1,7 @@
 {
-    "name": "Chili3D",
-    "short_name": "Chili3D",
-    "description": "A browser-based parametric 3D CAD application.",
+    "name": "Kneed",
+    "short_name": "Kneed",
+    "description": "3D ontwerpen met AI en printklaar maken in één programma.",
     "id": "./",
     "start_url": "./",
     "scope": "./",
