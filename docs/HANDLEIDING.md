@@ -17,6 +17,8 @@ helpen, en slicen en versturen naar de printer (**Printen**).
 5. **Schets** (`K`): teken een vorm op een vlak en maak er met **Extruderen** (`E`) een
    onderdeel van.
 
+Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat meteen op).
+
 ### Sneltoetsen
 
 | Toets | Doet |

@@ -137,7 +137,7 @@ The workflow to teach:
 - The app opens on a start screen: {doc.new}, {doc.open}, the recent documents and the settings (see below).
 - {doc.save} stores the document in the browser (IndexedDB); it then appears in the start screen's recents.
 - {doc.saveToFile} downloads the document as a .cd file, which {doc.open} reads back.
-- There is NO autosave — nothing is stored until the user saves. Closing with a document open asks for confirmation first.
+- Kneed autosaves a changed document once a minute; Ctrl+S saves at once. Closing with a document open asks for confirmation first.
 - Import: .step, .stp, .iges, .igs, .brep, .stl. Export: .step, .iges, .brep, .stl, .stl binary, .ply, .ply binary, .obj — the export dialog chooses the format and can pack several objects into a .zip.
 - Dropping files onto the window: a .cd opens, plugin files load, anything else is imported.`,
 
