@@ -54,3 +54,36 @@
 .size:empty {
     display: none;
 }
+
+.colorIcon {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: conic-gradient(#e53935, #fdd835, #43a047, #1e88e5, #e53935);
+}
+
+.palette {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 10px;
+    background-color: var(--background-color);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.palette[hidden] {
+    display: none;
+}
+
+.swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+}

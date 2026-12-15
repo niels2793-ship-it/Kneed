@@ -14,6 +14,7 @@ import {
     VisualNode,
 } from "@chili3d/core";
 import { button, createIcon, div, span } from "@chili3d/element";
+import { applyFilamentColor, FILAMENT_COLORS } from "./filamentColors";
 import style from "./selectionBar.module.css";
 
 /** The tools Shapr3D-style offers right where you are once one part is picked: shape it, place it. */
@@ -67,6 +68,8 @@ export class SelectionBar extends HTMLElement {
     private document?: IDocument;
     private shown?: CommandKeys[];
     private readonly size = div({ className: style.size });
+    private readonly palette = div({ className: style.palette, hidden: true });
+    private readonly colorTool = this.paletteTool();
 
     constructor(readonly app: IApplication) {
         super();
@@ -85,6 +88,36 @@ export class SelectionBar extends HTMLElement {
             },
             icon,
             span({ textContent: new Localize(`command.${key}`) }),
+        );
+    }
+
+    /** The "Kleur" button: opens a row of filament colours above the bar. */
+    private paletteTool() {
+        const swatches = FILAMENT_COLORS.map(({ name, color }) =>
+            button({
+                className: style.swatch,
+                title: name,
+                style: { backgroundColor: `#${color.toString(16).padStart(6, "0")}` },
+                onclick: () => {
+                    const document = this.document;
+                    if (document)
+                        applyFilamentColor(document, document.selection.getSelectedNodes(), name, color);
+                    this.palette.hidden = true;
+                },
+            }),
+        );
+        this.palette.append(...swatches);
+        const icon = div({ className: style.colorIcon });
+        return button(
+            {
+                className: style.tool,
+                dataset: { command: "color" },
+                onclick: () => {
+                    this.palette.hidden = !this.palette.hidden;
+                },
+            },
+            icon,
+            span({ textContent: new Localize("common.color") }),
         );
     }
 
@@ -121,7 +154,10 @@ export class SelectionBar extends HTMLElement {
         const nodes: INode[] = this.document?.selection.getSelectedNodes() ?? [];
         const parts = nodes.filter((node) => node instanceof VisualNode);
         this.hidden = parts.length === 0 || this.app.executingCommand !== undefined;
-        if (this.hidden) return;
+        if (this.hidden) {
+            this.palette.hidden = true;
+            return;
+        }
         this.showTools(toolsFor(parts.length));
         this.size.textContent = formatSize(boxAround(parts as VisualNode[]));
     }
@@ -130,7 +166,8 @@ export class SelectionBar extends HTMLElement {
     showTools(tools: CommandKeys[]) {
         if (tools === this.shown) return;
         this.shown = tools;
-        this.replaceChildren(this.size, ...tools.map((key) => this.tool(key)));
+        this.palette.hidden = true;
+        this.replaceChildren(this.palette, this.size, this.colorTool, ...tools.map((key) => this.tool(key)));
     }
 }
 
