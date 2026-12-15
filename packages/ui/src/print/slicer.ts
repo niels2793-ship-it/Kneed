@@ -10,6 +10,8 @@ export interface CatalogEntry {
     nozzle?: string;
     /** OrcaSlicer's printable_area: corner points as "XxY" strings. */
     bed?: string[] | string;
+    /** OrcaSlicer's printable_height (mm). */
+    height?: string;
     compatible: string[];
     layerHeight?: string;
     filamentType?: string;

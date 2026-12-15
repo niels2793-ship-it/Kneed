@@ -1,0 +1,69 @@
+// Part of the Chili3d Project, under the AGPL-3.0 License.
+// See LICENSE file in the project root for full license information.
+
+import { describe, expect, test } from "@rstest/core";
+import { checkStl, fitsBed, needsSupports } from "../src/print/printCheck";
+
+type Tri = number[];
+
+function stl(triangles: Tri[]): Uint8Array {
+    const bytes = new Uint8Array(84 + triangles.length * 50);
+    const view = new DataView(bytes.buffer);
+    view.setUint32(80, triangles.length, true);
+    triangles.forEach((t, i) => {
+        t.forEach((v, j) => view.setFloat32(84 + i * 50 + 12 + j * 4, v, true));
+    });
+    return bytes;
+}
+
+/** A 10 × 10 square at height z, wound to face down (normal -z). */
+function downSquare(z: number): Tri[] {
+    return [
+        [0, 0, z, 0, 10, z, 10, 10, z],
+        [0, 0, z, 10, 10, z, 10, 0, z],
+    ];
+}
+
+describe("checkStl", () => {
+    test("a face resting on the bed is not an overhang", () => {
+        const check = checkStl(stl(downSquare(0)));
+        expect(check).not.toBeUndefined();
+        expect(check!.overhangArea).toBe(0);
+        expect(check!.totalArea).toBeCloseTo(100);
+    });
+
+    test("a downward face above the bed is an overhang", () => {
+        const check = checkStl(stl([...downSquare(0), ...downSquare(20)]));
+        expect(check!.overhangArea).toBeCloseTo(100);
+        expect(check!.size).toEqual([10, 10, 20]);
+        expect(needsSupports(check!)).toBe(false);
+    });
+
+    test("an upward face above the bed is not an overhang", () => {
+        const up: Tri[] = [[0, 0, 20, 10, 10, 20, 0, 10, 20]];
+        const check = checkStl(stl([...downSquare(0), ...up]));
+        expect(check!.overhangArea).toBe(0);
+    });
+
+    test("rejects a truncated file", () => {
+        const bytes = stl(downSquare(0));
+        expect(checkStl(bytes.slice(0, 120))).toBeUndefined();
+    });
+});
+
+describe("fitsBed", () => {
+    const bed = { width: 220, depth: 220 };
+
+    test.each([
+        [[200, 100, 50], undefined, true],
+        [[230, 100, 50], undefined, false],
+        [[100, 200, 300], 250, false],
+        [[100, 200, 240], 250, true],
+    ] as const)("size %j, height %s → %s", (size, height, fits) => {
+        expect(fitsBed([...size] as [number, number, number], bed, height)).toBe(fits);
+    });
+
+    test("a long part fits when turned on a long bed", () => {
+        expect(fitsBed([100, 300, 10], { width: 350, depth: 200 })).toBe(true);
+    });
+});

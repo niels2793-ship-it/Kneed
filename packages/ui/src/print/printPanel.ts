@@ -18,6 +18,7 @@ import { button, div, input, label, option, select, span } from "@chili3d/elemen
 import { FloatPanel } from "../floatPanel";
 import { parseGcode } from "./gcode";
 import { GcodePreview } from "./gcodePreview";
+import { checkStl, fitsBed, needsSupports } from "./printCheck";
 import style from "./printPanel.module.css";
 import {
     bedSize,
@@ -90,11 +91,12 @@ export class PrintPanel extends HTMLElement {
     private previewWindow?: FloatPanel;
     private readonly message = div({ className: style.message });
     private readonly result = div({ className: style.result });
+    private readonly warning = div({ className: style.warning });
 
     constructor() {
         super();
         this.className = style.root;
-        this.append(this.form(), this.result, this.message);
+        this.append(this.form(), this.warning, this.result, this.message);
         this.wire();
         void this.load();
     }
@@ -258,10 +260,11 @@ export class PrintPanel extends HTMLElement {
         this.saveButton.disabled = true;
         this.previewButton.disabled = true;
         this.result.replaceChildren();
+        this.warning.replaceChildren();
         this.showBusy(true);
         try {
             const stl = await this.exportStl();
-            if (!stl) return;
+            if (!stl || !this.checkModel(stl)) return;
             const modelPath = await Slicer.storeModel(stl);
             this.lastResult = await Slicer.slice(modelPath, this.settings);
             this.showResult(this.lastResult);
@@ -273,6 +276,38 @@ export class PrintPanel extends HTMLElement {
         } finally {
             this.sliceButton.disabled = false;
         }
+    }
+
+    /** Stops a part too big for the bed; warns, with a one-click fix, about overhangs left without supports. */
+    private checkModel(stl: Uint8Array): boolean {
+        this.warning.replaceChildren();
+        const check = checkStl(stl);
+        if (!check) return true;
+        const printer = this.catalog?.printers.find((p) => p.file === this.printerSelect.value);
+        const bed = bedSize(printer);
+        const height = Number(printer?.height) || undefined;
+        if (bed && !fitsBed(check.size, bed, height)) {
+            const size = check.size.map((v) => v.toFixed(0)).join(" × ");
+            const room = [bed.width, bed.depth, height].filter((v) => v !== undefined).join(" × ");
+            this.showError(I18n.translate("print.tooBig", size, room));
+            return false;
+        }
+        if (!this.settings.supports && needsSupports(check)) this.warnOverhang(check.overhangArea);
+        return true;
+    }
+
+    private warnOverhang(area: number) {
+        const fix = button({
+            className: style.secondary,
+            textContent: new Localize("print.enableSupports"),
+            onclick: () => {
+                this.supportsInput.checked = true;
+                this.save();
+                this.slice();
+            },
+        });
+        const text = span({ textContent: I18n.translate("print.overhang", (area / 100).toFixed(1)) });
+        this.warning.replaceChildren(text, fix);
     }
 
     private showBusy(busy: boolean) {

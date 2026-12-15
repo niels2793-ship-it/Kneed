@@ -848,6 +848,9 @@ export const I18N_KEYS = [
     "ribbon.tab.design",
     "print.preview",
     "print.layer",
+    "print.tooBig",
+    "print.overhang",
+    "print.enableSupports",
 ] as const;
 
 export type I18nKeys = (typeof I18N_KEYS)[number];
