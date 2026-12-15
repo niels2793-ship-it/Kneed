@@ -47,7 +47,7 @@ rs.mock("@chili3d/core", () => {
     return {
         ...actual,
         Config: { instance: configChanged.instance },
-        I18n: { set: i18nSetMock },
+        I18n: { set: i18nSetMock, translate: (key: string) => (key === "mouse.middle" ? "Middle" : key) },
         Navigation3D: {
             navigationKeyMap: () => ({ pan: "Middle", rotate: "Shift+Middle" }),
         },
