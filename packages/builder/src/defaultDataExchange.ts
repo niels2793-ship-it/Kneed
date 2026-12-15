@@ -8,6 +8,7 @@ import {
     type IDocument,
     type INode,
     type IShape,
+    Plane,
     PubSub,
     Result,
     ShapeNode,
@@ -16,7 +17,7 @@ import {
 
 export class DefaultDataExchange implements IDataExchange {
     importFormats(): string[] {
-        return [".step", ".stp", ".iges", ".igs", ".brep", ".stl", ".3mf"];
+        return [".step", ".stp", ".iges", ".igs", ".brep", ".stl", ".3mf", ".svg"];
     }
 
     exportFormats(): string[] {
@@ -37,7 +38,9 @@ export class DefaultDataExchange implements IDataExchange {
             await this.import3mf(document, file);
             return;
         }
-        if (this.extensionIs(fileName, ".brep")) {
+        if (this.extensionIs(fileName, ".svg")) {
+            importResult = await this.importSvg(document, file);
+        } else if (this.extensionIs(fileName, ".brep")) {
             importResult = await this.importBrep(document, file);
         } else if (this.extensionIs(fileName, ".stl")) {
             importResult = await this.importStl(document, file);
@@ -86,6 +89,14 @@ export class DefaultDataExchange implements IDataExchange {
             return Result.err(shape.error);
         }
         return Result.ok(new EditableShapeNode({ document, name: file.name, shape: shape.value }));
+    }
+
+    /** An SVG drawing becomes a sketch on the ground plane, ready to be pushed into a solid. */
+    private async importSvg(document: IDocument, file: File): Promise<Result<INode>> {
+        const { SketchNode, svgToSketch } = await import("@chili3d/parametric");
+        const data = svgToSketch(await file.text());
+        if (!data) return Result.err("no outlines");
+        return Result.ok(new SketchNode({ document, plane: Plane.XY, data }));
     }
 
     private async importStl(document: IDocument, file: File) {

@@ -10,6 +10,7 @@ export * from "./ribbon";
 export * from "./sketchModel";
 export * from "./sketchNode";
 export * from "./solver";
+export * from "./svgImport";
 
 import "./commands";
 
