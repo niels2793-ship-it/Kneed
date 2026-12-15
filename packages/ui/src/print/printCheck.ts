@@ -60,8 +60,8 @@ export function checkStl(bytes: Uint8Array): PrintCheckData | undefined {
         const p = triangle(view, 84 + t * 50);
         const { area, nz } = faceArea(p);
         totalArea += area;
-        const lowest = Math.max(p[2], p[5], p[8]);
-        if (nz < OVERHANG_NZ && lowest > min[2] + BED_TOLERANCE) overhangArea += area;
+        const top = Math.max(p[2], p[5], p[8]);
+        if (nz < OVERHANG_NZ && top > min[2] + BED_TOLERANCE) overhangArea += area;
     }
     return { size: [max[0] - min[0], max[1] - min[1], max[2] - min[2]], overhangArea, totalArea };
 }
