@@ -9,7 +9,8 @@ import { registerServiceWorker } from "./pwa";
 import { parseStartupParams } from "./startupParams";
 
 installApplicationErrorCapture();
-registerServiceWorker(__IS_PRODUCTION__);
+// The desktop build (Tauri) serves the files itself; a service worker would only cache stale copies.
+registerServiceWorker(__IS_PRODUCTION__ && !("__TAURI_INTERNALS__" in window));
 
 const loading = new Loading();
 document.body.appendChild(loading);

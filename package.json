@@ -19,7 +19,10 @@
         "setup:wasm": "node scripts/setup_wasm_deps.mjs",
         "test": "rstest",
         "test:scenarios": "node scripts/scenario.mjs",
-        "testc": "rstest --coverage"
+        "testc": "rstest --coverage",
+        "tauri": "tauri",
+        "desktop": "tauri dev",
+        "desktop:build": "tauri build"
     },
     "simple-git-hooks": {
         "pre-commit": "npx lint-staged"
@@ -43,6 +46,7 @@
         "@rspack/dev-server": "^2.2.2",
         "@rstest/core": "^0.12.6",
         "@rstest/coverage-istanbul": "^0.12.6",
+        "@tauri-apps/cli": "^2.13.1",
         "clang-format": "^1.8.0",
         "happy-dom": "^20.9.0",
         "lint-staged": "^17.6.1",
