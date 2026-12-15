@@ -30,7 +30,7 @@ export function buildPrintTools(): Tool[] {
         {
             name: "check_printability",
             description:
-                "Check whether the visible solids can be 3D-printed as they lie: overall size, whether it fits the chosen printer's bed, and the downward-facing area steeper than 45° that would need supports. Use it before advising on printing, orientation or supports.",
+                "Check whether the visible solids can be 3D-printed as they lie: overall size, whether it fits the chosen printer's bed, the downward-facing area steeper than 45° that would need supports, and solids whose lowest point is not on the bed (offBed, lowest z in mm). Use it before advising on printing, orientation or supports.",
             parameters: { type: "object", properties: {} },
             handler: async () => {
                 const document = getDocument();
@@ -51,6 +51,7 @@ export function buildPrintTools(): Tool[] {
                     overhangCm2: round(check.overhangArea / 100),
                     surfaceCm2: round(check.totalArea / 100),
                     supportsAdvised: needsSupports(check),
+                    offBed: offBed(nodes),
                 });
             },
         },
@@ -58,6 +59,14 @@ export function buildPrintTools(): Tool[] {
         buildLastSliceTool(),
         buildSliceTool(),
     ];
+}
+
+/** The solids that float above the bed or sink into it, with their lowest z. */
+export function offBed(nodes: { name: string; boundingBox(): { min: { z: number } } | undefined }[]) {
+    return nodes.flatMap((node) => {
+        const z = node.boundingBox()?.min.z;
+        return z === undefined || Math.abs(z) < 0.05 ? [] : [{ name: node.name, lowestZ: round(z) }];
+    });
 }
 
 const BOOLEAN_SETTINGS = ["supports", "brim", "autoOrient"] as const;

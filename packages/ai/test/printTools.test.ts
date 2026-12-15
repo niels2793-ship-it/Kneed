@@ -12,7 +12,7 @@ import {
 } from "@chili3d/core";
 import { createMockApplication } from "@chili3d/core/test-utils";
 import { rs } from "@rstest/core";
-import { buildPrintTools } from "../src/tools/printTools";
+import { buildPrintTools, offBed } from "../src/tools/printTools";
 
 function checkTool() {
     const tool = buildPrintTools().find((candidate) => candidate.name === "check_printability");
@@ -158,5 +158,21 @@ describe("slice_model", () => {
         } finally {
             close();
         }
+    });
+});
+
+describe("offBed", () => {
+    const part = (name: string, z: number | undefined) => ({
+        name,
+        boundingBox: () => (z === undefined ? undefined : { min: { z } }),
+    });
+
+    test("lists the solids that float or sink, not those on the bed", () => {
+        expect(
+            offBed([part("kast", 0), part("deksel", 12.34), part("voet", -3), part("leeg", undefined)]),
+        ).toEqual([
+            { name: "deksel", lowestZ: 12.3 },
+            { name: "voet", lowestZ: -3 },
+        ]);
     });
 });
