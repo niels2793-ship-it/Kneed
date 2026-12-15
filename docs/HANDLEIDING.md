@@ -53,13 +53,15 @@ Open met **AI-assistent** (`Ctrl+K`) en vraag in gewone taal, bijvoorbeeld:
 
 1. **Printen** (`Ctrl+P`). Standaard staat de **Creality K2** ingesteld; kies anders je printer,
    de kwaliteit en het filament.
-2. Rood in beeld = overhang die support nodig heeft. Het paneel biedt aan om support aan te
+2. **Op vlak leggen** (in de groep Printen en op de selectiebalk): klik een plat vlak aan en
+   het onderdeel draait zo dat dat vlak plat op het bed ligt.
+3. Rood in beeld = overhang die support nodig heeft. Het paneel biedt aan om support aan te
    zetten of het onderdeel automatisch te laten draaien.
-3. **Slicen**. Je ziet de printtijd, het filament en (met **Lagenvoorbeeld**) laag voor laag het
+4. **Slicen**. Je ziet de printtijd, het filament en (met **Lagenvoorbeeld**) laag voor laag het
    resultaat. **G-code opslaan** bewaart het bestand.
-4. **Meerdere kleuren (CFS)**: geef onderdelen een eigen kleur (Eigenschappen → Materiaal),
+5. **Meerdere kleuren (CFS)**: geef onderdelen een eigen kleur (Eigenschappen → Materiaal),
    vink de optie aan en kies per kleur het CFS-vak.
-5. **Printer in het netwerk**: vul het IP-adres van de printer in, **Verbinding testen**, en
+6. **Printer in het netwerk**: vul het IP-adres van de printer in, **Verbinding testen**, en
    daarna **Versturen en printen**. Zie [THUIS-TESTEN.md](THUIS-TESTEN.md) voor de K2.
 
 ## Nieuwe versie

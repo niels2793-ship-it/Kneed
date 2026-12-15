@@ -23,6 +23,7 @@ export const SINGLE_PART_TOOLS: CommandKeys[] = [
     "feature.shell",
     "modify.move",
     "modify.rotate",
+    "modify.layFlat",
     "modify.mirror",
     "modify.array",
     "modify.deleteNode",

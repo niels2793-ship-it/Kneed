@@ -198,7 +198,7 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
             },
             {
                 groupName: "ribbon.group.print",
-                items: ["print.toggle"],
+                items: ["print.toggle", "modify.layFlat"],
             },
             {
                 groupName: "ribbon.group.other",

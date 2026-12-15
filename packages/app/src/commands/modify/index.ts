@@ -9,6 +9,7 @@ export * from "./edgeCornerCommand";
 export * from "./explode";
 export * from "./extend";
 export * from "./fillet";
+export * from "./layFlat";
 export * from "./mirror";
 export * from "./move";
 export * from "./paintBucket";
