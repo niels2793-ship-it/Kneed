@@ -730,7 +730,7 @@ export default {
         "print.preview": "Lagenvoorbeeld",
         "print.layer": "Laag",
         "print.tooBig":
-            "Het model is {0} mm en past niet op het bed van deze printer ({1} mm). Maak het kleiner of kies een grotere printer.",
+            "Het model is {0} mm en past niet op het bed van deze printer ({1} mm). Maak het kleiner, draai het, of verdeel het met Splitsen (Ontwerpen → Kenmerken) in stukken.",
         "print.overhang":
             "Ongeveer {0} cm² hangt steiler dan 45° boven de lucht. Zet ondersteuning aan, of draai het onderdeel zodat het op een platte kant ligt.",
         "print.enableSupports": "Ondersteuning aanzetten",

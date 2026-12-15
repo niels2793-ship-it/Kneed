@@ -913,7 +913,7 @@ export default {
         "print.preview": "Layer preview",
         "print.layer": "Layer",
         "print.tooBig":
-            "The model is {0} mm and does not fit on this printer's bed ({1} mm). Scale it down or pick a bigger printer.",
+            "The model is {0} mm and does not fit on this printer's bed ({1} mm). Scale it down, turn it, or cut it into pieces with Split (Design → Features).",
         "print.overhang":
             "About {0} cm² hangs over air at more than 45°. Turn on supports, or turn the part so it rests on a flat side.",
         "print.enableSupports": "Turn on supports",
