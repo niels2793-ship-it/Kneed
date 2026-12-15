@@ -4,21 +4,21 @@
 // active document with the bundled OrcaSlicer and save the G-code.
 
 import {
+    checkStl,
+    fitsBed,
     getCurrentApplication,
     I18n,
     type I18nKeys,
-    type IDocument,
     Localize,
+    needsSupports,
     PubSub,
-    ShapeNode,
-    ShapeTypes,
-    type VisualNode,
+    printableNodes,
+    publishBed,
 } from "@chili3d/core";
 import { button, div, input, label, option, select, span } from "@chili3d/element";
 import { FloatPanel } from "../floatPanel";
 import { parseGcode } from "./gcode";
 import { GcodePreview } from "./gcodePreview";
-import { checkStl, fitsBed, needsSupports } from "./printCheck";
 import style from "./printPanel.module.css";
 import {
     bedSize,
@@ -32,9 +32,6 @@ import {
 } from "./slicer";
 
 const STORAGE_KEY = "kneed.print";
-/** Shared with the 3D view's print bed (packages/three/src/printBed.ts). */
-const BED_STORAGE_KEY = "kneed.bed";
-const BED_CHANGED_EVENT = "kneed-bed-changed";
 const DEFAULT_PRINTER = "Creality Ender-3 V3 SE 0.4 nozzle";
 
 interface PrintSettings {
@@ -60,19 +57,6 @@ function loadSettings(): PrintSettings {
     } catch {
         return fallback;
     }
-}
-
-/** Solids only: a sketch or a loose wire has no volume to print. */
-export function printableNodes(document: IDocument): VisualNode[] {
-    return document.modelManager.findNodes((node) => {
-        if (!(node instanceof ShapeNode) || node.isReferenceGeometry) return false;
-        if (!node.visible || !node.parentVisible) return false;
-        const shape = node.shape;
-        if (!shape.isOk) return false;
-        const type = shape.value.shapeType;
-        if (type === ShapeTypes.solid || type === ShapeTypes.compoundSolid) return true;
-        return type === ShapeTypes.compound && shape.value.findSubShapes(ShapeTypes.solid).length > 0;
-    }) as VisualNode[];
 }
 
 export class PrintPanel extends HTMLElement {
@@ -229,9 +213,7 @@ export class PrintPanel extends HTMLElement {
     private publishBed() {
         const printer = this.catalog?.printers.find((p) => p.file === this.printerSelect.value);
         const size = bedSize(printer);
-        if (!size) return;
-        localStorage.setItem(BED_STORAGE_KEY, JSON.stringify(size));
-        window.dispatchEvent(new Event(BED_CHANGED_EVENT));
+        if (size) publishBed(size);
     }
 
     private async exportStl(): Promise<Uint8Array | undefined> {
@@ -285,10 +267,9 @@ export class PrintPanel extends HTMLElement {
         if (!check) return true;
         const printer = this.catalog?.printers.find((p) => p.file === this.printerSelect.value);
         const bed = bedSize(printer);
-        const height = Number(printer?.height) || undefined;
-        if (bed && !fitsBed(check.size, bed, height)) {
+        if (bed && !fitsBed(check.size, bed, bed.height)) {
             const size = check.size.map((v) => v.toFixed(0)).join(" × ");
-            const room = [bed.width, bed.depth, height].filter((v) => v !== undefined).join(" × ");
+            const room = [bed.width, bed.depth, bed.height].filter((v) => v !== undefined).join(" × ");
             this.showError(I18n.translate("print.tooBig", size, room));
             return false;
         }

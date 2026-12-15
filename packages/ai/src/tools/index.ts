@@ -10,6 +10,7 @@ import { buildFileTools } from "./fileTools";
 import { buildMaterialTools } from "./materialTools";
 import { buildNodeTools } from "./nodeTools";
 import { buildParametricTools } from "./parametricTools";
+import { buildPrintTools } from "./printTools";
 import { buildPropertyTools } from "./propertyTools";
 import { buildReadTools } from "./readTools";
 import { buildRibbonTools } from "./ribbonTools";
@@ -38,5 +39,6 @@ export function buildTools(): Tool[] {
         buildCaptureViewsTool(),
         // Appended last for the same reason: a newly added tool must not shift the cached prefix.
         ...buildDocumentTools(),
+        ...buildPrintTools(),
     ];
 }

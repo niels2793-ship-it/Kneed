@@ -1,0 +1,44 @@
+// Part of the Chili3d Project, under the AGPL-3.0 License.
+// See LICENSE file in the project root for full license information.
+
+import type { IDocument } from "../document";
+import { ShapeNode, type VisualNode } from "../model";
+import { ShapeTypes } from "../shape";
+
+/** Where Kneed keeps the chosen printer's bed size, and the event that announces a change. */
+export const BED_STORAGE_KEY = "kneed.bed";
+export const BED_CHANGED_EVENT = "kneed-bed-changed";
+
+export interface BedSize {
+    width: number;
+    depth: number;
+    height?: number;
+}
+
+/** The bed of the printer picked in the print panel, if one was ever picked. */
+export function storedBed(): BedSize | undefined {
+    try {
+        const bed = JSON.parse(localStorage.getItem(BED_STORAGE_KEY) ?? "null");
+        return bed && bed.width > 0 && bed.depth > 0 ? bed : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+export function publishBed(bed: BedSize) {
+    localStorage.setItem(BED_STORAGE_KEY, JSON.stringify(bed));
+    window.dispatchEvent(new Event(BED_CHANGED_EVENT));
+}
+
+/** Solids only: a sketch or a loose wire has no volume to print. */
+export function printableNodes(document: IDocument): VisualNode[] {
+    return document.modelManager.findNodes((node) => {
+        if (!(node instanceof ShapeNode) || node.isReferenceGeometry) return false;
+        if (!node.visible || !node.parentVisible) return false;
+        const shape = node.shape;
+        if (!shape.isOk) return false;
+        const type = shape.value.shapeType;
+        if (type === ShapeTypes.solid || type === ShapeTypes.compoundSolid) return true;
+        return type === ShapeTypes.compound && shape.value.findSubShapes(ShapeTypes.solid).length > 0;
+    }) as VisualNode[];
+}

@@ -3,6 +3,8 @@
 // The bridge from the page to the desktop shell's slicer commands (src-tauri/src/slicer.rs).
 // In a plain browser there is no shell, and every call reports that instead of failing.
 
+import type { BedSize } from "@chili3d/core";
+
 export interface CatalogEntry {
     name: string;
     file: string;
@@ -91,11 +93,6 @@ export function formatDuration(seconds: number): string {
     return h > 0 ? `${h} u ${m} min` : `${m} min`;
 }
 
-export interface BedSize {
-    width: number;
-    depth: number;
-}
-
 /** The bounding size of OrcaSlicer's printable_area ("0x0", "220x0", ...). */
 export function bedSize(entry: CatalogEntry | undefined): BedSize | undefined {
     if (!entry?.bed) return undefined;
@@ -106,5 +103,7 @@ export function bedSize(entry: CatalogEntry | undefined): BedSize | undefined {
     if (xs.length === 0 || ys.length === 0) return undefined;
     const width = Math.max(...xs) - Math.min(...xs);
     const depth = Math.max(...ys) - Math.min(...ys);
-    return width > 0 && depth > 0 ? { width, depth } : undefined;
+    if (!(width > 0 && depth > 0)) return undefined;
+    const height = Number(entry.height);
+    return height > 0 ? { width, depth, height } : { width, depth };
 }

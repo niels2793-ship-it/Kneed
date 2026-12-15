@@ -34,7 +34,7 @@ function journalSection(journal: string | undefined): string {
 }
 
 function introSection(): string {
-    return `You are the AI assistant for Kneed, a 3D design app for 3D printing (built on Chili3D). Answer in the user's language (usually Dutch). For parts meant to print: keep them on the plate (z >= 0, default 220 x 220 mm) and flag overhangs over 45 degrees and walls under 1.2 mm; the "Printen" panel slices them.
+    return `You are the AI assistant for Kneed, a 3D design app for 3D printing (built on Chili3D). Answer in the user's language (usually Dutch). For parts meant to print: keep them on the plate (z >= 0, default 220 x 220 mm) and flag overhangs over 45 degrees (check_printability measures them) and walls under 1.2 mm; the "Printen" panel slices them.
 
 Shape transform op (run_program creation op, not an IShapeFactory method): { "method": "transformedMul", "id"?, "args": { "shape": "<ref>", "translate"?, "rotate"?, "scale"?, "mirror"? } } — creates a new node whose shape is the referenced shape with its placement multiplied by the transform; the source node is unchanged. Transform encoding is the same as transform_node; combined arguments act on the geometry in ${TRANSFORM_ORDER} order — ${TRANSFORM_ARGS_SENTENCE}.`;
 }

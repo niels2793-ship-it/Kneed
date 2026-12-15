@@ -5,6 +5,7 @@
 // and it does not take part in "fit content". The "Printen" panel stores the plate size and
 // announces changes with the `kneed-bed-changed` window event.
 
+import { BED_CHANGED_EVENT, type BedSize, storedBed } from "@chili3d/core";
 import {
     BufferGeometry,
     Float32BufferAttribute,
@@ -16,25 +17,10 @@ import {
     PlaneGeometry,
 } from "three";
 
-export const BED_STORAGE_KEY = "kneed.bed";
-export const BED_CHANGED_EVENT = "kneed-bed-changed";
-
-export interface BedSize {
-    width: number;
-    depth: number;
-}
-
 const DEFAULT_BED: BedSize = { width: 220, depth: 220 };
 
 export function readBedSize(): BedSize {
-    try {
-        const stored = JSON.parse(localStorage.getItem(BED_STORAGE_KEY) ?? "null");
-        if (stored && stored.width > 0 && stored.depth > 0)
-            return { width: stored.width, depth: stored.depth };
-    } catch {
-        // A damaged entry falls back to the default plate.
-    }
-    return DEFAULT_BED;
+    return storedBed() ?? DEFAULT_BED;
 }
 
 function gridLines(size: BedSize, step: number): BufferGeometry {
