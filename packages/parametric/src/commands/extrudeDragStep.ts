@@ -160,6 +160,11 @@ export class ExtrudeDragStep implements IStep {
 }
 
 export class ExtrudeDragHandler extends AxisDragHandler {
+    /** A depth: dragging it lands on round millimetres (Shift drags freely). */
+    protected override get roundsLength(): boolean {
+        return true;
+    }
+
     readonly state: ExtrudeDragState;
 
     private _hovered: VisualShapeData | undefined;

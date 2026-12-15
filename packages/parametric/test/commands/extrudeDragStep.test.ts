@@ -27,6 +27,7 @@ import {
     TestDocument,
 } from "@chili3d/core/test-utils";
 import { rs } from "@rstest/core";
+import { dragStep, roundToStep } from "../../src/commands/axisDragHandler";
 import {
     type ExtrudeDragData,
     ExtrudeDragHandler,
@@ -110,7 +111,7 @@ describe("ExtrudeDragHandler", () => {
         // crossing the drag threshold grabs the current projection: no jump
         handler.pointerMove(view, createPointerEvent({ offsetX: 113, offsetY: 200 }));
         expect(handler.state.dist).toBeCloseTo(0);
-        handler.pointerMove(view, createPointerEvent({ offsetX: 120, offsetY: 200 }));
+        handler.pointerMove(view, createPointerEvent({ offsetX: 120, offsetY: 200, shiftKey: true }));
         handler.pointerUp(view, createPointerEvent({ offsetX: 120, offsetY: 200 }));
 
         // The release does not commit; confirming (the button) does.
@@ -685,7 +686,7 @@ describe("ExtrudeDragHandler", () => {
         const handler = new ExtrudeDragHandler(doc, controller, dragData());
         handler.pointerDown(view, createPointerEvent({ offsetX: 100, offsetY: 200 }));
         handler.pointerMove(view, createPointerEvent({ offsetX: 113, offsetY: 200 }));
-        handler.pointerMove(view, createPointerEvent({ offsetX: 120, offsetY: 200 }));
+        handler.pointerMove(view, createPointerEvent({ offsetX: 120, offsetY: 200, shiftKey: true }));
         handler.pointerUp(view, createPointerEvent({ offsetX: 120, offsetY: 200 }));
 
         handler.finishEarly();
@@ -693,6 +694,18 @@ describe("ExtrudeDragHandler", () => {
         expect(controller.result?.status).toBe("success");
         expect(handler.state.dist).toBeCloseTo(7);
         expect(handler.commitView).toBe(view);
+        handler.dispose();
+    });
+
+    test("a drag without Shift lands on a round depth for the zoom", () => {
+        // the fake view is 1 mm per pixel, so a step is 10 mm
+        const view = dragView();
+        const handler = new ExtrudeDragHandler(doc, controller, dragData());
+        handler.pointerDown(view, createPointerEvent({ offsetX: 100, offsetY: 200 }));
+        handler.pointerMove(view, createPointerEvent({ offsetX: 113, offsetY: 200 }));
+        handler.pointerMove(view, createPointerEvent({ offsetX: 120, offsetY: 200 }));
+
+        expect(handler.state.dist).toBe(10);
         handler.dispose();
     });
 
@@ -817,7 +830,7 @@ describe("ExtrudeDragStep", () => {
         });
         captured!.pointerDown(view, createPointerEvent({ offsetX: 100, offsetY: 200 }));
         captured!.pointerMove(view, createPointerEvent({ offsetX: 113, offsetY: 200 }));
-        captured!.pointerMove(view, createPointerEvent({ offsetX: 120, offsetY: 200 }));
+        captured!.pointerMove(view, createPointerEvent({ offsetX: 120, offsetY: 200, shiftKey: true }));
         captured!.pointerUp(view, createPointerEvent({ offsetX: 120, offsetY: 200 }));
         // The drag now enters the confirm state; confirm to finish the step.
         controller.success();
@@ -953,5 +966,22 @@ describe("ExtrudeDragStep", () => {
         captured!.keyDown(createHandlerMockView({ document: doc }), { key: "Escape" } as KeyboardEvent);
 
         expect(await promise).toBeUndefined();
+    });
+});
+
+describe("dragStep", () => {
+    test.each([
+        [1, 10],
+        [0.3, 2],
+        [0.1, 1],
+        [0.02, 0.2],
+        [0.0001, 0.01],
+    ])("%f mm per pixel steps by %f mm", (perPixel, step) => {
+        expect(dragStep(perPixel)).toBeCloseTo(step);
+    });
+
+    test("rounds to the step without float noise", () => {
+        expect(roundToStep(29.573569, 0.2)).toBe(29.6);
+        expect(roundToStep(-7.4, 5)).toBe(-5);
     });
 });

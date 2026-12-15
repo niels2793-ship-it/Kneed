@@ -35,6 +35,23 @@ const DRAG_THRESHOLD_SQ = 9; // px², below this a press-release is a click, not
  * looks like (`buildPreview`), what counts as a committable value (`canConfirm`) — and
  * this class owns everything about the gesture itself.
  */
+const DRAG_PROBE = 10;
+/** About this many pixels of pointer travel per step of a rounded drag. */
+const PIXELS_PER_STEP = 6;
+
+/** The 1-2-5 step (0.01 mm at least) closest above `pixels` worth of model length. */
+export function dragStep(lengthPerPixel: number): number {
+    const raw = lengthPerPixel * PIXELS_PER_STEP;
+    if (!(raw > 0.01)) return 0.01;
+    const decade = 10 ** Math.floor(Math.log10(raw));
+    const nice = [1, 2, 5, 10].find((m) => m * decade >= raw) ?? 10;
+    return nice * decade;
+}
+
+export function roundToStep(value: number, step: number): number {
+    return Number((Math.round(value / step) * step).toFixed(4));
+}
+
 export abstract class AxisDragHandler extends PreviewConfirmHandler {
     /** World-space arrow length, adapted so the arrow renders at a fixed pixel size. */
     protected arrowLength: number | undefined;
@@ -262,9 +279,29 @@ export abstract class AxisDragHandler extends PreviewConfirmHandler {
     // ------------------------------------------------------------------ Gesture internals
 
     /** Projects the mouse ray onto the drag axis and returns the signed distance from its origin. */
+    /**
+     * Whether a drag lands on round lengths (a step that fits the zoom, as Shapr3D does) instead of
+     * wherever the pointer projects. Opt-in: only a drag whose value is a length may round.
+     */
+    protected get roundsLength(): boolean {
+        return false;
+    }
+
+    private roundedDrag(view: IView, event: PointerEvent, value: number): number {
+        if (!this.roundsLength || event.shiftKey) return value;
+        const at = (dx: number, dy: number) => this.projectAt(view, event.offsetX + dx, event.offsetY + dy);
+        const here = at(0, 0);
+        const perPixel = Math.max(Math.abs(at(DRAG_PROBE, 0) - here), Math.abs(at(0, DRAG_PROBE) - here));
+        return roundToStep(value, dragStep(perPixel / DRAG_PROBE));
+    }
+
     protected projectValue(view: IView, event: PointerEvent): number {
+        return this.projectAt(view, event.offsetX, event.offsetY);
+    }
+
+    private projectAt(view: IView, x: number, y: number): number {
         const { origin, normal } = this.axis();
-        const ray = view.rayAt(event.offsetX, event.offsetY);
+        const ray = view.rayAt(x, y);
         const axisLine = new Line({ point: origin, direction: normal });
         return axisLine.nearestTo(ray.toLine()).sub(origin).dot(normal);
     }
@@ -315,7 +352,9 @@ export abstract class AxisDragHandler extends PreviewConfirmHandler {
     }
 
     protected updateDrag(view: IView, event: PointerEvent): void {
-        this.setCurrentValue(this.projectValue(view, event) - this._grabOffset);
+        this.setCurrentValue(
+            this.roundedDrag(view, event, this.projectValue(view, event) - this._grabOffset),
+        );
         this.schedulePreviewRefresh(view);
         this.showDragBox(view);
     }

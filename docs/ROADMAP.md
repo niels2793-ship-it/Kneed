@@ -13,8 +13,8 @@ Basis: [Chili3D](https://github.com/xiangechen/chili3d) (AGPL-3.0), Open CASCADE
 | 1b | Windows-programma met Tauri + automatische build op GitHub Actions (`.exe`-installer) | ✅ klaar |
 | 2 | Tab **Printen**: OrcaSlicer aansturen (STL → G-code), Creality-profielen, lagenvoorbeeld, printcontrole (bed/overhang), printbed in beeld | ✅ klaar |
 | 3 | Shapr3D-gevoel: rustige tab Ontwerpen, selectiebalk onderin, printbed in beeld, maten typen, camera op printformaat | 🟡 bezig (selectiebalk past zich aan: één onderdeel → vormen, meerdere → combineren; nog: vlakken direct selecteren) |
-| 4 | AI: Nederlandstalige assistent, printadvies (tool `check_printability`) | 🟡 basis klaar |
-| 5 | Afwerking: eigen logo (✅), melding bij nieuwe versie (✅; volledig automatisch bijwerken vraagt een ondertekensleutel als GitHub-secret), printer via wifi (✅ Creality-protocol voor de K2 + Klipper/Moonraker; nog niet op een echte printer getest), installer (✅ basis), sneltoetsen | 🟡 |
+| 4 | AI: Nederlandstalige assistent, printadvies (tool `check_printability`), printinstellingen zetten (tool `set_print_settings`: materiaal, vulling, support, brim, automatisch draaien) | 🟡 basis klaar |
+| 5 | Afwerking: eigen logo (✅), melding bij nieuwe versie (✅, werkt pas als de repo openbaar is; volledig automatisch bijwerken vraagt een ondertekensleutel als GitHub-secret), printer via wifi (✅ Creality-protocol voor de K2 + Klipper/Moonraker; nog niet op een echte printer getest), installer (✅ basis), sneltoetsen | 🟡 |
 
 ## Werkafspraken
 

@@ -59,6 +59,11 @@ export interface PressPullGrip {
  * the feature's own size, which is what `facePreview` draws and what the hand-off is given.
  */
 export class PressPullHandler extends AxisDragHandler {
+    /** A depth: dragging it lands on round millimetres (Shift drags freely). */
+    protected override get roundsLength(): boolean {
+        return true;
+    }
+
     private _value: number;
     private _arrowHovered = false;
     /** What has been picked, in the order it was: the arrow stands on the last of them. */
