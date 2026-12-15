@@ -59,11 +59,11 @@ export const Chili3dShortcuts: ShortcutMap = {
     "create.circle": "c",
     "measure.length": "d",
 
-    // Primitives
-    "create.box": "b",
-    "create.sphere": "s",
-    "create.cylinder": "y",
-    "create.cone": "n",
+    // Primitives: Kneed's are the parametric ones on the Ontwerpen tab
+    "feature.primitiveBox": "b",
+    "feature.primitiveSphere": "s",
+    "feature.primitiveCylinder": "y",
+    "feature.primitiveCone": "n",
     "create.pipe": "shift+p",
 
     // Modify
@@ -75,11 +75,19 @@ export const Chili3dShortcuts: ShortcutMap = {
     "modify.array": "shift+a",
     "boolean.common": "shift+i",
     "modify.explode": "x",
-    "modify.chamfer": "shift+c",
     "modify.fillet": "shift+f",
     // The one feature command with a key of its own: Press Pull is the entry point that reads the
     // selection and hands off, so the key has to reach it before any pick starts.
     "feature.pressPull": "q",
+
+    // Kneed's Ontwerpen tab
+    "sketch.create": "k",
+    "feature.extrude": "e",
+    "feature.fillet": "f",
+    "feature.chamfer": "shift+c",
+    "feature.shell": "h",
+    "print.toggle": "ctrl+p",
+    "ai.toggleChat": "ctrl+k",
 };
 
 export const DefaultShortcuts: ShortcutMap = Chili3dShortcuts;
@@ -97,8 +105,7 @@ export const BlenderShortcuts: ShortcutMap = {
     ...DefaultShortcuts,
     "modify.move": "g",
     "modify.rotate": "r",
-    "create.extrude": "e",
-    // "delete": "x" // if key exists
+    // "e" is Extrude already: the parametric one
 };
 
 export const SolidworksShortcuts: ShortcutMap = {
