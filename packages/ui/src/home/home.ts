@@ -62,6 +62,8 @@ const applicationCommands = new ObservableCollection<ApplicationCommand>(
     },
 );
 
+const HOME_TIPS: I18nKeys[] = ["home.tip1", "home.tip2", "home.tip3", "home.tip4", "home.tip5", "home.tip6"];
+
 export class Home extends HTMLElement {
     constructor(readonly app: IApplication) {
         super();
@@ -241,7 +243,7 @@ export class Home extends HTMLElement {
                 ["home.videos.cases", videoData.cases],
             ] as [I18nKeys, VideoSectionData][]
         ).filter(([, data]) => data.items.length > 0);
-        if (sections.length === 0) return "";
+        if (sections.length === 0) return this.tipsColumn();
 
         return div(
             { className: style.videoColumn },
@@ -249,6 +251,18 @@ export class Home extends HTMLElement {
             div(
                 { className: style.videoScroll },
                 ...sections.map(([key, data]) => this.videoSection(key, data)),
+            ),
+        );
+    }
+
+    /** Where Chili3D showed community videos, Kneed shows how to get going. */
+    private tipsColumn() {
+        return div(
+            { className: style.videoColumn },
+            div({ className: style.sectionTitle, textContent: new Localize("home.tips") }),
+            div(
+                { className: `${style.videoScroll} ${style.tips}` },
+                ...HOME_TIPS.map((key) => div({ className: style.tip, textContent: new Localize(key) })),
             ),
         );
     }

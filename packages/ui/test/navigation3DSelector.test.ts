@@ -30,7 +30,9 @@ describe("Navigation3DSelector", () => {
 
         const options = selector.querySelectorAll("option");
         expect(options.length).toBe(Navigation3DTypes.length);
-        expect(options[0].textContent).toBe(Navigation3DTypes[0]);
+        // Chili3D's own navigation style shows under Kneed's name; the others keep theirs
+        expect(options[0].textContent).toBe("Kneed");
+        expect(options[1].textContent).toBe(Navigation3DTypes[1]);
     });
 
     test("should mark the current navigation3D type as selected", () => {

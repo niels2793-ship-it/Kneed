@@ -446,6 +446,18 @@
                 margin-bottom: 14px;
             }
 
+            & .tips {
+                gap: 10px;
+            }
+
+            & .tip {
+                padding: 10px 12px;
+                border-radius: 10px;
+                border: 1px solid var(--border-color);
+                font-size: 13px;
+                line-height: 1.45;
+            }
+
             & .videoSection {
                 flex-shrink: 0;
             }
