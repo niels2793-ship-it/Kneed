@@ -5,6 +5,8 @@ en een ingebouwde slicer (zoals Creality Print). Eén programma van idee tot G-c
 
 Basis: [Chili3D](https://github.com/xiangechen/chili3d) (AGPL-3.0), Open CASCADE + three.js.
 
+Gebruik: zie [HANDLEIDING.md](HANDLEIDING.md).
+
 ## Status
 
 | Fase | Inhoud | Status |

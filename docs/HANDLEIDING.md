@@ -1,0 +1,65 @@
+# Kneed — korte handleiding
+
+Van idee tot print in één programma: tekenen (tabblad **Ontwerpen**), de AI-assistent laten
+helpen, en slicen en versturen naar de printer (**Printen**).
+
+## Tekenen
+
+1. **Nieuw document** op het startscherm.
+2. Kies **Blok** (of druk op `B`) en klik op het printbed. Typ de maten: lengte `Enter`,
+   breedte `Enter`, hoogte `Enter`.
+3. Klik op het onderdeel: onderin verschijnt de **selectiebalk** met wat je ermee kunt doen
+   (duwen/trekken, afronden, afschuinen, uithollen, verplaatsen, ...). Kies je twee of meer
+   onderdelen, dan biedt de balk samenvoegen, uitsnijden en doorsnede aan.
+4. **Duwen/trekken** (`Q`): klik een vlak aan en sleep de pijl. De maat springt naar ronde
+   waarden die passen bij hoe ver je ingezoomd bent; houd `Shift` vast om vrij te slepen.
+   Of typ de maat en druk op `Enter`.
+5. **Schets** (`K`): teken een vorm op een vlak en maak er met **Extruderen** (`E`) een
+   onderdeel van.
+
+### Sneltoetsen
+
+| Toets | Doet |
+|---|---|
+| `K` | Nieuwe schets |
+| `E` | Extruderen |
+| `Q` | Duwen/trekken |
+| `B` / `Y` / `S` / `N` | Blok / cilinder / bol / kegel |
+| `F` | Afronden |
+| `Shift+C` | Afschuinen |
+| `H` | Uithollen |
+| `M` | Verplaatsen |
+| `D` | Lengte meten |
+| `Delete` | Verwijderen |
+| `Ctrl+Z` / `Ctrl+Y` | Ongedaan maken / opnieuw |
+| `Ctrl+S` | Opslaan |
+| `Ctrl+P` | Printen-paneel |
+| `Ctrl+K` | AI-assistent |
+| `Spatie` / `Enter` | Laatste opdracht nog eens |
+
+## AI-assistent
+
+Open met **AI-assistent** (`Ctrl+K`) en vraag in gewone taal, bijvoorbeeld:
+
+- "Maak een doosje van 60 × 40 × 30 mm met wanden van 2 mm."
+- "Kan dit zo geprint worden?" — de assistent meet de maat, of het op het bed past en hoeveel
+  overhang er is.
+- "Print het in PETG met 20 % vulling en support." — de assistent zet de instellingen in het
+  Printen-paneel klaar.
+
+## Printen
+
+1. **Printen** (`Ctrl+P`). Standaard staat de **Creality K2** ingesteld; kies anders je printer,
+   de kwaliteit en het filament.
+2. Rood in beeld = overhang die support nodig heeft. Het paneel biedt aan om support aan te
+   zetten of het onderdeel automatisch te laten draaien.
+3. **Slicen**. Je ziet de printtijd, het filament en (met **Lagenvoorbeeld**) laag voor laag het
+   resultaat. **G-code opslaan** bewaart het bestand.
+4. **Meerdere kleuren (CFS)**: geef onderdelen een eigen kleur (Eigenschappen → Materiaal),
+   vink de optie aan en kies per kleur het CFS-vak.
+5. **Printer in het netwerk**: vul het IP-adres van de printer in, **Verbinding testen**, en
+   daarna **Versturen en printen**. Zie [THUIS-TESTEN.md](THUIS-TESTEN.md) voor de K2.
+
+## Nieuwe versie
+
+Kneed kijkt bij het opstarten of er een nieuwere versie is en biedt dan de download aan.
