@@ -5,7 +5,7 @@
 import { I18n, Localize, PubSub } from "@chili3d/core";
 import { button, div, input, option, select, span } from "@chili3d/element";
 import style from "./printPanel.module.css";
-import { type PrinterKind, type SliceResult, Slicer } from "./slicer";
+import { formatDuration, type PrinterKind, type PrintProgress, type SliceResult, Slicer } from "./slicer";
 
 const HOST_KEY = "kneed.printerHost";
 const KIND_KEY = "kneed.printerKind";
@@ -13,7 +13,29 @@ const SOURCE_KEY = "kneed.printerSource";
 /** "0" is the spool holder; "1".."4" a CFS slot. */
 const SPOOL_HOLDER = "0";
 
+const WATCH_INTERVAL_MS = 10_000;
+
+/** One line for where the print stands; empty when the printer does not say. */
+export function describeProgress(progress: PrintProgress): string {
+    const percent = Math.round(progress.percent ?? 0);
+    switch (progress.state) {
+        case "printing": {
+            const left = progress.secondsLeft === undefined ? "?" : formatDuration(progress.secondsLeft);
+            return I18n.translate("print.progressPrinting", percent, left);
+        }
+        case "paused":
+            return I18n.translate("print.progressPaused", percent);
+        case "done":
+            return I18n.translate("print.progressDone");
+        case "idle":
+            return I18n.translate("print.progressIdle");
+        default:
+            return "";
+    }
+}
+
 export class NetworkSend extends HTMLElement {
+    private watching?: ReturnType<typeof setInterval>;
     private result?: SliceResult;
     private name = "kneed";
     private readonly hostInput = input({
@@ -111,6 +133,7 @@ export class NetworkSend extends HTMLElement {
         try {
             const info = await Slicer.printerStatus(this.host(), this.kind());
             this.say(I18n.translate("print.connected", info.hostname || this.host(), info.state));
+            await this.checkProgress(false);
         } catch (e) {
             this.say(String(e), true);
         }
@@ -131,10 +154,39 @@ export class NetworkSend extends HTMLElement {
             );
             this.say(I18n.translate("print.sent"));
             PubSub.default.pub("showToast", "print.sent");
+            this.watch();
         } catch (e) {
             this.say(String(e), true);
         } finally {
             this.sendButton.disabled = this.result === undefined;
+        }
+    }
+
+    disconnectedCallback() {
+        this.stopWatching();
+    }
+
+    /** Follows the print every few seconds until it is done, or the panel closes. */
+    private watch() {
+        this.stopWatching();
+        this.watching = setInterval(() => void this.checkProgress(true), WATCH_INTERVAL_MS);
+    }
+
+    private stopWatching() {
+        if (this.watching !== undefined) clearInterval(this.watching);
+        this.watching = undefined;
+    }
+
+    /** Shows where a print stands; `quietIdle` keeps the last line while the printer warms up. */
+    private async checkProgress(quietIdle: boolean) {
+        try {
+            const progress = await Slicer.printerProgress(this.host(), this.kind());
+            if (progress.state === "done") this.stopWatching();
+            if (quietIdle && progress.state === "idle") return;
+            const line = describeProgress(progress);
+            if (line) this.say(line);
+        } catch {
+            // a missed poll is no news: the next one tries again
         }
     }
 

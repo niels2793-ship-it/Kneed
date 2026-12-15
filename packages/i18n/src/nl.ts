@@ -744,5 +744,9 @@ export default {
         "print.send": "Versturen en printen",
         "print.sending": "Bezig met versturen…",
         "print.sent": "Verstuurd: de printer begint",
+        "print.progressPrinting": "Bezig met printen: {0}% · nog {1}",
+        "print.progressPaused": "Gepauzeerd bij {0}%",
+        "print.progressDone": "De print is klaar",
+        "print.progressIdle": "De printer is vrij",
     },
 } satisfies Locale;

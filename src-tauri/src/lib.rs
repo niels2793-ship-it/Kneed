@@ -23,6 +23,7 @@ pub fn run() {
             slicer::slicer_read_gcode,
             printer::printer_status,
             printer::printer_send,
+            printer::printer_progress,
         ])
         .run(tauri::generate_context!())
         .expect("Kneed kon niet starten");

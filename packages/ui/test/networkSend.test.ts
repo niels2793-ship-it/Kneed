@@ -1,8 +1,9 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
+import { I18n } from "@chili3d/core";
 import { describe, expect, test } from "@rstest/core";
-import { NetworkSend } from "../src/print/networkSend";
+import { describeProgress, NetworkSend } from "../src/print/networkSend";
 import type { SliceResult } from "../src/print/slicer";
 
 const result = (slotGrams?: number[]): SliceResult => ({ gcodePath: "/c/a.gcode", slotGrams }) as SliceResult;
@@ -30,5 +31,23 @@ describe("NetworkSend", () => {
         } finally {
             localStorage.removeItem("kneed.printerSource");
         }
+    });
+});
+
+describe("describeProgress", () => {
+    test("names a running print with its percentage and the time left", () => {
+        expect(describeProgress({ state: "printing", percent: 37.4, secondsLeft: 720 })).toBe(
+            I18n.translate("print.progressPrinting", 37, "12 min"),
+        );
+    });
+
+    test("names a paused print with its percentage", () => {
+        expect(describeProgress({ state: "paused", percent: 50 })).toBe(
+            I18n.translate("print.progressPaused", 50),
+        );
+    });
+
+    test("says nothing when the printer does not say", () => {
+        expect(describeProgress({ state: "unknown" })).toBe("");
     });
 });

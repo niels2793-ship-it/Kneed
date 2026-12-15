@@ -183,6 +183,56 @@ fn await_reply(socket: &mut Socket, key: &str) -> Option<String> {
     None
 }
 
+/// Where a print stands, gathered from the status the printer pushes on connecting.
+#[derive(Default, Debug, PartialEq)]
+pub struct Progress {
+    pub state: Option<i64>,
+    pub percent: Option<f64>,
+    pub seconds_left: Option<u64>,
+    pub file: Option<String>,
+}
+
+/// Folds one status frame into `progress`: the firmware sends a few fields per frame.
+pub fn fold_progress(progress: &mut Progress, frame: &str) {
+    let Ok(value) = serde_json::from_str::<Value>(frame) else { return };
+    if let Some(state) = value["state"].as_i64() {
+        progress.state = Some(state);
+    }
+    if let Some(percent) = value["printProgress"].as_f64() {
+        progress.percent = Some(percent);
+    }
+    if let Some(left) = value["printLeftTime"].as_u64() {
+        progress.seconds_left = Some(left);
+    }
+    if let Some(file) = value["printFileName"].as_str().filter(|f| !f.is_empty()) {
+        progress.file = Some(file.rsplit('/').next().unwrap_or(file).to_string());
+    }
+}
+
+/// The print status: the printer pushes its state on connecting, so read for a moment.
+pub fn query_progress(host: &str, port: u16) -> Result<Progress, String> {
+    let mut socket = connect(host, port)?;
+    let mut progress = Progress::default();
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while Instant::now() < deadline {
+        match socket.read() {
+            Ok(Message::Text(text)) if text.contains("heart_beat") => {
+                let _ = socket.send(Message::Text("ok".into()));
+            }
+            Ok(Message::Text(text)) => fold_progress(&mut progress, &text),
+            Ok(_) => {}
+            Err(tungstenite::Error::Io(e))
+                if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => {}
+            Err(_) => break,
+        }
+        if progress.state.is_some() && progress.percent.is_some() && progress.seconds_left.is_some() {
+            break;
+        }
+    }
+    let _ = socket.close(None);
+    Ok(progress)
+}
+
 /// The printer's slots, from a connection of its own (a K1 SE closes after each reply).
 pub fn query_slots(host: &str, port: u16) -> Result<Vec<Slot>, String> {
     let mut socket = connect(host, port)?;
@@ -333,6 +383,18 @@ mod tests {
             }
             seen
         })
+    }
+
+    #[test]
+    fn folds_the_status_frames() {
+        let mut progress = Progress::default();
+        fold_progress(&mut progress, r#"{"state":1,"printFileName":"/mnt/UDISK/printer_data/gcodes/kast.gcode"}"#);
+        fold_progress(&mut progress, r#"{"printProgress":37,"printLeftTime":720,"nozzleTemp":"220"}"#);
+        fold_progress(&mut progress, "not json");
+        assert_eq!(
+            progress,
+            Progress { state: Some(1), percent: Some(37.0), seconds_left: Some(720), file: Some("kast.gcode".into()) }
+        );
     }
 
     #[test]

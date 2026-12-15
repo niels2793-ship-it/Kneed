@@ -927,5 +927,9 @@ export default {
         "print.send": "Send and print",
         "print.sending": "Sending…",
         "print.sent": "Sent: the printer is starting",
+        "print.progressPrinting": "Printing: {0}% · {1} to go",
+        "print.progressPaused": "Paused at {0}%",
+        "print.progressDone": "The print is done",
+        "print.progressIdle": "The printer is free",
     },
 } satisfies Locale;

@@ -114,6 +114,79 @@ pub async fn printer_status(host: String, kind: String) -> Result<PrinterInfo, S
         .map_err(|e| e.to_string())?
 }
 
+/// Where a print stands, as the panel shows it.
+#[derive(Serialize, Default, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct PrintProgress {
+    /// "printing", "paused", "done", "idle" or "unknown".
+    state: String,
+    percent: Option<f64>,
+    seconds_left: Option<u64>,
+    file: Option<String>,
+}
+
+/// Creality's numeric state: 1 printing, 2 done, 5 paused, 0 idle (other values: unknown).
+pub fn creality_progress(progress: creality::Progress) -> PrintProgress {
+    let state = match progress.state {
+        Some(1) => "printing",
+        Some(2) => "done",
+        Some(5) => "paused",
+        Some(0) => "idle",
+        _ => "unknown",
+    };
+    PrintProgress {
+        state: state.into(),
+        percent: progress.percent,
+        seconds_left: progress.seconds_left,
+        file: progress.file,
+    }
+}
+
+/// Moonraker's print_stats and display_status, as /printer/objects/query returns them.
+pub fn moonraker_progress(body: &serde_json::Value) -> PrintProgress {
+    let status = &body["result"]["status"];
+    let stats = &status["print_stats"];
+    let state = match stats["state"].as_str().unwrap_or("") {
+        "printing" => "printing",
+        "paused" => "paused",
+        "complete" => "done",
+        "standby" | "cancelled" | "error" => "idle",
+        _ => "unknown",
+    };
+    let fraction = status["display_status"]["progress"].as_f64().filter(|f| *f > 0.0);
+    let elapsed = stats["print_duration"].as_f64();
+    let seconds_left = match (fraction, elapsed) {
+        (Some(f), Some(e)) if f < 1.0 => Some((e / f - e).max(0.0).round() as u64),
+        _ => None,
+    };
+    PrintProgress {
+        state: state.into(),
+        percent: fraction.map(|f| (f * 1000.0).round() / 10.0),
+        seconds_left,
+        file: stats["filename"].as_str().filter(|f| !f.is_empty()).map(String::from),
+    }
+}
+
+fn progress_blocking(host: &str, kind: Kind) -> Result<PrintProgress, String> {
+    if kind == Kind::Creality {
+        let bare = bare_host(host)?;
+        let address = bare.split(':').next().unwrap_or(&bare).to_string();
+        return creality::query_progress(&address, creality::CONTROL_PORT).map(creality_progress);
+    }
+    let base = base_url(host, kind)?;
+    let url = format!("{base}/printer/objects/query?print_stats&display_status");
+    let body: serde_json::Value = agent().get(&url).call().map_err(explain)?.into_json().map_err(|e| e.to_string())?;
+    Ok(moonraker_progress(&body))
+}
+
+#[tauri::command]
+pub async fn printer_progress(host: String, kind: String) -> Result<PrintProgress, String> {
+    let kind = Kind::parse(&kind);
+    tauri::async_runtime::spawn_blocking(move || progress_blocking(&host, kind))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 /// A multipart/form-data body: the text fields, then the G-code as `file`.
 pub fn upload_body(fields: &[(&str, &str)], file_name: &str, gcode: &[u8]) -> Vec<u8> {
     let mut body = Vec::with_capacity(gcode.len() + 512);
@@ -218,6 +291,27 @@ mod tests {
     use super::*;
     use std::io::{Read, Write};
     use std::net::TcpListener;
+
+    #[test]
+    fn reads_moonraker_progress() {
+        let body = serde_json::json!({"result": {"status": {
+            "print_stats": {"state": "printing", "filename": "kast.gcode", "print_duration": 600.0},
+            "display_status": {"progress": 0.25}
+        }}});
+        let progress = moonraker_progress(&body);
+        assert_eq!(progress.state, "printing");
+        assert_eq!(progress.percent, Some(25.0));
+        assert_eq!(progress.seconds_left, Some(1800));
+        assert_eq!(progress.file.as_deref(), Some("kast.gcode"));
+    }
+
+    #[test]
+    fn names_creality_states() {
+        let done = creality_progress(creality::Progress { state: Some(2), ..Default::default() });
+        assert_eq!(done.state, "done");
+        let odd = creality_progress(creality::Progress { state: Some(9), ..Default::default() });
+        assert_eq!(odd.state, "unknown");
+    }
 
     #[test]
     fn builds_the_printer_url() {

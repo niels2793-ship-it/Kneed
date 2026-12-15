@@ -34,6 +34,14 @@ export interface PrinterInfo {
     hostname: string;
 }
 
+/** Where a print on the printer stands (src-tauri/src/printer.rs `PrintProgress`). */
+export interface PrintProgress {
+    state: "printing" | "paused" | "done" | "idle" | "unknown";
+    percent?: number;
+    secondsLeft?: number;
+    file?: string;
+}
+
 export interface SlicerStatus {
     slicerFound: boolean;
     slicerPath?: string;
@@ -94,6 +102,8 @@ export const Slicer = {
     readGcode: (path: string) => call<string>("slicer_read_gcode", { path }),
     /** A Klipper printer's Moonraker: its state, as a reachability check. */
     printerStatus: (host: string, kind: PrinterKind) => call<PrinterInfo>("printer_status", { host, kind }),
+    printerProgress: (host: string, kind: PrinterKind) =>
+        call<PrintProgress>("printer_progress", { host, kind }),
     /** Uploads Kneed's own G-code to the printer and, with `start`, prints it at once. */
     /** `cfsSlots`: the CFS slot (1-4) of each of the G-code's filaments; empty prints from the spool holder. */
     printerSend: (

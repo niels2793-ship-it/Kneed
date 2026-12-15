@@ -876,6 +876,10 @@ export const I18N_KEYS = [
     "print.send",
     "print.sending",
     "print.sent",
+    "print.progressPrinting",
+    "print.progressPaused",
+    "print.progressDone",
+    "print.progressIdle",
 ] as const;
 
 export type I18nKeys = (typeof I18N_KEYS)[number];
