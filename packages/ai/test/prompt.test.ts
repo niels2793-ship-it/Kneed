@@ -29,9 +29,10 @@ describe("buildSystemPrompt", () => {
         // guard and not a target, so the one policy line that earned its place since (batched
         // calls, which is what the run's step budget spends) raised it rather than being written
         // to fit under it. `new_document` is the second: a page opened from scratch has no
-        // document, and an external agent has no one to click New for it.
+        // document, and an external agent has no one to click New for it. Kneed's intro (the
+        // user's language and the print rules) is the third.
         const { stable, volatile } = buildSystemPrompt();
-        expect(stable.length + volatile.length).toBeLessThan(8400);
+        expect(stable.length + volatile.length).toBeLessThan(8700);
     });
 
     test("keeps the creation-method catalog out of the resident half", () => {
