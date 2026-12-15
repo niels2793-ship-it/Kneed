@@ -697,6 +697,8 @@ export default {
         "print.quality": "Kwaliteit",
         "print.filament": "Filament",
         "print.infill": "Vulling (%)",
+        "print.pricePerKg": "Filamentprijs (per kg)",
+        "print.cost": "Kosten",
         "print.supports": "Ondersteuning",
         "print.brim": "Brim (beter hechten aan het bed)",
         "print.slice": "Slicen",

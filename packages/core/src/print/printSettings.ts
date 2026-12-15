@@ -15,6 +15,8 @@ export interface PrintSettings {
     autoOrient: boolean;
     showOverhang: boolean;
     multiColor: boolean;
+    /** What a kilogram of filament costs, for the cost line after a slice. */
+    pricePerKg: number;
     /**
      * A material asked for by name ("PETG") rather than by profile; the panel resolves it
      * against the filaments of the chosen printer the next time it fills its lists.
@@ -32,6 +34,7 @@ export const DEFAULT_PRINT_SETTINGS: PrintSettings = {
     autoOrient: false,
     showOverhang: true,
     multiColor: false,
+    pricePerKg: 20,
 };
 
 export function loadPrintSettings(): PrintSettings {
@@ -85,6 +88,11 @@ export function matchMaterial(names: string[], material: string): number {
 /** What the last slice made, kept for the assistant ("how long will it print?"). */
 export const LAST_SLICE_KEY = "kneed.lastSlice";
 
+/** The filament cost of `grams`, at `pricePerKg`. */
+export function filamentCost(grams: number, pricePerKg: number): number {
+    return (grams / 1000) * Math.max(0, pricePerKg);
+}
+
 export interface SliceSummary {
     /** Profile names as the panel shows them. */
     printer: string;
@@ -98,6 +106,8 @@ export interface SliceSummary {
     layers?: number;
     slotGrams?: number[];
     filamentChanges?: number;
+    /** Filament cost in euro at the panel's price per kg. */
+    cost?: number;
     /** When it was sliced (ISO time): a later edit makes it stale. */
     slicedAt: string;
 }

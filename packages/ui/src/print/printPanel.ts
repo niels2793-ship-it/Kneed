@@ -5,6 +5,7 @@
 
 import {
     checkStl,
+    filamentCost,
     fitsBed,
     getCurrentApplication,
     I18n,
@@ -58,6 +59,7 @@ export class PrintPanel extends HTMLElement {
     private readonly processSelect = select({ className: style.select });
     private readonly filamentSelect = select({ className: style.select });
     private readonly infillInput = input({ className: style.number, type: "number", min: "0", max: "100" });
+    private readonly priceInput = input({ className: style.number, type: "number", min: "0", step: "0.5" });
     private readonly supportsInput = input({ type: "checkbox" });
     private readonly brimInput = input({ type: "checkbox" });
     private readonly orientInput = input({ type: "checkbox" });
@@ -131,6 +133,7 @@ export class PrintPanel extends HTMLElement {
             this.field("print.quality", this.processSelect),
             this.field("print.filament", this.filamentSelect),
             this.field("print.infill", this.infillInput),
+            this.field("print.pricePerKg", this.priceInput),
             this.checkbox("print.supports", this.supportsInput),
             this.checkbox("print.brim", this.brimInput),
             this.checkbox("print.autoOrient", this.orientInput),
@@ -151,6 +154,10 @@ export class PrintPanel extends HTMLElement {
         this.processSelect.onchange = () => this.save();
         this.filamentSelect.onchange = () => this.save();
         this.infillInput.onchange = () => this.save();
+        this.priceInput.onchange = () => {
+            this.save();
+            if (this.lastResult) this.showResult(this.lastResult);
+        };
         this.supportsInput.onchange = () => this.save();
         this.brimInput.onchange = () => this.save();
         this.orientInput.onchange = () => this.save();
@@ -169,6 +176,7 @@ export class PrintPanel extends HTMLElement {
 
     private showSettings() {
         this.infillInput.value = String(this.settings.infillPercent);
+        this.priceInput.value = String(this.settings.pricePerKg);
         this.supportsInput.checked = this.settings.supports;
         this.brimInput.checked = this.settings.brim;
         this.orientInput.checked = this.settings.autoOrient;
@@ -255,6 +263,7 @@ export class PrintPanel extends HTMLElement {
 
     private save() {
         const infill = Number.parseInt(this.infillInput.value, 10);
+        const price = Number.parseFloat(this.priceInput.value);
         this.settings = {
             printer: this.printerSelect.value,
             process: this.processSelect.value,
@@ -265,6 +274,7 @@ export class PrintPanel extends HTMLElement {
             autoOrient: this.orientInput.checked,
             showOverhang: this.overhangInput.checked,
             multiColor: this.multiColorInput.checked,
+            pricePerKg: Number.isFinite(price) && price >= 0 ? price : 20,
         };
         storePrintSettings(this.settings);
         this.publishBed();
@@ -423,6 +433,10 @@ export class PrintPanel extends HTMLElement {
             layers,
             slotGrams,
             filamentChanges,
+            cost:
+                filamentGrams === undefined
+                    ? undefined
+                    : filamentCost(filamentGrams, this.settings.pricePerKg),
             slicedAt: new Date().toISOString(),
         };
     }
@@ -436,6 +450,8 @@ export class PrintPanel extends HTMLElement {
             const meters =
                 result.filamentMeters === undefined ? "" : ` · ${result.filamentMeters.toFixed(2)} m`;
             rows.push([t("print.weight"), `${result.filamentGrams.toFixed(1)} g${meters}`]);
+            const cost = filamentCost(result.filamentGrams, this.settings.pricePerKg);
+            rows.push([t("print.cost"), `€ ${cost.toFixed(2)}`]);
         }
         const slots = result.slotGrams ?? [];
         if (slots.length > 1) {

@@ -3,7 +3,7 @@
 
 import { describe, expect, test } from "@rstest/core";
 import { checkStl, fitsBed, needsSupports, overhangTriangles } from "../src/print/printCheck";
-import { matchMaterial } from "../src/print/printSettings";
+import { filamentCost, matchMaterial } from "../src/print/printSettings";
 
 type Tri = number[];
 
@@ -94,5 +94,15 @@ describe("matchMaterial", () => {
         ["", -1],
     ])("%s picks profile %i", (material, expected) => {
         expect(matchMaterial(names, material)).toBe(expected);
+    });
+});
+
+describe("filamentCost", () => {
+    test("prices grams at the price per kilogram", () => {
+        expect(filamentCost(250, 20)).toBeCloseTo(5);
+    });
+
+    test("never turns a negative price into a refund", () => {
+        expect(filamentCost(250, -20)).toBe(0);
     });
 });

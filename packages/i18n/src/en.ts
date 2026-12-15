@@ -880,6 +880,8 @@ export default {
         "print.quality": "Quality",
         "print.filament": "Filament",
         "print.infill": "Infill (%)",
+        "print.pricePerKg": "Filament price (per kg)",
+        "print.cost": "Cost",
         "print.supports": "Supports",
         "print.brim": "Brim (better bed adhesion)",
         "print.slice": "Slice",
