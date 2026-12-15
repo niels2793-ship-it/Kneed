@@ -5,6 +5,9 @@ import {
     loadPrintSettings,
     PRINT_SETTINGS_EVENT,
     PRINT_SETTINGS_KEY,
+    SLICE_DONE_EVENT,
+    SLICE_REQUEST_EVENT,
+    type SliceDone,
     storeSliceSummary,
 } from "@chili3d/core";
 import { createMockApplication } from "@chili3d/core/test-utils";
@@ -102,5 +105,58 @@ describe("get_last_slice", () => {
         const result = JSON.parse((await tool().handler({})) as string);
 
         expect(result).toMatchObject({ printSeconds: 3600, filamentGrams: 12.5, filament: "CR-PLA" });
+    });
+});
+
+describe("slice_model", () => {
+    const tool = () => {
+        const found = buildPrintTools().find((candidate) => candidate.name === "slice_model");
+        if (!found) throw new Error("slice_model is not registered");
+        return found;
+    };
+
+    function openPanel(answer: () => SliceDone) {
+        const panel = document.createElement("kneed-print-panel");
+        document.body.append(panel);
+        const onRequest = () => window.dispatchEvent(new CustomEvent(SLICE_DONE_EVENT, { detail: answer() }));
+        window.addEventListener(SLICE_REQUEST_EVENT, onRequest);
+        return () => {
+            panel.remove();
+            window.removeEventListener(SLICE_REQUEST_EVENT, onRequest);
+            storeSliceSummary(undefined);
+        };
+    }
+
+    test("asks the open panel to slice and returns its result", async () => {
+        const close = openPanel(() => {
+            storeSliceSummary({
+                printer: "K2",
+                process: "Standard",
+                filament: "CR-PLA",
+                infillPercent: 15,
+                supports: false,
+                printSeconds: 600,
+                slicedAt: "2026-12-15T20:00:00.000Z",
+            });
+            return {};
+        });
+        try {
+            const result = JSON.parse((await tool().handler({})) as string);
+
+            expect(result.printSeconds).toBe(600);
+        } finally {
+            close();
+        }
+    });
+
+    test("passes on why the panel could not slice", async () => {
+        const close = openPanel(() => ({ error: "Te groot voor het printbed" }));
+        try {
+            const result = JSON.parse((await tool().handler({})) as string);
+
+            expect(result.error).toBe("Te groot voor het printbed");
+        } finally {
+            close();
+        }
     });
 });

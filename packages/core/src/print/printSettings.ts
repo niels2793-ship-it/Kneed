@@ -114,3 +114,27 @@ export function loadSliceSummary(): SliceSummary | undefined {
         return undefined;
     }
 }
+
+/** The assistant asks an open Printen panel to slice; the panel answers when it is done. */
+export const SLICE_REQUEST_EVENT = "kneed-slice-request";
+export const SLICE_DONE_EVENT = "kneed-slice-done";
+
+export interface SliceDone {
+    /** Why nothing was sliced, in the panel's words; absent on success. */
+    error?: string;
+}
+
+/** Asks the open panel to slice and waits for its answer (or gives up after `timeoutMs`). */
+export function requestSlice(timeoutMs: number): Promise<SliceDone> {
+    return new Promise((resolve) => {
+        const timer = setTimeout(() => finish({ error: "The slicer did not answer in time." }), timeoutMs);
+        const onDone = (event: Event) => finish((event as CustomEvent<SliceDone>).detail ?? {});
+        function finish(done: SliceDone) {
+            clearTimeout(timer);
+            window.removeEventListener(SLICE_DONE_EVENT, onDone);
+            resolve(done);
+        }
+        window.addEventListener(SLICE_DONE_EVENT, onDone);
+        window.dispatchEvent(new Event(SLICE_REQUEST_EVENT));
+    });
+}

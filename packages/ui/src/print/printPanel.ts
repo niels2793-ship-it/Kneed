@@ -19,6 +19,9 @@ import {
     printableNodes,
     publishBed,
     publishOverhang,
+    SLICE_DONE_EVENT,
+    SLICE_REQUEST_EVENT,
+    type SliceDone,
     type SliceSummary,
     storePrintSettings,
     storeSliceSummary,
@@ -69,24 +72,36 @@ export class PrintPanel extends HTMLElement {
     private readonly result = div({ className: style.result });
     private readonly warning = div({ className: style.warning });
     private readonly network = new NetworkSend();
+    private readonly loaded: Promise<void>;
 
     constructor() {
         super();
         this.className = style.root;
         this.append(this.form(), this.warning, this.result, this.message, this.network);
         this.wire();
-        void this.load();
+        this.loaded = this.load();
     }
 
     /** Closing the panel takes its red overhangs out of the view with it. */
     disconnectedCallback() {
         window.removeEventListener(PRINT_SETTINGS_EVENT, this.onOutsideChange);
+        window.removeEventListener(SLICE_REQUEST_EVENT, this.onSliceRequest);
         showOverhang(undefined);
     }
 
     connectedCallback() {
         window.addEventListener(PRINT_SETTINGS_EVENT, this.onOutsideChange);
+        window.addEventListener(SLICE_REQUEST_EVENT, this.onSliceRequest);
     }
+
+    /** The assistant asked for a slice: run it as the button would, then say how it went. */
+    private readonly onSliceRequest = async () => {
+        await this.loaded;
+        if (!this.sliceButton.disabled) await this.slice();
+        const failure = [this.warning.textContent, this.message.textContent].filter(Boolean).join(" ");
+        const done: SliceDone = this.lastResult ? {} : { error: failure || "Slicing did not succeed." };
+        window.dispatchEvent(new CustomEvent(SLICE_DONE_EVENT, { detail: done }));
+    };
 
     /** The assistant changed the settings: show them, and resolve a material it named. */
     private readonly onOutsideChange = () => {

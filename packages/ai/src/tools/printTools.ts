@@ -9,7 +9,9 @@ import {
     loadSliceSummary,
     needsSupports,
     type PrintSettings,
+    PubSub,
     printableNodes,
+    requestSlice,
     storedBed,
 } from "@chili3d/core";
 import type { Tool } from "../llm/types";
@@ -54,6 +56,7 @@ export function buildPrintTools(): Tool[] {
         },
         buildSetPrintSettingsTool(),
         buildLastSliceTool(),
+        buildSliceTool(),
     ];
 }
 
@@ -64,7 +67,7 @@ function buildSetPrintSettingsTool(): Tool {
     return {
         name: "set_print_settings",
         description:
-            "Change the print settings of the Printen panel (they apply to the next slice): the filament material by name (e.g. PLA, PETG, ABS, TPU), the infill percentage, and whether to add supports, a brim, or let the slicer turn the part to its best side. Only the given fields change. Use it after check_printability when the advice is to change a setting, or when the user asks for one.",
+            "Set print material, infill, supports, brim or auto-orient for the next slice. Only the given fields change: material by name (PLA, PETG, ABS, TPU), infill in percent. Use it after check_printability when the advice is to change a setting, or when the user asks for one.",
         parameters: {
             type: "object",
             properties: {
@@ -104,7 +107,7 @@ function buildLastSliceTool(): Tool {
     return {
         name: "get_last_slice",
         description:
-            "Read the result of the last slice made in the Printen panel: printer, quality, filament, infill, supports, print time (seconds), filament used (grams, metres, per CFS slot), layers, colour changes and when it was sliced. A model edited after slicedAt has to be sliced again for current numbers.",
+            "Read the last slice result (print time, filament, layers). It also names the printer, quality, filament, infill, supports, grams per CFS slot, colour changes and slicedAt. A model edited after slicedAt has to be sliced again for current numbers.",
         parameters: { type: "object", properties: {} },
         handler: async () => {
             const summary = loadSliceSummary();
@@ -113,6 +116,37 @@ function buildLastSliceTool(): Tool {
                     error: "Nothing has been sliced yet: use Slicen in the Printen panel.",
                 });
             return JSON.stringify(summary);
+        },
+    };
+}
+
+const PANEL_TAG = "kneed-print-panel";
+const SLICE_TIMEOUT_MS = 5 * 60 * 1000;
+
+/** Opens the Printen panel when it is closed, and waits until it is in the page. */
+async function openPrintPanel(): Promise<boolean> {
+    if (document.querySelector(PANEL_TAG)) return true;
+    PubSub.default.pub("executeCommand", "print.toggle");
+    for (let i = 0; i < 30; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        if (document.querySelector(PANEL_TAG)) return true;
+    }
+    return false;
+}
+
+/** Slices the visible solids with the panel's settings, exactly as its Slicen button does. */
+function buildSliceTool(): Tool {
+    return {
+        name: "slice_model",
+        description:
+            "Slice the visible solids with the Printen settings and return print time and filament. It opens the panel if needed and works as its Slicen button does. Takes up to a few minutes. Never sends anything to a printer.",
+        parameters: { type: "object", properties: {} },
+        handler: async () => {
+            if (!(await openPrintPanel()))
+                return JSON.stringify({ error: "The Printen panel did not open." });
+            const done = await requestSlice(SLICE_TIMEOUT_MS);
+            if (done.error) return JSON.stringify({ error: done.error });
+            return JSON.stringify(loadSliceSummary() ?? { error: "The slice left no result." });
         },
     };
 }
