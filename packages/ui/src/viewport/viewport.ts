@@ -401,6 +401,7 @@ export class Viewport extends HTMLElement {
         const node = detected.length ? this.view.document.visual.context.getNode(detected[0]) : undefined;
         if (node === undefined) return;
         PubSub.default.pub("nodeDoubleClicked", node);
+        PubSub.default.pub("partDoubleClicked", node);
     };
 }
 

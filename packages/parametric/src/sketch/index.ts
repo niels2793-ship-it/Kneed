@@ -10,6 +10,7 @@ export * from "./ribbon";
 export * from "./sketchModel";
 export * from "./sketchNode";
 export * from "./solver";
+
 import "./commands";
 
 import { PubSub } from "@chili3d/core";
@@ -22,3 +23,15 @@ PubSub.default.sub("nodeDoubleClicked", (node) => {
         SketchEditor.enter(node);
     }
 });
+
+/**
+ * Double-clicking a part in the viewport starts Press Pull on it, as Shapr3D lets a face be
+ * dragged straight away. A sketch opens its editing session instead (above).
+ */
+export function startPressPullOn(node: unknown): boolean {
+    if (node instanceof SketchNode || SketchEditor.getActive() !== undefined) return false;
+    PubSub.default.pub("executeCommand", "feature.pressPull");
+    return true;
+}
+
+PubSub.default.sub("partDoubleClicked", startPressPullOn);

@@ -60,6 +60,8 @@ export interface PubSubEventMap {
     loggerError: (message: unknown, optionalParams: unknown[]) => void;
     modelUpdate: (model: INode) => void;
     nodeDoubleClicked: (node: INode) => void;
+    /** A part was double-clicked in the viewport (not in the tree): where Shapr3D starts shaping it. */
+    partDoubleClicked: (node: INode) => void;
     openCommandContext: (command: ICommand) => void;
     parentVisibleChanged: (model: INode) => void;
     /**

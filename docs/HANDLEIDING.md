@@ -11,7 +11,7 @@ helpen, en slicen en versturen naar de printer (**Printen**).
 3. Klik op het onderdeel: onderin verschijnt de **selectiebalk** met de afmetingen en wat je ermee kunt doen
    (duwen/trekken, afronden, afschuinen, uithollen, verplaatsen, ...). Kies je twee of meer
    onderdelen, dan biedt de balk samenvoegen, uitsnijden en doorsnede aan.
-4. **Duwen/trekken** (`Q`): klik een vlak aan en sleep de pijl. De maat springt naar ronde
+4. **Duwen/trekken** (`Q`, of dubbelklik op een onderdeel): klik een vlak aan en sleep de pijl. De maat springt naar ronde
    waarden die passen bij hoe ver je ingezoomd bent; houd `Shift` vast om vrij te slepen.
    Of typ de maat en druk op `Enter`.
 5. **Schets** (`K`): teken een vorm op een vlak en maak er met **Extruderen** (`E`) een
