@@ -14,7 +14,7 @@ import {
     Scene,
     Vector3,
 } from "three";
-import { CameraController } from "../src/cameraController";
+import { CameraController, DEFAULT_CAMERA_OFFSET } from "../src/cameraController";
 import { Constants } from "../src/constants";
 import type { ThreeHighlighter } from "../src/threeHighlighter";
 import type { ThreeView } from "../src/threeView";
@@ -80,10 +80,10 @@ describe("CameraController — construction", () => {
     test("camera starts at default position", () => {
         const view = createFakeView();
         const cc = new CameraController(view);
-        // Default position: (1500, 1500, 1500)
-        expect(cc.cameraPosition.x).toBeCloseTo(1500);
-        expect(cc.cameraPosition.y).toBeCloseTo(1500);
-        expect(cc.cameraPosition.z).toBeCloseTo(1500);
+        // Default position: (DEFAULT_CAMERA_OFFSET on each axis)
+        expect(cc.cameraPosition.x).toBeCloseTo(DEFAULT_CAMERA_OFFSET);
+        expect(cc.cameraPosition.y).toBeCloseTo(DEFAULT_CAMERA_OFFSET);
+        expect(cc.cameraPosition.z).toBeCloseTo(DEFAULT_CAMERA_OFFSET);
     });
 
     test("target defaults to origin", () => {
@@ -178,7 +178,7 @@ describe("CameraController — setSize", () => {
         cc.setSize(800, 600);
 
         const cam = cc.camera as OrthographicCamera;
-        const distance = Math.sqrt(3 * 1500 * 1500);
+        const distance = Math.sqrt(3 * DEFAULT_CAMERA_OFFSET * DEFAULT_CAMERA_OFFSET);
         const halfHeight = distance * Math.tan((25 * Math.PI) / 180);
         expect(cam.top).toBeCloseTo(halfHeight);
         expect(cam.bottom).toBeCloseTo(-halfHeight);
@@ -208,9 +208,9 @@ describe("CameraController — pan", () => {
         expect(cc.target.x).toBe(0);
         expect(cc.target.y).toBe(0);
         expect(cc.target.z).toBe(0);
-        expect(cc.cameraPosition.x).toBeCloseTo(1500);
-        expect(cc.cameraPosition.y).toBeCloseTo(1500);
-        expect(cc.cameraPosition.z).toBeCloseTo(1500);
+        expect(cc.cameraPosition.x).toBeCloseTo(DEFAULT_CAMERA_OFFSET);
+        expect(cc.cameraPosition.y).toBeCloseTo(DEFAULT_CAMERA_OFFSET);
+        expect(cc.cameraPosition.z).toBeCloseTo(DEFAULT_CAMERA_OFFSET);
     });
 });
 
@@ -231,7 +231,7 @@ describe("CameraController — rotate", () => {
     test("rotate with zero deltas repositions the camera on the +Z axis of the target", () => {
         const view = createFakeView();
         const cc = new CameraController(view);
-        const distance = Math.sqrt(3 * 1500 * 1500);
+        const distance = Math.sqrt(3 * DEFAULT_CAMERA_OFFSET * DEFAULT_CAMERA_OFFSET);
         cc.rotate(0, 0);
         // With an identity camera quaternion the eye is placed at target + (0, 0, distance)
         expect(cc.cameraPosition.x).toBeCloseTo(0);
@@ -637,9 +637,9 @@ describe("CameraController — transitions", () => {
 
     test("a fly-to holds the camera until frames arrive", () => {
         const cc = new CameraController(createFakeView());
-        cc.lookAt({ x: 300, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { duration: 300 });
+        cc.lookAt({ x: 900, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { duration: 300 });
 
-        expect(cc.cameraPosition.x).toBeCloseTo(1500);
+        expect(cc.cameraPosition.x).toBeCloseTo(DEFAULT_CAMERA_OFFSET);
     });
 
     test("a fly-to lands on the requested pose and then reports itself done", () => {
@@ -676,8 +676,8 @@ describe("CameraController — transitions", () => {
 
         cc.tick(10_000); // a background tab waking up
 
-        expect(cc.cameraPosition.z).toBeGreaterThan(1000);
-        expect(cc.cameraPosition.z).toBeLessThan(1500);
+        expect(cc.cameraPosition.z).toBeGreaterThan(DEFAULT_CAMERA_OFFSET);
+        expect(cc.cameraPosition.z).toBeLessThan(1000);
     });
 
     test("a fly-to turns the up vector instead of snapping it", () => {
@@ -707,7 +707,9 @@ describe("CameraController — transitions", () => {
         const distance = 800 / Math.sin((25 * Math.PI) / 180);
 
         cc.fitContent({ duration: 300 });
-        expect(cc.cameraPosition.distanceTo(cc.cameraTarget)).toBeCloseTo(Math.hypot(1500, 1500, 1500));
+        expect(cc.cameraPosition.distanceTo(cc.cameraTarget)).toBeCloseTo(
+            Math.hypot(DEFAULT_CAMERA_OFFSET, DEFAULT_CAMERA_OFFSET, DEFAULT_CAMERA_OFFSET),
+        );
 
         advance(cc);
         expect(cc.cameraPosition.distanceTo(cc.cameraTarget)).toBeCloseTo(distance);

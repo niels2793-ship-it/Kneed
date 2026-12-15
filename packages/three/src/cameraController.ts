@@ -67,11 +67,21 @@ function easeInOutCubic(t: number): number {
     return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 }
 
+/**
+ * Where a new view starts, per axis (mm): close enough that a 220 mm print bed fills the view,
+ * since what Kneed draws is sized to print.
+ */
+export const DEFAULT_CAMERA_OFFSET = 300;
+
 export class CameraController extends Observable implements ICameraController {
     private _width: number = 100;
     private _height: number = 100;
     private _target: Vector3 = new Vector3();
-    private _position: Vector3 = new Vector3(1500, 1500, 1500);
+    private _position: Vector3 = new Vector3(
+        DEFAULT_CAMERA_OFFSET,
+        DEFAULT_CAMERA_OFFSET,
+        DEFAULT_CAMERA_OFFSET,
+    );
     private _rotateCenter: Vector3 | undefined;
     private _camera: PerspectiveCamera | OrthographicCamera;
     private _transition?: CameraTransition;

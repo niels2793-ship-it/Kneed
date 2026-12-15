@@ -104,28 +104,28 @@ describe("ThreeViewHandler — mouseWheel", () => {
         expect(receivedDelta).toBe(120);
     });
 
-    test.each([
-        "Solidworks",
-        "Creo",
-    ] as Navigation3DType[])("mouseWheel with %s navigation inverts deltaY sign", (navigation) => {
-        const handler = new ThreeViewHandler();
-        let receivedDelta: number | undefined;
-        const cc = createMockCameraController();
-        cc.zoom = (_x, _y, delta) => {
-            receivedDelta = delta;
-        };
-        const view = createHandlerMockView({ cameraController: cc });
+    test.each(["Solidworks", "Creo"] as Navigation3DType[])(
+        "mouseWheel with %s navigation inverts deltaY sign",
+        (navigation) => {
+            const handler = new ThreeViewHandler();
+            let receivedDelta: number | undefined;
+            const cc = createMockCameraController();
+            cc.zoom = (_x, _y, delta) => {
+                receivedDelta = delta;
+            };
+            const view = createHandlerMockView({ cameraController: cc });
 
-        const origNav = Config.instance.navigation3D;
-        (Config.instance as any)._navigation3D = navigation;
+            const origNav = Config.instance.navigation3D;
+            (Config.instance as any)._navigation3D = navigation;
 
-        try {
-            handler.mouseWheel(view, new WheelEvent("wheel", { deltaY: 120 }));
-        } finally {
-            (Config.instance as any)._navigation3D = origNav;
-        }
-        expect(receivedDelta).toBe(-120);
-    });
+            try {
+                handler.mouseWheel(view, new WheelEvent("wheel", { deltaY: 120 }));
+            } finally {
+                (Config.instance as any)._navigation3D = origNav;
+            }
+            expect(receivedDelta).toBe(-120);
+        },
+    );
 });
 
 // ============================================================================

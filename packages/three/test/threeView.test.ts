@@ -33,6 +33,7 @@ import {
     Vector2,
 } from "three";
 import { CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
+import { DEFAULT_CAMERA_OFFSET } from "../src/cameraController";
 import { Constants } from "../src/constants";
 import { ThreeGeometry } from "../src/threeGeometry";
 import { ThreeView } from "../src/threeView";
@@ -364,7 +365,8 @@ describe("ThreeView — resize", () => {
         view.resize(1024, 768);
 
         const cam = view.camera as OrthographicCamera;
-        const halfHeight = Math.sqrt(3 * 1500 * 1500) * Math.tan((25 * Math.PI) / 180);
+        const halfHeight =
+            Math.sqrt(3 * DEFAULT_CAMERA_OFFSET * DEFAULT_CAMERA_OFFSET) * Math.tan((25 * Math.PI) / 180);
         expect(cam.top).toBeCloseTo(halfHeight);
         expect(cam.bottom).toBeCloseTo(-halfHeight);
         expect(cam.right / cam.top).toBeCloseTo(1024 / 768);
