@@ -852,6 +852,7 @@ export const I18N_KEYS = [
     "print.overhang",
     "print.enableSupports",
     "print.autoOrient",
+    "print.autoOrientShort",
 ] as const;
 
 export type I18nKeys = (typeof I18N_KEYS)[number];

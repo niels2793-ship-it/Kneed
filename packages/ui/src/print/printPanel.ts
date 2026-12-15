@@ -280,22 +280,33 @@ export class PrintPanel extends HTMLElement {
             this.showError(I18n.translate("print.tooBig", size, room));
             return false;
         }
-        if (!this.settings.supports && needsSupports(check)) this.warnOverhang(check.overhangArea);
+        // A part the slicer will turn is judged as it will lie, not as it was drawn.
+        if (!this.settings.supports && !this.settings.autoOrient && needsSupports(check))
+            this.warnOverhang(check.overhangArea);
         return true;
     }
 
     private warnOverhang(area: number) {
-        const fix = button({
+        const text = span({ textContent: I18n.translate("print.overhang", (area / 100).toFixed(1)) });
+        const fixes = div(
+            { className: style.buttons },
+            this.fixButton("print.enableSupports", this.supportsInput),
+            this.fixButton("print.autoOrientShort", this.orientInput),
+        );
+        this.warning.replaceChildren(text, fixes);
+    }
+
+    /** A one-click fix: tick the option and slice again. */
+    private fixButton(title: I18nKeys, option: HTMLInputElement) {
+        return button({
             className: style.secondary,
-            textContent: new Localize("print.enableSupports"),
+            textContent: new Localize(title),
             onclick: () => {
-                this.supportsInput.checked = true;
+                option.checked = true;
                 this.save();
                 this.slice();
             },
         });
-        const text = span({ textContent: I18n.translate("print.overhang", (area / 100).toFixed(1)) });
-        this.warning.replaceChildren(text, fix);
     }
 
     private showBusy(busy: boolean) {
