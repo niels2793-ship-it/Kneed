@@ -380,10 +380,10 @@ describe("Application", () => {
 
             await sharedApp.loadFileFromUrl("https://example.com/model.step");
 
-            // A new document is created for the imported file
+            // A new document is created for the imported file, named after it
             expect(sharedApp.documents.size).toBe(1);
             const doc = [...sharedApp.documents][0];
-            expect(doc.name).toBe("Untitled");
+            expect(doc.name).toBe("model");
             expect(sharedApp.activeView?.document).toBe(doc);
             expect(errorSpy).not.toHaveBeenCalled();
 
