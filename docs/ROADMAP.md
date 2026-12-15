@@ -11,10 +11,10 @@ Basis: [Chili3D](https://github.com/xiangechen/chili3d) (AGPL-3.0), Open CASCADE
 |---|---|---|
 | 1a | Naam Kneed, Nederlands, tracking eruit, startscherm opgeschoond | ✅ klaar |
 | 1b | Windows-programma met Tauri + automatische build op GitHub Actions (`.exe`-installer) | ✅ klaar |
-| 2 | Tab **Printen**: OrcaSlicer aansturen (STL → G-code), Creality-profielen, lagenvoorbeeld, printcontrole (bed/overhang), printbed in beeld | ✅ klaar (nog: printer via wifi → fase 5) |
-| 3 | Shapr3D-gevoel: rustige tab Ontwerpen, selectiebalk onderin, printbed in beeld | 🟡 bezig (nog: maten typen, slimme selectie) |
-| 4 | AI: Nederlandstalige assistent, printadvies (overhang, oriëntatie) | ⬜ |
-| 5 | Afwerking: eigen logo (✅), printer via wifi, installer (✅ basis), sneltoetsen | 🟡 |
+| 2 | Tab **Printen**: OrcaSlicer aansturen (STL → G-code), Creality-profielen, lagenvoorbeeld, printcontrole (bed/overhang), printbed in beeld | ✅ klaar |
+| 3 | Shapr3D-gevoel: rustige tab Ontwerpen, selectiebalk onderin, printbed in beeld, maten typen, camera op printformaat | 🟡 bezig (nog: slimme selectie) |
+| 4 | AI: Nederlandstalige assistent, printadvies (tool `check_printability`) | 🟡 basis klaar |
+| 5 | Afwerking: eigen logo (✅), printer via wifi (✅ Klipper/Moonraker; Creality-eigen protocol nog niet), installer (✅ basis), sneltoetsen | 🟡 |
 
 ## Werkafspraken
 
@@ -32,4 +32,6 @@ Basis: [Chili3D](https://github.com/xiangechen/chili3d) (AGPL-3.0), Open CASCADE
 - `packages/ui/src/print/printCheck.ts`: controle vóór het slicen (past op het bed, overhang > 45°).
 - `packages/ui/src/print/gcode.ts` + `gcodePreview.ts`: lagenvoorbeeld.
 - `packages/ui/src/print/`: het paneel "Printen" (knop in het lint, groep Printen).
+- `src-tauri/src/printer.rs`: `printer_status`/`printer_send` naar Moonraker (poort 7125), alleen G-code uit de eigen cache.
+- Automatisch draaien: OrcaSlicer `--orient 1`.
 - Lokaal testen op Linux: `KNEED_ORCA=/pad/naar/orca-slicer cargo test` in `src-tauri`.
