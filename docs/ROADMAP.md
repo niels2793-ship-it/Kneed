@@ -41,3 +41,9 @@ Gebruik: zie [HANDLEIDING.md](HANDLEIDING.md).
 - Meerdere kleuren (CFS): elke kleur → vak (`colorSlots.ts`), onderdelen als één 3MF-object met delen (`threeMf.ts`, `Metadata/model_settings.config` met `extruder` per deel), Orca met hetzelfde filamentprofiel per vak en `--arrange 0`. Knop **Kleuren uit de CFS** (`printer_slots` → `boxsInfo`, `matchPrinterSlots`: dichtstbijzijnde kleur, lege vakken nooit). Nog te testen op de echte K2 (eigenaar thuis).
 - Automatisch draaien: OrcaSlicer `--orient 1`.
 - Lokaal testen op Linux: `KNEED_ORCA=/pad/naar/orca-slicer cargo test` in `src-tauri`.
+
+## Later
+
+- AI-standaardmodel naar `claude-opus-5-5` (goedkoper, nieuwer). Eerst testen met een echte sleutel:
+  dat model controleert dat de geschiedenis alleen aangevuld wordt (preserved thinking), en Kneed
+  kort de geschiedenis soms in (`trimMessages`, compaction bij een vol contextvenster).
