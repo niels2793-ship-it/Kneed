@@ -186,6 +186,7 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
                     "feature.fillet",
                     "feature.chamfer",
                     ["feature.hole", "feature.shell", "feature.mirror"],
+                    ["feature.patternLinear", "feature.patternCircular", "feature.split"],
                 ],
             },
             {
@@ -198,7 +199,7 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
             },
             {
                 groupName: "ribbon.group.print",
-                items: ["print.toggle", "modify.layFlat", "modify.dropToBed"],
+                items: ["print.toggle", ["modify.layFlat", "modify.dropToBed"]],
             },
             {
                 groupName: "ribbon.group.other",
