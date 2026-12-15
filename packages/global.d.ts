@@ -36,5 +36,7 @@ declare namespace jest {
 }
 
 declare var __APP_VERSION__: string;
+/** Kneed's own release (src-tauri/tauri.conf.json); __APP_VERSION__ stays Chili3D's, which plugins check. */
+declare var __KNEED_VERSION__: string;
 declare var __DOCUMENT_VERSION__: string;
 declare var __IS_PRODUCTION__: boolean;

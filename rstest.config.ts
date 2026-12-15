@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import { DefinePlugin } from "@rspack/core";
 import { defineConfig } from "@rstest/core";
 import packages from "./package.json" with { type: "json" };
+import tauri from "./src-tauri/tauri.conf.json" with { type: "json" };
 
 const configDir = import.meta.dirname;
 
@@ -23,6 +24,7 @@ export default defineConfig({
             plugins: [
                 new DefinePlugin({
                     __APP_VERSION__: JSON.stringify(packages.version),
+                    __KNEED_VERSION__: JSON.stringify(tauri.version),
                     __DOCUMENT_VERSION__: JSON.stringify(packages.documentVersion),
                     __IS_PRODUCTION__: JSON.stringify(process.env.NODE_ENV === "production"),
                 }),

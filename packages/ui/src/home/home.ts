@@ -116,7 +116,7 @@ export class Home extends HTMLElement {
             div(
                 { className: style.logoText },
                 span({ className: style.wordmark, textContent: "KNEED" }),
-                span({ className: style.version, textContent: `v${__APP_VERSION__}` }),
+                span({ className: style.version, textContent: `v${__KNEED_VERSION__}` }),
             ),
         );
     }
