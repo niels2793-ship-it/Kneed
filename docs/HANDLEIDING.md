@@ -60,6 +60,7 @@ maar één keer. Vraag daarna in gewone taal, bijvoorbeeld:
    het bed.
 2. **Op vlak leggen** (in de groep Printen en op de selectiebalk): klik een plat vlak aan en
    het onderdeel draait zo dat dat vlak plat op het bed ligt.
+   **Op het bed zetten** zet zwevende of te diepe onderdelen precies op het bed (z = 0).
 3. Rood in beeld = overhang die support nodig heeft. Het paneel biedt aan om support aan te
    zetten of het onderdeel automatisch te laten draaien.
 4. **Slicen**. Je ziet de printtijd, het filament, de kosten (prijs per kg instelbaar) en (met **Lagenvoorbeeld**) laag voor laag het

@@ -236,6 +236,7 @@ export const I18N_KEYS = [
     "command.modify.extend",
     "command.modify.fillet",
     "command.modify.mirror",
+    "command.modify.dropToBed",
     "command.modify.layFlat",
     "command.modify.move",
     "command.modify.paintBucket",

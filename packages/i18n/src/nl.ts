@@ -242,6 +242,7 @@ export default {
         "command.modify.extend": "Verlengen",
         "command.modify.fillet": "Afronden",
         "command.modify.mirror": "Spiegelen",
+        "command.modify.dropToBed": "Op het bed zetten",
         "command.modify.layFlat": "Op vlak leggen",
         "command.modify.move": "Verplaatsen",
         "command.modify.paintBucket": "Verfemmer",
