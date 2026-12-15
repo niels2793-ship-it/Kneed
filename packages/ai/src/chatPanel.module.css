@@ -1,0 +1,1058 @@
+.root {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+    background-color: var(--background-color);
+    color: var(--foreground-color);
+    font-size: 12px;
+    overflow: hidden;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-color);
+    flex: 0 0 auto;
+    cursor: move;
+    user-select: none;
+    touch-action: none;
+}
+
+.title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 12.5px;
+    min-width: 0;
+}
+
+.titleIcon {
+    width: 14px;
+    height: 14px;
+    color: var(--primary-color);
+    flex-shrink: 0;
+}
+
+.headerButtons {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.iconButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    color: var(--foreground-color);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.iconButton:hover {
+    background: var(--hover-background-color);
+}
+
+.buttonIcon {
+    width: 14px;
+    height: 14px;
+}
+
+.messageList {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) transparent;
+}
+
+.messageList::-webkit-scrollbar {
+    width: 8px;
+}
+
+.messageList::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+}
+
+.messageList::-webkit-scrollbar-thumb:hover {
+    background: var(--foreground-muted-color);
+}
+
+.emptyState {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px 16px;
+    text-align: center;
+    color: var(--foreground-muted-color);
+}
+
+.emptyIcon {
+    width: 40px;
+    height: 40px;
+    color: var(--primary-color);
+    opacity: 0.85;
+    margin-bottom: 4px;
+}
+
+.emptyTitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground-color);
+}
+
+.emptyHint,
+.emptyAsk {
+    font-size: 11px;
+    line-height: 1.6;
+    max-width: 240px;
+}
+
+.emptyAsk {
+    padding-top: 6px;
+    border-top: 1px solid var(--border-color);
+}
+
+.user,
+.assistant {
+    word-break: break-word;
+}
+
+.userRow {
+    display: flex;
+    align-items: center;
+    align-self: flex-end;
+    gap: 4px;
+    max-width: 85%;
+}
+
+.user {
+    background: var(--hover-background-color);
+    color: var(--foreground-color);
+    max-width: 100%;
+    padding: 8px 14px;
+    border-radius: 18px 18px 6px 18px;
+    white-space: pre-wrap;
+}
+
+/* The way back to a message, out of sight until the pointer is on it. */
+.userUndo {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    color: var(--foreground-muted-color);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.userRow:hover .userUndo {
+    opacity: 1;
+}
+
+.userUndo:hover {
+    background: var(--hover-background-color);
+    color: var(--foreground-color);
+}
+
+.userUndoIcon {
+    width: 12px;
+    height: 12px;
+}
+
+.assistant {
+    align-self: stretch;
+    padding: 0 2px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.noReply {
+    color: var(--foreground-muted-color);
+    font-style: italic;
+}
+
+.thinkingDots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 2px;
+}
+
+.thinkingDot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--foreground-muted-color);
+    animation: thinkingBounce 1.2s infinite;
+}
+
+.thinkingDot:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.thinkingDot:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+@keyframes thinkingBounce {
+    0%,
+    60%,
+    100% {
+        opacity: 0.3;
+        transform: translateY(0);
+    }
+
+    30% {
+        opacity: 1;
+        transform: translateY(-3px);
+    }
+}
+
+/* Marks where the transcript stops being what the model is sent. */
+.contextNotice {
+    align-self: stretch;
+    text-align: center;
+    color: var(--foreground-muted-color);
+    font-size: 11px;
+    line-height: 1.5;
+    padding: 2px 0 8px;
+    border-bottom: 1px dashed var(--border-color);
+    margin-bottom: 2px;
+}
+
+.markdown {
+    & p {
+        margin: 0 0 8px;
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    & ul,
+    & ol {
+        margin: 4px 0;
+        padding-left: 18px;
+    }
+
+    & li {
+        margin: 2px 0;
+    }
+
+    & code {
+        background: var(--control-background-color);
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        padding: 1px 5px;
+        font-family: "SF Mono", Consolas, monospace;
+        font-size: 11px;
+    }
+
+    & pre {
+        background: var(--control-background-color);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin: 6px 0;
+        overflow-x: auto;
+
+        & code {
+            background: none;
+            border: none;
+            padding: 0;
+        }
+    }
+
+    & a {
+        color: var(--primary-color);
+    }
+
+    & h1,
+    & h2,
+    & h3,
+    & h4 {
+        margin: 10px 0 4px;
+        font-size: 13px;
+    }
+
+    & blockquote {
+        margin: 6px 0;
+        padding-left: 10px;
+        border-left: 3px solid var(--border-color);
+        color: var(--foreground-muted-color);
+    }
+
+    & table {
+        border-collapse: collapse;
+        margin: 6px 0;
+
+        & th,
+        & td {
+            border: 1px solid var(--border-color);
+            padding: 3px 8px;
+        }
+    }
+
+    & hr {
+        border: none;
+        border-top: 1px solid var(--border-color);
+        margin: 8px 0;
+    }
+}
+
+.msgFooter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+    color: var(--foreground-muted-color);
+}
+
+.copyButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    padding: 3px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--foreground-muted-color);
+}
+
+.copyButton:hover {
+    background: var(--hover-background-color);
+    color: var(--foreground-color);
+}
+
+.copyIcon {
+    width: 13px;
+    height: 13px;
+}
+
+.msgTime,
+.msgWorked {
+    font-size: 11px;
+}
+
+/* Reasoning: folded to its header — a summary and, while it streams, a one-line preview of the
+   newest of it. The full text is a click away, and is only ever laid out while open. */
+.thinkingBlock {
+    margin: 6px 0;
+    border-left: 2px solid var(--border-color);
+    padding-left: 8px;
+}
+
+.thinkingHeader {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 90%;
+    background: none;
+    border: none;
+    padding: 1px 0;
+    cursor: pointer;
+    color: var(--foreground-muted-color);
+    font-family: inherit;
+    font-size: 11px;
+    text-align: left;
+}
+
+.thinkingHeader:hover {
+    color: var(--foreground-color);
+}
+
+.thinkingSummary {
+    flex: 0 0 auto;
+    font-weight: 500;
+}
+
+/* The newest line of the reasoning, rolling by while the block itself stays folded. */
+.thinkingPreview {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.8;
+}
+
+.open .thinkingPreview {
+    display: none;
+}
+
+.thinkingChevron {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    transition: transform 0.15s ease;
+}
+
+.open .thinkingChevron {
+    transform: rotate(90deg);
+}
+
+.thinkingBody {
+    display: none;
+    padding: 4px 0 2px;
+    color: var(--foreground-muted-color);
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.open .thinkingBody {
+    display: block;
+}
+
+.toolCard {
+    /* Cards sit between paragraphs rather than in a group of their own, so they carry their
+       own spacing — collapsing margins give a run of cards a single 6px gap. */
+    margin: 6px 0;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--control-background-color);
+    overflow: hidden;
+}
+
+.toolHeader {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 5px 8px;
+    cursor: pointer;
+    color: var(--foreground-color);
+    font-family: inherit;
+    font-size: 11px;
+    text-align: left;
+}
+
+.toolHeader:hover {
+    background: var(--hover-background-color);
+}
+
+.toolStatus {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    color: var(--primary-color);
+}
+
+.toolStatusError {
+    color: var(--error-color);
+}
+
+.toolName {
+    font-weight: 600;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.toolChevron {
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    color: var(--foreground-muted-color);
+    transition: transform 0.15s ease;
+}
+
+.open .toolChevron {
+    transform: rotate(180deg);
+}
+
+.toolBody {
+    display: none;
+    border-top: 1px solid var(--border-color);
+    padding: 6px 8px;
+}
+
+.open .toolBody {
+    display: block;
+}
+
+/* A node the card names: clicking selects and frames it in the viewport. */
+.toolLink {
+    color: var(--primary-color);
+    cursor: pointer;
+    text-decoration: underline dotted;
+}
+
+.toolLink:hover {
+    text-decoration: underline solid;
+}
+
+.toolResult {
+    color: var(--foreground-muted-color);
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 11px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 160px;
+    overflow-y: auto;
+}
+
+.error {
+    align-self: stretch;
+    color: var(--error-color);
+    background: var(--control-background-color);
+    border-left: 3px solid var(--error-color);
+    border-radius: 6px;
+    padding: 6px 10px;
+    white-space: pre-wrap;
+}
+
+.composer {
+    flex: 0 0 auto;
+    padding: 10px 12px 12px;
+}
+
+.composerCard {
+    display: flex;
+    flex-direction: column;
+    background: var(--panel-background-color);
+    border: 1px solid var(--input-border-color);
+    border-radius: 18px;
+    transition: border-color 0.15s ease;
+}
+
+.composerCard:focus-within {
+    border-color: var(--primary-color);
+}
+
+.composerBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 8px 6px;
+}
+
+/* Context meter: the panel's one always-visible reading, so it lives in the send row. */
+.contextMeter {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    color: var(--foreground-muted-color);
+    font-size: 10.5px;
+}
+
+.contextBar {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--border-color);
+    overflow: hidden;
+}
+
+.contextFill {
+    width: 0;
+    height: 100%;
+    background: var(--primary-color);
+    transition: width 0.2s ease;
+}
+
+.contextMeterFull .contextFill {
+    background: var(--error-color);
+}
+
+.contextText {
+    white-space: nowrap;
+}
+
+.input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    resize: none;
+    overflow: hidden;
+    min-height: 48px;
+    max-height: 140px;
+    background: transparent;
+    color: var(--input-text-color);
+    border: none;
+    padding: 10px 14px 2px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.input:focus {
+    outline: none;
+}
+
+.field:focus {
+    border-color: var(--primary-color);
+    outline: none;
+}
+
+.sendButton {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    background: var(--input-background-color);
+    color: var(--input-text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.sendIcon {
+    width: 14px;
+    height: 14px;
+}
+
+.sendButton:hover {
+    background: var(--hover-background-color);
+}
+
+.sendButton:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.stopButton {
+    background: var(--control-background-color);
+    color: var(--foreground-color);
+    border: 1px solid var(--border-color);
+}
+
+.stopButton:hover {
+    background: var(--hover-background-color);
+}
+
+.attachButton {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    background: none;
+    color: var(--foreground-muted-color);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.attachButton:hover {
+    background: var(--hover-background-color);
+    color: var(--foreground-color);
+}
+
+.attachIcon {
+    width: 14px;
+    height: 14px;
+}
+
+.settingsOverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    background: var(--background-color);
+    animation: settingsIn 0.18s ease;
+}
+
+@keyframes settingsIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.settingsHeader {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-color);
+    flex: 0 0 auto;
+}
+
+.settingsTitle {
+    /* Pushes the close button to the far end, the way the panel header sits. */
+    flex: 1 1 auto;
+    font-weight: 600;
+    font-size: 12.5px;
+}
+
+.settingsBody {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px 14px 14px 14px;
+}
+
+.settingsField {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.settingsLabel {
+    color: var(--foreground-muted-color);
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+.settingsHint {
+    color: var(--foreground-muted-color);
+    font-size: 11px;
+    line-height: 1.5;
+    background: var(--control-background-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 10px;
+    opacity: 0.56;
+}
+
+.settingsFooter {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--border-color);
+}
+
+.cancelButton {
+    background: none;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 5px 14px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.cancelButton:hover {
+    background: var(--hover-background-color);
+    color: var(--foreground-color);
+}
+
+.field {
+    background: var(--input-background-color);
+    color: var(--input-text-color);
+    border: 1px solid var(--input-border-color);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.saveButton {
+    align-self: flex-end;
+    color: var(--input-text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 5px 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.saveButton:hover {
+    background: var(--hover-background-color);
+}
+
+.imagePreview {
+    flex: 0 0 auto;
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 12px 8px;
+}
+
+.imageThumb {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.imageThumbImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.imageThumbRemove {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    border: none;
+    border-radius: 0 0 0 6px;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1;
+    padding: 1px 5px;
+}
+
+.bubbleImage {
+    display: block;
+    max-width: 100%;
+    max-height: 160px;
+    margin-top: 6px;
+    border-radius: 8px;
+}
+
+.historyOverlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    background: var(--background-color);
+    animation: settingsIn 0.18s ease;
+}
+
+.historyHeader {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-color);
+    flex: 0 0 auto;
+}
+
+.historyTitle {
+    flex: 1 1 auto;
+    font-weight: 600;
+    font-size: 12.5px;
+}
+
+.historyList {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) transparent;
+}
+
+.historyEmpty {
+    color: var(--foreground-muted-color);
+    font-size: 12px;
+    text-align: center;
+    padding: 24px 12px;
+}
+
+.historyItem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.historyItem:hover {
+    background: var(--hover-background-color);
+}
+
+.historyItemActive {
+    border-color: var(--primary-color);
+}
+
+.historyItemBody {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.historyItemTitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.historyItemDate {
+    color: var(--foreground-muted-color);
+    font-size: 11px;
+}
+
+.historyItemDelete {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    flex: 0 0 auto;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    color: var(--foreground-muted-color);
+    cursor: pointer;
+}
+
+.historyItemDelete:hover {
+    background: var(--hover-background-color);
+    color: var(--foreground-color);
+}
+
+.historyItemDeleteIcon {
+    width: 12px;
+    height: 12px;
+}
+
+.askCard {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 6px 0;
+    padding: 10px 12px;
+    border: 1px solid var(--primary-color);
+    border-radius: 8px;
+    background: var(--control-background-color);
+}
+
+.askAnswered {
+    border-color: var(--border-color);
+}
+
+/* A question pinned in the composer's place is the composer for the moment: the input card's
+   own spacing would read as a floating card rather than an occupied slot. */
+.composer .askCard {
+    margin: 0;
+    /* How long the question runs is the model's to choose; cap it so a wordy one cannot squeeze
+       the transcript out of the panel. */
+    max-height: 50vh;
+    overflow-y: auto;
+}
+
+.askHeader {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.askQuestion {
+    flex: 1 1 auto;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.askStop {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 4px;
+    color: var(--foreground-muted-color);
+    cursor: pointer;
+}
+
+.askStop:hover {
+    background: var(--hover-background-color);
+    color: var(--foreground-color);
+}
+
+.askStopIcon {
+    width: 12px;
+    height: 12px;
+}
+
+.askOptions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.askOption {
+    background: none;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 4px 10px;
+    color: inherit;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.askOption:hover {
+    background: var(--hover-background-color);
+}
+
+.askInputRow {
+    display: flex;
+    gap: 6px;
+}
+
+.askInput {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: var(--input-background-color);
+    color: var(--input-text-color);
+    border: 1px solid var(--input-border-color);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.askAnswer {
+    color: var(--foreground-muted-color);
+}

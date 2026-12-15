@@ -1,0 +1,258 @@
+.badge {
+    /* annotation accent — the theme primary, shared with the 3D dimension graphics
+       (DIMENSION_COLOR in sketchAnnotations.ts) and adapting to light/dark themes */
+    --badge-accent: var(--primary-color);
+    /* matches VisualConfig.selectedEdgeColor, the 3D selection/hover highlight */
+    --badge-selected: #33ff33;
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 1.4;
+    padding: 1px 6px;
+    color: var(--badge-accent);
+    background-color: color-mix(in srgb, var(--panel-background-color) 82%, transparent);
+    border: 1px solid color-mix(in srgb, var(--badge-accent) 45%, transparent);
+    border-radius: 8px;
+    box-shadow: var(--panel-shadow);
+    white-space: nowrap;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+:root[theme="light"] .badge {
+    --badge-selected: #1f9e2c;
+}
+
+/*
+ * Drawn as always, but transparent to the pointer: a handle inside the sketch is a mesh,
+ * so a badge lying over one would take the press meant for it (see
+ * `inertConstraintSymbols`). Set while a handle is being aimed at or dragged.
+ */
+.badge.inert {
+    pointer-events: none;
+}
+
+.badge:hover {
+    background-color: color-mix(in srgb, var(--badge-accent) 16%, var(--panel-background-color));
+    border-color: var(--badge-accent);
+}
+
+/* panel-row hover gives the badge the hover look; ghosts stay invisible —
+   the dimension mesh is their face */
+.hovered:not(.ghost) {
+    background-color: color-mix(in srgb, var(--badge-accent) 16%, var(--panel-background-color));
+    border-color: var(--badge-accent);
+}
+
+/* datum text draws as mesh glyphs; the badge stays only as the drag/edit interaction layer */
+.ghost,
+.ghost:hover {
+    color: transparent;
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+/* selected green survives panel-row hover, same as the conflict red / redundant amber below */
+.selected,
+.badge.selected:hover,
+.badge.selected.hovered {
+    color: var(--badge-selected);
+    background-color: color-mix(in srgb, var(--badge-selected) 12%, var(--panel-background-color));
+    border-color: var(--badge-selected);
+}
+
+/* A selected datum stays invisible too: the green is the mesh's to draw (the dimension
+   redraws its whole graphics in its tone), and a badge here would lay its own 12px
+   monospace text over the 23px glyphs already on the mesh — two texts, a size apart.
+   Specificity ties with `.selected` above and source order settles it, so this has to
+   come after it. */
+.ghost.selected,
+.ghost.selected:hover {
+    color: transparent;
+    background-color: transparent;
+    border-color: transparent;
+}
+
+/* a datum whose expression no longer resolves — it keeps its last geometry, and says why */
+.error,
+.badge.error:hover {
+    color: var(--error-color);
+    background-color: color-mix(in srgb, var(--error-color) 12%, var(--panel-background-color));
+    border-color: var(--error-color);
+}
+
+/* a constraint in conflict with others — solid red, as in Onshape's constraint manager;
+   the red survives both pointer hover and panel-row hover */
+.conflicting,
+.badge.conflicting:hover,
+.badge.conflicting.hovered {
+    color: #fff;
+    background-color: var(--error-color);
+    border-color: var(--error-color);
+}
+
+/* a conflicting datum stays invisible: the red dimension mesh is its signal */
+.ghost.conflicting,
+.ghost.conflicting:hover {
+    color: transparent;
+    background-color: transparent;
+    border-color: transparent;
+}
+
+/* a redundant constraint — solid amber with dark text (white on amber does not read);
+   survives pointer hover and panel-row hover like the conflict red */
+.redundant,
+.badge.redundant:hover,
+.badge.redundant.hovered {
+    color: #1f1f1f;
+    background-color: var(--warning-color);
+    border-color: var(--warning-color);
+}
+
+/* a redundant datum stays invisible: the amber dimension mesh is its signal */
+.ghost.redundant,
+.ghost.redundant:hover {
+    color: transparent;
+    background-color: transparent;
+    border-color: transparent;
+}
+
+/* a driven (reference) dimension — muted grey, the quietest thing on the sketch, as
+   Onshape greys its reference dimensions. Unlike the two above this is not a fault:
+   it survives hover for the same reason they do, because it is what the dimension is
+   rather than what the pointer is doing */
+.driven,
+.badge.driven:hover,
+.badge.driven.hovered {
+    color: var(--foreground-muted-color);
+    background-color: color-mix(in srgb, var(--foreground-muted-color) 12%, var(--panel-background-color));
+    border-color: var(--foreground-muted-color);
+}
+
+/* a driven datum's value is drawn as grey mesh glyphs, so the badge behind it stays
+   invisible on the ghost terms — the parentheses in the text carry it either way.
+   That grey is NOT this text colour and must not be unified with it: a badge sits on the
+   panel or floats over the viewport, and only the backdrop decides which grey reads, which
+   is why the mesh tone lives in `VisualConfig.drivenColor` and moves with the theme */
+.ghost.driven,
+.ghost.driven:hover {
+    color: transparent;
+    background-color: transparent;
+    border-color: transparent;
+}
+
+/* symbol badges show the toolbar constraint icon instead of text */
+.symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 5px;
+
+    svg {
+        width: 14px;
+        height: 14px;
+        display: block;
+    }
+}
+
+/* datum dimension labels can be dragged to reposition the dimension */
+.draggable {
+    cursor: grab;
+    touch-action: none;
+}
+
+.draggable:active {
+    cursor: grabbing;
+}
+
+/* transient hint badges (e.g. the snap-target icon): display-only, never interactive */
+.preview {
+    pointer-events: none;
+    cursor: default;
+    opacity: 0.7;
+}
+
+.stack {
+    font-variant-numeric: tabular-nums;
+}
+
+.stackCount {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 1px 3px;
+    border-radius: 6px;
+    color: #fff;
+    background-color: var(--badge-accent);
+    /* the chip underneath takes the pointer, not this corner mark */
+    pointer-events: none;
+}
+
+/* the corner mark follows the chip's own tone, in the same order the badge body resolves
+   them: an issue color outranks the selection green */
+.stack.selected .stackCount {
+    color: #1f1f1f;
+    background-color: var(--badge-selected);
+}
+
+.stack.conflicting .stackCount {
+    color: var(--error-color);
+    background-color: #fff;
+}
+
+.stack.redundant .stackCount {
+    color: var(--warning-color);
+    background-color: #1f1f1f;
+}
+
+/* the row only ever lays out while the chip is open, so it has no resting position of its own */
+.stackMembers {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+    gap: 2px;
+}
+
+/*
+ * Opening the chip stands it down so the row can lay every member out from the same spot:
+ * the first member takes the place the face and the count were holding, which is what keeps
+ * that first badge from showing twice.
+ *
+ * The chip's pill goes transparent rather than `visibility:hidden` — a hidden chip would
+ * stop taking pointer events and collapse itself the moment the cursor left the row. And
+ * the box it keeps is unchanged, so opening shifts nothing. `badge.stack.expanded` carries
+ * that third class on purpose: it has to outrank the tone and selection `:hover` rules.
+ */
+.badge.stack.expanded {
+    color: transparent;
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+/* only the chip's own face: the members' icons hang off `.stackMembers`, not off the chip */
+.stack.expanded > svg,
+.stack.expanded .stackCount {
+    visibility: hidden;
+}
+
+.stack.expanded .stackMembers {
+    display: flex;
+    /* the chip's own spot, not beside it */
+    left: 0;
+}
+
+/* same spot, mirrored: `left` has to be released or the row would stretch between the two */
+.stack.flip.expanded .stackMembers {
+    left: auto;
+    right: 0;
+}
+
+/* a member sits inside the chip, so it takes the compact padding, not the badge's own */
+.stackMember {
+    padding: 1px 4px;
+}
