@@ -441,22 +441,23 @@ describe("PointSnapEventHandler — getPointFromInput", () => {
         ["one axis behind", new XYZ({ x: -10, y: 5, z: 0 }), new XYZ({ x: -10, y: 5, z: 0 })],
     ];
 
-    test.each(
-        typedPairCases,
-    )("should read a typed pair the way the pointer stands, %s", (_pointer, snaped, expected) => {
-        const handler = new PointSnapEventHandler(document, controller, {
-            dimension: 0b011,
-            refPoint: () => XYZ.zero,
-            plane: () => Plane.XY,
-        });
-        const view = createHandlerMockView({ workplane: Plane.XY });
-        (handler as unknown as { _snaped: { point: XYZ } })._snaped = { point: snaped };
+    test.each(typedPairCases)(
+        "should read a typed pair the way the pointer stands, %s",
+        (_pointer, snaped, expected) => {
+            const handler = new PointSnapEventHandler(document, controller, {
+                dimension: 0b011,
+                refPoint: () => XYZ.zero,
+                plane: () => Plane.XY,
+            });
+            const view = createHandlerMockView({ workplane: Plane.XY });
+            (handler as unknown as { _snaped: { point: XYZ } })._snaped = { point: snaped };
 
-        const result = handler["getPointFromInput"](view, "10,5");
+            const result = handler["getPointFromInput"](view, "10,5");
 
-        expect(result.point!.x).toBeCloseTo(expected.x, 5);
-        expect(result.point!.y).toBeCloseTo(expected.y, 5);
-    });
+            expect(result.point!.x).toBeCloseTo(expected.x, 5);
+            expect(result.point!.y).toBeCloseTo(expected.y, 5);
+        },
+    );
 
     test("should calculate point from single distance along snapped direction", () => {
         // Set up handler with a snapped point

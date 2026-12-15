@@ -107,6 +107,20 @@ export function fitsBed(
     return fitsFlat && (height === undefined || size[2] <= height);
 }
 
+/** The space the slicer leaves between copies when it lays them out, in millimetres. */
+export const COPY_SPACING = 6;
+
+/**
+ * How many copies of a part this size fit on the bed side by side, in a plain grid either way
+ * round — a cautious count: the slicer's own arrange may squeeze in a few more.
+ */
+export function copiesPerBed(size: [number, number, number], bed: { width: number; depth: number }) {
+    const grid = (w: number, d: number) =>
+        Math.floor((bed.width + COPY_SPACING) / (w + COPY_SPACING)) *
+        Math.floor((bed.depth + COPY_SPACING) / (d + COPY_SPACING));
+    return Math.max(grid(size[0], size[1]), grid(size[1], size[0]));
+}
+
 /** Overhangs worth supports: more than 1 cm² of them. */
 export function needsSupports(check: PrintCheckData) {
     return check.overhangArea > 100;

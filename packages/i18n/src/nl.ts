@@ -730,6 +730,7 @@ export default {
         "ribbon.tab.design": "Ontwerpen",
         "print.preview": "Lagenvoorbeeld",
         "print.layer": "Laag",
+        "print.tooManyCopies": "{0} kopieën passen niet op het bed; ongeveer {1} wel. Kies minder kopieën.",
         "print.tooBig":
             "Het model is {0} mm en past niet op het bed van deze printer ({1} mm). Maak het kleiner, draai het, of verdeel het met Splitsen (Ontwerpen → Kenmerken) in stukken.",
         "print.overhang":

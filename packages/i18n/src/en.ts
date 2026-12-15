@@ -913,6 +913,7 @@ export default {
         "ribbon.tab.design": "Design",
         "print.preview": "Layer preview",
         "print.layer": "Layer",
+        "print.tooManyCopies": "{0} copies do not fit on the bed; about {1} do. Lower the number of copies.",
         "print.tooBig":
             "The model is {0} mm and does not fit on this printer's bed ({1} mm). Scale it down, turn it, or cut it into pieces with Split (Design → Features).",
         "print.overhang":

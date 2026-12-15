@@ -2,7 +2,7 @@
 // See LICENSE file in the project root for full license information.
 
 import { describe, expect, test } from "@rstest/core";
-import { checkStl, fitsBed, needsSupports, overhangTriangles } from "../src/print/printCheck";
+import { checkStl, copiesPerBed, fitsBed, needsSupports, overhangTriangles } from "../src/print/printCheck";
 import { filamentCost, matchMaterial } from "../src/print/printSettings";
 
 type Tri = number[];
@@ -104,5 +104,23 @@ describe("filamentCost", () => {
 
     test("never turns a negative price into a refund", () => {
         expect(filamentCost(250, -20)).toBe(0);
+    });
+});
+
+describe("copiesPerBed", () => {
+    const bed = { width: 260, depth: 260 };
+
+    test("counts a plain grid with the slicer's spacing", () => {
+        // (260 + 6) / (40 + 6) = 5 per row, 5 rows
+        expect(copiesPerBed([40, 40, 10], bed)).toBe(25);
+    });
+
+    test("turns a long part the way that fits more", () => {
+        expect(copiesPerBed([200, 50, 10], { width: 260, depth: 120 })).toBe(2);
+        expect(copiesPerBed([50, 200, 10], { width: 260, depth: 120 })).toBe(2);
+    });
+
+    test("one part that only just fits counts as one", () => {
+        expect(copiesPerBed([250, 250, 10], bed)).toBe(1);
     });
 });

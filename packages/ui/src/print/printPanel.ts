@@ -5,6 +5,7 @@
 
 import {
     checkStl,
+    copiesPerBed,
     filamentCost,
     fitsBed,
     getCurrentApplication,
@@ -401,6 +402,12 @@ export class PrintPanel extends HTMLElement {
             const size = check.size.map((v) => v.toFixed(0)).join(" × ");
             const room = [bed.width, bed.depth, bed.height].filter((v) => v !== undefined).join(" × ");
             this.showError(I18n.translate("print.tooBig", size, room));
+            return false;
+        }
+        const copies = this.settings.copies;
+        const room = bed ? copiesPerBed(check.size, bed) : copies;
+        if (copies > room) {
+            this.showError(I18n.translate("print.tooManyCopies", copies, room));
             return false;
         }
         // A part the slicer will turn is judged as it will lie, not as it was drawn.
