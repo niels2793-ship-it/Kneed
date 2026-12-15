@@ -1,0 +1,119 @@
+.root {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+    padding: 12px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    background-color: var(--background-color);
+    color: var(--foreground-color);
+    font-size: 13px;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.hint {
+    color: var(--neutral-color, #888);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.field > span {
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.select,
+.number {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: var(--background-color);
+    color: var(--foreground-color);
+    font-size: 13px;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.primary,
+.secondary {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.primary {
+    border: none;
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.secondary {
+    border: 1px solid var(--border-color);
+    background-color: var(--background-color);
+    color: var(--foreground-color);
+}
+
+.primary:disabled,
+.secondary:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.result {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.result:empty {
+    display: none;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background-color: var(--hover-background-color, rgba(127, 127, 127, 0.08));
+}
+
+.value {
+    font-weight: 600;
+}
+
+.message {
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.error {
+    color: #d33;
+}

@@ -13,6 +13,7 @@ import {
 import { div } from "@chili3d/element";
 import style from "./editor.module.css";
 import { FloatPanel } from "./floatPanel";
+import { PrintPanel } from "./print/printPanel";
 import { ProjectView } from "./project";
 import { PropertyView } from "./property";
 import { MaterialDataContent, MaterialEditor } from "./property/material";
@@ -30,6 +31,7 @@ export class Editor extends HTMLElement {
     private chatDock?: HTMLElement;
     private chatPanel?: ChatPanel;
     private floatingChat?: FloatPanel;
+    private printWindow?: FloatPanel;
     private _sidebarWidth: number = 360;
     private _chatWidth: number = 320;
     private _isResizingSidebar: boolean = false;
@@ -264,6 +266,7 @@ export class Editor extends HTMLElement {
         PubSub.default.sub("openCommandContext", this.openContext);
         PubSub.default.sub("closeCommandContext", this.closeContext);
         PubSub.default.sub("toggleChatPanel", this.toggleChat);
+        PubSub.default.sub("togglePrintPanel", this.togglePrint);
     }
 
     disconnectedCallback(): void {
@@ -272,9 +275,39 @@ export class Editor extends HTMLElement {
         PubSub.default.remove("openCommandContext", this.openContext);
         PubSub.default.remove("closeCommandContext", this.closeContext);
         PubSub.default.remove("toggleChatPanel", this.toggleChat);
+        PubSub.default.remove("togglePrintPanel", this.togglePrint);
+        this.closePrint();
         this.chatDock?.remove();
         this.chatDock = undefined;
         this.closeFloatingChat();
+    }
+
+    /** Kneed's "Printen" panel floats over the viewport, near the right edge. */
+    private readonly togglePrint = () => {
+        if (this.printWindow) {
+            this.closePrint();
+            return;
+        }
+        const width = 340;
+        this.printWindow = new FloatPanel({
+            title: "print.title",
+            content: new PrintPanel(),
+            width,
+            height: 560,
+            x: Math.max(0, window.innerWidth - width - this._chatWidth - 24),
+            y: 140,
+            onClose: () => {
+                this.printWindow = undefined;
+            },
+        });
+        this.app.mainWindow?.appendChild(this.printWindow);
+    };
+
+    private closePrint() {
+        if (!this.printWindow) return;
+        this.printWindow.remove();
+        this.printWindow.dispose();
+        this.printWindow = undefined;
     }
 
     private readonly openContext = (command: ICommand) => {

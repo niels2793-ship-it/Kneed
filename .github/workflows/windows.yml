@@ -36,6 +36,9 @@ jobs:
             - name: Afhankelijkheden installeren
               run: npm ci
 
+            - name: Slicer en printerprofielen ophalen
+              run: node scripts/fetch-slicer.mjs --orca
+
             - name: Kneed bouwen (installer)
               run: npx tauri build
 

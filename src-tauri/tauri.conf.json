@@ -42,6 +42,7 @@
                 "languages": ["Dutch", "English"],
                 "displayLanguageSelector": false
             }
-        }
+        },
+        "resources": ["resources/**/*"]
     }
 }

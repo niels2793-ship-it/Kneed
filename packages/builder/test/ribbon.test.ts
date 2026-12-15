@@ -283,6 +283,7 @@ describe("ParametricRibbonProfiles", () => {
             "annotate.text",
             "file.import",
             "file.export",
+            "print.toggle",
             "feature.variable",
             "ai.toggleChat",
         ]);

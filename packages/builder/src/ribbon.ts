@@ -121,6 +121,10 @@ export const DefaultRibbon: RibbonTabProfile[] = [
                 items: ["file.import", "file.export"],
             },
             {
+                groupName: "ribbon.group.print",
+                items: ["print.toggle"],
+            },
+            {
                 groupName: "ribbon.group.other",
                 items: ["ai.toggleChat"],
             },
@@ -224,6 +228,10 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
             {
                 groupName: "ribbon.group.importExport",
                 items: ["file.import", "file.export"],
+            },
+            {
+                groupName: "ribbon.group.print",
+                items: ["print.toggle"],
             },
             {
                 groupName: "ribbon.group.other",

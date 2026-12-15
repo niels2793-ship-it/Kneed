@@ -1,2 +1,4 @@
 /target/
 /gen/schemas
+/resources/profiles/
+/resources/orca/

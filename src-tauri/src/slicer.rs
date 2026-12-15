@@ -1,0 +1,356 @@
+// Part of the Kneed project, under the AGPL-3.0 License.
+//
+// The "Printen" tab: Kneed hands an STL to OrcaSlicer's command line together with three
+// flattened profiles (printer, process, filament) and reads the G-code back. The profiles are
+// OrcaSlicer's own Creality profiles with their `inherits` chains resolved at build time
+// (scripts/fetch-slicer.mjs), because the command line does not resolve inheritance itself.
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::{SystemTime, UNIX_EPOCH};
+use tauri::{AppHandle, Manager};
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SliceRequest {
+    model_path: String,
+    printer: String,
+    process: String,
+    filament: String,
+    infill_percent: Option<u32>,
+    supports: Option<bool>,
+    brim: Option<bool>,
+}
+
+#[derive(Serialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct SliceResult {
+    gcode_path: String,
+    print_seconds: Option<u64>,
+    filament_grams: Option<f64>,
+    filament_meters: Option<f64>,
+    layers: Option<u64>,
+    warnings: Vec<String>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SlicerStatus {
+    slicer_found: bool,
+    slicer_path: Option<String>,
+    profiles_found: bool,
+}
+
+fn resource_root(app: &AppHandle) -> Option<PathBuf> {
+    let dir = app.path().resource_dir().ok()?.join("resources");
+    if dir.exists() {
+        return Some(dir);
+    }
+    // `tauri dev` runs from src-tauri; fall back to the source tree.
+    let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources");
+    dev.exists().then_some(dev)
+}
+
+fn profiles_dir(app: &AppHandle) -> Option<PathBuf> {
+    let dir = resource_root(app)?.join("profiles");
+    dir.join("catalog.json").exists().then_some(dir)
+}
+
+/// OrcaSlicer shipped inside Kneed first, then an override, then a normal installation.
+fn find_slicer(app: &AppHandle) -> Option<PathBuf> {
+    if let Ok(path) = std::env::var("KNEED_ORCA") {
+        let p = PathBuf::from(path);
+        if p.exists() {
+            return Some(p);
+        }
+    }
+    let exe = if cfg!(windows) { "orca-slicer.exe" } else { "orca-slicer" };
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Some(root) = resource_root(app) {
+        candidates.push(root.join("orca").join(exe));
+    }
+    if cfg!(windows) {
+        for var in ["ProgramFiles", "ProgramW6432", "LOCALAPPDATA"] {
+            if let Ok(base) = std::env::var(var) {
+                candidates.push(Path::new(&base).join("OrcaSlicer").join(exe));
+                candidates.push(Path::new(&base).join("Programs").join("OrcaSlicer").join(exe));
+            }
+        }
+    }
+    candidates.into_iter().find(|p| p.exists())
+}
+
+fn work_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    let base = app
+        .path()
+        .app_cache_dir()
+        .map_err(|e| format!("Geen tijdelijke map: {e}"))?;
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or(0);
+    let dir = base.join("slice").join(stamp.to_string());
+    fs::create_dir_all(&dir).map_err(|e| format!("Kan map niet maken: {e}"))?;
+    Ok(dir)
+}
+
+/// A profile file name from the catalog must stay inside the profiles folder.
+fn profile_path(profiles: &Path, relative: &str) -> Result<PathBuf, String> {
+    if relative.contains("..") || Path::new(relative).is_absolute() {
+        return Err("Ongeldig profiel".into());
+    }
+    let path = profiles.join(relative);
+    path.exists()
+        .then_some(path)
+        .ok_or_else(|| format!("Profiel niet gevonden: {relative}"))
+}
+
+fn write_process(
+    source: &Path,
+    target: &Path,
+    request: &SliceRequest,
+) -> Result<(), String> {
+    let text = fs::read_to_string(source).map_err(|e| e.to_string())?;
+    let mut json: Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
+    if let Some(obj) = json.as_object_mut() {
+        if let Some(infill) = request.infill_percent {
+            obj.insert("sparse_infill_density".into(), Value::String(format!("{}%", infill.min(100))));
+        }
+        if let Some(supports) = request.supports {
+            obj.insert("enable_support".into(), Value::String(if supports { "1" } else { "0" }.into()));
+        }
+        if let Some(brim) = request.brim {
+            obj.insert("brim_type".into(), Value::String(if brim { "outer_only" } else { "no_brim" }.into()));
+        }
+    }
+    fs::write(target, serde_json::to_string_pretty(&json).map_err(|e| e.to_string())?)
+        .map_err(|e| e.to_string())
+}
+
+fn parse_duration(text: &str) -> Option<u64> {
+    // "1d 2h 3m 4s" / "2h 5m 30s" / "45m 10s"
+    let mut total = 0u64;
+    for part in text.split_whitespace() {
+        let (num, unit) = part.split_at(part.len().checked_sub(1)?);
+        let n: u64 = num.parse().ok()?;
+        total += match unit {
+            "d" => n * 86400,
+            "h" => n * 3600,
+            "m" => n * 60,
+            "s" => n,
+            _ => return None,
+        };
+    }
+    Some(total)
+}
+
+fn read_stats(gcode: &Path, result: &mut SliceResult) {
+    let Ok(text) = fs::read_to_string(gcode) else { return };
+    for line in text.lines() {
+        let Some(rest) = line.strip_prefix("; ") else { continue };
+        if let Some(v) = rest.strip_prefix("total filament used [g] = ") {
+            result.filament_grams = v.trim().parse().ok();
+        } else if let Some(v) = rest.strip_prefix("filament used [mm] = ") {
+            result.filament_meters = v.trim().parse::<f64>().ok().map(|mm| mm / 1000.0);
+        } else if let Some(v) = rest.strip_prefix("total layers count = ") {
+            result.layers = v.trim().parse().ok();
+        } else if let Some(v) = rest.strip_prefix("estimated printing time (normal mode) = ") {
+            result.print_seconds = parse_duration(v.trim());
+        } else if let Some(v) = rest.strip_prefix("model printing time: ") {
+            if result.print_seconds.is_none() {
+                let v = v.split(';').next().unwrap_or("");
+                result.print_seconds = parse_duration(v.trim());
+            }
+        }
+    }
+}
+
+fn read_result_json(dir: &Path) -> Option<String> {
+    let text = fs::read_to_string(dir.join("result.json")).ok()?;
+    let json: Value = serde_json::from_str(&text).ok()?;
+    let code = json.get("return_code")?.as_i64()?;
+    if code == 0 {
+        return None;
+    }
+    let original = json.get("error_string").and_then(|v| v.as_str()).unwrap_or("");
+    Some(explain_error(code, original))
+}
+
+/// OrcaSlicer reports in English; the common cases get a plain Dutch explanation.
+fn explain_error(code: i64, original: &str) -> String {
+    let lower = original.to_lowercase();
+    if code == -50 || lower.contains("print volume") || lower.contains("printable area") {
+        return "Het model past niet op het printbed van deze printer. Maak het kleiner of kies een grotere printer.".into();
+    }
+    if lower.contains("empty") {
+        return "Er is niets om te slicen: het model bevat geen volume.".into();
+    }
+    if lower.contains("preset") && lower.contains("invalid") {
+        return "Het gekozen profiel kon niet gelezen worden. Kies een andere kwaliteit of filament.".into();
+    }
+    original.to_owned()
+}
+
+#[tauri::command]
+pub fn slicer_status(app: AppHandle) -> SlicerStatus {
+    let slicer = find_slicer(&app);
+    SlicerStatus {
+        slicer_found: slicer.is_some(),
+        slicer_path: slicer.map(|p| p.display().to_string()),
+        profiles_found: profiles_dir(&app).is_some(),
+    }
+}
+
+#[tauri::command]
+pub fn slicer_catalog(app: AppHandle) -> Result<Value, String> {
+    let dir = profiles_dir(&app).ok_or("De printerprofielen ontbreken in deze installatie")?;
+    let text = fs::read_to_string(dir.join("catalog.json")).map_err(|e| e.to_string())?;
+    serde_json::from_str(&text).map_err(|e| e.to_string())
+}
+
+/// Receives the model as raw bytes (an STL) and returns the path it was written to.
+#[tauri::command]
+pub fn slicer_store_model(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<String, String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("Model verwacht als bytes".into());
+    };
+    let dir = work_dir(&app)?;
+    let path = dir.join("model.stl");
+    fs::write(&path, bytes).map_err(|e| e.to_string())?;
+    Ok(path.display().to_string())
+}
+
+#[tauri::command]
+pub async fn slicer_slice(app: AppHandle, request: SliceRequest) -> Result<SliceResult, String> {
+    tauri::async_runtime::spawn_blocking(move || slice_blocking(&app, &request))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+fn slice_blocking(app: &AppHandle, request: &SliceRequest) -> Result<SliceResult, String> {
+    let slicer = find_slicer(app).ok_or("OrcaSlicer is niet gevonden")?;
+    let profiles = profiles_dir(app).ok_or("De printerprofielen ontbreken")?;
+    run_slice(&slicer, &profiles, request)
+}
+
+fn run_slice(slicer: &Path, profiles: &Path, request: &SliceRequest) -> Result<SliceResult, String> {
+    let model = PathBuf::from(&request.model_path);
+    let dir = model.parent().ok_or("Ongeldig model")?.to_path_buf();
+
+    let printer = profile_path(profiles, &request.printer)?;
+    let filament = profile_path(profiles, &request.filament)?;
+    let process = dir.join("process.json");
+    write_process(&profile_path(profiles, &request.process)?, &process, request)?;
+
+    let mut command = Command::new(slicer);
+    command
+        .arg("--slice")
+        .arg("0")
+        .arg("--outputdir")
+        .arg(&dir)
+        .arg("--load-settings")
+        .arg(format!("{};{}", printer.display(), process.display()))
+        .arg("--load-filaments")
+        .arg(&filament)
+        .arg("--arrange")
+        .arg("1")
+        .arg("--orient")
+        .arg("0")
+        .arg(&model);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    let output = command
+        .output()
+        .map_err(|e| format!("OrcaSlicer kon niet starten: {e}"))?;
+
+    let gcode = dir.join("plate_1.gcode");
+    if !gcode.exists() {
+        let reason = read_result_json(&dir).unwrap_or_else(|| {
+            let err = String::from_utf8_lossy(&output.stderr);
+            err.lines().last().unwrap_or("onbekende fout").to_owned()
+        });
+        return Err(format!("Slicen mislukt: {reason}"));
+    }
+
+    let mut result = SliceResult {
+        gcode_path: gcode.display().to_string(),
+        ..Default::default()
+    };
+    read_stats(&gcode, &mut result);
+    Ok(result)
+}
+
+#[tauri::command]
+pub fn slicer_save_gcode(source: String, target: String) -> Result<(), String> {
+    let source = PathBuf::from(source);
+    if source.extension().and_then(|e| e.to_str()) != Some("gcode") {
+        return Err("Alleen G-code kan opgeslagen worden".into());
+    }
+    fs::copy(&source, &target)
+        .map(|_| ())
+        .map_err(|e| format!("Opslaan mislukt: {e}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_durations() {
+        assert_eq!(parse_duration("1h 2m 3s"), Some(3723));
+        assert_eq!(parse_duration("1d 0h 0m 1s"), Some(86401));
+        assert_eq!(parse_duration("12m 5s"), Some(725));
+        assert_eq!(parse_duration("abc"), None);
+    }
+
+    /// Runs only where a real OrcaSlicer is at hand: KNEED_ORCA=/path/to/orca-slicer.
+    #[test]
+    fn slices_a_cube_with_real_orca() {
+        let Ok(orca) = std::env::var("KNEED_ORCA") else { return };
+        let profiles = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources/profiles");
+        let dir = std::env::temp_dir().join("kneed-slice-test");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let model = dir.join("model.stl");
+        fs::write(&model, cube_stl(20.0)).unwrap();
+        let request = SliceRequest {
+            model_path: model.display().to_string(),
+            printer: "machine/Creality Ender-3 V3 SE 0.4 nozzle.json".into(),
+            process: "process/0.20mm Standard @Creality Ender3V3SE 0.4.json".into(),
+            filament: "filament/CR-PLA @Ender-3 V3 SE-all.json".into(),
+            infill_percent: Some(20),
+            supports: Some(false),
+            brim: Some(true),
+        };
+        let result = run_slice(Path::new(&orca), &profiles, &request).unwrap();
+        assert!(Path::new(&result.gcode_path).exists());
+        assert_eq!(result.layers, Some(100));
+        assert!(result.print_seconds.unwrap() > 60);
+        assert!(result.filament_grams.unwrap() > 1.0);
+    }
+
+    fn cube_stl(size: f32) -> Vec<u8> {
+        let v = |x: f32, y: f32, z: f32| [x * size, y * size, z * size];
+        let p = [v(0., 0., 0.), v(1., 0., 0.), v(1., 1., 0.), v(0., 1., 0.), v(0., 0., 1.), v(1., 0., 1.), v(1., 1., 1.), v(0., 1., 1.)];
+        let faces = [[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5], [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]];
+        let mut out = vec![0u8; 80];
+        out.extend_from_slice(&(faces.len() as u32).to_le_bytes());
+        for f in faces {
+            out.extend_from_slice(&[0u8; 12]);
+            for i in f {
+                for c in p[i] {
+                    out.extend_from_slice(&c.to_le_bytes());
+                }
+            }
+            out.extend_from_slice(&[0u8; 2]);
+        }
+        out
+    }
+}

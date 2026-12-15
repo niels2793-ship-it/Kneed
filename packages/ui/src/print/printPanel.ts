@@ -1,0 +1,298 @@
+// Part of the Kneed project, under the AGPL-3.0 License.
+//
+// The "Printen" panel: pick a printer, quality and filament, slice every visible solid of the
+// active document with the bundled OrcaSlicer and save the G-code.
+
+import {
+    getCurrentApplication,
+    I18n,
+    type I18nKeys,
+    type IDocument,
+    Localize,
+    PubSub,
+    ShapeNode,
+    ShapeTypes,
+    type VisualNode,
+} from "@chili3d/core";
+import { button, div, input, label, option, select, span } from "@chili3d/element";
+import style from "./printPanel.module.css";
+import {
+    type CatalogEntry,
+    compatibleWith,
+    formatDuration,
+    isDesktop,
+    type SliceResult,
+    Slicer,
+    type SlicerCatalog,
+} from "./slicer";
+
+const STORAGE_KEY = "kneed.print";
+const DEFAULT_PRINTER = "Creality Ender-3 V3 SE 0.4 nozzle";
+
+interface PrintSettings {
+    printer: string;
+    process: string;
+    filament: string;
+    infillPercent: number;
+    supports: boolean;
+    brim: boolean;
+}
+
+function loadSettings(): PrintSettings {
+    const fallback: PrintSettings = {
+        printer: DEFAULT_PRINTER,
+        process: "",
+        filament: "",
+        infillPercent: 15,
+        supports: false,
+        brim: false,
+    };
+    try {
+        return { ...fallback, ...JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") };
+    } catch {
+        return fallback;
+    }
+}
+
+/** Solids only: a sketch or a loose wire has no volume to print. */
+export function printableNodes(document: IDocument): VisualNode[] {
+    return document.modelManager.findNodes((node) => {
+        if (!(node instanceof ShapeNode) || node.isReferenceGeometry) return false;
+        if (!node.visible || !node.parentVisible) return false;
+        const shape = node.shape;
+        if (!shape.isOk) return false;
+        const type = shape.value.shapeType;
+        if (type === ShapeTypes.solid || type === ShapeTypes.compoundSolid) return true;
+        return type === ShapeTypes.compound && shape.value.findSubShapes(ShapeTypes.solid).length > 0;
+    }) as VisualNode[];
+}
+
+export class PrintPanel extends HTMLElement {
+    private settings = loadSettings();
+    private catalog?: SlicerCatalog;
+    private lastResult?: SliceResult;
+    private readonly printerSelect = select({ className: style.select });
+    private readonly processSelect = select({ className: style.select });
+    private readonly filamentSelect = select({ className: style.select });
+    private readonly infillInput = input({ className: style.number, type: "number", min: "0", max: "100" });
+    private readonly supportsInput = input({ type: "checkbox" });
+    private readonly brimInput = input({ type: "checkbox" });
+    private readonly sliceButton = button({ className: style.primary });
+    private readonly saveButton = button({ className: style.secondary });
+    private readonly message = div({ className: style.message });
+    private readonly result = div({ className: style.result });
+
+    constructor() {
+        super();
+        this.className = style.root;
+        this.append(this.form(), this.result, this.message);
+        this.wire();
+        void this.load();
+    }
+
+    private field(title: I18nKeys, control: HTMLElement) {
+        return label({ className: style.field }, span({ textContent: new Localize(title) }), control);
+    }
+
+    private checkbox(title: I18nKeys, control: HTMLInputElement) {
+        return label({ className: style.check }, control, span({ textContent: new Localize(title) }));
+    }
+
+    private form() {
+        this.sliceButton.append(span({ textContent: new Localize("print.slice") }));
+        this.saveButton.append(span({ textContent: new Localize("print.saveGcode") }));
+        this.saveButton.disabled = true;
+        return div(
+            { className: style.form },
+            div({ className: style.hint, textContent: new Localize("print.hint") }),
+            this.field("print.printer", this.printerSelect),
+            this.field("print.quality", this.processSelect),
+            this.field("print.filament", this.filamentSelect),
+            this.field("print.infill", this.infillInput),
+            this.checkbox("print.supports", this.supportsInput),
+            this.checkbox("print.brim", this.brimInput),
+            div({ className: style.buttons }, this.sliceButton, this.saveButton),
+        );
+    }
+
+    private wire() {
+        this.printerSelect.onchange = () => {
+            this.settings.printer = this.printerSelect.value;
+            this.fillDependentLists();
+            this.save();
+        };
+        this.processSelect.onchange = () => this.save();
+        this.filamentSelect.onchange = () => this.save();
+        this.infillInput.onchange = () => this.save();
+        this.supportsInput.onchange = () => this.save();
+        this.brimInput.onchange = () => this.save();
+        this.sliceButton.onclick = () => void this.slice();
+        this.saveButton.onclick = () => void this.saveGcode();
+    }
+
+    private async load() {
+        this.infillInput.value = String(this.settings.infillPercent);
+        this.supportsInput.checked = this.settings.supports;
+        this.brimInput.checked = this.settings.brim;
+        if (!isDesktop()) {
+            this.disable("print.desktopOnly");
+            return;
+        }
+        try {
+            const status = await Slicer.status();
+            if (!status.slicerFound) this.disable("print.noSlicer");
+            this.catalog = await Slicer.catalog();
+            this.fillPrinters();
+        } catch (e) {
+            this.showError(String(e));
+        }
+    }
+
+    private disable(reason: I18nKeys) {
+        this.sliceButton.disabled = true;
+        this.message.textContent = I18n.translate(reason);
+    }
+
+    private fillPrinters() {
+        const printers = this.catalog?.printers ?? [];
+        this.printerSelect.replaceChildren(
+            ...printers.map((p) => option({ value: p.file, textContent: p.name, title: p.name })),
+        );
+        const chosen =
+            printers.find((p) => p.file === this.settings.printer || p.name === this.settings.printer) ??
+            printers[0];
+        if (chosen) this.printerSelect.value = chosen.file;
+        this.settings.printer = this.printerSelect.value;
+        this.fillDependentLists();
+    }
+
+    private selectedPrinterName() {
+        return this.catalog?.printers.find((p) => p.file === this.printerSelect.value)?.name ?? "";
+    }
+
+    private fillDependentLists() {
+        const printer = this.selectedPrinterName();
+        const processes = compatibleWith(this.catalog?.processes ?? [], printer);
+        const filaments = compatibleWith(this.catalog?.filaments ?? [], printer);
+        this.fillSelect(this.processSelect, processes, this.settings.process, /Standard/);
+        this.fillSelect(this.filamentSelect, filaments, this.settings.filament, /PLA/);
+    }
+
+    private fillSelect(
+        target: HTMLSelectElement,
+        entries: CatalogEntry[],
+        wanted: string,
+        preferred: RegExp,
+    ) {
+        target.replaceChildren(
+            ...entries.map((e) =>
+                option({ value: e.file, textContent: e.name.split(" @")[0], title: e.name }),
+            ),
+        );
+        const chosen =
+            entries.find((e) => e.file === wanted) ??
+            entries.find((e) => preferred.test(e.name)) ??
+            entries[0];
+        if (chosen) target.value = chosen.file;
+    }
+
+    private save() {
+        const infill = Number.parseInt(this.infillInput.value, 10);
+        this.settings = {
+            printer: this.printerSelect.value,
+            process: this.processSelect.value,
+            filament: this.filamentSelect.value,
+            infillPercent: Number.isFinite(infill) ? Math.min(100, Math.max(0, infill)) : 15,
+            supports: this.supportsInput.checked,
+            brim: this.brimInput.checked,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.settings));
+    }
+
+    private async exportStl(): Promise<Uint8Array | undefined> {
+        const app = getCurrentApplication();
+        const document = app.activeView?.document;
+        if (!document) {
+            this.showError(I18n.translate("print.noDocument"));
+            return undefined;
+        }
+        const nodes = printableNodes(document);
+        if (nodes.length === 0) {
+            this.showError(I18n.translate("print.noModel"));
+            return undefined;
+        }
+        const parts = await app.dataExchange.export(".stl binary", nodes);
+        if (!parts) {
+            this.showError(I18n.translate("print.exportFailed"));
+            return undefined;
+        }
+        return new Uint8Array(await new Blob(parts).arrayBuffer());
+    }
+
+    private async slice() {
+        this.save();
+        this.lastResult = undefined;
+        this.saveButton.disabled = true;
+        this.result.replaceChildren();
+        this.showBusy(true);
+        try {
+            const stl = await this.exportStl();
+            if (!stl) return;
+            const modelPath = await Slicer.storeModel(stl);
+            this.lastResult = await Slicer.slice(modelPath, this.settings);
+            this.showResult(this.lastResult);
+            this.saveButton.disabled = false;
+            this.message.textContent = "";
+        } catch (e) {
+            this.showError(String(e));
+        } finally {
+            this.sliceButton.disabled = false;
+        }
+    }
+
+    private showBusy(busy: boolean) {
+        this.sliceButton.disabled = busy;
+        this.message.classList.remove(style.error);
+        this.message.textContent = busy ? I18n.translate("print.slicing") : "";
+    }
+
+    private showError(text: string) {
+        this.message.classList.add(style.error);
+        this.message.textContent = text;
+    }
+
+    private showResult(result: SliceResult) {
+        const rows: [I18nKeys, string][] = [];
+        if (result.printSeconds !== undefined) rows.push(["print.time", formatDuration(result.printSeconds)]);
+        if (result.filamentGrams !== undefined) {
+            const meters =
+                result.filamentMeters === undefined ? "" : ` · ${result.filamentMeters.toFixed(2)} m`;
+            rows.push(["print.weight", `${result.filamentGrams.toFixed(1)} g${meters}`]);
+        }
+        if (result.layers !== undefined) rows.push(["print.layers", String(result.layers)]);
+        this.result.replaceChildren(
+            ...rows.map(([key, value]) =>
+                div(
+                    { className: style.row },
+                    span({ textContent: new Localize(key) }),
+                    span({ className: style.value, textContent: value }),
+                ),
+            ),
+        );
+    }
+
+    private async saveGcode() {
+        if (!this.lastResult) return;
+        const name = getCurrentApplication().activeView?.document.name ?? "kneed";
+        try {
+            const target = await Slicer.askSavePath(`${name}.gcode`);
+            if (!target) return;
+            await Slicer.saveGcode(this.lastResult.gcodePath, target);
+            PubSub.default.pub("showToast", "print.saved");
+        } catch (e) {
+            this.showError(String(e));
+        }
+    }
+}
+
+customElements.define("kneed-print-panel", PrintPanel);

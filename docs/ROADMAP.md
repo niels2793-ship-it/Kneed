@@ -10,8 +10,8 @@ Basis: [Chili3D](https://github.com/xiangechen/chili3d) (AGPL-3.0), Open CASCADE
 | Fase | Inhoud | Status |
 |---|---|---|
 | 1a | Naam Kneed, Nederlands, tracking eruit, startscherm opgeschoond | ✅ klaar |
-| 1b | Windows-programma met Tauri + automatische build op GitHub Actions (`.exe`-installer) | ⏳ bezig |
-| 2 | Tab **Printen**: OrcaSlicer aansturen (STL/3MF → G-code), Creality-profielen, voorbeeld | ⬜ |
+| 1b | Windows-programma met Tauri + automatische build op GitHub Actions (`.exe`-installer) | ✅ klaar |
+| 2 | Tab **Printen**: OrcaSlicer aansturen (STL → G-code), Creality-profielen | ✅ basis klaar (nog: lagenvoorbeeld, printbed in beeld, printer via wifi) |
 | 3 | Shapr3D-gevoel: rustige gereedschapsbalk, slimme selectie, maten typen, printbed in beeld | ⬜ |
 | 4 | AI: Nederlandstalige assistent, printadvies (overhang, oriëntatie) | ⬜ |
 | 5 | Afwerking: eigen logo, printer via wifi, installer, sneltoetsen | ⬜ |
@@ -21,3 +21,13 @@ Basis: [Chili3D](https://github.com/xiangechen/chili3d) (AGPL-3.0), Open CASCADE
 - Commit en push regelmatig naar `main`.
 - Upstream bijhouden: remote `upstream` = xiangechen/chili3d.
 - 41 tests in `packages/core/test` (command/multistep/stepSelect/transaction) falen ook upstream; niet door Kneed.
+
+## Printen — hoe het werkt
+
+- `scripts/fetch-slicer.mjs` haalt de Creality-profielen uit OrcaSlicer (v2.5.4) en lost de
+  `inherits`-ketens op naar `src-tauri/resources/profiles` (+ `catalog.json`). Met `--orca`
+  pakt het ook OrcaSlicer zelf uit naar `src-tauri/resources/orca` (Windows-build).
+- `src-tauri/src/slicer.rs`: Tauri-opdrachten `slicer_status`, `slicer_catalog`,
+  `slicer_store_model` (STL als ruwe bytes), `slicer_slice`, `slicer_save_gcode`.
+- `packages/ui/src/print/`: het paneel "Printen" (knop in het lint, groep Printen).
+- Lokaal testen op Linux: `KNEED_ORCA=/pad/naar/orca-slicer cargo test` in `src-tauri`.

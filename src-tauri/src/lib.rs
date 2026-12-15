@@ -1,9 +1,18 @@
 // Part of the Kneed project, under the AGPL-3.0 License.
 
+mod slicer;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .invoke_handler(tauri::generate_handler![
+            slicer::slicer_status,
+            slicer::slicer_catalog,
+            slicer::slicer_store_model,
+            slicer::slicer_slice,
+            slicer::slicer_save_gcode,
+        ])
         .run(tauri::generate_context!())
         .expect("Kneed kon niet starten");
 }

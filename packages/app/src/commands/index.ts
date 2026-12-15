@@ -14,6 +14,7 @@ export * from "./folder";
 export * from "./importExport";
 export * from "./measure";
 export * from "./modify";
+export * from "./printCommand";
 export * from "./redo";
 export * from "./undo";
 export * from "./workingPlane";
