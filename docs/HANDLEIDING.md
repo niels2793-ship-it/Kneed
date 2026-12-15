@@ -70,7 +70,8 @@ Open met **AI-assistent** (`Ctrl+K`) en vraag in gewone taal, bijvoorbeeld:
 ## Importeren en exporteren
 
 **Importeren** opent `.stl`, `.step`, `.iges` en `.3mf` (bijvoorbeeld van Printables of
-MakerWorld); een 3MF met meerdere onderdelen komt binnen als losse onderdelen.
+MakerWorld); een 3MF met meerdere onderdelen komt binnen als losse onderdelen. Dubbelklikken
+op een `.stl`, `.3mf` of `.step` in Verkenner opent het ook in Kneed (na installatie).
 
 **Exporteren** → kies `.3mf` om het model in een andere slicer te openen (Creality Print,
 OrcaSlicer, Bambu Studio). Elk onderdeel blijft apart, met het CFS-vak van zijn kleur.

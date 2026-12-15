@@ -43,6 +43,26 @@
                 "displayLanguageSelector": false
             }
         },
-        "resources": ["resources/**/*"]
+        "resources": ["resources/**/*"],
+        "fileAssociations": [
+            {
+                "ext": ["stl"],
+                "name": "STL-model",
+                "description": "3D-model (STL)",
+                "role": "Editor"
+            },
+            {
+                "ext": ["3mf"],
+                "name": "3MF-model",
+                "description": "3D-model (3MF)",
+                "role": "Editor"
+            },
+            {
+                "ext": ["step", "stp"],
+                "name": "STEP-model",
+                "description": "3D-model (STEP)",
+                "role": "Editor"
+            }
+        ]
     }
 }

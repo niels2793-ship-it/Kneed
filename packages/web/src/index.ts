@@ -37,6 +37,24 @@ function exposeTestSurface(): void {
     });
 }
 
+type Invoke = (command: string) => Promise<unknown>;
+
+/** The model Windows opened Kneed with (double-clicked in Explorer), imported once the app is up. */
+async function openStartupModel(app: IApplication) {
+    const invoke = (globalThis as { __TAURI_INTERNALS__?: { invoke: Invoke } }).__TAURI_INTERNALS__?.invoke;
+    if (!invoke) return;
+    try {
+        const name = (await invoke("startup_file_name")) as string | null;
+        if (!name) return;
+        const bytes = (await invoke("startup_file_bytes")) as ArrayBuffer;
+        await (app as IApplication & { importFiles(files: File[]): Promise<void> }).importFiles([
+            new File([bytes], name),
+        ]);
+    } catch (error) {
+        Logger.warn("the model Kneed was opened with could not be read", error);
+    }
+}
+
 async function handleApplicaionBuilt(app: IApplication) {
     document.body.removeChild(loading);
 
@@ -55,6 +73,7 @@ async function handleApplicaionBuilt(app: IApplication) {
             Logger.info(`loading file from: ${fileUrl}`);
             await app.loadFileFromUrl(fileUrl);
         }
+        await openStartupModel(app);
     } finally {
         released();
     }

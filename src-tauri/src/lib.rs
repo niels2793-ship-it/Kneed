@@ -3,6 +3,7 @@
 mod creality;
 mod printer;
 mod slicer;
+mod startup;
 mod update;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -24,6 +25,8 @@ pub fn run() {
             printer::printer_status,
             printer::printer_send,
             printer::printer_progress,
+            startup::startup_file_name,
+            startup::startup_file_bytes,
         ])
         .run(tauri::generate_context!())
         .expect("Kneed kon niet starten");
