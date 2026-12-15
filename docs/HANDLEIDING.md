@@ -44,7 +44,9 @@ Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat met
 
 Open met **AI-assistent** (`Ctrl+K`). De eerste keer: **Instellingen** → kies de aanbieder
 (bijvoorbeeld Anthropic) en vul je API-sleutel in. Windows bewaart die veilig, dus dat hoeft
-maar één keer. Vraag daarna in gewone taal, bijvoorbeeld:
+maar één keer. Een Anthropic-sleutel maak je op console.anthropic.com (account aanmaken,
+tegoed toevoegen, **API Keys** → **Create Key**); je betaalt per gebruik. Vraag daarna in gewone
+taal, bijvoorbeeld:
 
 - "Maak een doosje van 60 × 40 × 30 mm met wanden van 2 mm."
 - "Kan dit zo geprint worden?" — de assistent meet de maat, of het op het bed past en hoeveel
@@ -53,6 +55,8 @@ maar één keer. Vraag daarna in gewone taal, bijvoorbeeld:
   Printen-paneel klaar.
 - "Slice het en zeg hoe lang het duurt." — de assistent slicet met de instellingen van het
   Printen-paneel en noemt printtijd en filament. Versturen naar de printer doe je zelf.
+- "Maak een naambordje met een hartje erop." — de assistent kan vrije vormen als SVG-pad schetsen
+  en optrekken.
 
 ## Printen
 
