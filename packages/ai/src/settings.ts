@@ -110,6 +110,26 @@ export function loadConfig(): LLMConfig | undefined {
 export function saveConfig(config: LLMConfig): void {
     sessionApiKey = config.apiKey;
     persist(config);
+    void desktopInvoke("ai_key_store", { key: config.apiKey });
+}
+
+type Invoke = (command: string, args?: unknown) => Promise<unknown>;
+
+/** The Kneed desktop shell, when the page runs inside it. */
+function desktopInvoke(command: string, args?: unknown): Promise<unknown> {
+    const invoke = (globalThis as { __TAURI_INTERNALS__?: { invoke: Invoke } }).__TAURI_INTERNALS__?.invoke;
+    return invoke ? invoke(command, args).catch(() => undefined) : Promise.resolve(undefined);
+}
+
+/**
+ * In the Kneed desktop app the key is kept by Windows (Credential Manager), so a restart does not
+ * ask for it again. Fetched once at start; a key typed this session wins.
+ */
+export async function restoreDesktopKey(): Promise<boolean> {
+    const key = await desktopInvoke("ai_key_load");
+    if (typeof key !== "string" || key.length === 0 || sessionApiKey) return false;
+    sessionApiKey = key;
+    return true;
 }
 
 function persist(config: StoredConfig): void {

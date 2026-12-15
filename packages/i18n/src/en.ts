@@ -9,7 +9,7 @@ export default {
     translation: {
         "ai.apiKey": "API Key",
         "ai.apiKeyHint":
-            "The key is never written to this browser's storage. Save it with your password manager when prompted, or enter it once per session.",
+            "In the Kneed desktop app Windows keeps the key (Credential Manager). In a browser it is never written to storage: save it with your password manager when prompted, or enter it once per session.",
         "ai.ask.notAnswered": "(not answered)",
         "ai.ask.placeholder": "Type your answer…",
         "ai.baseURL": "Base URL",

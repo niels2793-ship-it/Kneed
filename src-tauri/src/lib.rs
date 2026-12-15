@@ -2,6 +2,7 @@
 
 mod creality;
 mod printer;
+mod secrets;
 mod slicer;
 mod startup;
 mod update;
@@ -27,6 +28,8 @@ pub fn run() {
             printer::printer_progress,
             startup::startup_file_name,
             startup::startup_file_bytes,
+            secrets::ai_key_load,
+            secrets::ai_key_store,
         ])
         .run(tauri::generate_context!())
         .expect("Kneed kon niet starten");

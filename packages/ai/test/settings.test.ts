@@ -3,7 +3,8 @@
 
 import { ObjectStorage } from "@chili3d/core";
 import { mockLocalStorage } from "@chili3d/core/test-utils";
-import { loadConfig, saveConfig } from "../src/settings";
+import { rs } from "@rstest/core";
+import { loadConfig, restoreDesktopKey, saveConfig } from "../src/settings";
 
 describe("ai settings", () => {
     beforeEach(() => {
@@ -52,5 +53,51 @@ describe("ai settings", () => {
 
     test("returns undefined when nothing is stored", () => {
         expect(loadConfig()).toBeUndefined();
+    });
+});
+
+describe("the desktop app's kept key", () => {
+    beforeEach(() => {
+        mockLocalStorage();
+    });
+
+    afterEach(() => {
+        rs.unstubAllGlobals();
+    });
+
+    function desktop(kept: string | null) {
+        const calls: [string, unknown][] = [];
+        rs.stubGlobal("__TAURI_INTERNALS__", {
+            invoke: async (command: string, args?: unknown) => {
+                calls.push([command, args]);
+                return command === "ai_key_load" ? kept : undefined;
+            },
+        });
+        return calls;
+    }
+
+    test("comes back after a restart", async () => {
+        saveConfig({ provider: "anthropic", apiKey: "", model: "m" });
+        desktop("sk-kept");
+
+        expect(await restoreDesktopKey()).toBe(true);
+
+        expect(loadConfig()?.apiKey).toBe("sk-kept");
+    });
+
+    test("is handed to Windows when saved", () => {
+        const calls = desktop(null);
+
+        saveConfig({ provider: "anthropic", apiKey: "sk-new", model: "m" });
+
+        expect(calls).toContainEqual(["ai_key_store", { key: "sk-new" }]);
+    });
+
+    test("does not replace a key typed this session", async () => {
+        saveConfig({ provider: "anthropic", apiKey: "sk-typed", model: "m" });
+        desktop("sk-kept");
+
+        expect(await restoreDesktopKey()).toBe(false);
+        expect(loadConfig()?.apiKey).toBe("sk-typed");
     });
 });

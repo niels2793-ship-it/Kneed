@@ -26,3 +26,7 @@ codegen-units = 1
 lto = true
 opt-level = "s"
 strip = true
+
+# The assistant's API key, kept in Windows Credential Manager rather than in the page.
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3", features = ["windows-native"] }

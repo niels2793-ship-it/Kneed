@@ -41,7 +41,9 @@ Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat met
 
 ## AI-assistent
 
-Open met **AI-assistent** (`Ctrl+K`) en vraag in gewone taal, bijvoorbeeld:
+Open met **AI-assistent** (`Ctrl+K`). De eerste keer: **Instellingen** → kies de aanbieder
+(bijvoorbeeld Anthropic) en vul je API-sleutel in. Windows bewaart die veilig, dus dat hoeft
+maar één keer. Vraag daarna in gewone taal, bijvoorbeeld:
 
 - "Maak een doosje van 60 × 40 × 30 mm met wanden van 2 mm."
 - "Kan dit zo geprint worden?" — de assistent meet de maat, of het op het bed past en hoeveel

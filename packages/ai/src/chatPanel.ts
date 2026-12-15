@@ -57,6 +57,7 @@ import {
     type ProviderPreset,
     REASONING_EFFORTS,
     type ReasoningEffort,
+    restoreDesktopKey,
     saveConfig,
 } from "./settings";
 import { buildTools } from "./tools";
@@ -585,6 +586,9 @@ export class ChatPanel extends HTMLElement {
             this.buildHistoryOverlay(),
         );
         this.loadConfig();
+        void restoreDesktopKey().then((restored) => {
+            if (restored) this.loadConfig();
+        });
         this.openDocument(getDocument());
         // The ask_user tool reaches its card through here; see tools/askUser.ts for the channel.
         setAskHandler((request, signal) => this.askUser(request, signal));

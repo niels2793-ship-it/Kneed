@@ -11,7 +11,7 @@ export default {
         ...en.translation,
         "ai.apiKey": "API-sleutel",
         "ai.apiKeyHint":
-            "De sleutel wordt nooit opgeslagen. Bewaar hem in je wachtwoordbeheerder of vul hem één keer per sessie in.",
+            "In het Windows-programma bewaart Windows de sleutel veilig (Referentiebeheer). In de browser wordt hij niet opgeslagen: vul hem dan één keer per sessie in.",
         "ai.ask.notAnswered": "(niet beantwoord)",
         "ai.ask.placeholder": "Typ je antwoord…",
         "ai.baseURL": "Basis-URL",
