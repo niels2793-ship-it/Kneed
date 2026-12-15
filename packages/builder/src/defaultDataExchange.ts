@@ -16,7 +16,7 @@ import {
 
 export class DefaultDataExchange implements IDataExchange {
     importFormats(): string[] {
-        return [".step", ".stp", ".iges", ".igs", ".brep", ".stl"];
+        return [".step", ".stp", ".iges", ".igs", ".brep", ".stl", ".3mf"];
     }
 
     exportFormats(): string[] {
@@ -33,6 +33,10 @@ export class DefaultDataExchange implements IDataExchange {
         let importResult: Result<INode> | undefined;
 
         const fileName = file.name.toLocaleLowerCase();
+        if (this.extensionIs(fileName, ".3mf")) {
+            await this.import3mf(document, file);
+            return;
+        }
         if (this.extensionIs(fileName, ".brep")) {
             importResult = await this.importBrep(document, file);
         } else if (this.extensionIs(fileName, ".stl")) {
@@ -44,6 +48,20 @@ export class DefaultDataExchange implements IDataExchange {
         }
 
         this.handleImportResult(document, fileName, importResult);
+    }
+
+    /** Every build item of a 3MF becomes a part of its own, named as the file names it. */
+    private async import3mf(document: IDocument, file: File) {
+        const { read3mf } = await import("@chili3d/ui");
+        const baseName = file.name.replace(/\.3mf$/i, "");
+        const parts = await read3mf(new Uint8Array(await file.arrayBuffer()), baseName).catch(() => []);
+        if (parts.length === 0) {
+            this.handleImportResult(document, file.name, undefined);
+            return;
+        }
+        for (const part of parts) {
+            this.handleImportResult(document, part.name, shapeConverter.convertFromSTL(document, part.stl));
+        }
     }
 
     private extensionIs(fileName: string, ...extensions: string[]): boolean {

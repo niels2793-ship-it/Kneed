@@ -5,3 +5,4 @@ export * from "./dialog";
 export * from "./floatPanel";
 export * from "./mainWindow";
 export * from "./print/export3mf";
+export * from "./print/import3mf";

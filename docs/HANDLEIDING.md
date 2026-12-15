@@ -64,7 +64,10 @@ Open met **AI-assistent** (`Ctrl+K`) en vraag in gewone taal, bijvoorbeeld:
 6. **Printer in het netwerk**: vul het IP-adres van de printer in, **Verbinding testen**, en
    daarna **Versturen en printen**. Zie [THUIS-TESTEN.md](THUIS-TESTEN.md) voor de K2.
 
-## Exporteren
+## Importeren en exporteren
+
+**Importeren** opent `.stl`, `.step`, `.iges` en `.3mf` (bijvoorbeeld van Printables of
+MakerWorld); een 3MF met meerdere onderdelen komt binnen als losse onderdelen.
 
 **Exporteren** → kies `.3mf` om het model in een andere slicer te openen (Creality Print,
 OrcaSlicer, Bambu Studio). Elk onderdeel blijft apart, met het CFS-vak van zijn kleur.
