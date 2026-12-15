@@ -151,6 +151,61 @@ export type RibbonProfileExtra = RibbonTabProfile & { before?: RibbonTabKeys };
  * there.
  */
 export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
+    /**
+     * Kneed's first tab: the handful of tools most designs need, in the order a part is made —
+     * sketch, build, shape, combine, check, print. Everything else stays on the other tabs.
+     */
+    {
+        tabName: "ribbon.tab.design",
+        before: "ribbon.tab.basic",
+        groups: [
+            {
+                groupName: "ribbon.group.sketch",
+                items: ["sketch.create", "sketch.enter"],
+            },
+            {
+                groupName: "ribbon.group.create",
+                items: [
+                    "feature.extrude",
+                    {
+                        type: "split",
+                        items: [
+                            "feature.primitiveBox",
+                            "feature.primitiveCylinder",
+                            "feature.primitiveSphere",
+                            "feature.primitiveCone",
+                        ],
+                    },
+                    ["feature.revolve", "feature.loft", "feature.sweep"],
+                ],
+            },
+            {
+                groupName: "ribbon.group.feature",
+                items: [
+                    "feature.pressPull",
+                    "feature.fillet",
+                    "feature.chamfer",
+                    ["feature.hole", "feature.shell", "feature.mirror"],
+                ],
+            },
+            {
+                groupName: "ribbon.group.boolean",
+                items: [["feature.fuse", "feature.cut", "feature.common"]],
+            },
+            {
+                groupName: "ribbon.group.measure",
+                items: [["measure.length", "measure.angle", "modify.move"]],
+            },
+            {
+                groupName: "ribbon.group.print",
+                items: ["print.toggle"],
+            },
+            {
+                groupName: "ribbon.group.other",
+                items: ["ai.toggleChat", "file.import", "file.export"],
+            },
+        ],
+    },
     {
         tabName: "ribbon.tab.parametric",
         before: "ribbon.tab.manager",

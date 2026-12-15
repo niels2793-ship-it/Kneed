@@ -859,5 +859,6 @@ export default {
         "print.hint": "Every visible solid in the document is placed on the bed and sliced.",
         "mouse.middle": "Middle",
         "document.defaultName": "Design",
+        "ribbon.tab.design": "Design",
     },
 } satisfies Locale;

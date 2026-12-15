@@ -711,5 +711,6 @@ export default {
         "print.hint": "Alle zichtbare volumes in het document worden op het bed gezet en gesliced.",
         "mouse.middle": "Middelste muisknop",
         "document.defaultName": "Ontwerp",
+        "ribbon.tab.design": "Ontwerpen",
     },
 } satisfies Locale;
