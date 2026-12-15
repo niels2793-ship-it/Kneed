@@ -15,6 +15,7 @@ import {
     storedBed,
 } from "@chili3d/core";
 import type { Tool } from "../llm/types";
+import { desktopInvoke } from "../settings";
 import { getDocument } from "./documentContext";
 
 const DEFAULT_BED: BedSize = { width: 260, depth: 260, height: 260 };
@@ -58,6 +59,7 @@ export function buildPrintTools(): Tool[] {
         buildSetPrintSettingsTool(),
         buildLastSliceTool(),
         buildSliceTool(),
+        buildPrintProgressTool(),
     ];
 }
 
@@ -160,6 +162,29 @@ function buildSliceTool(): Tool {
             const done = await requestSlice(SLICE_TIMEOUT_MS);
             if (done.error) return JSON.stringify({ error: done.error });
             return JSON.stringify(loadSliceSummary() ?? { error: "The slice left no result." });
+        },
+    };
+}
+
+/** Read-only: where the print on the printer stands, from the address in the Printen panel. */
+function buildPrintProgressTool(): Tool {
+    return {
+        name: "get_print_progress",
+        description: "Read how far the printer is: state, percent, time left and file name.",
+        parameters: { type: "object", properties: {} },
+        handler: async () => {
+            const host = localStorage.getItem("kneed.printerHost") ?? "";
+            if (host === "")
+                return JSON.stringify({
+                    error: "No printer address yet: use Printer zoeken in the Printen panel.",
+                });
+            const kind = localStorage.getItem("kneed.printerKind") === "moonraker" ? "moonraker" : "creality";
+            const progress = await desktopInvoke("printer_progress", { host, kind });
+            if (progress === undefined)
+                return JSON.stringify({
+                    error: "The printer did not answer (or this is not the Kneed desktop app).",
+                });
+            return JSON.stringify(progress);
         },
     };
 }

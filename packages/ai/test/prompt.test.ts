@@ -30,7 +30,7 @@ describe("buildSystemPrompt", () => {
         // calls, which is what the run's step budget spends) raised it rather than being written
         // to fit under it. `new_document` is the second: a page opened from scratch has no
         // document, and an external agent has no one to click New for it. Kneed's intro (the
-        // user's language and the print rules) is the third, its print tools (check, set, slice, read back) the fourth.
+        // user's language and the print rules) is the third, its print tools (check, set, slice, read back, progress) the fourth.
         const { stable, volatile } = buildSystemPrompt();
         expect(stable.length + volatile.length).toBeLessThan(9400);
     });

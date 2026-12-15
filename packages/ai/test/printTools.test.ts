@@ -176,3 +176,33 @@ describe("offBed", () => {
         ]);
     });
 });
+
+describe("get_print_progress", () => {
+    const tool = () => buildPrintTools().find((t) => t.name === "get_print_progress")!;
+
+    afterEach(() => {
+        localStorage.removeItem("kneed.printerHost");
+        delete (globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
+    });
+
+    test("asks for a printer address first", async () => {
+        const result = JSON.parse((await tool().handler({})) as string);
+        expect(result.error).toContain("Printer zoeken");
+    });
+
+    test("reads the progress from the printer in the Printen panel", async () => {
+        localStorage.setItem("kneed.printerHost", "192.168.1.50");
+        const calls: unknown[] = [];
+        (globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {
+            invoke: async (command: string, args: unknown) => {
+                calls.push([command, args]);
+                return { state: "printing", percent: 40, secondsLeft: 600 };
+            },
+        };
+
+        const result = JSON.parse((await tool().handler({})) as string);
+
+        expect(calls).toEqual([["printer_progress", { host: "192.168.1.50", kind: "creality" }]]);
+        expect(result).toEqual({ state: "printing", percent: 40, secondsLeft: 600 });
+    });
+});

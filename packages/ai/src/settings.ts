@@ -116,7 +116,7 @@ export function saveConfig(config: LLMConfig): void {
 type Invoke = (command: string, args?: unknown) => Promise<unknown>;
 
 /** The Kneed desktop shell, when the page runs inside it. */
-function desktopInvoke(command: string, args?: unknown): Promise<unknown> {
+export function desktopInvoke(command: string, args?: unknown): Promise<unknown> {
     const invoke = (globalThis as { __TAURI_INTERNALS__?: { invoke: Invoke } }).__TAURI_INTERNALS__?.invoke;
     return invoke ? invoke(command, args).catch(() => undefined) : Promise.resolve(undefined);
 }
