@@ -4,18 +4,30 @@
 import { type CommandKeys, PubSub } from "@chili3d/core";
 import { createMockApplication } from "@chili3d/core/test-utils";
 import { describe, expect, test } from "@rstest/core";
-import { SELECTION_TOOLS, SelectionBar } from "../src/selectionBar/selectionBar";
+import {
+    MULTI_PART_TOOLS,
+    SelectionBar,
+    SINGLE_PART_TOOLS,
+    toolsFor,
+} from "../src/selectionBar/selectionBar";
 
 describe("SelectionBar", () => {
-    test("offers one button per tool and starts hidden", () => {
+    test("starts hidden and empty", () => {
         const bar = new SelectionBar(createMockApplication());
-        const buttons = bar.querySelectorAll("button");
-        expect(buttons.length).toBe(SELECTION_TOOLS.length);
         expect(bar.hidden).toBe(true);
+        expect(bar.querySelectorAll("button").length).toBe(0);
+    });
+
+    test("shapes one part, combines several", () => {
+        expect(toolsFor(1)).toBe(SINGLE_PART_TOOLS);
+        expect(toolsFor(1)).toContain("feature.pressPull");
+        expect(toolsFor(2)).toBe(MULTI_PART_TOOLS);
+        expect(toolsFor(3)).toContain("feature.fuse");
     });
 
     test("a button runs its command", () => {
         const bar = new SelectionBar(createMockApplication());
+        bar.showTools(SINGLE_PART_TOOLS);
         const ran: CommandKeys[] = [];
         const original = PubSub.default.pub;
         PubSub.default.pub = ((event: string, key: CommandKeys) => {

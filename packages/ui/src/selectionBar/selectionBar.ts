@@ -15,8 +15,12 @@ import {
 import { button, createIcon, span } from "@chili3d/element";
 import style from "./selectionBar.module.css";
 
-/** The tools Shapr3D-style offers right where you are once a part is picked. */
-export const SELECTION_TOOLS: CommandKeys[] = [
+/** The tools Shapr3D-style offers right where you are once one part is picked: shape it, place it. */
+export const SINGLE_PART_TOOLS: CommandKeys[] = [
+    "feature.pressPull",
+    "feature.fillet",
+    "feature.chamfer",
+    "feature.shell",
     "modify.move",
     "modify.rotate",
     "modify.mirror",
@@ -24,14 +28,30 @@ export const SELECTION_TOOLS: CommandKeys[] = [
     "modify.deleteNode",
 ];
 
+/** With several parts picked: combine them, or place them together. */
+export const MULTI_PART_TOOLS: CommandKeys[] = [
+    "feature.fuse",
+    "feature.cut",
+    "feature.common",
+    "modify.move",
+    "modify.rotate",
+    "modify.mirror",
+    "modify.deleteNode",
+];
+
+/** The tools for this many picked parts. */
+export function toolsFor(count: number): CommandKeys[] {
+    return count > 1 ? MULTI_PART_TOOLS : SINGLE_PART_TOOLS;
+}
+
 /** Shows a row of tools for the picked parts while nothing else runs; hides itself otherwise. */
 export class SelectionBar extends HTMLElement {
     private document?: IDocument;
+    private shown?: CommandKeys[];
 
     constructor(readonly app: IApplication) {
         super();
         this.className = style.root;
-        this.append(...SELECTION_TOOLS.map((key) => this.tool(key)));
         this.hidden = true;
     }
 
@@ -82,6 +102,14 @@ export class SelectionBar extends HTMLElement {
         const nodes: INode[] = this.document?.selection.getSelectedNodes() ?? [];
         const parts = nodes.filter((node) => node instanceof VisualNode);
         this.hidden = parts.length === 0 || this.app.executingCommand !== undefined;
+        if (!this.hidden) this.showTools(toolsFor(parts.length));
+    }
+
+    /** Puts these tools in the bar, unless they are there already. */
+    showTools(tools: CommandKeys[]) {
+        if (tools === this.shown) return;
+        this.shown = tools;
+        this.replaceChildren(...tools.map((key) => this.tool(key)));
     }
 }
 
