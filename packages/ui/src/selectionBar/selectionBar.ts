@@ -28,6 +28,7 @@ export const SINGLE_PART_TOOLS: CommandKeys[] = [
     "modify.rotate",
     "modify.layFlat",
     "modify.dropToBed",
+    "modify.scale",
     "modify.mirror",
     "modify.array",
     "modify.deleteNode",
@@ -43,6 +44,7 @@ export const MULTI_PART_TOOLS: CommandKeys[] = [
     "modify.rotate",
     "modify.mirror",
     "modify.dropToBed",
+    "modify.scale",
     "modify.deleteNode",
 ];
 

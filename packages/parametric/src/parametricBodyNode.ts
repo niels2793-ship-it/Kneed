@@ -56,7 +56,7 @@ import {
     evaluateFeature,
     type FeatureData,
     featureHandler,
-    isRigidTransform,
+    isSimilarityTransform,
     type ResolvedEndTargets,
     resolveBooleanTool,
     type ShapeTracking,
@@ -244,11 +244,11 @@ export class ParametricBodyNode
         if (placement.equals(Matrix4.identity())) return true;
         // OCCT's gp_Trsf is a similarity transform and silently orthogonalizes a
         // non-uniform scale; refuse it before it becomes a feature nobody can explain.
-        if (!isRigidTransform(placement)) {
+        if (!isSimilarityTransform(placement)) {
             PubSub.default.pub(
                 "showToast",
                 "error.default:{0}",
-                "Only rigid transforms (move, rotate, mirror) are supported",
+                "Only move, rotate, mirror and uniform scale are supported",
             );
             return false;
         }

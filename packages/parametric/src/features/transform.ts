@@ -58,6 +58,22 @@ export function isRigidTransform(matrix: Matrix4): boolean {
     return Math.abs(Math.abs(matrix.determinant()) - 1) <= RIGID_EPSILON;
 }
 
+/**
+ * A rigid transform times one uniform scale factor: what `gp_Trsf` keeps exactly (Kneed's
+ * Scale). Every column has the same length, the columns are square to each other.
+ */
+export function isSimilarityTransform(matrix: Matrix4): boolean {
+    const array = matrix.toArray();
+    if ([array[3], array[7], array[11]].some((v) => Math.abs(v) > RIGID_EPSILON)) return false;
+    if (Math.abs(array[15] - 1) > RIGID_EPSILON) return false;
+    const [x, y, z] = [column(array, 0), column(array, 4), column(array, 8)];
+    const scale = x.length();
+    if (scale < RIGID_EPSILON) return false;
+    const tolerance = RIGID_EPSILON * Math.max(1, scale * scale);
+    if ([y, z].some((v) => Math.abs(v.length() - scale) > RIGID_EPSILON * Math.max(1, scale))) return false;
+    return [x.dot(y), x.dot(z), y.dot(z)].every((d) => Math.abs(d) <= tolerance);
+}
+
 /** Euler angles in DEGREES for the panel, or undefined for a mirror / non-rigid matrix. */
 function eulerDegrees(matrix: Matrix4): XYZLike | undefined {
     if (!isRigidTransform(matrix) || matrix.determinant() < 0) return undefined;
@@ -177,8 +193,8 @@ const transformHandler: FeatureHandler<TransformFeatureData> = {
         if (input === undefined) return Result.err("Transform requires a preceding feature");
         const matrix = finiteMatrix(feature.matrix);
         if (matrix === undefined) return Result.err("Transform matrix must be 16 finite numbers");
-        if (!isRigidTransform(matrix)) {
-            return Result.err("Transform supports only rigid transforms (no non-uniform scale)");
+        if (!isSimilarityTransform(matrix)) {
+            return Result.err("Transform supports only rigid transforms and uniform scale");
         }
 
         // `BRepBuilderAPI_Transform` rebuilds the topology without reordering its

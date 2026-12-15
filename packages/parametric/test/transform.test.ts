@@ -72,6 +72,18 @@ describe("transform feature (mocked kernel)", () => {
         expect(result.isOk).toBe(false);
     });
 
+    test("accepts a uniform scale (Kneed's Scale)", () => {
+        const output = createMockShape({ shapeType: ShapeTypes.solid });
+        const shape = createMockShape({ transformedMul: rs.fn(() => output) });
+
+        const result = evaluate(
+            { id: "t1", type: "transform", matrix: Matrix4.fromScale(0.5, 0.5, 0.5).toArray() },
+            shape,
+        );
+
+        expect(result.isOk).toBe(true);
+    });
+
     test("accepts a mirror", () => {
         const output = createMockShape({ shapeType: ShapeTypes.solid });
         const shape = createMockShape({ transformedMul: rs.fn(() => output) });
