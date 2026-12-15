@@ -244,6 +244,7 @@ export default {
         "command.modify.extend": "延伸",
         "command.modify.fillet": "圆角",
         "command.modify.mirror": "镜像",
+        "command.modify.duplicate": "Duplicate",
         "command.modify.dropToBed": "Drop to bed",
         "command.modify.layFlat": "Lay on face",
         "command.modify.move": "移动",

@@ -251,6 +251,7 @@ export default {
         "command.modify.extend": "Extend",
         "command.modify.fillet": "Fillet",
         "command.modify.mirror": "Mirror",
+        "command.modify.duplicate": "Duplicate",
         "command.modify.dropToBed": "Drop to bed",
         "command.modify.layFlat": "Lay on face",
         "command.modify.move": "Move",

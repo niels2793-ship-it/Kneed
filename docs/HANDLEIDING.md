@@ -37,6 +37,7 @@ Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat met
 | `Ctrl+S` | Opslaan |
 | `Ctrl+P` | Printen-paneel |
 | `Ctrl+K` | AI-assistent |
+| `Ctrl+D` | Dupliceren (kopie ernaast; volgt wijzigingen van het origineel) |
 | `Spatie` / `Enter` | Laatste opdracht nog eens |
 
 ## AI-assistent
