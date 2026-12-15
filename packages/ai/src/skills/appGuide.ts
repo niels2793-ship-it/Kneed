@@ -152,13 +152,15 @@ The workflow to teach:
 - Double-clicking a part in the viewport starts {feature.pressPull} on it; double-clicking a sketch opens it.
 - {modify.duplicate} (Ctrl+D) puts a linked copy right beside the picked parts.
 - {modify.layFlat} turns a part so a picked flat face lies on the bed; {modify.dropToBed} moves parts straight down or up onto the bed (z = 0).
+- {modify.scale} resizes parts uniformly by a percentage or to a typed width/depth/height in mm, keeping them on the bed; clicking the size in the selection bar opens it.
+- {create.text} (in the menu under the box) writes text as a solid part; fuse it onto a part to raise it or cut it to engrave.
 - The selection bar under the view shows the picked parts' size, a Kleur button (filament colours for the CFS) and the tools that fit the pick.`,
 
     `## Printing (Printen panel, Ctrl+P)
 - Slices with the built-in OrcaSlicer for the chosen printer (default Creality K2 with CFS), material, infill, supports, brim, auto-orient and number of copies; shows weight, cost, time and the layers.
 - Multi-colour: each part colour gets a CFS slot; "Kleuren uit de CFS" reads the filament loaded in the printer and picks the closest slot per colour.
 - Send to printer: "Printer zoeken" finds the printer on the network (or type its IP), then "Versturen en printen" uploads and starts; progress is shown while it prints.
-- Too big for the bed: scale it, turn it, or cut it with {feature.split}.`,
+- Too big for the bed: scale it ({modify.scale}), turn it, or cut it with {feature.split}.`,
 ];
 
 /**
