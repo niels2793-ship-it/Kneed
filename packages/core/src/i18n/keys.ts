@@ -854,6 +854,8 @@ export const I18N_KEYS = [
     "print.autoOrient",
     "print.showOverhang",
     "print.multiColor",
+    "print.fromSlot",
+    "print.fromSpoolHolder",
     "print.slot",
     "print.slotGrams",
     "print.colorChanges",

@@ -9,10 +9,9 @@ use serde::Serialize;
 use std::{fs, path::Path, time::Duration};
 use tauri::AppHandle;
 
-use crate::slicer::own_gcode;
+use crate::{creality, slicer::own_gcode};
 
 const BOUNDARY: &str = "----kneed-gcode-upload";
-const CREALITY_CONTROL_PORT: u16 = 9999;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Kind {
@@ -95,9 +94,14 @@ fn status_blocking(base: &str, kind: Kind) -> Result<PrinterInfo, String> {
     let result = if kind == Kind::Moonraker { &body["result"] } else { &body };
     let text = |key: &str| result[key].as_str().unwrap_or("").to_string();
     let state = text("state");
+    let model = text("model");
     Ok(PrinterInfo {
         state: if state.is_empty() { "verbonden".into() } else { state },
-        hostname: [text("hostname"), text("model")].into_iter().find(|s| !s.is_empty()).unwrap_or_default(),
+        hostname: if kind == Kind::Creality && !model.is_empty() {
+            creality::model_name(&model)
+        } else {
+            [text("hostname"), model].into_iter().find(|s| !s.is_empty()).unwrap_or_default()
+        },
     })
 }
 
@@ -149,29 +153,25 @@ fn post(url: &str, body: &[u8]) -> Result<(), String> {
     Ok(())
 }
 
-/// The message Creality's control socket takes to print a file already uploaded.
-pub fn creality_start_message(file_name: &str) -> String {
-    serde_json::json!({
-        "method": "set",
-        "params": { "opGcodeFile": format!("printprt:/usr/data/printer_data/gcodes/{file_name}") }
-    })
-    .to_string()
+/// The model /info reports (K2: "F021"); empty when the printer does not say.
+fn creality_model(base: &str) -> String {
+    agent()
+        .get(&format!("{base}/info"))
+        .call()
+        .ok()
+        .and_then(|r| r.into_json::<serde_json::Value>().ok())
+        .and_then(|v| v["model"].as_str().map(str::to_string))
+        .unwrap_or_default()
 }
 
-fn creality_start(host: &str, port: u16, file_name: &str) -> Result<(), String> {
-    let name = host.split(':').next().unwrap_or(host);
-    let url = format!("ws://{name}:{port}/");
-    let refused = |e: tungstenite::Error| format!("Het bestand staat op de printer, maar starten lukte niet: {e}");
-    let (mut socket, _) = tungstenite::connect(url).map_err(refused)?;
-    socket
-        .send(tungstenite::Message::Text(creality_start_message(file_name)))
-        .map_err(refused)?;
-    let _ = socket.read();
-    let _ = socket.close(None);
-    Ok(())
-}
-
-fn send_blocking(host: &str, kind: Kind, gcode: &[u8], file_name: &str, start: bool) -> Result<(), String> {
+fn send_blocking(
+    host: &str,
+    kind: Kind,
+    gcode: &[u8],
+    file_name: &str,
+    start: bool,
+    cfs_slots: &[u32],
+) -> Result<(), String> {
     let base = base_url(host, kind)?;
     match kind {
         Kind::Moonraker => {
@@ -179,9 +179,14 @@ fn send_blocking(host: &str, kind: Kind, gcode: &[u8], file_name: &str, start: b
             post(&format!("{base}/server/files/upload"), &upload_body(fields, file_name, gcode))
         }
         Kind::Creality => {
-            post(&format!("{base}/upload/{file_name}"), &upload_body(&[("path", "")], file_name, gcode))?;
+            let model = creality_model(&base);
+            // A printer with a CFS takes the upload without a folder, right under its gcodes.
+            let fields: &[(&str, &str)] = if creality::has_cfs(&model) { &[] } else { &[("path", "")] };
+            post(&format!("{base}/upload/{file_name}"), &upload_body(fields, file_name, gcode))?;
             if start {
-                creality_start(&bare_host(host)?, CREALITY_CONTROL_PORT, file_name)?;
+                let bare = bare_host(host)?;
+                let name = bare.split(':').next().unwrap_or(&bare);
+                creality::start(name, creality::CONTROL_PORT, &model, file_name, cfs_slots)?;
             }
             Ok(())
         }
@@ -196,12 +201,13 @@ pub async fn printer_send(
     gcode_path: String,
     name: String,
     start: bool,
+    cfs_slots: Option<Vec<u32>>,
 ) -> Result<(), String> {
     let kind = Kind::parse(&kind);
     let path = own_gcode(&app, &gcode_path)?;
     tauri::async_runtime::spawn_blocking(move || {
         let gcode = fs::read(Path::new(&path)).map_err(|e| e.to_string())?;
-        send_blocking(&host, kind, &gcode, &safe_file_name(&name), start)
+        send_blocking(&host, kind, &gcode, &safe_file_name(&name), start, &cfs_slots.unwrap_or_default())
     })
     .await
     .map_err(|e| e.to_string())?
@@ -231,13 +237,6 @@ mod tests {
     }
 
     #[test]
-    fn writes_the_creality_start_message() {
-        let message: serde_json::Value = serde_json::from_str(&creality_start_message("a.gcode")).unwrap();
-        assert_eq!(message["method"], "set");
-        assert_eq!(message["params"]["opGcodeFile"], "printprt:/usr/data/printer_data/gcodes/a.gcode");
-    }
-
-    #[test]
     fn asks_moonraker_to_print_only_when_told() {
         let body = String::from_utf8(upload_body(&[("print", "true")], "a.gcode", b"G28")).unwrap();
         assert!(body.contains("name=\"print\"\r\n\r\ntrue"));
@@ -247,21 +246,40 @@ mod tests {
         assert!(!body.contains("name=\"print\""));
     }
 
-    /// Accepts one HTTP request and answers 200; returns what it received.
-    fn one_request(listener: TcpListener) -> std::thread::JoinHandle<String> {
+    /// Answers `count` HTTP requests (GET /info with a K2's model, anything else 200) and returns
+    /// what each one sent.
+    fn fake_http(listener: TcpListener, count: usize) -> std::thread::JoinHandle<Vec<String>> {
         std::thread::spawn(move || {
-            let (mut stream, _) = listener.accept().unwrap();
-            let mut seen = Vec::new();
-            let mut buf = [0u8; 4096];
-            while !String::from_utf8_lossy(&seen).contains(&format!("--{BOUNDARY}--")) {
-                let n = stream.read(&mut buf).unwrap();
-                if n == 0 {
-                    break;
+            let mut requests = Vec::new();
+            for stream in listener.incoming().take(count) {
+                let mut stream = stream.unwrap();
+                let mut seen = Vec::new();
+                let mut buf = [0u8; 4096];
+                loop {
+                    let text = String::from_utf8_lossy(&seen).to_string();
+                    if let Some(end) = text.find("\r\n\r\n") {
+                        let length = text
+                            .lines()
+                            .find_map(|l| l.to_ascii_lowercase().strip_prefix("content-length: ").map(str::to_string))
+                            .and_then(|v| v.trim().parse::<usize>().ok())
+                            .unwrap_or(0);
+                        if seen.len() >= end + 4 + length {
+                            break;
+                        }
+                    }
+                    let n = stream.read(&mut buf).unwrap();
+                    if n == 0 {
+                        break;
+                    }
+                    seen.extend_from_slice(&buf[..n]);
                 }
-                seen.extend_from_slice(&buf[..n]);
+                let request = String::from_utf8_lossy(&seen).to_string();
+                let body = if request.starts_with("GET /info") { r#"{"model":"F021"}"# } else { "{}" };
+                let reply = format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n{body}", body.len());
+                stream.write_all(reply.as_bytes()).unwrap();
+                requests.push(request);
             }
-            stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}").unwrap();
-            String::from_utf8_lossy(&seen).to_string()
+            requests
         })
     }
 
@@ -269,9 +287,9 @@ mod tests {
     fn uploads_to_moonraker() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let host = format!("127.0.0.1:{}", listener.local_addr().unwrap().port());
-        let server = one_request(listener);
-        send_blocking(&host, Kind::Moonraker, b"G28\nG1 X10", "cube.gcode", true).unwrap();
-        let request = server.join().unwrap();
+        let server = fake_http(listener, 1);
+        send_blocking(&host, Kind::Moonraker, b"G28\nG1 X10", "cube.gcode", true, &[]).unwrap();
+        let request = server.join().unwrap().remove(0);
         assert!(request.starts_with("POST /server/files/upload HTTP/1.1"));
         assert!(request.contains("G28\nG1 X10"));
     }
@@ -280,31 +298,18 @@ mod tests {
     fn uploads_to_a_creality_printer_without_starting() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let host = format!("127.0.0.1:{}", listener.local_addr().unwrap().port());
-        let server = one_request(listener);
-        send_blocking(&host, Kind::Creality, b"G28", "cube.gcode", false).unwrap();
-        let request = server.join().unwrap();
-        assert!(request.starts_with("POST /upload/cube.gcode HTTP/1.1"));
-        assert!(request.contains("name=\"path\""));
-    }
-
-    #[test]
-    fn starts_a_creality_print_over_the_control_socket() {
-        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-        let port = listener.local_addr().unwrap().port();
-        let server = std::thread::spawn(move || {
-            let (stream, _) = listener.accept().unwrap();
-            let mut socket = tungstenite::accept(stream).unwrap();
-            let message = socket.read().unwrap().into_text().unwrap();
-            socket.send(tungstenite::Message::Text("{}".into())).unwrap();
-            message
-        });
-        creality_start("127.0.0.1", port, "cube.gcode").unwrap();
-        assert_eq!(server.join().unwrap(), creality_start_message("cube.gcode"));
+        let server = fake_http(listener, 2);
+        send_blocking(&host, Kind::Creality, b"G28", "cube.gcode", false, &[]).unwrap();
+        let requests = server.join().unwrap();
+        assert!(requests[0].starts_with("GET /info"));
+        assert!(requests[1].starts_with("POST /upload/cube.gcode HTTP/1.1"));
+        // a K2 (with a CFS) takes the upload without a folder
+        assert!(!requests[1].contains("name=\"path\""));
     }
 
     #[test]
     fn reports_an_unreachable_printer() {
-        let error = send_blocking("127.0.0.1:1", Kind::Moonraker, b"G28", "a.gcode", false).unwrap_err();
+        let error = send_blocking("127.0.0.1:1", Kind::Moonraker, b"G28", "a.gcode", false, &[]).unwrap_err();
         assert!(error.contains("niet bereikbaar"));
     }
 }

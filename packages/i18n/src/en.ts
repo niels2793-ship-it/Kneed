@@ -905,6 +905,8 @@ export default {
         "print.autoOrient": "Turn the part for the least support",
         "print.showOverhang": "Show overhangs in red",
         "print.multiColor": "Several colours (CFS): each colour its own slot",
+        "print.fromSlot": "Print from CFS slot {0}",
+        "print.fromSpoolHolder": "Print from the spool holder",
         "print.slot": "Slot {0}",
         "print.slotGrams": "Slot {0}",
         "print.colorChanges": "Colour changes",

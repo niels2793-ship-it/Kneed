@@ -722,6 +722,8 @@ export default {
         "print.autoOrient": "Automatisch draaien voor minste ondersteuning",
         "print.showOverhang": "Overhangen rood tonen",
         "print.multiColor": "Meerdere kleuren (CFS): elke kleur een eigen vak",
+        "print.fromSlot": "Printen uit CFS-vak {0}",
+        "print.fromSpoolHolder": "Printen vanaf de spoelhouder",
         "print.slot": "Vak {0}",
         "print.slotGrams": "Vak {0}",
         "print.colorChanges": "Kleurwissels",

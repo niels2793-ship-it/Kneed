@@ -9,6 +9,9 @@ import { type PrinterKind, type SliceResult, Slicer } from "./slicer";
 
 const HOST_KEY = "kneed.printerHost";
 const KIND_KEY = "kneed.printerKind";
+const SOURCE_KEY = "kneed.printerSource";
+/** "0" is the spool holder; "1".."4" a CFS slot. */
+const SPOOL_HOLDER = "0";
 
 export class NetworkSend extends HTMLElement {
     private result?: SliceResult;
@@ -23,6 +26,7 @@ export class NetworkSend extends HTMLElement {
         option({ value: "creality", textContent: new Localize("print.kindCreality") }),
         option({ value: "moonraker", textContent: new Localize("print.kindMoonraker") }),
     );
+    private readonly sourceSelect = select({ className: style.select });
     private readonly testButton = button({ className: style.secondary });
     private readonly sendButton = button({ className: style.primary });
     private readonly status = div({ className: style.hint });
@@ -34,9 +38,14 @@ export class NetworkSend extends HTMLElement {
         this.testButton.append(span({ textContent: new Localize("print.test") }));
         this.sendButton.append(span({ textContent: new Localize("print.send") }));
         this.sendButton.disabled = true;
+        this.fillSources();
         this.kindSelect.value = localStorage.getItem(KIND_KEY) === "moonraker" ? "moonraker" : "creality";
         this.hostInput.onchange = () => localStorage.setItem(HOST_KEY, this.hostInput.value.trim());
-        this.kindSelect.onchange = () => localStorage.setItem(KIND_KEY, this.kindSelect.value);
+        this.kindSelect.onchange = () => {
+            localStorage.setItem(KIND_KEY, this.kindSelect.value);
+            this.updateSource();
+        };
+        this.sourceSelect.onchange = () => localStorage.setItem(SOURCE_KEY, this.sourceSelect.value);
         this.testButton.onclick = () => void this.test();
         this.sendButton.onclick = () => void this.send();
         this.append(
@@ -45,6 +54,7 @@ export class NetworkSend extends HTMLElement {
                 span({ textContent: new Localize("print.network") }),
                 this.kindSelect,
                 this.hostInput,
+                this.sourceSelect,
             ),
             div({ className: style.buttons }, this.testButton, this.sendButton),
             this.status,
@@ -56,6 +66,36 @@ export class NetworkSend extends HTMLElement {
         this.result = result;
         this.name = name;
         this.sendButton.disabled = result === undefined;
+        this.updateSource();
+    }
+
+    private fillSources() {
+        for (let slot = 1; slot <= 4; slot++) {
+            this.sourceSelect.append(
+                option({ value: String(slot), textContent: I18n.translate("print.fromSlot", slot) }),
+            );
+        }
+        this.sourceSelect.append(
+            option({ value: SPOOL_HOLDER, textContent: new Localize("print.fromSpoolHolder") }),
+        );
+        this.sourceSelect.value = localStorage.getItem(SOURCE_KEY) ?? "1";
+    }
+
+    /** The source picker is for one colour on a Creality printer; several colours map slot for slot. */
+    private updateSource() {
+        this.sourceSelect.hidden = this.kind() !== "creality" || this.filamentCount() > 1;
+    }
+
+    private filamentCount() {
+        return this.result?.slotGrams?.length ?? 1;
+    }
+
+    /** Several colours: filament n prints from CFS slot n. One: from the slot picked here. */
+    cfsSlots(): number[] {
+        const count = this.filamentCount();
+        if (count > 1) return Array.from({ length: count }, (_, i) => i + 1);
+        const source = this.sourceSelect.value;
+        return source === SPOOL_HOLDER ? [] : [Number(source)];
     }
 
     private kind(): PrinterKind {
@@ -81,7 +121,14 @@ export class NetworkSend extends HTMLElement {
         this.sendButton.disabled = true;
         this.say(I18n.translate("print.sending"));
         try {
-            await Slicer.printerSend(this.host(), this.kind(), this.result.gcodePath, this.name, true);
+            await Slicer.printerSend(
+                this.host(),
+                this.kind(),
+                this.result.gcodePath,
+                this.name,
+                true,
+                this.cfsSlots(),
+            );
             this.say(I18n.translate("print.sent"));
             PubSub.default.pub("showToast", "print.sent");
         } catch (e) {

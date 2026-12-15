@@ -33,9 +33,9 @@ Basis: [Chili3D](https://github.com/xiangechen/chili3d) (AGPL-3.0), Open CASCADE
 - `packages/ui/src/print/gcode.ts` + `gcodePreview.ts`: lagenvoorbeeld.
 - `packages/ui/src/print/`: het paneel "Printen" (knop in het lint, groep Printen).
 - `src-tauri/src/printer.rs`: `printer_status`/`printer_send` naar Moonraker (poort 7125), alleen G-code uit de eigen cache.
-- Standaardprinter: **Creality K2 0.4 (met CFS)** — de printer van de eigenaar. Creality-protocol: upload `POST http://<ip>/upload/<naam>`, starten via websocket `ws://<ip>:9999` (`opGcodeFile`).
+- Standaardprinter: **Creality K2 0.4 (met CFS)** — de printer van de eigenaar. Creality-protocol (`src-tauri/src/creality.rs`, nagebouwd naar OrcaSlicer 2.5.4 `CrealityPrint.cpp`): `GET /info` (model, K2 = F021), `POST /upload/<naam>` (zonder `path` bij CFS-modellen), websocket `:9999`: `boxsInfo` (vakken), `reqGcodeFile` (pad van de upload; K2 onder `/mnt/UDISK`), start met `colorMatch` + `multiColorPrint` (G-code-filament n → CFS-vak n, ids T1A, T1B, …) of `opGcodeFile` vanaf de spoelhouder.
 - `fetch-slicer.mjs` corrigeert waarden buiten Orca's bereik (K2: `retraction_distances_when_cut` 30 → 18) en laat printers zonder bruikbare profielen weg; alle 115 overige slicen.
 - Overhangen rood in het werkvlak: `overhangTriangles` (core) → event `kneed-overhang` → `OverhangOverlay` (three).
-- Meerdere kleuren (CFS): elke kleur → vak (`colorSlots.ts`), onderdelen als één 3MF-object met delen (`threeMf.ts`, `Metadata/model_settings.config` met `extruder` per deel), Orca met hetzelfde filamentprofiel per vak en `--arrange 0`. Nog na te gaan op de echte K2: of starten via `opGcodeFile` de vakken goed koppelt.
+- Meerdere kleuren (CFS): elke kleur → vak (`colorSlots.ts`), onderdelen als één 3MF-object met delen (`threeMf.ts`, `Metadata/model_settings.config` met `extruder` per deel), Orca met hetzelfde filamentprofiel per vak en `--arrange 0`. Nog te testen op de echte K2 (eigenaar thuis).
 - Automatisch draaien: OrcaSlicer `--orient 1`.
 - Lokaal testen op Linux: `KNEED_ORCA=/pad/naar/orca-slicer cargo test` in `src-tauri`.

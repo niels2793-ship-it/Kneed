@@ -93,8 +93,15 @@ export const Slicer = {
     /** A Klipper printer's Moonraker: its state, as a reachability check. */
     printerStatus: (host: string, kind: PrinterKind) => call<PrinterInfo>("printer_status", { host, kind }),
     /** Uploads Kneed's own G-code to the printer and, with `start`, prints it at once. */
-    printerSend: (host: string, kind: PrinterKind, gcodePath: string, name: string, start: boolean) =>
-        call<void>("printer_send", { host, kind, gcodePath, name, start }),
+    /** `cfsSlots`: the CFS slot (1-4) of each of the G-code's filaments; empty prints from the spool holder. */
+    printerSend: (
+        host: string,
+        kind: PrinterKind,
+        gcodePath: string,
+        name: string,
+        start: boolean,
+        cfsSlots: number[],
+    ) => call<void>("printer_send", { host, kind, gcodePath, name, start, cfsSlots }),
     /** The dialog plugin's own save dialog; resolves to null when cancelled. */
     askSavePath: (defaultPath: string) =>
         call<string | null>("plugin:dialog|save", {
