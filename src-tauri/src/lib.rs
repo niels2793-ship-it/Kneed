@@ -1,6 +1,7 @@
 // Part of the Kneed project, under the AGPL-3.0 License.
 
 mod creality;
+mod discover;
 mod printer;
 mod secrets;
 mod slicer;
@@ -27,6 +28,7 @@ pub fn run() {
             printer::printer_send,
             printer::printer_progress,
             printer::printer_slots,
+            discover::printer_discover,
             startup::startup_file_name,
             startup::startup_file_bytes,
             secrets::ai_key_load,

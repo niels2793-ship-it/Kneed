@@ -4,7 +4,7 @@ Duurt ongeveer 10 minuten. Neem een klein testmodel, bijvoorbeeld een blok van 2
 
 1. **Installeren:** download `Kneed_..._x64-setup.exe` van
    https://github.com/niels2793-ship-it/Kneed/releases (release "nieuwste") en installeer.
-2. **IP-adres:** op het scherm van de K2: Instellingen → Netwerk. Noteer het adres (bijv. `192.168.1.20`).
+2. **Printer zoeken:** klik de knop in het Printen-paneel; de K2 hoort te verschijnen. Lukt dat niet: het IP-adres staat op het scherm van de K2 (Instellingen → Netwerk).
 3. **Verbinding:** Kneed → Printen → onderaan "Printer in het netwerk":
    Creality, IP-adres invullen, **Verbinding testen**.
    Verwacht: "Verbonden met Creality K2 (verbonden)".

@@ -3,7 +3,7 @@
 
 import { I18n } from "@chili3d/core";
 import { describe, expect, test } from "@rstest/core";
-import { describeProgress, NetworkSend } from "../src/print/networkSend";
+import { describeProgress, NetworkSend, printerLabel } from "../src/print/networkSend";
 import type { SliceResult } from "../src/print/slicer";
 
 const result = (slotGrams?: number[]): SliceResult => ({ gcodePath: "/c/a.gcode", slotGrams }) as SliceResult;
@@ -49,5 +49,14 @@ describe("describeProgress", () => {
 
     test("says nothing when the printer does not say", () => {
         expect(describeProgress({ state: "unknown" })).toBe("");
+    });
+});
+
+describe("printerLabel", () => {
+    test("names a found printer with its address", () => {
+        expect(printerLabel({ host: "192.168.1.50", kind: "creality", name: "Creality K2 met CFS" })).toBe(
+            "Creality K2 met CFS (192.168.1.50)",
+        );
+        expect(printerLabel({ host: "10.0.0.9", kind: "moonraker", name: "" })).toBe("10.0.0.9");
     });
 });

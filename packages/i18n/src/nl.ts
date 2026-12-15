@@ -745,6 +745,12 @@ export default {
         "print.fetchCfsDone": "Elke kleur print nu met het filament uit de CFS dat er het meest op lijkt.",
         "print.fetchCfsEmpty": "De CFS meldt geen filament.",
         "print.slotEmpty": "leeg",
+        "print.find": "Printer zoeken",
+        "print.finding": "Printers zoeken op dit netwerk…",
+        "print.foundNone":
+            "Geen printer gevonden. Staat hij aan en zit hij op hetzelfde netwerk als deze computer?",
+        "print.foundSeveral": "Meerdere printers gevonden; kies de jouwe:",
+        "print.foundOne": "Gevonden: {0}",
         "print.slotGrams": "Vak {0}",
         "print.colorChanges": "Kleurwissels",
         "print.autoOrientShort": "Automatisch draaien",

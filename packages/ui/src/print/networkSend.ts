@@ -5,7 +5,14 @@
 import { I18n, Localize, PubSub } from "@chili3d/core";
 import { button, div, input, option, select, span } from "@chili3d/element";
 import style from "./printPanel.module.css";
-import { formatDuration, type PrinterKind, type PrintProgress, type SliceResult, Slicer } from "./slicer";
+import {
+    type FoundPrinter,
+    formatDuration,
+    type PrinterKind,
+    type PrintProgress,
+    type SliceResult,
+    Slicer,
+} from "./slicer";
 
 const HOST_KEY = "kneed.printerHost";
 
@@ -39,6 +46,11 @@ export function describeProgress(progress: PrintProgress): string {
     }
 }
 
+/** "Creality K2 met CFS (192.168.1.50)", or just the address when the printer gave no name. */
+export function printerLabel(printer: FoundPrinter): string {
+    return printer.name ? `${printer.name} (${printer.host})` : printer.host;
+}
+
 export class NetworkSend extends HTMLElement {
     private watching?: ReturnType<typeof setInterval>;
     private result?: SliceResult;
@@ -54,6 +66,8 @@ export class NetworkSend extends HTMLElement {
         option({ value: "moonraker", textContent: new Localize("print.kindMoonraker") }),
     );
     private readonly sourceSelect = select({ className: style.select });
+    private readonly findButton = button({ className: style.secondary });
+    private readonly found = div({ className: style.buttons });
     private readonly testButton = button({ className: style.secondary });
     private readonly sendButton = button({ className: style.primary });
     private readonly status = div({ className: style.hint });
@@ -62,6 +76,8 @@ export class NetworkSend extends HTMLElement {
         super();
         this.className = `${style.form} ${style.network}`;
         this.hostInput.placeholder = I18n.translate("print.hostPlaceholder");
+        this.findButton.append(span({ textContent: new Localize("print.find") }));
+        this.findButton.onclick = () => void this.find();
         this.testButton.append(span({ textContent: new Localize("print.test") }));
         this.sendButton.append(span({ textContent: new Localize("print.send") }));
         this.sendButton.disabled = true;
@@ -83,7 +99,8 @@ export class NetworkSend extends HTMLElement {
                 this.hostInput,
                 this.sourceSelect,
             ),
-            div({ className: style.buttons }, this.testButton, this.sendButton),
+            this.found,
+            div({ className: style.buttons }, this.findButton, this.testButton, this.sendButton),
             this.status,
         );
     }
@@ -131,6 +148,42 @@ export class NetworkSend extends HTMLElement {
 
     private host() {
         return this.hostInput.value.trim();
+    }
+
+    /** Looks for printers on the network; one is picked at once, several are offered as buttons. */
+    private async find() {
+        this.findButton.disabled = true;
+        this.found.replaceChildren();
+        this.say(I18n.translate("print.finding"));
+        try {
+            const printers = await Slicer.printerDiscover();
+            if (printers.length === 0) this.say(I18n.translate("print.foundNone"));
+            else if (printers.length === 1) this.choose(printers[0]);
+            else {
+                this.say(I18n.translate("print.foundSeveral"));
+                this.found.replaceChildren(...printers.map((p) => this.foundButton(p)));
+            }
+        } catch (e) {
+            this.say(String(e), true);
+        } finally {
+            this.findButton.disabled = false;
+        }
+    }
+
+    private foundButton(printer: FoundPrinter) {
+        const choice = button({ className: style.secondary, onclick: () => this.choose(printer) });
+        choice.append(span({ textContent: printerLabel(printer) }));
+        return choice;
+    }
+
+    private choose(printer: FoundPrinter) {
+        this.found.replaceChildren();
+        this.hostInput.value = printer.host;
+        this.kindSelect.value = printer.kind;
+        localStorage.setItem(HOST_KEY, printer.host);
+        localStorage.setItem(KIND_KEY, printer.kind);
+        this.updateSource();
+        this.say(I18n.translate("print.foundOne", printerLabel(printer)));
     }
 
     private async test() {

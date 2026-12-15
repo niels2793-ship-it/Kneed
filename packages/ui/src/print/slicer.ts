@@ -50,6 +50,14 @@ export interface CfsSlot {
     color: string;
 }
 
+/** A printer found on the network (src-tauri/src/discover.rs `FoundPrinter`). */
+export interface FoundPrinter {
+    host: string;
+    kind: PrinterKind;
+    /** The model for people; empty when the printer does not say. */
+    name: string;
+}
+
 export interface SlicerStatus {
     slicerFound: boolean;
     slicerPath?: string;
@@ -110,6 +118,8 @@ export const Slicer = {
     readGcode: (path: string) => call<string>("slicer_read_gcode", { path }),
     /** A Klipper printer's Moonraker: its state, as a reachability check. */
     printerStatus: (host: string, kind: PrinterKind) => call<PrinterInfo>("printer_status", { host, kind }),
+    /** Every printer on the computer's own network (Creality control port or Moonraker). */
+    printerDiscover: () => call<FoundPrinter[]>("printer_discover"),
     /** The filament loaded in each slot of a Creality printer's CFS. */
     printerSlots: (host: string) => call<CfsSlot[]>("printer_slots", { host }),
     printerProgress: (host: string, kind: PrinterKind) =>

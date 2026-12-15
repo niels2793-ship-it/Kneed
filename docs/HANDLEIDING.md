@@ -68,7 +68,7 @@ maar één keer. Vraag daarna in gewone taal, bijvoorbeeld:
 5. **Meerdere kleuren (CFS)**: geef onderdelen een eigen kleur (knop **Kleur** op de selectiebalk),
    vink de optie aan en kies per kleur het CFS-vak. Of klik **Kleuren uit de CFS**: Kneed vraagt de printer
    welk filament in elk vak zit en kiest per kleur het vak dat er het meest op lijkt.
-6. **Printer in het netwerk**: vul het IP-adres van de printer in, **Verbinding testen**, en
+6. **Printer in het netwerk**: klik **Printer zoeken** (of vul het IP-adres in), **Verbinding testen**, en
    daarna **Versturen en printen**. Daarna zie je hoe ver de print is en hoe lang hij nog duurt. Zie [THUIS-TESTEN.md](THUIS-TESTEN.md) voor de K2.
 
 ## Importeren en exporteren
