@@ -90,3 +90,8 @@ export class ColorSlots extends HTMLElement {
 }
 
 customElements.define("kneed-color-slots", ColorSlots);
+
+/** The slot of each colour as the Printen panel last left them (new colours get free slots). */
+export function savedSlots(colors: string[]): Record<string, number> {
+    return assignSlots([...new Set(colors)], loadSaved());
+}

@@ -64,6 +64,12 @@ Open met **AI-assistent** (`Ctrl+K`) en vraag in gewone taal, bijvoorbeeld:
 6. **Printer in het netwerk**: vul het IP-adres van de printer in, **Verbinding testen**, en
    daarna **Versturen en printen**. Zie [THUIS-TESTEN.md](THUIS-TESTEN.md) voor de K2.
 
+## Exporteren
+
+**Exporteren** → kies `.3mf` om het model in een andere slicer te openen (Creality Print,
+OrcaSlicer, Bambu Studio). Elk onderdeel blijft apart, met het CFS-vak van zijn kleur.
+`.stl` en `.step` kunnen ook.
+
 ## Nieuwe versie
 
 Kneed kijkt bij het opstarten of er een nieuwere versie is en biedt dan de download aan.

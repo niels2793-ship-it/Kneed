@@ -20,7 +20,7 @@ export class DefaultDataExchange implements IDataExchange {
     }
 
     exportFormats(): string[] {
-        return [".step", ".iges", ".brep", ".stl", ".stl binary", ".ply", ".ply binary", ".obj"];
+        return [".step", ".iges", ".brep", ".stl", ".stl binary", ".3mf", ".ply", ".ply binary", ".obj"];
     }
 
     async import(document: IDocument, files: FileList | File[]): Promise<void> {
@@ -89,6 +89,7 @@ export class DefaultDataExchange implements IDataExchange {
         if (nodes.length === 0) return undefined;
 
         const document = nodes[0].document;
+        if (type === ".3mf") return this.export3mf(document, nodes);
         let shapeResult: Result<BlobPart> | undefined;
         if (type === ".ply") {
             shapeResult = document.visual.meshExporter.exportToPly(nodes, true);
@@ -112,6 +113,22 @@ export class DefaultDataExchange implements IDataExchange {
             return this.handleExportResult(shapeResult);
         }
         return undefined;
+    }
+
+    /** One part per node, so each keeps its colour (and its CFS slot) in the slicer. */
+    private async export3mf(document: IDocument, nodes: VisualNode[]): Promise<BlobPart[] | undefined> {
+        const { export3mf } = await import("@chili3d/ui");
+        const bytes = await export3mf(document, nodes, async (node) => {
+            const shapes = this.getExportShapes([node]);
+            if (shapes.length === 0) return undefined;
+            const stl = this.exportStl(document, shapes, true);
+            return stl.isOk ? new Uint8Array(await new Blob([stl.value]).arrayBuffer()) : undefined;
+        });
+        if (!bytes) {
+            PubSub.default.pub("showToast", "toast.select.noSelected");
+            return undefined;
+        }
+        return [bytes as BlobPart];
     }
 
     private getExportShapes(nodes: VisualNode[]): IShape[] {
