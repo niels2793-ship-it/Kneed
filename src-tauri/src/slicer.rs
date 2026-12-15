@@ -287,6 +287,21 @@ fn run_slice(slicer: &Path, profiles: &Path, request: &SliceRequest) -> Result<S
     Ok(result)
 }
 
+/// The G-code text for the layer preview; only files Kneed itself sliced.
+#[tauri::command]
+pub fn slicer_read_gcode(app: AppHandle, path: String) -> Result<String, String> {
+    let path = PathBuf::from(path);
+    let cache = app.path().app_cache_dir().map_err(|e| e.to_string())?;
+    let inside = path
+        .canonicalize()
+        .map(|p| p.starts_with(cache.canonicalize().unwrap_or(cache)))
+        .unwrap_or(false);
+    if !inside || path.extension().and_then(|e| e.to_str()) != Some("gcode") {
+        return Err("Alleen G-code van Kneed zelf kan getoond worden".into());
+    }
+    fs::read_to_string(&path).map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 pub fn slicer_save_gcode(source: String, target: String) -> Result<(), String> {
     let source = PathBuf::from(source);

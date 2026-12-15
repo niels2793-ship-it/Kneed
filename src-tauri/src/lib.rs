@@ -12,6 +12,7 @@ pub fn run() {
             slicer::slicer_store_model,
             slicer::slicer_slice,
             slicer::slicer_save_gcode,
+            slicer::slicer_read_gcode,
         ])
         .run(tauri::generate_context!())
         .expect("Kneed kon niet starten");

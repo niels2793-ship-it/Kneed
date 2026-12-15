@@ -895,5 +895,7 @@ export default {
         "mouse.middle": "Middle",
         "document.defaultName": "Design",
         "ribbon.tab.design": "Design",
+        "print.preview": "Layer preview",
+        "print.layer": "Layer",
     },
 } satisfies Locale;

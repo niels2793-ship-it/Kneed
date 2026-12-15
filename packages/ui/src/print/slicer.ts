@@ -70,6 +70,7 @@ export const Slicer = {
     slice: (modelPath: string, options: SliceOptions) =>
         call<SliceResult>("slicer_slice", { request: { modelPath, ...options } }),
     saveGcode: (source: string, target: string) => call<void>("slicer_save_gcode", { source, target }),
+    readGcode: (path: string) => call<string>("slicer_read_gcode", { path }),
     /** The dialog plugin's own save dialog; resolves to null when cancelled. */
     askSavePath: (defaultPath: string) =>
         call<string | null>("plugin:dialog|save", {

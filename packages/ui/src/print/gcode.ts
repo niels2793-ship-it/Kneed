@@ -1,0 +1,82 @@
+// Part of the Kneed project, under the AGPL-3.0 License.
+//
+// Reads the extruding moves out of G-code, grouped per layer, for the layer preview.
+// Only what a preview needs: G0/G1 lines, absolute/relative positioning (G90/G91) and
+// extrusion (M82/M83), G92 resets. Arcs (G2/G3) are drawn as their chord.
+
+export interface GcodeLayer {
+    z: number;
+    /** Extruding segments as x1,y1,z1,x2,y2,z2 runs. */
+    segments: Float32Array;
+}
+
+interface State {
+    x: number;
+    y: number;
+    z: number;
+    e: number;
+    absolute: boolean;
+    absoluteE: boolean;
+}
+
+function readWord(line: string, letter: string): number | undefined {
+    const match = line.match(new RegExp(`(?:^|\\s)${letter}(-?\\d*\\.?\\d+)`, "i"));
+    return match ? Number.parseFloat(match[1]) : undefined;
+}
+
+function applyMode(code: string, state: State): boolean {
+    if (code === "G90") state.absolute = true;
+    else if (code === "G91") state.absolute = false;
+    else if (code === "M82") state.absoluteE = true;
+    else if (code === "M83") state.absoluteE = false;
+    else return false;
+    return true;
+}
+
+export function parseGcode(text: string): GcodeLayer[] {
+    const state: State = { x: 0, y: 0, z: 0, e: 0, absolute: true, absoluteE: true };
+    const byZ = new Map<number, number[]>();
+
+    for (const raw of text.split("\n")) {
+        const line = raw.split(";")[0].trim();
+        if (line.length === 0) continue;
+        const code = line.split(/\s+/)[0].toUpperCase();
+        if (applyMode(code, state)) continue;
+        if (code === "G92") {
+            const e = readWord(line, "E");
+            if (e !== undefined) state.e = e;
+            continue;
+        }
+        if (!/^G[0-3]$/.test(code)) continue;
+        moveTo(line, state, byZ);
+    }
+
+    return [...byZ.entries()]
+        .sort((a, b) => a[0] - b[0])
+        .map(([z, points]) => ({ z, segments: new Float32Array(points) }));
+}
+
+function moveTo(line: string, state: State, byZ: Map<number, number[]>) {
+    const next = (value: number | undefined, current: number) =>
+        value === undefined ? current : state.absolute ? value : current + value;
+    const x = next(readWord(line, "X"), state.x);
+    const y = next(readWord(line, "Y"), state.y);
+    const z = next(readWord(line, "Z"), state.z);
+    const eWord = readWord(line, "E");
+    const extruded = eWord === undefined ? 0 : state.absoluteE ? eWord - state.e : eWord;
+    if (eWord !== undefined) state.e = state.absoluteE ? eWord : state.e + eWord;
+
+    const moved = x !== state.x || y !== state.y;
+    if (extruded > 0 && moved && z === state.z) {
+        const key = Math.round(z * 1000) / 1000;
+        let points = byZ.get(key);
+        if (!points) {
+            points = [];
+            byZ.set(key, points);
+        }
+        points.push(state.x, state.y, z, x, y, z);
+    }
+    state.x = x;
+    state.y = y;
+    state.z = z;
+}

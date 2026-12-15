@@ -29,6 +29,7 @@ describe("NewDocument", () => {
         const cmd = new NewDocument();
         await cmd.execute(app);
 
-        expect(newDocName).toContain("undefined");
+        expect(newDocName).toMatch(/ \d+$/);
+        expect(newDocName).not.toContain("undefined");
     });
 });

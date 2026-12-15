@@ -846,6 +846,8 @@ export const I18N_KEYS = [
     "mouse.middle",
     "document.defaultName",
     "ribbon.tab.design",
+    "print.preview",
+    "print.layer",
 ] as const;
 
 export type I18nKeys = (typeof I18N_KEYS)[number];

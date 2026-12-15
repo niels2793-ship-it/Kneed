@@ -15,6 +15,9 @@ import {
     type VisualNode,
 } from "@chili3d/core";
 import { button, div, input, label, option, select, span } from "@chili3d/element";
+import { FloatPanel } from "../floatPanel";
+import { parseGcode } from "./gcode";
+import { GcodePreview } from "./gcodePreview";
 import style from "./printPanel.module.css";
 import {
     bedSize,
@@ -83,6 +86,8 @@ export class PrintPanel extends HTMLElement {
     private readonly brimInput = input({ type: "checkbox" });
     private readonly sliceButton = button({ className: style.primary });
     private readonly saveButton = button({ className: style.secondary });
+    private readonly previewButton = button({ className: style.secondary });
+    private previewWindow?: FloatPanel;
     private readonly message = div({ className: style.message });
     private readonly result = div({ className: style.result });
 
@@ -106,6 +111,8 @@ export class PrintPanel extends HTMLElement {
         this.sliceButton.append(span({ textContent: new Localize("print.slice") }));
         this.saveButton.append(span({ textContent: new Localize("print.saveGcode") }));
         this.saveButton.disabled = true;
+        this.previewButton.append(span({ textContent: new Localize("print.preview") }));
+        this.previewButton.disabled = true;
         return div(
             { className: style.form },
             div({ className: style.hint, textContent: new Localize("print.hint") }),
@@ -116,6 +123,7 @@ export class PrintPanel extends HTMLElement {
             this.checkbox("print.supports", this.supportsInput),
             this.checkbox("print.brim", this.brimInput),
             div({ className: style.buttons }, this.sliceButton, this.saveButton),
+            div({ className: style.buttons }, this.previewButton),
         );
     }
 
@@ -132,6 +140,7 @@ export class PrintPanel extends HTMLElement {
         this.brimInput.onchange = () => this.save();
         this.sliceButton.onclick = () => void this.slice();
         this.saveButton.onclick = () => void this.saveGcode();
+        this.previewButton.onclick = () => void this.showPreview();
     }
 
     private async load() {
@@ -247,6 +256,7 @@ export class PrintPanel extends HTMLElement {
         this.save();
         this.lastResult = undefined;
         this.saveButton.disabled = true;
+        this.previewButton.disabled = true;
         this.result.replaceChildren();
         this.showBusy(true);
         try {
@@ -256,6 +266,7 @@ export class PrintPanel extends HTMLElement {
             this.lastResult = await Slicer.slice(modelPath, this.settings);
             this.showResult(this.lastResult);
             this.saveButton.disabled = false;
+            this.previewButton.disabled = false;
             this.message.textContent = "";
         } catch (e) {
             this.showError(String(e));
@@ -293,6 +304,29 @@ export class PrintPanel extends HTMLElement {
                 ),
             ),
         );
+    }
+
+    private async showPreview() {
+        if (!this.lastResult) return;
+        try {
+            const layers = parseGcode(await Slicer.readGcode(this.lastResult.gcodePath));
+            this.previewWindow?.remove();
+            this.previewWindow?.dispose();
+            this.previewWindow = new FloatPanel({
+                title: "print.preview",
+                content: new GcodePreview(layers),
+                width: 620,
+                height: 520,
+                x: 120,
+                y: 140,
+                onClose: () => {
+                    this.previewWindow = undefined;
+                },
+            });
+            getCurrentApplication().mainWindow?.appendChild(this.previewWindow);
+        } catch (e) {
+            this.showError(String(e));
+        }
     }
 
     private async saveGcode() {

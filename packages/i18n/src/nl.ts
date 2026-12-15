@@ -712,5 +712,7 @@ export default {
         "mouse.middle": "Middelste muisknop",
         "document.defaultName": "Ontwerp",
         "ribbon.tab.design": "Ontwerpen",
+        "print.preview": "Lagenvoorbeeld",
+        "print.layer": "Laag",
     },
 } satisfies Locale;
