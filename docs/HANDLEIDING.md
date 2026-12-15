@@ -74,6 +74,8 @@ taal, bijvoorbeeld:
    **Schalen** maakt een onderdeel groter of kleiner in procenten (bijv. 50 of 200) of tot een
    maat in mm (typ bijv. de breedte; de rest schaalt mee). Klik ook op de maat in de
    selectiebalk. Het onderdeel blijft op het bed staan.
+   **Uitlijnen** (selectiebalk, bij twee of meer onderdelen) zet de andere onderdelen links,
+   rechts, in het midden, voor, achter, onder of boven gelijk met het eerst gekozen onderdeel.
 3. Rood in beeld = overhang die support nodig heeft. Het paneel biedt aan om support aan te
    zetten of het onderdeel automatisch te laten draaien.
 4. **Slicen**. Je ziet de printtijd, het filament, de kosten (prijs per kg instelbaar) en (met **Lagenvoorbeeld**) laag voor laag het

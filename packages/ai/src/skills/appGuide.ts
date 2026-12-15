@@ -153,6 +153,7 @@ The workflow to teach:
 - {modify.duplicate} (Ctrl+D) puts a linked copy right beside the picked parts.
 - {modify.layFlat} turns a part so a picked flat face lies on the bed; {modify.dropToBed} moves parts straight down or up onto the bed (z = 0).
 - {modify.scale} resizes parts uniformly by a percentage or to a typed width/depth/height in mm, keeping them on the bed; clicking the size in the selection bar opens it.
+- {modify.align} (selection bar, two or more parts) lines the other parts up with the first picked part per axis: sides or middles.
 - {create.text} (in the menu under the box) writes text as a solid part; fuse it onto a part to raise it or cut it to engrave.
 - The selection bar under the view shows the picked parts' size, a Kleur button (filament colours for the CFS) and the tools that fit the pick.`,
 

@@ -43,6 +43,7 @@ export const MULTI_PART_TOOLS: CommandKeys[] = [
     "modify.move",
     "modify.duplicate",
     "modify.rotate",
+    "modify.align",
     "modify.mirror",
     "modify.dropToBed",
     "modify.scale",
