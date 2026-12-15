@@ -149,7 +149,7 @@ const transformNodeHandler: Tool["handler"] = async (args) => {
     });
     if (!accepted) {
         return JSON.stringify({
-            error: `node refused the transform (only rigid moves, rotations and mirrors are supported): ${id}`,
+            error: `node refused the transform (only moves, rotations, mirrors and uniform scale are supported): ${id}`,
         });
     }
     doc.visual.update();

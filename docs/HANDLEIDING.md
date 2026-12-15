@@ -16,6 +16,10 @@ helpen, en slicen en versturen naar de printer (**Printen**).
    Of typ de maat en druk op `Enter`.
 5. **Schets** (`K`): teken een vorm op een vlak en maak er met **Extruderen** (`E`) een
    onderdeel van.
+6. **Tekst** (in het menu onder **Blok**): typ een woord en het wordt een massief onderdeel,
+   bijvoorbeeld voor een naamplaatje. Zet het op een ander onderdeel en kies **Samenvoegen**
+   (uitsteken) of **Uitsnijden** (graveren). Het lettertype wordt de eerste keer via internet
+   opgehaald.
 
 Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat meteen op).
 
