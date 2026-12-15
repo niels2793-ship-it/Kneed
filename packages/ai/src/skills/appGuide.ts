@@ -138,14 +138,27 @@ The workflow to teach:
 - {doc.save} stores the document in the browser (IndexedDB); it then appears in the start screen's recents.
 - {doc.saveToFile} downloads the document as a .cd file, which {doc.open} reads back.
 - Kneed autosaves a changed document once a minute; Ctrl+S saves at once. Closing with a document open asks for confirmation first.
-- Import: .step, .stp, .iges, .igs, .brep, .stl. Export: .step, .iges, .brep, .stl, .stl binary, .ply, .ply binary, .obj — the export dialog chooses the format and can pack several objects into a .zip.
+- Import: .step, .stp, .iges, .igs, .brep, .stl, .3mf (every part of a 3MF becomes its own part) and .svg (the outlines become a sketch on the bed, in the SVG's own size, ready to push/pull into a solid). Export: .step, .iges, .brep, .stl, .stl binary, .3mf (parts kept apart, each with the CFS slot of its colour), .ply, .ply binary, .obj — the export dialog chooses the format and can pack several objects into a .zip.
+- On Windows, double-clicking a .stl, .3mf or .step opens it in Kneed.
 - Dropping files onto the window: a .cd opens, plugin files load, anything else is imported.`,
 
     `## Settings, units and the AI assistant
 - The only settings screen is the start screen (Home button in the title bar): Language, Theme (system by default) and 3D Navigation. They persist in the browser.
 - Units are millimetres and degrees everywhere, and no setting changes that.
 - The status bar holds the snap configuration: endpoint, midpoint, centre, perpendicular, intersection, tangent, on curve, on surface, plus snap tracking.
-- The AI assistant panel is toggled by {ai.toggleChat} and has no hotkey. It starts docked open; drag its header to detach it into a floating window, and drag it back to re-dock. Its first use asks for provider, base URL, model and API key. Send with Ctrl+Enter or the send button, and images can be attached.`,
+- The AI assistant panel is toggled by {ai.toggleChat} (Ctrl+K). It starts docked open; drag its header to detach it into a floating window, and drag it back to re-dock. Its first use asks for provider, base URL, model and API key. Send with Ctrl+Enter or the send button, and images can be attached.`,
+
+    `## Kneed shortcuts on the Ontwerpen tab
+- Double-clicking a part in the viewport starts {feature.pressPull} on it; double-clicking a sketch opens it.
+- {modify.duplicate} (Ctrl+D) puts a linked copy right beside the picked parts.
+- {modify.layFlat} turns a part so a picked flat face lies on the bed; {modify.dropToBed} moves parts straight down or up onto the bed (z = 0).
+- The selection bar under the view shows the picked parts' size, a Kleur button (filament colours for the CFS) and the tools that fit the pick.`,
+
+    `## Printing (Printen panel, Ctrl+P)
+- Slices with the built-in OrcaSlicer for the chosen printer (default Creality K2 with CFS), material, infill, supports, brim, auto-orient and number of copies; shows weight, cost, time and the layers.
+- Multi-colour: each part colour gets a CFS slot; "Kleuren uit de CFS" reads the filament loaded in the printer and picks the closest slot per colour.
+- Send to printer: "Printer zoeken" finds the printer on the network (or type its IP), then "Versturen en printen" uploads and starts; progress is shown while it prints.
+- Too big for the bed: scale it, turn it, or cut it with {feature.split}.`,
 ];
 
 /**
