@@ -741,7 +741,8 @@ export class LinearPatternFeatureCommand extends PatternFeatureCommand {
         const shape = body.shape;
         if (direction === undefined || !shape.isOk) return 50;
         const extent = extentAlong(shape.value.boundingBox(), direction);
-        return extent > 1e-6 ? Math.round(extent * 1.2 * 1e6) / 1e6 : 50;
+        // to a hundredth: a bounding box carries a tolerance, which would show as 48.000009
+        return extent > 1e-6 ? Math.round(extent * 1.2 * 100) / 100 : 50;
     }
 }
 
