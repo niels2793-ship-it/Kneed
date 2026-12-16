@@ -18,6 +18,7 @@ import {
     type ShapeType,
     ShapeTypes,
     Transaction,
+    type VisualShapeData,
     VisualStates,
     type XYZ,
 } from "@chili3d/core";
@@ -75,6 +76,20 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
         if (Math.abs(this.mouse.x - event.offsetX) > 3 || Math.abs(this.mouse.y - event.offsetY) > 3) {
             return undefined;
         }
+        const hit = this.subShapeAt(view, event);
+        if (!hit) return undefined;
+        const selection = this.document.selection;
+        if (selection.getSelectedNodeLength() > 0) selection.setSelectedNodes([], false);
+        const face = hit.shape.shapeType === ShapeTypes.face;
+        return selection.setSelectedShapes(
+            [hit],
+            face ? VisualStates.faceSelected : VisualStates.edgeSelected,
+            event.shiftKey,
+        );
+    }
+
+    /** The edge (preferred) or face under the pointer on the one part being drilled into, if any. */
+    private subShapeAt(view: IView, event: PointerEvent): VisualShapeData | undefined {
         const selection = this.document.selection;
         const owners = new Set<INode>([
             ...selection.getSelectedNodes(),
@@ -85,12 +100,41 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
         const onPart: INodeFilter = { allow: (node: INode) => node === part };
         for (const type of [ShapeTypes.edge, ShapeTypes.face]) {
             const hit = view.detectShapes(type, event.offsetX, event.offsetY, undefined, onPart)[0];
-            if (!hit) continue;
-            if (selection.getSelectedNodeLength() > 0) selection.setSelectedNodes([], false);
-            const state = type === ShapeTypes.face ? VisualStates.faceSelected : VisualStates.edgeSelected;
-            return selection.setSelectedShapes([hit], state, event.shiftKey);
+            if (hit) return hit;
         }
         return undefined;
+    }
+
+    /** What the next click on the drilled-into part would pick, lit while the pointer is over it. */
+    private _subHighlight?: VisualShapeData;
+
+    protected override setHighlight(view: IView, event: PointerEvent) {
+        this.cleanSubHighlight();
+        const hit = this.mouse.isDown ? undefined : this.subShapeAt(view, event);
+        if (!hit) {
+            super.setHighlight(view, event);
+            return;
+        }
+        super.cleanHighlights();
+        const state =
+            hit.shape.shapeType === ShapeTypes.face ? VisualStates.faceHighlight : VisualStates.edgeHighlight;
+        this.document.visual.highlighter.addState(hit.owner, state, hit.shape.shapeType, ...hit.indexes);
+        this._subHighlight = hit;
+        view.update();
+    }
+
+    protected override cleanHighlights(): void {
+        this.cleanSubHighlight();
+        super.cleanHighlights();
+    }
+
+    private cleanSubHighlight() {
+        const hit = this._subHighlight;
+        if (!hit) return;
+        const state =
+            hit.shape.shapeType === ShapeTypes.face ? VisualStates.faceHighlight : VisualStates.edgeHighlight;
+        this.document.visual.highlighter.removeState(hit.owner, state, hit.shape.shapeType, ...hit.indexes);
+        this._subHighlight = undefined;
     }
 
     override pointerDown(view: IView, event: PointerEvent): void {
