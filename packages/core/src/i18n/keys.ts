@@ -241,6 +241,7 @@ export const I18N_KEYS = [
     "command.modify.scale",
     "command.modify.align",
     "command.feature.thread",
+    "corner.failed",
     "command.create.hinge",
     "hinge.width",
     "hinge.leaf",

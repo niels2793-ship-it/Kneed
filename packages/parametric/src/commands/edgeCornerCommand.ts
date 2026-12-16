@@ -225,10 +225,23 @@ abstract class EdgeCornerFeatureCommand extends MultistepCommand {
             }
             return captureEdgeRef(data.shape as unknown as IEdge, edgeId, this.body.edgeIdIsShared(edgeId));
         });
-        Transaction.execute(this.document, `excute ${this.featureType}`, () => {
-            this.body.setFeaturesEmitShapeChanged([...this.body.features, this.feature(this.value, edges)]);
+        const feature = this.feature(this.value, edges);
+        try {
+            Transaction.execute(this.document, `excute ${this.featureType}`, () => {
+                this.body.setFeaturesEmitShapeChanged([...this.body.features, feature]);
+                // A round or bevel the kernel cannot build (wider than the wall it sits on) is
+                // taken back at once with a plain message, as Shapr3D does, rather than left in
+                // the list as a failed feature the user has to find.
+                if (this.body.featureItems().find((item) => item.id === feature.id)?.error !== undefined) {
+                    throw new CornerFailed();
+                }
+                this.document.visual.update();
+            });
+        } catch (e) {
+            if (!(e instanceof CornerFailed)) throw e;
             this.document.visual.update();
-        });
+            PubSub.default.pub("showToast", "corner.failed");
+        }
     }
 
     private feature(value: ParameterValue, edges: EdgeRef[]): FilletFeatureData | ChamferFeatureData {
@@ -238,6 +251,9 @@ abstract class EdgeCornerFeatureCommand extends MultistepCommand {
         return { id: Id.generate(), type: "chamfer", distance: value, edges };
     }
 }
+
+/** Thrown inside the transaction so it rolls back the corner the kernel could not build. */
+class CornerFailed extends Error {}
 
 @command({ key: "feature.fillet", icon: "icon-fillet" })
 export class FilletFeatureCommand extends EdgeCornerFeatureCommand {

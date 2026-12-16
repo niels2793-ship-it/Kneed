@@ -247,6 +247,7 @@ export default {
         "command.modify.scale": "Schalen",
         "command.modify.align": "Uitlijnen",
         "command.feature.thread": "Schroefdraad",
+        "corner.failed": "Die maat past hier niet (breder dan de wand eronder). Probeer een kleinere maat.",
         "command.create.hinge": "Scharnier",
         "hinge.width": "Breedte langs de pen (mm)",
         "hinge.leaf": "Lengte van een blad (mm)",

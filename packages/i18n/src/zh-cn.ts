@@ -249,6 +249,8 @@ export default {
         "command.modify.scale": "Scale",
         "command.modify.align": "Align",
         "command.feature.thread": "Thread",
+        "corner.failed":
+            "That size does not fit here (it is wider than the wall it sits on). Try a smaller one.",
         "command.create.hinge": "Hinge",
         "hinge.width": "Width along the pin (mm)",
         "hinge.leaf": "Leaf length (mm)",
