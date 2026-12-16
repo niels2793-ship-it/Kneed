@@ -1,0 +1,77 @@
+// Part of the Chili3d Project, under the AGPL-3.0 License.
+// See LICENSE file in the project root for full license information.
+
+import { fitRibbon } from "../src/ribbon/ribbon";
+
+/**
+ * A 1000 px window with one tab of groups `[full, iconOnly]` px wide; spacing tightens all by
+ * 50 px. A second, hidden tab must never be touched.
+ */
+function ribbon(groups: [number, number][]) {
+    const panel = document.createElement("div");
+    const tab = document.createElement("div");
+    const hidden = document.createElement("div");
+    hidden.style.display = "none";
+    hidden.append(document.createElement("div"));
+    const elements = groups.map(([full]) => {
+        const group = document.createElement("div");
+        Object.defineProperty(group, "offsetWidth", { value: full });
+        return group;
+    });
+    tab.append(...elements);
+    panel.append(tab, hidden);
+    const width = () =>
+        groups.reduce((sum, [full, icons], i) => sum + (elements[i].classList.length ? icons : full), 0) -
+        (panel.classList.contains("ribbon-compact") ? 50 : 0);
+    Object.defineProperty(panel, "clientWidth", { value: 1000 });
+    Object.defineProperty(panel, "scrollWidth", { get: width });
+    return { panel, elements, hidden };
+}
+
+const iconGroups = (elements: HTMLElement[]) => elements.map((x) => x.classList.contains("ribbon-icons"));
+
+describe("fitRibbon", () => {
+    test("leaves a ribbon that fits alone", () => {
+        const { panel, elements } = ribbon([
+            [400, 200],
+            [500, 300],
+        ]);
+        fitRibbon(panel);
+        expect(panel.classList.contains("ribbon-compact")).toBe(false);
+        expect(iconGroups(elements)).toEqual([false, false]);
+    });
+
+    test("tightens the spacing before it drops any words", () => {
+        const { panel, elements } = ribbon([
+            [500, 200],
+            [530, 300],
+        ]);
+        fitRibbon(panel);
+        expect(panel.classList.contains("ribbon-compact")).toBe(true);
+        expect(iconGroups(elements)).toEqual([false, false]);
+    });
+
+    test("turns the widest groups to icons, only as many as it takes", () => {
+        const { panel, elements, hidden } = ribbon([
+            [300, 200],
+            [600, 300],
+            [400, 250],
+        ]);
+        fitRibbon(panel);
+        // 1300 - 50 = 1250; the 600 group as icons gives 950
+        expect(iconGroups(elements)).toEqual([false, true, false]);
+        expect(hidden.firstElementChild?.classList.length).toBe(0);
+    });
+
+    test("a wider window gives the words back", () => {
+        const { panel, elements } = ribbon([
+            [300, 200],
+            [400, 300],
+        ]);
+        panel.classList.add("ribbon-compact");
+        for (const group of elements) group.classList.add("ribbon-icons");
+        fitRibbon(panel);
+        expect(panel.classList.contains("ribbon-compact")).toBe(false);
+        expect(iconGroups(elements)).toEqual([false, false]);
+    });
+});

@@ -75,3 +75,23 @@
     margin-right: 8px;
     flex-shrink: 0;
 }
+
+/* A laptop screen cannot hold every group with its words: the ribbon tightens first, then keeps
+   the small buttons as icons (name and shortcut stay in the tooltip) so no group falls off. */
+:global(.ribbon-compact) .normal,
+:global(.ribbon-compact) .small {
+    margin: 0 1px;
+}
+
+:global(.ribbon-compact) .smallButtonText,
+:global(.ribbon-compact) .largeButtonText {
+    font-size: 11px;
+}
+
+:global(.ribbon-icons) .smallButtonText {
+    display: none;
+}
+
+:global(.ribbon-icons) .smallIcon {
+    margin-right: 0;
+}

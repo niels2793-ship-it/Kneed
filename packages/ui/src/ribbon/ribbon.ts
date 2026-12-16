@@ -190,11 +190,18 @@ export class RibbonUI extends HTMLElement {
     }
 
     private ribbonTabs() {
-        return collection({
+        const panel = collection({
             className: style.tabContentPanel,
             sources: this.dataContent.tabs,
             template: (tab: RibbonTab) => this.ribbonTab(tab),
         });
+        const fit = () => requestAnimationFrame(() => fitRibbon(panel));
+        if (typeof ResizeObserver !== "undefined") new ResizeObserver(fit).observe(panel);
+        // test doubles of the ribbon may not be observable
+        this.dataContent.onPropertyChanged?.((property) => {
+            if (property === "activeTab") fit();
+        });
+        return panel;
     }
 
     private ribbonTab(tab: RibbonTab) {
@@ -231,3 +238,27 @@ export class RibbonUI extends HTMLElement {
 }
 
 customElements.define("chili-ribbon", RibbonUI);
+
+const COMPACT = "ribbon-compact";
+const ICONS = "ribbon-icons";
+
+const fits = (panel: HTMLElement) => panel.scrollWidth <= panel.clientWidth;
+
+/**
+ * Makes the active tab fit its window in the mildest way: tighter spacing first, then the widest
+ * groups, one at a time, keep their small buttons as icons. With room to spare, every word stays.
+ */
+export function fitRibbon(panel: HTMLElement) {
+    panel.classList.remove(COMPACT);
+    for (const group of panel.querySelectorAll(`.${ICONS}`)) group.classList.remove(ICONS);
+    if (fits(panel)) return;
+    panel.classList.add(COMPACT);
+    const groups = [...panel.children]
+        .filter((tab): tab is HTMLElement => tab instanceof HTMLElement && tab.style.display !== "none")
+        .flatMap((tab) => [...tab.children] as HTMLElement[])
+        .sort((a, b) => b.offsetWidth - a.offsetWidth);
+    for (const group of groups) {
+        if (fits(panel)) return;
+        group.classList.add(ICONS);
+    }
+}
