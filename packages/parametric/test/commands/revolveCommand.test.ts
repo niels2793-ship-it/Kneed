@@ -201,7 +201,7 @@ describe("RevolveFeatureCommand axis step", () => {
         const cmd = new RevolveFeatureCommand() as any;
         cmd.stepDatas = [{ shapes: [], nodes: [sketch], type: "node" }];
         const steps = cmd.getSteps();
-        expect(steps.length).toBe(2);
+        expect(steps.length).toBe(3);
         return steps[1];
     }
 

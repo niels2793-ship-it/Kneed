@@ -247,6 +247,7 @@ export default {
         "command.modify.scale": "Schalen",
         "command.modify.align": "Uitlijnen",
         "command.feature.thread": "Schroefdraad",
+        "prompt.revolveAngle": "Sleep de pijl of typ een hoek, Enter om af te ronden",
         "command.modify.arrangeOnBed": "Schikken op bed",
         "toast.arrange.tooBig": "Niet alles past op het bed: print in delen of maak kleiner",
         "command.edit.isolate": "Isoleren",

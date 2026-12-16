@@ -35,6 +35,7 @@ import { captureProfileRef } from "../features/profileRef";
 import type { ParametricBodyNode } from "../parametricBodyNode";
 import { SketchEditor } from "../sketch/editor/sketchEditor";
 import { SketchNode } from "../sketch/sketchNode";
+import type { DragPreview } from "./axisDragHandler";
 import {
     candidateBodies,
     commitBooleanTargets,
@@ -44,6 +45,7 @@ import {
     targetCandidate,
 } from "./booleanTargets";
 import { SelectSketchProfilesStep } from "./extrudeCommand";
+import { type RevolveDragData, RevolveDragStep, revolveLever } from "./revolveDrag";
 
 const OPERATION_NEW: I18nKeys = "option.command.operation.new";
 
@@ -183,7 +185,47 @@ export class RevolveFeatureCommand extends MultistepCommand {
                 highlightState: VisualStates.edgeHighlight,
                 selectedState: VisualStates.edgeSelected,
             }),
+            new RevolveDragStep("prompt.revolveAngle", this.dragData, () => this.hasAxis()),
         ];
+    }
+
+    /**
+     * The angle drag's data: a lever on the profile and the live preview. Undefined — the
+     * panel's angle stands — for a symmetric or two-sided revolve, whose preview this one
+     * angle would misdraw, and for a profile with no point off the axis.
+     */
+    private readonly dragData = (): RevolveDragData | undefined => {
+        if (this.symmetric || this.angle2 !== "") return undefined;
+        const lever = revolveLever(this.profileFaces(), this.axis());
+        if (lever === undefined) return undefined;
+        const angle = this.resolveParameter(this.angle, ANGLE_UNITS);
+        return {
+            lever,
+            angle: angle.isOk ? angle.value : 360,
+            buildPreview: (value) => this.previewMeshes(value),
+            onAngle: (value) => (this.angle = Number(value.toFixed(2))),
+        };
+    };
+
+    /** The revolved profiles at `angle`, meshed — the kernel call the feature makes. */
+    private previewMeshes(angle: number): DragPreview {
+        if (Math.abs(angle) < 1e-6) return { meshes: [] };
+        const axis = this.axis();
+        const meshes: DragPreview["meshes"] = [];
+        for (const face of this.profileFaces()) {
+            const revolved = shapeFactory.revolve(face, axis, angle);
+            if (!revolved.isOk) continue;
+            const { faces, edges } = revolved.value.mesh;
+            if (faces) meshes.push(faces);
+            if (edges) meshes.push(edges);
+            revolved.value.dispose();
+        }
+        return { meshes };
+    }
+
+    /** Whether the axis step picked an edge — Enter on an empty pick leaves none. */
+    private hasAxis(): boolean {
+        return (this.stepDatas[1]?.shapes.length ?? 0) > 0;
     }
 
     private axis(): Line {

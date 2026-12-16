@@ -241,6 +241,7 @@ export const I18N_KEYS = [
     "command.modify.scale",
     "command.modify.align",
     "command.feature.thread",
+    "prompt.revolveAngle",
     "command.modify.arrangeOnBed",
     "toast.arrange.tooBig",
     "command.edit.isolate",

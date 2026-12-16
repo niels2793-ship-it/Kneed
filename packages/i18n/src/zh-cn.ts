@@ -249,6 +249,7 @@ export default {
         "command.modify.scale": "Scale",
         "command.modify.align": "Align",
         "command.feature.thread": "Thread",
+        "prompt.revolveAngle": "Drag the arrow or type an angle, Enter to finish",
         "command.modify.arrangeOnBed": "Arrange on bed",
         "toast.arrange.tooBig": "Not everything fits on the bed: print in parts or scale down",
         "command.edit.isolate": "Isolate",

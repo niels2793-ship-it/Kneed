@@ -21,6 +21,8 @@ helpen, en slicen en versturen naar de printer (**Printen**).
    onderdeel van. Of druk meteen op `R` (rechthoek), `C` (cirkel), `A` (boog) of `L` (lijn) en klik een vlak of
    een zijde van een onderdeel (is er al één vlak geselecteerd, dan start de schets daar meteen): de schets opent daar en je tekent direct. Maten typen kan ook: `40` `Tab` `30` `Enter` maakt een rechthoek van 40 × 30 mm. Bij een cirkel typ je de diameter. Onder **Rechthoek** zit ook **Sleuf**: klik twee middelpunten en typ de breedte. Het gereedschap blijft aan voor de volgende; `Esc` legt het weg. Typ tijdens het slepen een maat en druk op `Enter`: klaar. Een schets op een vlak
    van een onderdeel snijdt weg als je naar binnen duwt (bijv. `-5`) en groeit mee als je naar buiten trekt.
+   **Omwentelen** (draaien rond een as, voor ronde vormen zoals een vaas of knop): klik de vorm, klik een rechte
+   lijn als as, sleep dan de pijl of typ een hoek (bijv. `180`) en druk op `Enter`.
 6. **Tekst** (in het menu onder **Blok**): typ een woord en het wordt een massief onderdeel,
    bijvoorbeeld voor een naamplaatje. Zet het op een ander onderdeel en kies **Samenvoegen**
    (uitsteken) of **Uitsnijden** (graveren). Het standaardlettertype wordt de eerste keer via internet
