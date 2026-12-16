@@ -252,13 +252,13 @@ describe("Application", () => {
             expect(sharedApp.documents.has(doc)).toBe(true);
         });
 
-        test("should add default materials (LightGray, DeepGray)", async () => {
+        test("should add the default materials, named in the user's language", async () => {
             const doc = await sharedApp.newDocument("TestDoc3");
             const materialNames = (doc.modelManager.materials as unknown as { name: string }[]).map(
                 (m) => m.name,
             );
-            expect(materialNames).toContain("LightGray");
-            expect(materialNames).toContain("DeepGray");
+            expect(materialNames).toContain("material.standard");
+            expect(materialNames).toContain("material.darkGray");
         });
 
         test("should set activeView to the created view", async () => {

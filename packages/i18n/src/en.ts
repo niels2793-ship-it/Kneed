@@ -802,6 +802,8 @@ export default {
         "pwa.updateAvailable": "A new version is ready. Reload all tabs to apply it.",
         "properties.group.transform": "Transform",
         "properties.header": "Properties",
+        "material.standard": "Standard",
+        "material.darkGray": "Dark grey",
         "properties.empty": "Select a part to see its properties.",
         "features.consumeTools": "Remove tools",
         "features.dependsOn": "Depends on",
