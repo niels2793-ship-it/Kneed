@@ -101,10 +101,22 @@ export class Input extends HTMLElement implements IDisposable {
             this.processEnterKey();
         } else if (e.key === "Escape") {
             this._cancelledCallbacks.forEach((callback) => callback());
+        } else if (e.key === "Tab") {
+            // Tab steps to the next value, as in Shapr3D: "40" Tab "30" types "40,30".
+            e.preventDefault();
+            this.nextValue();
         } else {
             this.removeTip();
         }
     };
+
+    private nextValue() {
+        const value = this.textbox.value.trim();
+        if (value === "" || value.endsWith(",")) return;
+        this.textbox.value = `${value},`;
+        const end = this.textbox.value.length;
+        this.textbox.setSelectionRange(end, end);
+    }
 
     private processEnterKey() {
         this.textbox.readOnly = true;

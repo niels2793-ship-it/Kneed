@@ -129,6 +129,17 @@ describe("Input", () => {
         });
     });
 
+    describe("Tab", () => {
+        test("steps to the next value with a comma, once", () => {
+            const input = new Input("40", () => Result.ok("ok"));
+            const textbox = mustQuery<HTMLInputElement>(input, "input");
+            textbox.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+            expect(textbox.value).toBe("40,");
+            textbox.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+            expect(textbox.value).toBe("40,");
+        });
+    });
+
     describe("onCompleted", () => {
         test("should call registered callbacks on Enter with valid handler result", () => {
             const completed: string[] = [];
