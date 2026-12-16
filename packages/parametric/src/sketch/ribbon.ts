@@ -51,6 +51,7 @@ export const SketchRibbonProfiles: RibbonProfileExtra[] = [
                         items: [
                             "sketch.rectangle",
                             "sketch.centerRectangle",
+                            "sketch.rectangle3Point",
                             "sketch.polygon",
                             "sketch.slot",
                         ],

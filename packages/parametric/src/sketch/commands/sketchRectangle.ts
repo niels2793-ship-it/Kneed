@@ -9,13 +9,14 @@ import {
     type PointSnapData,
     Precision,
     PubSub,
+    type ShapeMeshData,
     type SnapResult,
     type XYZ,
 } from "@chili3d/core";
 import { applyPointAutoConstraints } from "../autoConstraints";
 import { ConstraintKind, type SketchPointRef, toUV, toWorld } from "../sketchModel";
 import type { SketchSolver } from "../solver";
-import { joinLoop } from "../solverEntities";
+import { joinLoop, lineRefs } from "../solverEntities";
 import { typedOffsetDimensions } from "../typedDimension";
 import { SketchMultistepCommand } from "./sketchMultistepCommand";
 import { SketchPointStep } from "./sketchPointStep";
@@ -230,5 +231,107 @@ export class SketchCenterRectangleCommand extends SketchMultistepCommand {
             this.meshPoint(center),
             ...corners.map((corner, i) => this.meshLine(corner, corners[(i + 1) % 4])),
         ];
+    };
+}
+
+type UV = [number, number];
+
+/**
+ * The four corners of a rectangle whose first side runs from `a` to `b` and whose second
+ * side reaches out to the line through `c` parallel to it (the signed width is `c`'s distance
+ * off a→b). Undefined when a→b is too short or `c` lies on its line.
+ */
+export function threePointRectangle(a: UV, b: UV, c: UV): [UV, UV, UV, UV] | undefined {
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (length < Precision.Distance) return undefined;
+    const nx = -(b[1] - a[1]) / length;
+    const ny = (b[0] - a[0]) / length;
+    const width = (c[0] - b[0]) * nx + (c[1] - b[1]) * ny;
+    if (Math.abs(width) < Precision.Distance) return undefined;
+    const [ox, oy] = [nx * width, ny * width];
+    return [a, b, [b[0] + ox, b[1] + oy], [a[0] + ox, a[1] + oy]];
+}
+
+/** Four lines through `corners`, joined in a loop, each square to the next. */
+function addRotatedRectangle(solver: SketchSolver, corners: [UV, UV, UV, UV]): number[] {
+    const edges = corners.map((from, i) => {
+        const to = corners[(i + 1) % 4];
+        return solver.addLine(from[0], from[1], to[0], to[1]);
+    });
+    joinLoop(solver, edges);
+    for (let i = 0; i < 3; i++) {
+        solver.addConstraint({
+            kind: ConstraintKind.Perpendicular,
+            refs: [...lineRefs(edges[i]), ...lineRefs(edges[i + 1])],
+        });
+    }
+    return edges;
+}
+
+/** Rectangle at any angle, as Shapr3D's 3-point rectangle: one side, then how wide. */
+@command({ key: "sketch.rectangle3Point", icon: "icon-rect" })
+export class SketchRectangle3PointCommand extends SketchMultistepCommand {
+    constructor() {
+        super();
+        this.repeatOperation = true;
+    }
+
+    getSteps(): IStep[] {
+        return [
+            new SketchPointStep("prompt.pickFistPoint"),
+            new SketchPointStep("prompt.pickNextPoint", this.getSideData),
+            new SketchPointStep("prompt.pickRectWidth", this.getWidthData),
+        ];
+    }
+
+    protected executeMainTask(): void {
+        const corners = threePointRectangle(this.uvOf(0), this.uvOf(1), this.uvOf(2));
+        if (corners === undefined) {
+            PubSub.default.pub("displayValidation", "Rectangle sides are too small");
+            return;
+        }
+        const solver = this.editor.solver;
+        const edges = addRotatedRectangle(solver, corners);
+        if (this.construction) {
+            for (const id of edges) solver.setConstruction(id, true);
+        }
+        this.solveAndCommit();
+    }
+
+    private readonly getSideData = (): PointSnapData => ({
+        refPoint: () => this.stepDatas[0].point!,
+        dimension: Dimensions.D1,
+        preview: (point) => {
+            const first = this.stepDatas[0].point!;
+            return point === undefined
+                ? [this.meshPoint(first)]
+                : [this.meshPoint(first), this.meshLine(first, point)];
+        },
+    });
+
+    private readonly getWidthData = (): PointSnapData => ({
+        refPoint: () => this.stepDatas[1].point!,
+        preview: this.preview,
+        prompt: (snaped) => {
+            if (snaped.point === undefined) return "";
+            const plane = this.editor.node.plane;
+            const corners = threePointRectangle(this.uvOf(0), this.uvOf(1), toUV(plane, snaped.point));
+            if (corners === undefined) return "";
+            const [, b, c] = corners;
+            return formatMeasurement("length", Math.hypot(c[0] - b[0], c[1] - b[1]));
+        },
+    });
+
+    private readonly preview = (point: XYZ | undefined) => {
+        const plane = this.editor.node.plane;
+        const first = this.stepDatas[0].point!;
+        const second = this.stepDatas[1].point!;
+        const meshes: ShapeMeshData[] = [this.meshPoint(first), this.meshPoint(second)];
+        if (point === undefined) return meshes;
+        const corners = threePointRectangle(this.uvOf(0), this.uvOf(1), toUV(plane, point));
+        if (corners === undefined) return [...meshes, this.meshLine(first, second)];
+        const world = corners.map(([u, v]) => toWorld(plane, u, v));
+        for (let i = 0; i < 4; i++) meshes.push(this.meshLine(world[i], world[(i + 1) % 4]));
+        return meshes;
     };
 }

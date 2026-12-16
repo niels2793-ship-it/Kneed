@@ -269,6 +269,8 @@ export default {
         "command.sketch.tangentArc": "Tangent arc",
         "prompt.pickCurveEnd": "Pick the end of a line or arc",
         "command.sketch.arc3Point": "3-point arc",
+        "command.sketch.rectangle3Point": "Rectangle 3-point",
+        "prompt.pickRectWidth": "Pick how wide the rectangle is",
         "command.sketch.circle2Point": "Circle 2-point",
         "command.sketch.circle3Point": "Circle 3-point",
         "prompt.pickCircleThird": "Pick the third point on the circle",
