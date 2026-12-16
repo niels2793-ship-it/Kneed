@@ -31,6 +31,8 @@ helpen, en slicen en versturen naar de printer (**Printen**).
 9. **Bout** (in het menu onder **Blok**): kies een draadmaat (M4–M20) en de lengte; Kneed maakt een
    zeskantbout met echte schroefdraad en/of de moer ernaast (0,2 mm speling). Print de bout op
    zijn kop. Het maken duurt een paar seconden. De AI-assistent kan het ook ("maak een M8-bout van 30 mm").
+10. **Schroefdraad** (Kenmerken): klik op de binnenkant van een gat of de zijkant van een pen.
+    Kneed stelt de passende M-maat voor; na bevestigen wordt de draad erin gesneden (0,2 mm speling).
 
 Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat meteen op).
 

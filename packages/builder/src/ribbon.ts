@@ -188,8 +188,9 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
                     "feature.pressPull",
                     "feature.fillet",
                     "feature.chamfer",
-                    ["feature.hole", "feature.shell", "feature.mirror"],
+                    ["feature.hole", "feature.thread", "feature.shell"],
                     ["feature.patternLinear", "feature.patternCircular", "feature.split"],
+                    ["feature.mirror"],
                 ],
             },
             {
