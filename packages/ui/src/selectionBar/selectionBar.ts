@@ -14,6 +14,7 @@ import {
     isReferenceGeometryNode,
     Localize,
     PubSub,
+    ShapeNode,
     type ShapeType,
     ShapeTypes,
     VisualNode,
@@ -130,6 +131,23 @@ export function formatSize(box: BoundingBox | undefined): string {
     if (!box) return "";
     const size = [box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z];
     return `${size.map(trim).join(" × ")} mm`;
+}
+
+/** "12.3 cm³": the volume of the picked solids, or "" when any of them is no closed solid. */
+export function formatVolume(volumes: number[]): string {
+    if (volumes.length === 0 || volumes.some((v) => !(v > 0))) return "";
+    const cm3 = volumes.reduce((sum, v) => sum + v, 0) / 1000;
+    return `${cm3 < 10 ? Math.round(cm3 * 100) / 100 : trim(cm3)} cm³`;
+}
+
+function volumesOf(parts: VisualNode[]): number[] {
+    return parts.map((part) => {
+        if (!(part instanceof ShapeNode) || !part.shape.isOk) return 0;
+        const shape = part.shape.value;
+        return shape.shapeType === ShapeTypes.solid || shape.shapeType === ShapeTypes.compound
+            ? Math.abs(shape.volume())
+            : 0;
+    });
 }
 
 function boxAround(parts: VisualNode[]): BoundingBox | undefined {
@@ -253,7 +271,9 @@ export class SelectionBar extends HTMLElement {
             return;
         }
         this.showTools(toolsFor(parts.length));
-        this.size.textContent = formatSize(boxAround(parts as VisualNode[]));
+        const size = formatSize(boxAround(parts as VisualNode[]));
+        const volume = formatVolume(volumesOf(parts as VisualNode[]));
+        this.size.textContent = volume ? `${size} · ${volume}` : size;
     }
 
     /** Puts these tools in the bar, unless they are there already. */

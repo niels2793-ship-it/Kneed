@@ -6,6 +6,7 @@ import { createMockApplication } from "@chili3d/core/test-utils";
 import { describe, expect, test } from "@rstest/core";
 import {
     formatSize,
+    formatVolume,
     MULTI_PART_TOOLS,
     SelectionBar,
     SINGLE_PART_TOOLS,
@@ -40,6 +41,21 @@ describe("SelectionBar", () => {
             PubSub.default.pub = original;
         }
         expect(ran).toEqual(["modify.moveArrows"]);
+    });
+});
+
+describe("formatVolume", () => {
+    test.each([
+        [[24000], "24 cm³"],
+        [[1234], "1.23 cm³"],
+        [[1000, 500.4], "1.5 cm³"],
+    ])("sums %p mm³ into %s", (volumes, text) => {
+        expect(formatVolume(volumes)).toBe(text);
+    });
+
+    test("says nothing when a part is no closed solid", () => {
+        expect(formatVolume([24000, 0])).toBe("");
+        expect(formatVolume([])).toBe("");
     });
 });
 

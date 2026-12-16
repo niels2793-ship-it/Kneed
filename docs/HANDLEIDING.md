@@ -9,7 +9,7 @@ helpen, en slicen en versturen naar de printer (**Printen**).
 2. Kies **Blok** (of druk op `B`) en klik op het printbed. Typ de maten: lengte `Tab`
    breedte `Enter`, dan hoogte `Enter` (bijv. `40` `Tab` `30` `Enter` `20` `Enter`). Eén getal
    voor het grondvlak geeft een vierkant. Bij cilinder, kegel en bol typ je de diameter.
-3. Klik op het onderdeel: onderin verschijnt de **selectiebalk** met de afmetingen en wat je ermee kunt doen
+3. Klik op het onderdeel: onderin verschijnt de **selectiebalk** met de afmetingen, de inhoud (cm³, bij een dicht onderdeel) en wat je ermee kunt doen
    (duwen/trekken, afronden, afschuinen, uithollen, verplaatsen, ...). Kies je twee of meer
    onderdelen, dan biedt de balk samenvoegen, uitsnijden en doorsnede aan.
 4. **Duwen/trekken** (`Q`, of dubbelklik op een onderdeel): klik een vlak aan en sleep de pijl. De maat springt naar ronde
