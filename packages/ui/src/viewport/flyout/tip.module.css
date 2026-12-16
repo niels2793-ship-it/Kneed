@@ -1,11 +1,11 @@
 .tip {
-    font-size: 13px;
+    font-size: 12px;
     background-color: var(--panel-background-color);
-    opacity: 0.85;
     border: 1px solid var(--border-color);
-    border-radius: 4px;
-    padding: 1px 4px;
+    border-radius: 6px;
+    padding: 2px 8px;
     margin: 2px 0px;
+    box-shadow: 0 2px 8px rgba(20, 40, 70, 0.1);
 }
 
 .info {
@@ -13,9 +13,9 @@
 }
 
 .warn {
-    color: yellow;
+    color: var(--warning-color, #b06000);
 }
 
 .error {
-    color: red;
+    color: var(--error-color, #d93025);
 }
