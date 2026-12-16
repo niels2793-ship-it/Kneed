@@ -126,6 +126,9 @@ export const faceTransparentMaterial = new MeshLambertMaterial({
 export const selectedFaceColoredMaterial = new MeshLambertMaterial({
     side: DoubleSide,
     color: ThreeHelper.fromColor(VisualConfig.selectedFaceColor),
+    // its own glow: lit like the part alone, a light tint read as dull grey-blue
+    emissive: ThreeHelper.fromColor(VisualConfig.selectedFaceColor),
+    emissiveIntensity: 0.45,
     polygonOffset: true,
     polygonOffsetFactor: -4,
     polygonOffsetUnits: -4,
@@ -133,6 +136,9 @@ export const selectedFaceColoredMaterial = new MeshLambertMaterial({
 
 export const highlightFaceMaterial = new MeshLambertMaterial({
     color: ThreeHelper.fromColor(VisualConfig.highlightFaceColor),
+    // its own glow: lit like the part alone, a light tint read as dull grey-blue
+    emissive: ThreeHelper.fromColor(VisualConfig.highlightFaceColor),
+    emissiveIntensity: 0.45,
     side: DoubleSide,
     polygonOffset: true,
     polygonOffsetFactor: -4,

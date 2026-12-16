@@ -43,7 +43,7 @@ export class VisualItemConfig extends Observable {
     defaultFaceColor = DefaultPartColor;
     // Shapr3D marks what the pointer is over in a light blue and what is picked in a deep one
     highlightEdgeColor = 0x5aa9ff;
-    highlightFaceColor = 0x8cc4ff;
+    highlightFaceColor = 0xc2e0ff;
     selectedEdgeColor = 0x1a73e8;
     selectedFaceColor = 0x5b9cf5;
     editVertexSize = 7;
