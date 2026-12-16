@@ -48,6 +48,7 @@ import { directionsParallel } from "../features/refGeometry";
 import { sweepFaces } from "../features/sweepGeometry";
 import { captureVertexRef } from "../features/vertexRef";
 import { ParametricBodyNode } from "../parametricBodyNode";
+import { SketchEditor } from "../sketch/editor/sketchEditor";
 import { SketchNode } from "../sketch/sketchNode";
 import { buildTargetPreview, worldShape } from "./booleanPreview";
 import {
@@ -636,6 +637,9 @@ export class ExtrudeFeatureCommand
     }
 
     protected override beforeExecute(): void {
+        // As in Shapr3D, extruding leaves the sketch: the arrow needs the 3D view, and the
+        // sketch would otherwise stay open over the body it just made.
+        SketchEditor.exit();
         super.beforeExecute();
         // The panel is up by now (the base publishes it) and its list is subscribed, so this
         // both starts the run on auto-detection and repaints the boxes. The option cache

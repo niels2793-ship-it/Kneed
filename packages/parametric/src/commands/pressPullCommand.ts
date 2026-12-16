@@ -18,6 +18,7 @@ import {
     ShapeTypeUtils,
     type VisualShapeData,
 } from "@chili3d/core";
+import { SketchEditor } from "../sketch/editor/sketchEditor";
 import { SketchNode } from "../sketch/sketchNode";
 import { END_CONDITION_BLIND } from "./extrudeCommand";
 import { cornerDragOf } from "./modifyCornerCommand";
@@ -253,6 +254,8 @@ export class PressPullCommand extends MultistepCommand {
     private selectionHandedOff = false;
 
     protected override beforeExecute(): void {
+        // Leaves an open sketch first, as the extrude it hands off to does.
+        SketchEditor.exit();
         super.beforeExecute();
         this.selectionHandedOff = false;
     }
