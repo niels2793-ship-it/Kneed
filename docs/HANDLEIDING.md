@@ -143,7 +143,8 @@ taal, bijvoorbeeld:
    vink de optie aan en kies per kleur het CFS-vak. Of klik **Kleuren uit de CFS**: Kneed vraagt de printer
    welk filament in elk vak zit en kiest per kleur het vak dat er het meest op lijkt.
 6. **Printer in het netwerk**: klik **Printer zoeken** (of vul het IP-adres in), **Verbinding testen**, en
-   daarna **Versturen en printen**. Daarna zie je hoe ver de print is en hoe lang hij nog duurt. Zie [THUIS-TESTEN.md](THUIS-TESTEN.md) voor de K2.
+   daarna **Versturen en printen**. Daarna zie je hoe ver de print is en hoe lang hij nog duurt, met knoppen
+   **Pauzeren**, **Hervatten** en **Stoppen** (Stoppen vraagt een tweede klik). Zie [THUIS-TESTEN.md](THUIS-TESTEN.md) voor de K2.
 
 **Schikken op bed** (Ontwerpen → Printen, of in de selectiebalk bij meerdere onderdelen) zet alle
 onderdelen (of de geselecteerde) netjes naast elkaar op het printbed, 5 mm uit elkaar.

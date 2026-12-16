@@ -8,6 +8,7 @@ import style from "./printPanel.module.css";
 import {
     type FoundPrinter,
     formatDuration,
+    type PrintControl,
     type PrinterKind,
     type PrintProgress,
     type SliceResult,
@@ -71,6 +72,12 @@ export class NetworkSend extends HTMLElement {
     private readonly testButton = button({ className: style.secondary });
     private readonly sendButton = button({ className: style.primary });
     private readonly status = div({ className: style.hint });
+    private readonly pauseButton = button({ className: style.secondary });
+    private readonly resumeButton = button({ className: style.secondary });
+    private readonly stopButton = button({ className: style.secondary });
+    private readonly controls = div({ className: style.buttons });
+    /** A first click on Stop only arms it; the second, within a few seconds, stops the print. */
+    private stopArmed?: ReturnType<typeof setTimeout>;
 
     constructor() {
         super();
@@ -90,6 +97,14 @@ export class NetworkSend extends HTMLElement {
         };
         this.sourceSelect.onchange = () => localStorage.setItem(SOURCE_KEY, this.sourceSelect.value);
         this.testButton.onclick = () => void this.test();
+        this.pauseButton.append(span({ textContent: new Localize("print.pause") }));
+        this.resumeButton.append(span({ textContent: new Localize("print.resume") }));
+        this.stopButton.append(span({ textContent: new Localize("print.stop") }));
+        this.pauseButton.onclick = () => void this.control("pause");
+        this.resumeButton.onclick = () => void this.control("resume");
+        this.stopButton.onclick = () => this.stopClicked();
+        this.controls.append(this.pauseButton, this.resumeButton, this.stopButton);
+        this.showControls(undefined);
         this.sendButton.onclick = () => void this.send();
         this.append(
             div(
@@ -102,6 +117,7 @@ export class NetworkSend extends HTMLElement {
             this.found,
             div({ className: style.buttons }, this.findButton, this.testButton, this.sendButton),
             this.status,
+            this.controls,
         );
     }
 
@@ -239,12 +255,48 @@ export class NetworkSend extends HTMLElement {
     private async checkProgress(quietIdle: boolean) {
         try {
             const progress = await Slicer.printerProgress(this.host(), this.kind());
+            this.showControls(progress.state);
             if (progress.state === "done") this.stopWatching();
             if (quietIdle && progress.state === "idle") return;
             const line = describeProgress(progress);
             if (line) this.say(line);
         } catch {
             // a missed poll is no news: the next one tries again
+        }
+    }
+
+    /** Pause while printing, resume while paused, stop in both; nothing otherwise. */
+    private showControls(state: PrintProgress["state"] | undefined) {
+        const running = state === "printing" || state === "paused";
+        this.controls.hidden = !running;
+        this.pauseButton.hidden = state !== "printing";
+        this.resumeButton.hidden = state !== "paused";
+    }
+
+    private stopClicked() {
+        if (this.stopArmed === undefined) {
+            this.stopButton.firstElementChild!.textContent = I18n.translate("print.stopSure");
+            this.stopArmed = setTimeout(() => this.disarmStop(), 4000);
+            return;
+        }
+        this.disarmStop();
+        void this.control("stop");
+    }
+
+    private disarmStop() {
+        if (this.stopArmed !== undefined) clearTimeout(this.stopArmed);
+        this.stopArmed = undefined;
+        this.stopButton.firstElementChild!.textContent = I18n.translate("print.stop");
+    }
+
+    private async control(action: PrintControl) {
+        try {
+            await Slicer.printerControl(this.host(), this.kind(), action);
+            this.say(I18n.translate(`print.control.${action}`));
+            this.watch();
+            setTimeout(() => void this.checkProgress(false), 2000);
+        } catch (e) {
+            this.say(String(e), true);
         }
     }
 

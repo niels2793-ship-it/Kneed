@@ -28,6 +28,7 @@ pub fn run() {
             printer::printer_status,
             printer::printer_send,
             printer::printer_progress,
+            printer::printer_control,
             printer::printer_slots,
             discover::printer_discover,
             startup::startup_file_name,

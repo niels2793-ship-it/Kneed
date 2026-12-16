@@ -9,6 +9,7 @@
 //   {"method":"get","params":{"reqGcodeFile":1}} → the files the printer holds, with their path
 //   {"method":"set","params":{"colorMatch":{...}}} + {"method":"set","params":{"multiColorPrint":{...}}}
 //   or {"method":"set","params":{"opGcodeFile":"printprt:<path>"}} to start.
+//   {"method":"set","params":{"pause":1}} / {"pause":0} / {"stop":1} → pause, resume, stop.
 
 use serde_json::{json, Value};
 use std::net::{TcpStream, ToSocketAddrs};
@@ -183,6 +184,26 @@ fn await_reply(socket: &mut Socket, key: &str) -> Option<String> {
     None
 }
 
+/// The control message for a running print: "pause", "resume" or "stop".
+pub fn control_command(action: &str) -> Option<String> {
+    let params = match action {
+        "pause" => json!({"pause": 1}),
+        "resume" => json!({"pause": 0}),
+        "stop" => json!({"stop": 1}),
+        _ => return None,
+    };
+    Some(json!({"method": "set", "params": params}).to_string())
+}
+
+/// Pauses, resumes or stops the print on the printer's control port.
+pub fn control(host: &str, port: u16, action: &str) -> Result<(), String> {
+    let command = control_command(action).ok_or("Onbekende opdracht")?;
+    let mut socket = connect(host, port)?;
+    send(&mut socket, command)?;
+    let _ = socket.close(None);
+    Ok(())
+}
+
 /// Where a print stands, gathered from the status the printer pushes on connecting.
 #[derive(Default, Debug, PartialEq)]
 pub struct Progress {
@@ -306,6 +327,17 @@ mod tests {
         {"id":1,"type":0,"state":1,"materials":[
             {"id":0,"type":"PLA","color":"#0FF0000"},{"id":1,"type":"PETG","color":"#000FF00"}]},
         {"id":2,"type":0,"state":0,"materials":[{"id":0,"type":"PLA","color":"#0000000"}]}]}}"##;
+
+    #[test]
+    fn builds_the_print_controls() {
+        let pause: Value = serde_json::from_str(&control_command("pause").unwrap()).unwrap();
+        assert_eq!(pause["params"]["pause"], 1);
+        let resume: Value = serde_json::from_str(&control_command("resume").unwrap()).unwrap();
+        assert_eq!(resume["params"]["pause"], 0);
+        let stop: Value = serde_json::from_str(&control_command("stop").unwrap()).unwrap();
+        assert_eq!(stop["params"]["stop"], 1);
+        assert!(control_command("explode").is_none());
+    }
 
     #[test]
     fn reads_the_active_slots() {

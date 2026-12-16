@@ -2,9 +2,9 @@
 // See LICENSE file in the project root for full license information.
 
 import { I18n } from "@chili3d/core";
-import { describe, expect, test } from "@rstest/core";
+import { describe, expect, rs, test } from "@rstest/core";
 import { describeProgress, NetworkSend, printerLabel } from "../src/print/networkSend";
-import type { SliceResult } from "../src/print/slicer";
+import { type SliceResult, Slicer } from "../src/print/slicer";
 
 const result = (slotGrams?: number[]): SliceResult => ({ gcodePath: "/c/a.gcode", slotGrams }) as SliceResult;
 
@@ -58,5 +58,41 @@ describe("printerLabel", () => {
             "Creality K2 met CFS (192.168.1.50)",
         );
         expect(printerLabel({ host: "10.0.0.9", kind: "moonraker", name: "" })).toBe("10.0.0.9");
+    });
+});
+
+describe("print controls", () => {
+    test("show only for a running print: pause while printing, resume while paused", () => {
+        const send = new NetworkSend() as any;
+        expect(send.controls.hidden).toBe(true);
+        send.showControls("printing");
+        expect([send.controls.hidden, send.pauseButton.hidden, send.resumeButton.hidden]).toEqual([
+            false,
+            false,
+            true,
+        ]);
+        send.showControls("paused");
+        expect([send.pauseButton.hidden, send.resumeButton.hidden]).toEqual([true, false]);
+    });
+
+    test("stop takes a second click, pause goes at once", async () => {
+        const control = rs.spyOn(Slicer, "printerControl").mockResolvedValue(undefined);
+        const progress = rs.spyOn(Slicer, "printerProgress").mockResolvedValue({ state: "printing" });
+        try {
+            const send = new NetworkSend() as any;
+            send.stopButton.click();
+            expect(control).not.toHaveBeenCalled();
+            expect(send.stopButton.textContent).toBe(I18n.translate("print.stopSure"));
+            send.stopButton.click();
+            await Promise.resolve();
+            expect(control).toHaveBeenLastCalledWith(expect.any(String), "creality", "stop");
+            send.pauseButton.click();
+            await Promise.resolve();
+            expect(control).toHaveBeenLastCalledWith(expect.any(String), "creality", "pause");
+            send.stopWatching();
+        } finally {
+            control.mockRestore();
+            progress.mockRestore();
+        }
     });
 });

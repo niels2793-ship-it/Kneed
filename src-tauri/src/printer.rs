@@ -187,6 +187,37 @@ pub async fn printer_progress(host: String, kind: String) -> Result<PrintProgres
         .map_err(|e| e.to_string())?
 }
 
+/// Moonraker's endpoint for a print control: pause, resume or cancel.
+pub fn moonraker_control_path(action: &str) -> Option<&'static str> {
+    match action {
+        "pause" => Some("/printer/print/pause"),
+        "resume" => Some("/printer/print/resume"),
+        "stop" => Some("/printer/print/cancel"),
+        _ => None,
+    }
+}
+
+fn control_blocking(host: &str, kind: Kind, action: &str) -> Result<(), String> {
+    if kind == Kind::Creality {
+        let bare = bare_host(host)?;
+        let address = bare.split(':').next().unwrap_or(&bare).to_string();
+        return creality::control(&address, creality::CONTROL_PORT, action);
+    }
+    let path = moonraker_control_path(action).ok_or("Onbekende opdracht")?;
+    let base = base_url(host, kind)?;
+    agent().post(&format!("{base}{path}")).call().map_err(explain)?;
+    Ok(())
+}
+
+/// Pauses ("pause"), resumes ("resume") or stops ("stop") the print on the printer.
+#[tauri::command]
+pub async fn printer_control(host: String, kind: String, action: String) -> Result<(), String> {
+    let kind = Kind::parse(&kind);
+    tauri::async_runtime::spawn_blocking(move || control_blocking(&host, kind, &action))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 /// A filament slot of the first CFS, numbered 1-4 as on the printer.
 #[derive(Serialize, Debug, PartialEq)]
 pub struct CfsSlot {
@@ -319,6 +350,13 @@ mod tests {
     use super::*;
     use std::io::{Read, Write};
     use std::net::TcpListener;
+
+    #[test]
+    fn maps_moonraker_controls() {
+        assert_eq!(moonraker_control_path("stop"), Some("/printer/print/cancel"));
+        assert_eq!(moonraker_control_path("pause"), Some("/printer/print/pause"));
+        assert_eq!(moonraker_control_path("bogus"), None);
+    }
 
     #[test]
     fn lists_the_first_cfs() {
