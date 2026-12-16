@@ -51,6 +51,7 @@ export const MULTI_PART_TOOLS: CommandKeys[] = [
     "modify.align",
     "modify.mirror",
     "modify.dropToBed",
+    "modify.arrangeOnBed",
     "modify.scale",
     "edit.hideSelected",
     "modify.deleteNode",

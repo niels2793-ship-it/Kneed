@@ -58,7 +58,7 @@ export class DropToBedCommand extends MultistepCommand {
     }
 }
 
-function moveBy(node: VisualNode, transform: Matrix4) {
+export function moveBy(node: VisualNode, transform: Matrix4) {
     const apply = (node as { applyTransform?: (matrix: Matrix4) => boolean }).applyTransform;
     if (apply === undefined) node.transform = node.transform.multiply(transform);
     else if (apply.call(node, transform) === false)

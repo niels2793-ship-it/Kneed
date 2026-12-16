@@ -249,6 +249,8 @@ export default {
         "command.modify.scale": "Scale",
         "command.modify.align": "Align",
         "command.feature.thread": "Thread",
+        "command.modify.arrangeOnBed": "Arrange on bed",
+        "toast.arrange.tooBig": "Not everything fits on the bed: print in parts or scale down",
         "command.edit.isolate": "Isolate",
         "toast.fileSaved{0}": "Saved: {0}",
         "command.sketch.slot": "Slot",

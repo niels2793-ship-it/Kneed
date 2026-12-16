@@ -123,6 +123,9 @@ taal, bijvoorbeeld:
 6. **Printer in het netwerk**: klik **Printer zoeken** (of vul het IP-adres in), **Verbinding testen**, en
    daarna **Versturen en printen**. Daarna zie je hoe ver de print is en hoe lang hij nog duurt. Zie [THUIS-TESTEN.md](THUIS-TESTEN.md) voor de K2.
 
+**Schikken op bed** (Ontwerpen → Printen, of in de selectiebalk bij meerdere onderdelen) zet alle
+onderdelen (of de geselecteerde) netjes naast elkaar op het printbed, 5 mm uit elkaar.
+
 ## Importeren en exporteren
 
 **Importeren** opent `.stl`, `.step`, `.iges` en `.3mf` (bijvoorbeeld van Printables of

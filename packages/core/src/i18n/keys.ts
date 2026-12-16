@@ -241,6 +241,8 @@ export const I18N_KEYS = [
     "command.modify.scale",
     "command.modify.align",
     "command.feature.thread",
+    "command.modify.arrangeOnBed",
+    "toast.arrange.tooBig",
     "command.edit.isolate",
     "toast.fileSaved{0}",
     "command.sketch.slot",

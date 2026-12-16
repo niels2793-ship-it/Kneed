@@ -247,6 +247,8 @@ export default {
         "command.modify.scale": "Schalen",
         "command.modify.align": "Uitlijnen",
         "command.feature.thread": "Schroefdraad",
+        "command.modify.arrangeOnBed": "Schikken op bed",
+        "toast.arrange.tooBig": "Niet alles past op het bed: print in delen of maak kleiner",
         "command.edit.isolate": "Isoleren",
         "toast.fileSaved{0}": "Opgeslagen: {0}",
         "command.sketch.slot": "Sleuf",
