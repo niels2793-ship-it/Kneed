@@ -251,3 +251,21 @@
     user-select: none;
     cursor: default;
 }
+
+/* Shapr3D keeps its tools quiet: grey icons at rest, their colour once the pointer is on them */
+.tabContentPanel svg {
+    filter: grayscale(1) brightness(0.55);
+    transition: filter 0.15s;
+}
+
+.tabContentPanel :hover > svg {
+    filter: none;
+}
+
+:global(:root[theme="dark"]) .tabContentPanel svg {
+    filter: grayscale(1) brightness(1.6);
+}
+
+:global(:root[theme="dark"]) .tabContentPanel :hover > svg {
+    filter: none;
+}
