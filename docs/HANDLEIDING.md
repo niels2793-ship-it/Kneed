@@ -15,7 +15,8 @@ helpen, en slicen en versturen naar de printer (**Printen**).
    waarden die passen bij hoe ver je ingezoomd bent; houd `Shift` vast om vrij te slepen.
    Of typ de maat en druk op `Enter`.
 5. **Schets** (`K`): teken een vorm op een vlak en maak er met **Extruderen** (`E`) een
-   onderdeel van. Typ tijdens het slepen een maat en druk op `Enter`: klaar. Een schets op een vlak
+   onderdeel van. Of druk meteen op `R` (rechthoek), `C` (cirkel) of `L` (lijn) en klik een vlak of
+   een zijde van een onderdeel: de schets opent daar en je tekent direct. Typ tijdens het slepen een maat en druk op `Enter`: klaar. Een schets op een vlak
    van een onderdeel snijdt weg als je naar binnen duwt (bijv. `-5`) en groeit mee als je naar buiten trekt.
 6. **Tekst** (in het menu onder **Blok**): typ een woord en het wordt een massief onderdeel,
    bijvoorbeeld voor een naamplaatje. Zet het op een ander onderdeel en kies **Samenvoegen**

@@ -247,6 +247,9 @@ export default {
         "command.modify.scale": "Schalen",
         "command.modify.align": "Uitlijnen",
         "command.feature.thread": "Schroefdraad",
+        "command.sketch.drawLine": "Lijn tekenen",
+        "command.sketch.drawRect": "Rechthoek tekenen",
+        "command.sketch.drawCircle": "Cirkel tekenen",
         "command.modify.moveArrows": "Verplaatsen",
         "prompt.moveArrows":
             "Sleep een pijl (schuiven) of ring (draaien), of typ een maat; Enter om af te ronden",

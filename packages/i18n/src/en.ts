@@ -256,6 +256,9 @@ export default {
         "command.modify.scale": "Scale",
         "command.modify.align": "Align",
         "command.feature.thread": "Thread",
+        "command.sketch.drawLine": "Draw line",
+        "command.sketch.drawRect": "Draw rectangle",
+        "command.sketch.drawCircle": "Draw circle",
         "command.modify.moveArrows": "Move (arrows)",
         "prompt.moveArrows": "Drag an arrow (slide) or ring (turn), or type a value; Enter to finish",
         "home.tip7":

@@ -383,6 +383,40 @@ export class CreateSketch extends MultistepCommand {
             this.document.modelManager.addNode(node);
         });
         SketchEditor.enter(node);
+        const tool = this.followUpTool;
+        // On the next task: the service is still finishing THIS command, and a command
+        // started now would first cancel it.
+        if (tool !== undefined) setTimeout(() => PubSub.default.pub("executeCommand", tool), 0);
+    }
+
+    /** The drawing tool to start once the sketch is open (the quick-draw keys); none by default. */
+    protected get followUpTool(): CommandKeys | undefined {
+        return undefined;
+    }
+}
+
+/**
+ * Shapr3D-style drawing keys outside a sketch: pick a plane or a part's face, a sketch opens
+ * there, and the tool the key names is already running in it.
+ */
+@command({ key: "sketch.drawLine", icon: "icon-line" })
+export class QuickSketchLine extends CreateSketch {
+    protected override get followUpTool(): CommandKeys {
+        return "sketch.line";
+    }
+}
+
+@command({ key: "sketch.drawRect", icon: "icon-rect" })
+export class QuickSketchRect extends CreateSketch {
+    protected override get followUpTool(): CommandKeys {
+        return "sketch.rectangle";
+    }
+}
+
+@command({ key: "sketch.drawCircle", icon: "icon-circle" })
+export class QuickSketchCircle extends CreateSketch {
+    protected override get followUpTool(): CommandKeys {
+        return "sketch.circle";
     }
 }
 
@@ -438,3 +472,12 @@ const SKETCH_HOTKEYS: Partial<Record<CommandKeys, CommandKeys>> = {
 };
 
 addHotkeyRedirect((command) => (SketchEditor.getActive() ? SKETCH_HOTKEYS[command] : undefined));
+
+/** Outside a sketch the same keys start one: pick where to draw, then draw (see `QuickSketchLine`). */
+const QUICK_SKETCH_HOTKEYS: Partial<Record<CommandKeys, CommandKeys>> = {
+    "create.line": "sketch.drawLine",
+    "create.rect": "sketch.drawRect",
+    "create.circle": "sketch.drawCircle",
+};
+
+addHotkeyRedirect((command) => (SketchEditor.getActive() ? undefined : QUICK_SKETCH_HOTKEYS[command]));
