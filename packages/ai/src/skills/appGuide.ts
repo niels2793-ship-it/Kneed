@@ -110,6 +110,7 @@ ${navigationProfiles()}
     `## Sketching
 The workflow to teach:
 1. {sketch.create} — pick a plane or a flat face; the sketch is created and opens for editing.
+   Shortcut: outside a sketch R, C or L ({sketch.drawRect}, {sketch.drawCircle}, {sketch.drawLine}) pick the plane or face and start that tool at once.
 2. The Sketch tab appears (it is contextual — visible only while sketching, and get_ribbon reports it as contextual). The camera locks to a straight-on orthographic view of the sketch plane, the solid's own faces are hidden, and rotation is disabled.
 3. Draw with {sketch.line}, {sketch.circle}, {sketch.arc}, {sketch.rectangle}, {sketch.ellipse}, {sketch.ellipseArc}, {sketch.conic} (a rho-driven conic through its start and end, bent by a control point) and {sketch.bezier} (a cubic drawn from four control points) / {sketch.nurbs} (a spline drawn from any number of them — control-point curves, so only their first and last lie on the drawn curve).
 4. Points snap while drawing — to nearby points, to lines and axes, and to circles and arcs — and a nearly horizontal or vertical line silently gets a Horizontal/Vertical constraint; near-tangent entities are constrained tangent. The same magnetic snapping applies while dragging a point, and the constraint is added when the drag settles.
@@ -151,6 +152,8 @@ The workflow to teach:
     `## Kneed shortcuts on the Ontwerpen tab
 - Double-clicking a part in the viewport starts {feature.pressPull} on it; double-clicking a sketch opens it.
 - {modify.duplicate} (Ctrl+D) puts a linked copy right beside the picked parts.
+- {modify.moveArrows} (M) shows red/green/blue arrows and rings on the picked parts: drag an arrow to slide, a ring to turn, or type a value; Enter commits; the Clone option moves a copy. {modify.move} (Shift+M) is point-to-point.
+- In any drag (extrude, press-pull, fillet, move) typing a number and pressing Enter finishes the step. A sketch drawn on a part's face extruded inward cuts it, outward joins it.
 - {modify.layFlat} turns a part so a picked flat face lies on the bed; {modify.dropToBed} moves parts straight down or up onto the bed (z = 0).
 - {modify.scale} resizes parts uniformly by a percentage or to a typed width/depth/height in mm, keeping them on the bed; clicking the size in the selection bar opens it.
 - {modify.align} (selection bar, two or more parts) lines the other parts up with the first picked part per axis: sides or middles.
