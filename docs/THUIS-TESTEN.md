@@ -19,7 +19,7 @@ Duurt ongeveer 10 minuten. Neem een klein testmodel, bijvoorbeeld een blok van 2
 
 7. **Pauze:** teken een blok van 20 × 20 × 10 mm, vul bij **Pauze op hoogte** `5` in, Slicen, Versturen en printen.
    Verwacht: de K2 stopt halverwege (rond 5 mm) en gaat verder als je op het scherm op Hervatten drukt.
-   Stopt hij niet, zeg het: dan gebruikt de K2 een ander pauzecommando dan `PAUSE`.
+   Stopt hij niet, zeg het (Kneed gebruikt het pauzecommando uit het K2-profiel: `PAUSE`).
 
 ## Ook even proberen (zonder printer)
 

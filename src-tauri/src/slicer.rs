@@ -311,7 +311,7 @@ fn run_slice(slicer: &Path, profiles: &Path, request: &SliceRequest) -> Result<S
         return Err(format!("Slicen mislukt: {reason}"));
     }
 
-    add_pauses(&gcode, request.pause_heights.as_deref().unwrap_or(&[]))?;
+    add_pauses(&gcode, &printer, request.pause_heights.as_deref().unwrap_or(&[]))?;
 
     let mut result = SliceResult {
         gcode_path: gcode.display().to_string(),
@@ -322,19 +322,31 @@ fn run_slice(slicer: &Path, profiles: &Path, request: &SliceRequest) -> Result<S
 }
 
 /// Writes the pauses into the sliced G-code; nothing to do without pause heights.
-fn add_pauses(gcode: &Path, heights: &[f64]) -> Result<(), String> {
+fn add_pauses(gcode: &Path, printer: &Path, heights: &[f64]) -> Result<(), String> {
     if heights.is_empty() {
         return Ok(());
     }
     let text = fs::read_to_string(gcode).map_err(|e| e.to_string())?;
-    fs::write(gcode, insert_pauses(&text, heights)).map_err(|e| e.to_string())
+    let command = pause_command(printer);
+    fs::write(gcode, insert_pauses(&text, heights, &command)).map_err(|e| e.to_string())
 }
 
-/// The G-code with a `PAUSE` (Klipper's, which the K2 runs too) before the first layer above
-/// each height: the layers up to the height are printed, then the printer parks and waits.
+/// The printer profile's own pause G-code (`PAUSE` on Klipper printers such as the K2, `M0`
+/// or `M25` on others); `PAUSE` when the profile names none.
+fn pause_command(printer: &Path) -> String {
+    fs::read_to_string(printer)
+        .ok()
+        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+        .and_then(|json| json.get("machine_pause_gcode")?.as_str().map(str::to_owned))
+        .filter(|command| !command.trim().is_empty())
+        .unwrap_or_else(|| "PAUSE".to_owned())
+}
+
+/// The G-code with the pause `command` before the first layer above each height: the
+/// layers up to the height are printed, then the printer parks and waits.
 /// Layers are found by OrcaSlicer's `;LAYER_CHANGE` + `;Z:` markers. A height above the
 /// last layer pauses nowhere.
-fn insert_pauses(text: &str, heights: &[f64]) -> String {
+fn insert_pauses(text: &str, heights: &[f64], command: &str) -> String {
     let mut pending: Vec<f64> = heights.iter().copied().filter(|h| *h > 0.0).collect();
     pending.sort_by(|a, b| a.total_cmp(b));
     let lines: Vec<&str> = text.lines().collect();
@@ -349,7 +361,7 @@ fn insert_pauses(text: &str, heights: &[f64]) -> String {
                 let passed = pending.iter().take_while(|h| z > **h + 1e-3).count();
                 if passed > 0 {
                     let height = pending[passed - 1];
-                    out.push_str(&format!("; Kneed: pauze op {height} mm\nPAUSE\n"));
+                    out.push_str(&format!("; Kneed: pauze op {height} mm\n{command}\n"));
                     pending.drain(..passed);
                 }
             }
@@ -400,7 +412,7 @@ mod tests {
     #[test]
     fn pauses_before_the_first_layer_above_the_height() {
         let gcode = ";LAYER_CHANGE\n;Z:0.2\nG1 X1\n;LAYER_CHANGE\n;Z:0.4\nG1 X2\n;LAYER_CHANGE\n;Z:0.6\nG1 X3\n";
-        let out = insert_pauses(gcode, &[0.4]);
+        let out = insert_pauses(gcode, &[0.4], "PAUSE");
         assert_eq!(out.matches("PAUSE").count(), 1);
         let pause = out.find("PAUSE").unwrap();
         assert!(out.find("G1 X2").unwrap() < pause && pause < out.find(";Z:0.6").unwrap());
@@ -409,8 +421,8 @@ mod tests {
     #[test]
     fn pauses_once_per_height_and_never_past_the_top() {
         let gcode = ";LAYER_CHANGE\n;Z:0.2\n;LAYER_CHANGE\n;Z:0.4\n;LAYER_CHANGE\n;Z:0.6\n";
-        assert_eq!(insert_pauses(gcode, &[0.5, 0.2, 9.0]).matches("PAUSE").count(), 2);
-        assert_eq!(insert_pauses(gcode, &[]), gcode);
+        assert_eq!(insert_pauses(gcode, &[0.5, 0.2, 9.0], "M0").matches("M0").count(), 2);
+        assert_eq!(insert_pauses(gcode, &[], "M0"), gcode);
     }
 
     #[test]
@@ -462,7 +474,7 @@ mod tests {
         assert!(result.print_seconds.unwrap() > 60);
         assert!(result.filament_grams.unwrap() > 1.0);
         let gcode = fs::read_to_string(&result.gcode_path).unwrap();
-        assert_eq!(gcode.matches("\nPAUSE\n").count(), 1);
+        assert_eq!(gcode.matches("Kneed: pauze op 10 mm").count(), 1);
 
         // The K2 (with CFS) profile only slices once fetch-slicer clamps its cutter retraction.
         let k2 = SliceRequest {
