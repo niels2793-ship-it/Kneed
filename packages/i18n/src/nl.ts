@@ -251,6 +251,8 @@ export default {
         "box.width": "Breedte (mm)",
         "box.height": "Hoogte (mm)",
         "box.wall": "Wanddikte (mm)",
+        "box.corner": "Ronde hoeken (mm, 0 = scherp)",
+        "box.cornerTooBig": "De hoeken zijn te rond voor deze maat",
         "box.lid": "Met deksel",
         "box.tooThick": "De wanden zijn te dik voor deze maat",
         "box.invalid": "Typ maten groter dan 0",

@@ -253,6 +253,8 @@ export default {
         "box.width": "Width (mm)",
         "box.height": "Height (mm)",
         "box.wall": "Wall thickness (mm)",
+        "box.corner": "Rounded corners (mm, 0 = sharp)",
+        "box.cornerTooBig": "The corners are too round for this size",
         "box.lid": "With a lid",
         "box.tooThick": "The walls are too thick for this size",
         "box.invalid": "Type sizes larger than 0",

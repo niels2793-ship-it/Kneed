@@ -245,6 +245,8 @@ export const I18N_KEYS = [
     "box.width",
     "box.height",
     "box.wall",
+    "box.corner",
+    "box.cornerTooBig",
     "box.lid",
     "box.tooThick",
     "box.invalid",
