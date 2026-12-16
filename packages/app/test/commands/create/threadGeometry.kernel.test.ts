@@ -54,5 +54,8 @@ describe("boltAndNut", () => {
         const bored = solid - Math.PI * (4 + THREAD_CLEARANCE) ** 2 * 6.4;
         expect(nut!.volume()).toBeLessThan(solid);
         expect(nut!.volume()).toBeGreaterThan(bored);
+        // a slicer needs closed, valid solids
+        expect(bolt!.checkShape()).toBe(true);
+        expect(nut!.checkShape()).toBe(true);
     }, 60_000);
 });
