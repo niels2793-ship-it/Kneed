@@ -4,3 +4,4 @@
 export * from "./printableNodes";
 export * from "./printCheck";
 export * from "./printSettings";
+export * from "./threadGeometry";

@@ -25,6 +25,7 @@ const BUILD_TOOLS = new Set([
     "run_program",
     "run_parametric",
     "make_box",
+    "make_bolt",
     "transform_node",
     "set_node_properties",
     "set_node_visible",

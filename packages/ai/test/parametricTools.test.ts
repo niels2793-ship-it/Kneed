@@ -89,3 +89,25 @@ describe("make_box", () => {
         }
     });
 });
+
+describe("make_bolt", () => {
+    const makeBolt = () => buildParametricTools().find((tool) => tool.name === "make_bolt")!;
+
+    test("is registered after make_box and offers the metric sizes", () => {
+        const names = buildTools().map((tool) => tool.name);
+        expect(names.indexOf("make_bolt")).toBeGreaterThan(names.indexOf("make_box"));
+        expect((makeBolt().parameters as any).properties.size.enum).toContain("M8");
+    });
+
+    test("refuses an unknown size before touching the kernel", async () => {
+        const app = createMockApplication();
+        (app as any).activeView = { document: createMockDocument() };
+        rs.stubGlobal("app", app);
+        try {
+            const result = JSON.parse((await makeBolt().handler({ size: "M7", length: 20 })) as string);
+            expect(result.error).toMatch(/M4-M20/);
+        } finally {
+            rs.unstubAllGlobals();
+        }
+    });
+});

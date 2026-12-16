@@ -30,7 +30,7 @@ helpen, en slicen en versturen naar de printer (**Printen**).
    De AI-assistent kan het ook: "maak een doosje van 80 × 50 × 30 mm met 4 vakken".
 9. **Bout** (in het menu onder **Blok**): kies een draadmaat (M4–M20) en de lengte; Kneed maakt een
    zeskantbout met echte schroefdraad en/of de moer ernaast (0,2 mm speling). Print de bout op
-   zijn kop. Het maken duurt een paar seconden.
+   zijn kop. Het maken duurt een paar seconden. De AI-assistent kan het ook ("maak een M8-bout van 30 mm").
 
 Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat meteen op).
 

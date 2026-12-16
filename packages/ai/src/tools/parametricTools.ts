@@ -1,7 +1,7 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { Transaction } from "@chili3d/core";
+import { boltAndNut, EditableShapeNode, METRIC_SIZES, Transaction } from "@chili3d/core";
 import type { ParametricOp, ProgramResult } from "@chili3d/parametric";
 import type { Tool } from "../llm/types";
 import { requireDocument } from "./documentContext";
@@ -164,11 +164,55 @@ export function buildParametricTools(): Tool[] {
         {
             name: "make_box",
             description:
-                "Build a printable box on the bed, optionally with a lid that fits (0.2 mm play), rounded corners and compartments. Sizes in mm, outside dimensions. Editable afterwards like any parametric body.",
+                "Printable box, optional lid/round corners/compartments. Outside sizes in mm; a lid fits with 0.2 mm play; editable afterwards like any parametric body.",
             parameters: MAKE_BOX_PARAMETERS,
             handler: makeBox,
         },
+        {
+            name: "make_bolt",
+            description:
+                "Printable bolt/nut, real M thread. ISO metric coarse; the nut has 0.2 mm play; plain shapes on the bed, the bolt on its head; takes a few seconds.",
+            parameters: MAKE_BOLT_PARAMETERS,
+            handler: makeBolt,
+        },
     ];
+}
+
+const MAKE_BOLT_PARAMETERS = {
+    type: "object",
+    properties: {
+        size: { type: "string", enum: METRIC_SIZES.map((m) => m.size), description: "Thread size" },
+        length: { type: "number", description: "Bolt length under the head, mm (4-200)" },
+        bolt: { type: "boolean", description: "Build the bolt (default true)" },
+        nut: { type: "boolean", description: "Build the nut (default true)" },
+    },
+    required: ["size", "length"],
+};
+
+async function makeBolt(args: Record<string, unknown>): Promise<string> {
+    const document = requireDocument();
+    if (typeof document === "string") return document;
+    const metric = METRIC_SIZES.find((m) => m.size === args["size"]);
+    const length = typeof args["length"] === "number" ? args["length"] : Number.NaN;
+    if (!metric || !(length >= 4 && length <= 200))
+        return JSON.stringify({ error: "size must be one of M4-M20 and length 4-200 mm" });
+    const parts = { bolt: args["bolt"] !== false, nut: args["nut"] !== false };
+    const built = boltAndNut(shapeFactory, metric, length, parts);
+    if (!built.isOk) return JSON.stringify({ error: built.error });
+    const created: { nodeId: string; name: string }[] = [];
+    Transaction.execute(document, "make_bolt", () => {
+        for (const [name, shape] of [
+            [`Bolt ${metric.size}x${length}`, built.value.bolt],
+            [`Nut ${metric.size}`, built.value.nut],
+        ] as const) {
+            if (!shape) continue;
+            const node = new EditableShapeNode({ document, name, shape });
+            document.modelManager.addNode(node);
+            created.push({ nodeId: node.id, name });
+        }
+        document.visual.update();
+    });
+    return JSON.stringify({ created });
 }
 
 const MAKE_BOX_PARAMETERS = {

@@ -1,7 +1,9 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { type IShape, type IShapeFactory, Result, XYZ } from "@chili3d/core";
+import { Result } from "../foundation/result";
+import { XYZ } from "../math";
+import type { IShape, IShapeFactory } from "../shape";
 
 /** An ISO metric coarse thread and the hex head and nut that go with it, in mm. */
 export interface MetricSize {

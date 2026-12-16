@@ -88,6 +88,7 @@ const MODELING_TOOLS = new Set([
     "run_program",
     "run_parametric",
     "make_box",
+    "make_bolt",
     "transform_node",
     "move_nodes",
     "delete_node",

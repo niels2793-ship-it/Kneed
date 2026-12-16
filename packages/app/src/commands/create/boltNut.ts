@@ -2,6 +2,7 @@
 // See LICENSE file in the project root for full license information.
 
 import {
+    boltAndNut,
     command,
     EditableShapeNode,
     I18n,
@@ -9,11 +10,12 @@ import {
     type ICommand,
     type IDocument,
     type IShape,
+    METRIC_SIZES,
+    type MetricSize,
     PubSub,
     Transaction,
 } from "@chili3d/core";
 import { div, input, label, option, select } from "@chili3d/element";
-import { boltAndNut, METRIC_SIZES, type MetricSize } from "./threadGeometry";
 
 /** Shortest and longest bolt the dialog takes, in mm. */
 export const BOLT_LENGTH = { min: 4, max: 200 };

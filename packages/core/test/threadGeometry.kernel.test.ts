@@ -11,12 +11,12 @@ import {
     nutOffset,
     THREAD_CLEARANCE,
     threadedRod,
-} from "../../../src/commands/create/threadGeometry";
+} from "../src/print/threadGeometry";
 
 let factory: ShapeFactory;
 beforeAll(async () => {
     await initWasm({
-        wasmBinary: readFileSync(path.resolve(import.meta.dirname, "../../../../wasm/lib/chili-wasm.wasm")),
+        wasmBinary: readFileSync(path.resolve(import.meta.dirname, "../../wasm/lib/chili-wasm.wasm")),
     });
     factory = new ShapeFactory();
 });
