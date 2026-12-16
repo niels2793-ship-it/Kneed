@@ -11,7 +11,9 @@
     width: fit-content;
     border-radius: 16px;
     min-width: 100px;
-    max-width: 90%;
+    /* clear of the view-mode pill at the top left and the axes at the top right; a long row
+       of parameters wraps into a second line rather than covering them */
+    max-width: max(60%, calc(100% - 420px));
     overflow: hidden;
     padding: 1px;
     border: none;
