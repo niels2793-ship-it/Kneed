@@ -24,7 +24,7 @@ describe("BooleanNode", () => {
 
         test("should set name from display()", () => {
             const node = new BooleanNode({ document: doc, booleanShape });
-            expect(node.name).toBe("body.bolean1");
+            expect(node.name).toBe("body.bolean 1");
         });
     });
 

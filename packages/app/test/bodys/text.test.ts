@@ -95,7 +95,7 @@ describe("TextNode", () => {
         const node = new TextNode(nodeOptions(doc));
 
         expect(node.display()).toBe("body.text");
-        expect(node.name).toBe("body.text1");
+        expect(node.name).toBe("body.text 1");
     });
 
     test("keeps the text, size, depth and font it was made with", () => {

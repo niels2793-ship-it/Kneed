@@ -322,11 +322,11 @@ describe("shapeNode", () => {
         });
 
         test("should name the node after its display name and the next free index", () => {
-            expect(node.name).toBe("test.parameterShape1");
+            expect(node.name).toBe("test.parameterShape 1");
 
             doc.modelManager.addNode(node);
             const second = new TestParameterShapeNode({ document: doc });
-            expect(second.name).toBe("test.parameterShape2");
+            expect(second.name).toBe("test.parameterShape 2");
         });
     });
 

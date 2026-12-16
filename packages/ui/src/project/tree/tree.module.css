@@ -3,7 +3,8 @@
 }
 
 .selected {
-    background-color: var(--hover-background-color);
+    background-color: var(--primary-soft-color, var(--hover-background-color));
+    border-radius: 6px;
 }
 
 .current {

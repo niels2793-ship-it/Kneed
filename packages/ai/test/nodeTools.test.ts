@@ -434,8 +434,8 @@ describe("create_folder tool", () => {
         const first = JSON.parse((await getTool("create_folder").handler({})) as string);
         const second = JSON.parse((await getTool("create_folder").handler({})) as string);
 
-        expect(first.name).toBe("Folder1");
-        expect(second.name).toBe("Folder2");
+        expect(first.name).toBe("Folder 1");
+        expect(second.name).toBe("Folder 2");
     });
 
     test("nests a new folder under parentId", async () => {

@@ -156,22 +156,22 @@ describe("node utils", () => {
         }
 
         test("should number from 1 when the document holds no node of that type", () => {
-            expect(NodeUtils.generateName(doc, "Box")).toBe("Box1");
+            expect(NodeUtils.generateName(doc, "Box")).toBe("Box 1");
         });
 
         test("should continue past the highest index in use", () => {
-            addNode("Box1");
-            addNode("Box3");
+            addNode("Box 1");
+            addNode("Box 3");
 
-            expect(NodeUtils.generateName(doc, "Box")).toBe("Box4");
+            expect(NodeUtils.generateName(doc, "Box")).toBe("Box 4");
         });
 
         test("should not reuse the index of a removed node", () => {
-            const box2 = addNode("Box2");
-            addNode("Box3");
+            const box2 = addNode("Box 2");
+            addNode("Box 3");
             doc.modelManager.rootNode.remove(box2);
 
-            expect(NodeUtils.generateName(doc, "Box")).toBe("Box4");
+            expect(NodeUtils.generateName(doc, "Box")).toBe("Box 4");
         });
 
         test("should ignore names that carry no index", () => {
@@ -179,13 +179,13 @@ describe("node utils", () => {
             addNode("Box_copy");
             addNode("BoxA");
 
-            expect(NodeUtils.generateName(doc, "Box")).toBe("Box1");
+            expect(NodeUtils.generateName(doc, "Box")).toBe("Box 1");
         });
 
         test("should treat regex characters in the base name literally", () => {
             addNode("AxB1");
 
-            expect(NodeUtils.generateName(doc, "A.B")).toBe("A.B1");
+            expect(NodeUtils.generateName(doc, "A.B")).toBe("A.B 1");
         });
     });
 });
