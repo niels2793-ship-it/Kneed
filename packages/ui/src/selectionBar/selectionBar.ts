@@ -8,6 +8,7 @@ import {
     I18n,
     type IApplication,
     type IDocument,
+    type IFace,
     type INode,
     type IView,
     isReferenceGeometryNode,
@@ -16,6 +17,8 @@ import {
     type ShapeType,
     ShapeTypes,
     VisualNode,
+    type VisualShapeData,
+    type XYZ,
 } from "@chili3d/core";
 import { button, createIcon, div, span } from "@chili3d/element";
 import { applyFilamentColor, FILAMENT_COLORS } from "./filamentColors";
@@ -85,6 +88,27 @@ export const SKETCH_TOOLS: CommandKeys[] = [
  */
 export function isSketchLike(node: INode): boolean {
     return node instanceof VisualNode && node.transformMode === "none" && !isReferenceGeometryNode(node);
+}
+
+/** A picked face's plane in world space, or undefined when it is not flat. */
+function worldPlaneOf(data: VisualShapeData): { origin: XYZ; normal: XYZ } | undefined {
+    if (data.shape.shapeType !== ShapeTypes.face) return undefined;
+    const face = data.shape as IFace;
+    const surface = face.surface();
+    const flat = surface.isPlanar();
+    surface.dispose();
+    if (!flat) return undefined;
+    const [point, normal] = face.normal(0, 0);
+    const n = data.transform.ofVector(normal).normalize();
+    return n ? { origin: data.transform.ofPoint(point), normal: n } : undefined;
+}
+
+/** The gap between two parallel flat faces in mm — what Shapr3D shows for such a pair. */
+export function faceGap(a: VisualShapeData, b: VisualShapeData): number | undefined {
+    const pa = worldPlaneOf(a);
+    const pb = worldPlaneOf(b);
+    if (!pa || !pb || !pa.normal.isParallelTo(pb.normal, 1e-4)) return undefined;
+    return Math.abs(pb.origin.sub(pa.origin).dot(pa.normal));
 }
 
 /** The tools for this many picked parts. */
@@ -212,7 +236,8 @@ export class SelectionBar extends HTMLElement {
         }
         if (shapes.length > 0) {
             this.showTools(toolsForShapes(shapes.map((shape) => shape.shape.shapeType)), false);
-            this.size.textContent = "";
+            const gap = shapes.length === 2 ? faceGap(shapes[0], shapes[1]) : undefined;
+            this.size.textContent = gap === undefined ? "" : `↔ ${trim(gap)} mm`;
             return;
         }
         if (parts.length === 1 && isSketchLike(parts[0])) {
