@@ -946,6 +946,9 @@ export class ExtrudeFeatureCommand
             buildPreview: this.buildPreview,
             onReady: (handler: ExtrudeDragHandler) => {
                 this._dragHandler = handler;
+                // Judge the carried-over depth at once, so the first preview already shows
+                // the cut or join the commit would make instead of a loose new body.
+                this.syncPushedOperation(this.depthValue);
             },
             onDone: () => {
                 this._dragHandler = undefined;
