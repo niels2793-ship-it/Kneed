@@ -6,7 +6,15 @@ import path from "node:path";
 import { initWasm, ShapeFactory } from "@chili3d/wasm";
 import { beforeAll, describe, expect, test } from "@rstest/core";
 import { Plane } from "../src";
-import { SPLIT_GAP, splitPlan, splitShape } from "../src/print/splitForBed";
+import {
+    drillPinHoles,
+    PIN,
+    pinPoints,
+    pinShapes,
+    SPLIT_GAP,
+    splitPlan,
+    splitShape,
+} from "../src/print/splitForBed";
 
 let factory: ShapeFactory;
 beforeAll(async () => {
@@ -36,5 +44,38 @@ describe("split for the bed", () => {
         expect(boxes[1].max.x - boxes[1].min.x).toBeCloseTo(150, 0);
         expect(boxes[1].min.x - boxes[0].max.x).toBeCloseTo(SPLIT_GAP, 0);
         expect(boxes[0].max.y - boxes[0].min.y).toBeCloseTo(40, 0);
+    });
+
+    test("drills two pin holes across the cut of a wide bar, one of each half deep on both sides", () => {
+        const bar = factory.box(Plane.XY, 300, 40, 10).value;
+        const plan = { axis: 0, pieces: 2 } as const;
+        const points = pinPoints(bar, 0, 150);
+        expect(points).toHaveLength(2);
+        expect(points.every((point) => point.x === 150 && point.z > 3 && point.z < 7)).toBe(true);
+        expect(Math.abs(points[0].y - points[1].y)).toBeGreaterThan(20);
+
+        const drilled = drillPinHoles(factory, bar, plan);
+        expect(drilled.isOk).toBe(true);
+        expect(drilled.value.pins).toBe(2);
+        const hole = Math.PI * (PIN.hole / 2) ** 2 * 2 * PIN.depth;
+        expect(drilled.value.shape.volume()).toBeCloseTo(300 * 40 * 10 - 2 * hole, 0);
+        const pieces = splitShape(factory, drilled.value.shape, plan).value;
+        expect(pieces[0].volume()).toBeCloseTo(150 * 40 * 10 - hole, 0);
+    });
+
+    test("finds no room for a pin in a cut too thin to hold one", () => {
+        const strip = factory.box(Plane.XY, 300, 40, 2).value;
+        expect(pinPoints(strip, 0, 150)).toEqual([]);
+        expect(drillPinHoles(factory, strip, { axis: 0, pieces: 2 }).value.pins).toBe(0);
+    });
+
+    test("lays the loose pins down in a row in front of the part, each fitting the holes", () => {
+        const pins = pinShapes(factory, 2, { min: { x: 0, y: 0, z: 0 } }).value;
+        expect(pins).toHaveLength(2);
+        const box = pins[0].boundingBox();
+        expect(box.min.z).toBeCloseTo(0, 1);
+        expect(box.max.x - box.min.x).toBeCloseTo(2 * PIN.depth - 1, 1);
+        expect(box.max.y).toBeLessThan(0);
+        expect(pins[1].boundingBox().max.y).toBeLessThan(box.min.y);
     });
 });

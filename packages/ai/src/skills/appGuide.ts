@@ -162,7 +162,7 @@ The workflow to teach:
 - {create.boltNut} (menu under the box) builds a hex bolt with a real metric thread (M4–M20) and/or its nut with 0.2 mm play, printed head down; the assistant builds the same with make_bolt.
 - {feature.thread} (Features) cuts a metric thread into a picked hole wall or pin side; it suggests the nearest M size.
 - {feature.elephantFoot} bevels the bottom rim of the picked parts (default 0.5 mm) so the squashed first layer does not widen the part.
-- {modify.splitForBed} cuts a part too long for the printer into equal pieces across its longest side (default at most 250 mm each).
+- {modify.splitForBed} cuts a part too long for the printer into equal pieces across its longest side (default at most 250 mm each); with alignment pins on (default) each cut gets two pin holes and loose pins to print are added.
 - {create.hinge} (menu under the box) builds a print-in-place hinge: two leaves and a pin, flat, 0.4 mm play.
 - Right-click in the viewport: on a part, a menu of what fits it (it picks that part); on empty space, things to make.
 - Click a part to pick it; click it again to pick the face or edge under the pointer (Shift adds); the bottom bar then offers face or edge tools.

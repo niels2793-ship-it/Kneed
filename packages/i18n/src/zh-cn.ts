@@ -326,6 +326,8 @@ export default {
         "hinge.problem.narrow": "Too many knuckles for this width",
         "command.modify.splitForBed": "Split for bed",
         "splitForBed.length": "Longest piece (mm)",
+        "splitForBed.pins": "Alignment pins: holes in both cut faces, and pins to print",
+        "splitForBed.pin": "pin",
         "splitForBed.invalid": "Enter a length between 10 and 1000 mm",
         "splitForBed.done:{0}": "Split {0} part(s) into pieces that fit",
         "splitForBed.fits": "Everything already fits; nothing was split",

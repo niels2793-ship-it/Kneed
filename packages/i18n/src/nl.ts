@@ -503,6 +503,8 @@ export default {
         "hinge.problem.narrow": "Te veel ogen voor deze breedte",
         "command.modify.splitForBed": "Opdelen voor bed",
         "splitForBed.length": "Langste stuk (mm)",
+        "splitForBed.pins": "Paspennen: gaatjes in beide snijvlakken, en pennen om mee te printen",
+        "splitForBed.pin": "pen",
         "splitForBed.invalid": "Vul een lengte tussen 10 en 1000 mm in",
         "splitForBed.done:{0}": "{0} onderdeel/onderdelen opgedeeld in stukken die passen",
         "splitForBed.fits": "Alles past al; er is niets opgedeeld",

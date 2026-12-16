@@ -311,6 +311,8 @@ export const I18N_KEYS = [
     "hinge.problem.narrow",
     "command.modify.splitForBed",
     "splitForBed.length",
+    "splitForBed.pins",
+    "splitForBed.pin",
     "splitForBed.invalid",
     "splitForBed.done:{0}",
     "splitForBed.fits",

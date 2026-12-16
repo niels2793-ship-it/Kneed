@@ -53,6 +53,8 @@ helpen, en slicen en versturen naar de printer (**Printen**).
     ligt een klein stukje af (standaard 0,5 mm), zodat de eerste laag niet breder uitloopt dan je ontwerp.
 12. **Opdelen voor bed** (Kenmerken): een onderdeel dat te lang is voor de printer wordt over de
     langste kant in gelijke stukken gesneden (standaard hoogstens 250 mm), met 10 mm ruimte ertussen.
+    Met **Paspennen** (standaard aan) krijgt elk snijvlak twee gaatjes van 4,4 mm, 6 mm diep, en komen er
+    losse pennen (4 × 11 mm) bij om mee te printen: pen erin, druppel lijm, de stukken vallen precies op elkaar.
 13. **Scharnier** (in het menu onder **Blok**): een scharnier dat in één keer geprint wordt, plat op
     het bed, met pen en 0,4 mm speling. Kies breedte, bladlengte, dikte en het aantal ogen.
 14. **Rechtermuisknop** in het werkvlak: op een onderdeel krijg je alles wat je ermee kunt doen

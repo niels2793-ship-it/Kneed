@@ -3,6 +3,7 @@
 
 import {
     command,
+    drillPinHoles,
     EditableShapeNode,
     GetOrSelectNodeStep,
     I18n,
@@ -10,6 +11,8 @@ import {
     type IStep,
     MultistepCommand,
     PubSub,
+    pinShapes,
+    Result,
     ShapeNode,
     splitPlan,
     splitShape,
@@ -49,10 +52,19 @@ export class SplitForBedCommand extends MultistepCommand {
             style: { width: "70px" },
             onkeydown: (e) => e.stopPropagation(),
         });
+        const pins = input({ type: "checkbox", checked: true });
         const content = div(
-            { style: { display: "flex", alignItems: "center", gap: "8px" } },
-            label({ textContent: I18n.translate("splitForBed.length") }),
-            length,
+            { style: { display: "flex", flexDirection: "column", gap: "8px" } },
+            div(
+                { style: { display: "flex", alignItems: "center", gap: "8px" } },
+                label({ textContent: I18n.translate("splitForBed.length") }),
+                length,
+            ),
+            label(
+                { style: { display: "flex", alignItems: "center", gap: "8px" } },
+                pins,
+                I18n.translate("splitForBed.pins"),
+            ),
         );
         PubSub.default.pub("showDialog", "command.modify.splitForBed", content, () => {
             const max = pieceLength(length.value);
@@ -61,15 +73,15 @@ export class SplitForBedCommand extends MultistepCommand {
                 return;
             }
             PubSub.default.pub("showToast", "bolt.busy");
-            setTimeout(() => this.split(nodes, max), 50);
+            setTimeout(() => this.split(nodes, max, pins.checked), 50);
         });
     }
 
-    private split(nodes: ShapeNode[], max: number) {
+    private split(nodes: ShapeNode[], max: number, withPins: boolean) {
         let cut = 0;
         Transaction.execute(this.document, "excute modify.splitForBed", () => {
             for (const node of nodes) {
-                const pieces = piecesOf(node, max);
+                const pieces = piecesOf(node, max, withPins);
                 if (!pieces) continue;
                 replace(node, pieces);
                 cut++;
@@ -80,24 +92,42 @@ export class SplitForBedCommand extends MultistepCommand {
     }
 }
 
-function piecesOf(node: ShapeNode, max: number): IShape[] | undefined {
+/** The pieces of the part, and, with pins, the loose pins after them (named apart by `replace`). */
+function piecesOf(node: ShapeNode, max: number, withPins: boolean): Pieces | undefined {
     const world = node.shape.value.transformedMul(node.worldTransform());
     const box = world.boundingBox();
     const plan = splitPlan([box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z], max);
     if (!plan) return undefined;
-    const pieces = splitShape(shapeFactory, world, plan);
-    if (!pieces.isOk) {
-        PubSub.default.pub("showToast", "error.default:{0}", pieces.error);
-        return undefined;
-    }
-    return pieces.value;
+    const drilled = withPins
+        ? drillPinHoles(shapeFactory, world, plan)
+        : Result.ok({ shape: world, pins: 0 });
+    if (!drilled.isOk) return failed(drilled.error);
+    const pieces = splitShape(shapeFactory, drilled.value.shape, plan);
+    if (!pieces.isOk) return failed(pieces.error);
+    const pins = pinShapes(shapeFactory, drilled.value.pins, box);
+    if (!pins.isOk) return failed(pins.error);
+    return { pieces: pieces.value, pins: pins.value };
 }
 
-function replace(node: ShapeNode, pieces: IShape[]) {
+function failed(error: string): undefined {
+    PubSub.default.pub("showToast", "error.default:{0}", error);
+    return undefined;
+}
+
+interface Pieces {
+    pieces: IShape[];
+    pins: IShape[];
+}
+
+function replace(node: ShapeNode, { pieces, pins }: Pieces) {
     const parent = node.parent;
     if (!parent) return;
     pieces.forEach((shape, i) => {
         const name = `${node.name} ${i + 1}/${pieces.length}`;
+        parent.add(new EditableShapeNode({ document: node.document, name, shape }));
+    });
+    pins.forEach((shape, i) => {
+        const name = `${node.name} ${I18n.translate("splitForBed.pin")} ${i + 1}`;
         parent.add(new EditableShapeNode({ document: node.document, name, shape }));
     });
     parent.remove(node);
