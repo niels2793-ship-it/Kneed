@@ -22,6 +22,7 @@ import {
     printableNodes,
     publishBed,
     publishOverhang,
+    SEAM_POSITIONS,
     SLICE_DONE_EVENT,
     SLICE_REQUEST_EVENT,
     type SliceDone,
@@ -72,6 +73,14 @@ export class PrintPanel extends HTMLElement {
             option({ value: pattern, textContent: new Localize(`print.pattern.${pattern}`) }),
         ),
     );
+    private readonly seamSelect = select(
+        { className: style.select },
+        option({ value: "", textContent: new Localize("print.pattern.profile") }),
+        ...SEAM_POSITIONS.map((seam) =>
+            option({ value: seam, textContent: new Localize(`print.seam.${seam}`) }),
+        ),
+    );
+    private readonly onBedInput = input({ type: "checkbox" });
     private readonly wallsInput = input({ className: style.number, type: "number", min: "1", max: "10" });
     private readonly pauseInput = input({ className: style.number, type: "text" });
     private readonly supportsInput = input({ type: "checkbox" });
@@ -177,7 +186,9 @@ export class PrintPanel extends HTMLElement {
             this.field("print.infillPattern", this.patternSelect),
             this.field("print.walls", this.wallsInput),
             this.field("print.pauseAt", this.pauseInput),
+            this.field("print.seam", this.seamSelect),
             this.checkbox("print.treeSupports", this.treeInput),
+            this.checkbox("print.supportsOnBedOnly", this.onBedInput),
             this.checkbox("print.ironing", this.ironingInput),
             this.checkbox("print.vase", this.vaseInput),
             this.checkbox("print.fuzzySkin", this.fuzzyInput),
@@ -198,6 +209,8 @@ export class PrintPanel extends HTMLElement {
         this.copiesInput.onchange = () => this.save();
         this.wallsInput.onchange = () => this.save();
         this.patternSelect.onchange = () => this.save();
+        this.seamSelect.onchange = () => this.save();
+        this.onBedInput.onchange = () => this.save();
         this.priceInput.onchange = () => {
             this.save();
             if (this.lastResult) this.showResult(this.lastResult);
@@ -228,6 +241,8 @@ export class PrintPanel extends HTMLElement {
         this.copiesInput.value = String(this.settings.copies);
         this.wallsInput.value = this.settings.walls === undefined ? "" : String(this.settings.walls);
         this.patternSelect.value = this.settings.infillPattern ?? "";
+        this.seamSelect.value = this.settings.seam ?? "";
+        this.onBedInput.checked = this.settings.supportsOnBedOnly ?? false;
         this.supportsInput.checked = this.settings.supports;
         this.brimInput.checked = this.settings.brim;
         this.ironingInput.checked = this.settings.ironing ?? false;
@@ -242,9 +257,12 @@ export class PrintPanel extends HTMLElement {
     }
 
     private hasMoreSet(): boolean {
-        const { infillPattern, walls, ironing, vase, fuzzySkin, treeSupports } = this.settings;
+        const { infillPattern, walls, ironing, vase, fuzzySkin, treeSupports, seam, supportsOnBedOnly } =
+            this.settings;
         return (
             infillPattern !== undefined ||
+            seam !== undefined ||
+            !!supportsOnBedOnly ||
             walls !== undefined ||
             !!ironing ||
             !!vase ||
@@ -351,6 +369,8 @@ export class PrintPanel extends HTMLElement {
             copies: Number.isFinite(copies) ? Math.min(50, Math.max(1, copies)) : 1,
             walls: parseWalls(this.wallsInput.value),
             infillPattern: INFILL_PATTERNS.find((pattern) => pattern === this.patternSelect.value),
+            seam: SEAM_POSITIONS.find((seam) => seam === this.seamSelect.value),
+            supportsOnBedOnly: this.onBedInput.checked,
         };
         storePrintSettings(this.settings);
         this.publishBed();

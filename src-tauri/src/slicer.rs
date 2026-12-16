@@ -35,6 +35,10 @@ pub struct SliceRequest {
     vase: Option<bool>,
     /// A rough, textured outer wall.
     fuzzy_skin: Option<bool>,
+    /// Where each layer's wall starts and ends (OrcaSlicer's seam position); unset keeps the profile's.
+    seam: Option<String>,
+    /// Supports only where they stand on the bed, never on the part itself.
+    supports_on_bed_only: Option<bool>,
     /// Let OrcaSlicer turn the part to the side that needs the least support.
     auto_orient: Option<bool>,
     /// CFS slots in use (multi-colour, from a 3MF whose parts name their slot): the one
@@ -137,6 +141,9 @@ fn profile_path(profiles: &Path, relative: &str) -> Result<PathBuf, String> {
 /// The infill patterns Kneed offers, as OrcaSlicer names them; anything else is ignored.
 const INFILL_PATTERNS: [&str; 5] = ["grid", "gyroid", "cubic", "honeycomb", "lightning"];
 
+/// The seam positions Kneed offers, as OrcaSlicer names them; anything else is ignored.
+const SEAM_POSITIONS: [&str; 4] = ["nearest", "aligned", "back", "random"];
+
 fn write_process(
     source: &Path,
     target: &Path,
@@ -171,6 +178,15 @@ fn write_process(
         }
         if let Some(vase) = request.vase {
             obj.insert("spiral_mode".into(), Value::String(if vase { "1" } else { "0" }.into()));
+        }
+        if let Some(seam) = request.seam.as_deref().filter(|s| SEAM_POSITIONS.contains(s)) {
+            obj.insert("seam_position".into(), Value::String(seam.into()));
+        }
+        if let Some(on_bed) = request.supports_on_bed_only {
+            obj.insert(
+                "support_on_build_plate_only".into(),
+                Value::String(if on_bed { "1" } else { "0" }.into()),
+            );
         }
         if let Some(fuzzy) = request.fuzzy_skin {
             obj.insert(
@@ -473,6 +489,7 @@ mod tests {
         fs::create_dir_all(&dir).unwrap();
         let source = dir.join("source.json");
         fs::write(&source, r#"{"wall_loops":"2","sparse_infill_pattern":"grid"}"#).unwrap();
+        // one bogus or real name serves as both the pattern and the seam: each list keeps its own
         let request = |pattern: &str| SliceRequest {
             model_path: String::new(),
             printer: String::new(),
@@ -487,6 +504,8 @@ mod tests {
             vase: Some(true),
             tree_supports: Some(true),
             fuzzy_skin: Some(true),
+            seam: Some(pattern.into()),
+            supports_on_bed_only: Some(true),
             auto_orient: None,
             filament_slots: None,
             arrange: None,
@@ -501,6 +520,11 @@ mod tests {
         assert_eq!(json["spiral_mode"], "1");
         assert_eq!(json["support_type"], "tree(auto)");
         assert_eq!(json["fuzzy_skin"], "external");
+        assert_eq!(json["support_on_build_plate_only"], "1");
+        assert!(json.get("seam_position").is_none());
+        write_process(&source, &target, &request("back")).unwrap();
+        let json: Value = serde_json::from_str(&fs::read_to_string(&target).unwrap()).unwrap();
+        assert_eq!(json["seam_position"], "back");
         write_process(&source, &target, &request("bogus")).unwrap();
         let json: Value = serde_json::from_str(&fs::read_to_string(&target).unwrap()).unwrap();
         assert_eq!(json["sparse_infill_pattern"], "grid");
@@ -551,6 +575,8 @@ mod tests {
             vase: None,
             tree_supports: None,
             fuzzy_skin: None,
+            seam: Some("back".into()),
+            supports_on_bed_only: None,
             auto_orient: Some(true),
             filament_slots: None,
             arrange: None,

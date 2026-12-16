@@ -13,6 +13,7 @@ import {
     PubSub,
     printableNodes,
     requestSlice,
+    SEAM_POSITIONS,
     storedBed,
 } from "@chili3d/core";
 import type { Tool } from "../llm/types";
@@ -80,6 +81,7 @@ const BOOLEAN_SETTINGS = [
     "vase",
     "fuzzySkin",
     "treeSupports",
+    "supportsOnBedOnly",
 ] as const;
 
 /** The assistant's hand on the Printen panel: material, infill and the three on/off choices. */
@@ -102,6 +104,15 @@ function buildSetPrintSettingsTool(): Tool {
                     type: "boolean",
                     description: "Tree supports: less material, easier to remove.",
                 },
+                supportsOnBedOnly: {
+                    type: "boolean",
+                    description: "Supports only from the bed, not on the part.",
+                },
+                seam: {
+                    type: "string",
+                    enum: [...SEAM_POSITIONS, "profile"],
+                    description: "Where each layer's seam goes; back hides it at the rear.",
+                },
                 autoOrient: { type: "boolean", description: "Let the slicer choose the orientation." },
                 copies: { type: "number", description: "How many to print at once, 1-50." },
                 infillPattern: {
@@ -121,6 +132,9 @@ function buildSetPrintSettingsTool(): Tool {
             if (infillPattern === "profile") changes.infillPattern = undefined;
             const pattern = INFILL_PATTERNS.find((candidate) => candidate === infillPattern);
             if (pattern !== undefined) changes.infillPattern = pattern;
+            if (args["seam"] === "profile") changes.seam = undefined;
+            const seam = SEAM_POSITIONS.find((candidate) => candidate === args["seam"]);
+            if (seam !== undefined) changes.seam = seam;
             if (typeof walls === "number" && Number.isFinite(walls))
                 changes.walls = walls < 1 ? undefined : Math.min(10, Math.round(walls));
             if (typeof copies === "number" && Number.isFinite(copies))
@@ -144,6 +158,8 @@ function buildSetPrintSettingsTool(): Tool {
                 vase: settings.vase ?? false,
                 fuzzySkin: settings.fuzzySkin ?? false,
                 treeSupports: settings.treeSupports ?? false,
+                supportsOnBedOnly: settings.supportsOnBedOnly ?? false,
+                seam: settings.seam ?? null,
                 copies: settings.copies,
                 walls: settings.walls ?? null,
                 infillPattern: settings.infillPattern ?? null,

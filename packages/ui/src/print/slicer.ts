@@ -85,6 +85,10 @@ export interface SliceOptions {
     vase?: boolean;
     /** A rough, textured outer wall. */
     fuzzySkin?: boolean;
+    /** Where each layer's seam goes; unset keeps the quality profile's own. */
+    seam?: string;
+    /** Supports only where they stand on the bed. */
+    supportsOnBedOnly?: boolean;
     /** Lay the parts out over the bed (several copies); by default only an STL is. */
     arrange?: boolean;
     /** Let the slicer turn the part to the side that needs the least support. */

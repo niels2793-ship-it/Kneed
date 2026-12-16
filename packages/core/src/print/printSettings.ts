@@ -8,6 +8,9 @@ export const PRINT_SETTINGS_EVENT = "kneed-print-settings";
 /** The infill patterns the panel offers, as OrcaSlicer names them. */
 export const INFILL_PATTERNS = ["grid", "gyroid", "cubic", "honeycomb", "lightning"] as const;
 export type InfillPattern = (typeof INFILL_PATTERNS)[number];
+/** Where each layer's wall starts and ends, as OrcaSlicer names it. */
+export const SEAM_POSITIONS = ["aligned", "back", "nearest", "random"] as const;
+export type SeamPosition = (typeof SEAM_POSITIONS)[number];
 
 export interface PrintSettings {
     printer: string;
@@ -35,6 +38,10 @@ export interface PrintSettings {
     fuzzySkin?: boolean;
     /** OrcaSlicer's sparse infill pattern (one of `INFILL_PATTERNS`); unset keeps the profile's own. */
     infillPattern?: InfillPattern;
+    /** Where the seam of each layer goes (one of `SEAM_POSITIONS`); unset keeps the profile's own. */
+    seam?: SeamPosition;
+    /** Supports only where they stand on the bed, never on the part itself. */
+    supportsOnBedOnly?: boolean;
     /**
      * A material asked for by name ("PETG") rather than by profile; the panel resolves it
      * against the filaments of the chosen printer the next time it fills its lists.

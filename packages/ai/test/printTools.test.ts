@@ -84,6 +84,15 @@ describe("set_print_settings", () => {
         expect(loadPrintSettings().infillPattern).toBeUndefined();
     });
 
+    test("sets a known seam position and supports from the bed only; 'profile' clears the seam", async () => {
+        await tool().handler({ seam: "back", supportsOnBedOnly: true });
+        expect(loadPrintSettings()).toMatchObject({ seam: "back", supportsOnBedOnly: true });
+        await tool().handler({ seam: "sideways" });
+        expect(loadPrintSettings().seam).toBe("back");
+        await tool().handler({ seam: "profile" });
+        expect(loadPrintSettings().seam).toBeUndefined();
+    });
+
     test("turns ironing on", async () => {
         const result = JSON.parse((await tool().handler({ ironing: true })) as string);
         expect(result.ironing).toBe(true);
