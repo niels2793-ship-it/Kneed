@@ -23,6 +23,9 @@ helpen, en slicen en versturen naar de printer (**Printen**).
    van een onderdeel snijdt weg als je naar binnen duwt (bijv. `-5`) en groeit mee als je naar buiten trekt.
    **Omwentelen** (draaien rond een as, voor ronde vormen zoals een vaas of knop): klik de vorm, klik een rechte
    lijn als as, sleep dan de pijl of typ een hoek (bijv. `180`) en druk op `Enter`.
+   **Doorsnedeweergave** (tab Ontwerpen, groep Meten): het model wordt in beeld doorgesneden zodat je
+   wanden, gaten en holtes van binnen ziet. Kies de as, de positie en eventueel de andere kant; ✓ houdt de
+   doorsnede aan terwijl je verder tekent, nog een keer klikken zet hem uit. Er verandert niets aan het model.
 6. **Tekst** (in het menu onder **Blok**): typ een woord en het wordt een massief onderdeel,
    bijvoorbeeld voor een naamplaatje. Zet het op een ander onderdeel en kies **Samenvoegen**
    (uitsteken) of **Uitsnijden** (graveren). Het standaardlettertype wordt de eerste keer via internet

@@ -60,6 +60,12 @@ export interface ToImageOptions {
     height?: number;
 }
 
+/** A section cut: everything on the `normal` side of the plane through `origin` is hidden. */
+export interface SectionPlane {
+    readonly origin: XYZ;
+    readonly normal: XYZ;
+}
+
 export interface IView extends IPropertyChanged, IDisposable {
     readonly document: IDocument;
     readonly cameraController: ICameraController;
@@ -83,6 +89,10 @@ export interface IView extends IPropertyChanged, IDisposable {
     rayAt(mx: number, my: number): Ray;
     screenToWorld(mx: number, my: number): XYZ;
     worldToScreen(point: XYZ): XY;
+    /** The section cut shown, if any. Optional: a view that cannot clip shows none. */
+    readonly section?: SectionPlane;
+    /** Shows a section cut through the model, or removes it with undefined. Display only. */
+    setSection?(section: SectionPlane | undefined): void;
     isolate(nodes: INode[]): void;
     unisolate(): void;
     resize(width: number, heigth: number): void;

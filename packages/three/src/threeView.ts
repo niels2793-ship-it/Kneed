@@ -25,6 +25,7 @@ import {
     Precision,
     PubSub,
     Ray,
+    type SectionPlane,
     type ShapeMeshRange,
     ShapeNode,
     type ShapeType,
@@ -53,6 +54,7 @@ import {
     PerspectiveCamera,
     Raycaster,
     type Scene,
+    Plane as ThreePlane,
     Vector2,
     Vector3,
     WebGLRenderer,
@@ -477,6 +479,24 @@ export class ThreeView extends Observable implements IView {
 
     update() {
         this._needsUpdate = true;
+    }
+
+    private _section: SectionPlane | undefined;
+    get section(): SectionPlane | undefined {
+        return this._section;
+    }
+
+    /** Clips the whole scene: three keeps what lies on the plane's positive side, so the normal is flipped. */
+    setSection(section: SectionPlane | undefined): void {
+        this._section = section;
+        if (section === undefined) {
+            this._renderer.clippingPlanes = [];
+        } else {
+            const { origin, normal } = section;
+            const keep = new Vector3(-normal.x, -normal.y, -normal.z);
+            this._renderer.clippingPlanes = [new ThreePlane(keep, normal.dot(origin))];
+        }
+        this.update();
     }
 
     private animate() {
