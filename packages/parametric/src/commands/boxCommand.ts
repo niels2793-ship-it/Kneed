@@ -14,13 +14,24 @@ import {
 import { type BoxOptions, boxProblem, boxProgram } from "../program/boxProgram";
 import { runParametricProgram } from "../program/parametricProgram";
 
-const DEFAULTS: Required<BoxOptions> = { length: 60, width: 40, height: 30, wall: 2, lid: true, corner: 3 };
+const DEFAULTS: Required<BoxOptions> = {
+    length: 60,
+    width: 40,
+    height: 30,
+    wall: 2,
+    lid: true,
+    corner: 3,
+    cellsX: 1,
+    cellsY: 1,
+};
 const FIELDS: { key: Exclude<keyof BoxOptions, "lid">; label: I18nKeys }[] = [
     { key: "length", label: "box.length" },
     { key: "width", label: "box.width" },
     { key: "height", label: "box.height" },
     { key: "wall", label: "box.wall" },
     { key: "corner", label: "box.corner" },
+    { key: "cellsX", label: "box.cellsX" },
+    { key: "cellsY", label: "box.cellsY" },
 ];
 
 function row(text: string, field: HTMLElement): HTMLElement {
@@ -72,11 +83,14 @@ export class PrintBoxCommand implements ICommand {
                 wall: readNumber(fields[3]),
                 lid: lid.checked,
                 corner: readNumber(fields[4]),
+                cellsX: readNumber(fields[5]),
+                cellsY: readNumber(fields[6]),
             };
             const problem = boxProblem(options);
             if (problem !== undefined) {
                 const message =
-                    { wall: "box.tooThick", corner: "box.cornerTooBig" }[problem] ?? "box.invalid";
+                    { wall: "box.tooThick", corner: "box.cornerTooBig", cells: "box.cellsBad" }[problem] ??
+                    "box.invalid";
                 PubSub.default.pub("showToast", message as I18nKeys);
                 return;
             }

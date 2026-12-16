@@ -12,7 +12,13 @@ export interface BoxOptions {
     lid: boolean;
     /** Radius of the four upright corners outside; 0 (or absent) keeps them sharp. */
     corner?: number;
+    /** Compartments along the length and the width; 1 (or absent) means no dividers. */
+    cellsX?: number;
+    cellsY?: number;
 }
+
+/** The most compartments a box takes along one side. */
+export const MAX_CELLS = 20;
 
 /** Room between the lid's lip and the box wall, so a printed lid slides in. */
 export const LID_CLEARANCE = 0.2;
@@ -29,6 +35,12 @@ export function boxProblem(o: BoxOptions): string | undefined {
     if (o.lid && 2 * (o.wall + LID_CLEARANCE + o.wall) >= Math.min(o.length, o.width)) return "wall";
     const corner = o.corner ?? 0;
     if (!Number.isFinite(corner) || corner < 0 || 2 * corner > Math.min(o.length, o.width)) return "corner";
+    for (const cells of [o.cellsX ?? 1, o.cellsY ?? 1]) {
+        if (!Number.isInteger(cells) || cells < 1 || cells > MAX_CELLS) return "cells";
+    }
+    const innerMin = Math.min(o.length, o.width) - 2 * o.wall;
+    const cellsMax = Math.max(o.cellsX ?? 1, o.cellsY ?? 1);
+    if (cellsMax > 1 && innerMin / cellsMax <= o.wall) return "cells";
     return undefined;
 }
 
@@ -64,6 +76,44 @@ function rect(cx: number, cy: number, length: number, width: number, radius = 0)
 }
 
 /**
+ * The walls between compartments: one sketch per direction (its strips never cross each
+ * other), standing on the floor; with a lid they stop `LID_LIP` + clearance below the rim so
+ * the lid's lip still goes in.
+ */
+function dividers(o: BoxOptions, inner: { length: number; width: number }): ParametricOp[] {
+    const top = o.lid ? o.height - LID_LIP - 1 : o.height;
+    const ops: ParametricOp[] = [];
+    const strips = (id: string, count: number, along: "x" | "y") => {
+        if (count <= 1) return;
+        const span = along === "x" ? inner.length : inner.width;
+        const entities = [];
+        for (let i = 1; i < count; i++) {
+            const at = -span / 2 + (span * i) / count;
+            entities.push(
+                ...(along === "x"
+                    ? rect(at, 0, o.wall, inner.width + o.wall)
+                    : rect(0, at, inner.length + o.wall, o.wall)),
+            );
+        }
+        ops.push(
+            { op: "sketch", id, entities },
+            {
+                op: "extrude",
+                id: `${id}Solid`,
+                sketch: id,
+                depth: top - o.wall,
+                startOffset: o.wall,
+                body: "box",
+                operation: "fuse",
+            },
+        );
+    };
+    strips("dividersX", o.cellsX ?? 1, "x");
+    strips("dividersY", o.cellsY ?? 1, "y");
+    return ops;
+}
+
+/**
  * The program for a box standing on the bed, centred on it: a block hollowed from the floor up,
  * and — when asked — a lid beside it, printed upside down: a plate with a lip that fits inside
  * the box's opening with `LID_CLEARANCE` all round.
@@ -87,6 +137,7 @@ export function boxProgram(o: BoxOptions): ParametricOp[] {
             operation: "cut",
         },
     ];
+    ops.push(...dividers(o, inner));
     if (!o.lid) return ops;
     const cx = o.length + LID_GAP;
     const lip = { length: inner.length - 2 * LID_CLEARANCE, width: inner.width - 2 * LID_CLEARANCE };

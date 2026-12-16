@@ -32,13 +32,13 @@ function newDoc(): TestDocument {
     return doc;
 }
 
-function build(lid: boolean, corner = 0) {
+function build(lid: boolean, corner = 0, cellsX = 1, cellsY = 1) {
     const doc = newDoc();
     let result: ReturnType<typeof runParametricProgram> | undefined;
     Transaction.execute(doc, "box", () => {
         result = runParametricProgram(
             doc,
-            boxProgram({ length: 60, width: 40, height: 30, wall: 2, lid, corner }),
+            boxProgram({ length: 60, width: 40, height: 30, wall: 2, lid, corner, cellsX, cellsY }),
         );
     });
     const body = (id: string) =>
@@ -94,6 +94,25 @@ describe("rounded corners", () => {
     });
 });
 
+describe("compartments", () => {
+    test("3 × 2 compartments add two and one dividers, as high as the box", () => {
+        const { body, result } = build(false, 0, 3, 2);
+        const shape = body("box").shape.unchecked()!;
+        // two 2 mm walls across the 36 mm, one along the 56 mm, minus their one-wall-square crossings
+        const walls = (2 * 36 * 2 + 56 * 2 - 2 * 2 * 2) * 28;
+        const expected = 60 * 40 * 30 - 56 * 36 * 28 + walls;
+        expect(Math.abs(shape.volume() - expected)).toBeLessThan(1);
+        expect(result.bodies.every((b) => b.features.every((f) => !f.error))).toBe(true);
+    });
+
+    test("with a lid the dividers stay below the lip", () => {
+        const { body } = build(true, 0, 2, 1);
+        const shape = body("box").shape.unchecked()!;
+        const expected = 60 * 40 * 30 - 56 * 36 * 28 + 36 * 2 * (30 - LID_LIP - 1 - 2);
+        expect(Math.abs(shape.volume() - expected)).toBeLessThan(1);
+    });
+});
+
 describe("boxProblem", () => {
     test.each([
         [{ length: 60, width: 40, height: 30, wall: 2, lid: true }, undefined],
@@ -102,6 +121,8 @@ describe("boxProblem", () => {
         [{ length: 60, width: 40, height: 2, wall: 2, lid: false }, "wall"],
         [{ length: 60, width: 40, height: 30, wall: 2, lid: false, corner: 21 }, "corner"],
         [{ length: 60, width: 40, height: 30, wall: 2, lid: false, corner: -1 }, "corner"],
+        [{ length: 60, width: 40, height: 30, wall: 2, lid: false, cellsX: 2.5 }, "cells"],
+        [{ length: 60, width: 40, height: 30, wall: 2, lid: false, cellsY: 20 }, "cells"],
     ])("%o", (options, problem) => {
         expect(boxProblem(options)).toBe(problem);
     });
