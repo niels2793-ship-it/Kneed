@@ -97,7 +97,7 @@
 }
 
 :global(.ribbon-narrow) .normal {
-    max-width: 62px;
+    max-width: 80px;
     padding: 4px 2px;
 }
 
