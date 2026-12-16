@@ -1,8 +1,7 @@
 name: Windows-programma bouwen
 
+# Alleen met de hand: een Windows-build kost dubbele minuten van GitHub Actions.
 on:
-    push:
-        branches: ["main"]
     workflow_dispatch:
 
 permissions:

@@ -1,8 +1,8 @@
 name: Test
 
+# Alleen met de hand (of via een pull request): de minuten van GitHub Actions zijn beperkt.
 on:
-    push:
-        branches: ["main"]
+    workflow_dispatch:
     pull_request:
         branches: ["main"]
 
