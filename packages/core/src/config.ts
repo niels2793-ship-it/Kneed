@@ -43,7 +43,7 @@ export class VisualItemConfig extends Observable {
     highlightEdgeColor = 0x5aa9ff;
     highlightFaceColor = 0x8cc4ff;
     selectedEdgeColor = 0x1a73e8;
-    selectedFaceColor = 0x1a73e8;
+    selectedFaceColor = 0x5b9cf5;
     editVertexSize = 7;
     editVertexColor = 0x1a73e8;
     hintVertexSize = 5;
