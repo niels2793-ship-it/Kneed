@@ -48,32 +48,58 @@ function outline(size: BedSize): BufferGeometry {
     return geometry;
 }
 
+/** The plate's look per theme: a pale sheet on the light studio, a faint one on the dark backdrop. */
+export const BED_LOOK = {
+    light: { plate: 0xffffff, plateOpacity: 0.45, grid: 0x8a96a3, edge: 0x9aa7b4 },
+    dark: { plate: 0x8fa3b8, plateOpacity: 0.12, grid: 0xffffff, edge: 0x6b7785 },
+} as const;
+
+function currentLook() {
+    const dark = globalThis.document?.documentElement?.getAttribute("theme") === "dark";
+    return dark ? BED_LOOK.dark : BED_LOOK.light;
+}
+
 export class PrintBed extends Group {
+    private readonly themeObserver?: MutationObserver;
+
     constructor() {
         super();
         this.name = "kneed-print-bed";
         this.renderOrder = -1;
         this.rebuild();
         window.addEventListener(BED_CHANGED_EVENT, this.rebuild);
+        if (typeof MutationObserver !== "undefined" && globalThis.document?.documentElement) {
+            this.themeObserver = new MutationObserver(this.rebuild);
+            this.themeObserver.observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ["theme"],
+            });
+        }
     }
 
     private readonly rebuild = () => {
         this.disposeChildren();
         const size = readBedSize();
+        const look = currentLook();
         const plate = new Mesh(
             new PlaneGeometry(size.width, size.depth),
-            new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, depthWrite: false }),
+            new MeshBasicMaterial({
+                color: look.plate,
+                transparent: true,
+                opacity: look.plateOpacity,
+                depthWrite: false,
+            }),
         );
         plate.position.z = -0.05;
         const fine = new LineSegments(
             gridLines(size, 10),
-            new LineBasicMaterial({ color: 0x8a96a3, transparent: true, opacity: 0.18, depthWrite: false }),
+            new LineBasicMaterial({ color: look.grid, transparent: true, opacity: 0.18, depthWrite: false }),
         );
         const coarse = new LineSegments(
             gridLines(size, 50),
-            new LineBasicMaterial({ color: 0x8a96a3, transparent: true, opacity: 0.35, depthWrite: false }),
+            new LineBasicMaterial({ color: look.grid, transparent: true, opacity: 0.35, depthWrite: false }),
         );
-        const edge = new LineSegments(outline(size), new LineBasicMaterial({ color: 0x9aa7b4 }));
+        const edge = new LineSegments(outline(size), new LineBasicMaterial({ color: look.edge }));
         for (const child of [plate, fine, coarse, edge]) {
             child.raycast = () => {};
             this.add(child);
@@ -92,6 +118,7 @@ export class PrintBed extends Group {
 
     override dispose() {
         window.removeEventListener(BED_CHANGED_EVENT, this.rebuild);
+        this.themeObserver?.disconnect();
         this.disposeChildren();
     }
 }

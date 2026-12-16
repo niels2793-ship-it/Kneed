@@ -137,7 +137,7 @@ chili3d-main-window {
     --bridge-retrying-color: #d29922;
     --bridge-muted-color: #8b949e;
     --viewport-background-color: #242424;
-    --viewport-background: var(--viewport-background-color);
+    --viewport-background: linear-gradient(180deg, #2e3238 0%, #1a1c1f 100%);
     --input-background-color: #1e1e1e;
     --input-border-color: #404040;
     --input-text-color: #ffffff;
