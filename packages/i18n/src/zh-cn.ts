@@ -249,6 +249,7 @@ export default {
         "command.modify.scale": "Scale",
         "command.modify.align": "Align",
         "command.feature.thread": "Thread",
+        "prompt.pickDiameter": "type the diameter, Esc to cancel",
         "command.sketch.drawLine": "Draw line",
         "command.sketch.drawRect": "Draw rectangle",
         "command.sketch.drawCircle": "Draw circle",

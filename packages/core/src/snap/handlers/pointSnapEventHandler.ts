@@ -18,6 +18,11 @@ export interface PointSnapData extends SnapData {
     dimension?: Dimension;
     refPoint?: () => XYZ;
     plane?: (point?: XYZ) => Plane;
+    /**
+     * What a lone typed number is multiplied by to give the distance from `refPoint`: a
+     * circle drawn from its centre is typed by diameter, so its rim lies at half of it.
+     */
+    distanceScale?: number;
 }
 
 export interface SnapPointOnCurveData extends PointSnapData {
@@ -62,7 +67,7 @@ export class PointSnapEventHandler extends SnapEventHandler<PointSnapData> {
 
     private calculatePointFromDistance(refPoint: XYZ, distance: number): XYZ {
         const vector = this._snaped!.point!.sub(refPoint).normalize()!;
-        return refPoint.add(vector.multiply(distance));
+        return refPoint.add(vector.multiply(distance * (this.data.distanceScale ?? 1)));
     }
 
     private calculatePointFromCoordinates(refPoint: XYZ, dims: number[]): XYZ {

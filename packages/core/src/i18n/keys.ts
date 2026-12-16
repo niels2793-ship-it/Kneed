@@ -241,6 +241,7 @@ export const I18N_KEYS = [
     "command.modify.scale",
     "command.modify.align",
     "command.feature.thread",
+    "prompt.pickDiameter",
     "command.sketch.drawLine",
     "command.sketch.drawRect",
     "command.sketch.drawCircle",

@@ -21,7 +21,7 @@ export class SketchCircleCommand extends SketchMultistepCommand {
     getSteps(): IStep[] {
         return [
             new SketchPointStep("prompt.pickCircleCenter"),
-            new SketchPointStep("prompt.pickRadius", this.getRadiusData),
+            new SketchPointStep("prompt.pickDiameter", this.getRadiusData),
         ];
     }
 
@@ -33,6 +33,14 @@ export class SketchCircleCommand extends SketchMultistepCommand {
     private readonly getRadiusData = (): SketchPointSnapData => ({
         refPoint: () => this.stepDatas[0].point!,
         dimension: Dimensions.D1,
+        // Typed and shown as a diameter, as in Shapr3D: what a print's hole is measured by.
+        distanceScale: 0.5,
+        prompt: (snaped) => {
+            const radius =
+                snaped.refPoint?.distanceTo(snaped.point!) ??
+                this.stepDatas[0].point!.distanceTo(snaped.point!);
+            return `Ø ${(2 * radius).toFixed(2)}`;
+        },
         preview: this.circlePreview,
         tentative: (probe) => ({ type: "circle", params: circleParams(this.uvOf(0), probe) }),
     });

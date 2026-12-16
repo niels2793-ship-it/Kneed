@@ -247,6 +247,7 @@ export default {
         "command.modify.scale": "Schalen",
         "command.modify.align": "Uitlijnen",
         "command.feature.thread": "Schroefdraad",
+        "prompt.pickDiameter": "typ de diameter, Esc om te annuleren",
         "command.sketch.drawLine": "Lijn tekenen",
         "command.sketch.drawRect": "Rechthoek tekenen",
         "command.sketch.drawCircle": "Cirkel tekenen",
