@@ -37,6 +37,7 @@ export class PropertyView extends HTMLElement {
             }),
             this.panel,
         );
+        this.showEmptyHint();
         PubSub.default.sub("showProperties", this.handleShowProperties);
         PubSub.default.sub("activeViewChanged", this.handleActiveViewChanged);
     }
@@ -50,11 +51,19 @@ export class PropertyView extends HTMLElement {
 
     private readonly handleShowProperties = (document: IDocument, nodes: INode[]) => {
         this.removeProperties();
-        if (nodes.length === 0) return;
+        if (nodes.length === 0) {
+            this.showEmptyHint();
+            return;
+        }
         this.addModel(document, nodes);
         this.addGeometry(nodes, document);
         this.addFeatureList(document, nodes);
     };
+
+    /** An empty card reads as broken; say what fills it. */
+    private showEmptyHint() {
+        this.panel.append(div({ className: style.empty, textContent: new Localize("properties.empty") }));
+    }
 
     private removeProperties() {
         while (this.panel.lastElementChild) {

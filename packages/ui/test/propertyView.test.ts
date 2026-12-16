@@ -21,6 +21,7 @@ rs.mock("../src/property/propertyView.module.css", () => ({
     param: "pv-param",
     reference: "pv-reference",
     missing: "pv-missing",
+    empty: "pv-empty",
     sourceButton: "pv-source-button",
 }));
 
@@ -161,7 +162,8 @@ describe("PropertyView", () => {
             expect(panel.childElementCount).toBe(1);
 
             handler!(doc, []);
-            expect(panel.childElementCount).toBe(0);
+            expect(panel.childElementCount).toBe(1);
+            expect(panel.firstElementChild?.className).toBe("pv-empty");
         });
 
         test("should render property controls for a Node", () => {
@@ -248,7 +250,7 @@ describe("PropertyView", () => {
 
             handler!(doc, []);
 
-            expect(mustQuery(pv, ".pv-panel").childElementCount).toBe(0);
+            expect(mustQuery(pv, ".pv-panel").firstElementChild?.className).toBe("pv-empty");
         });
 
         test("should render a feature list for feature-list nodes", () => {
@@ -426,7 +428,7 @@ describe("PropertyView", () => {
 
             handler!(undefined);
 
-            expect(mustQuery(pv, ".pv-panel").childElementCount).toBe(0);
+            expect(mustQuery(pv, ".pv-panel").firstElementChild?.className).toBe("pv-empty");
         });
 
         test("should show properties of the selected nodes of the new view", () => {

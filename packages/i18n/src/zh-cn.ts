@@ -787,6 +787,7 @@ export default {
         "pwa.updateAvailable": "新版本已就绪，重新加载所有标签页即可更新。",
         "properties.group.transform": "转换",
         "properties.header": "属性",
+        "properties.empty": "Select a part to see its properties.",
         "features.consumeTools": "移除工具",
         "features.dependsOn": "依赖于",
         "features.header": "特征",

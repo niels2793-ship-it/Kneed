@@ -76,3 +76,11 @@
 .sourceButton:hover {
     background: var(--hover-background-color, rgba(128, 128, 128, 0.18));
 }
+
+.empty {
+    padding: 24px 16px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--foreground-secondary-color);
+}

@@ -771,6 +771,7 @@ export const I18N_KEYS = [
     "pwa.updateAvailable",
     "properties.group.transform",
     "properties.header",
+    "properties.empty",
     "features.consumeTools",
     "features.dependsOn",
     "features.header",

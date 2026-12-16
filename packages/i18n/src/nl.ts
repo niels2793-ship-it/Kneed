@@ -894,6 +894,7 @@ export default {
         "pwa.updateAvailable": "Er is een nieuwe versie. Laad opnieuw om hem te gebruiken.",
         "properties.group.transform": "Transformatie",
         "properties.header": "Eigenschappen",
+        "properties.empty": "Selecteer een onderdeel om de eigenschappen te zien.",
         "features.consumeTools": "Gereedschap verwijderen",
         "features.dependsOn": "Hangt af van",
         "features.header": "Kenmerken",
