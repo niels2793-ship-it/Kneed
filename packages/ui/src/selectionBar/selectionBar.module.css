@@ -10,7 +10,7 @@
     border-radius: 12px;
     background-color: var(--background-color);
     border: 1px solid var(--border-color);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--panel-shadow, 0 4px 16px rgba(0, 0, 0, 0.15));
 }
 
 .root[hidden] {
@@ -39,6 +39,21 @@
 .icon {
     width: 22px;
     height: 22px;
+    filter: grayscale(1) brightness(0.55);
+    transition: filter 0.15s;
+}
+
+/* quiet like the ribbon: grey at rest, its colour under the pointer */
+.tool:hover .icon {
+    filter: none;
+}
+
+:global(:root[theme="dark"]) .icon {
+    filter: grayscale(1) brightness(1.6);
+}
+
+:global(:root[theme="dark"]) .tool:hover .icon {
+    filter: none;
 }
 
 .size {
