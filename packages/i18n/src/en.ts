@@ -280,6 +280,7 @@ export default {
         "shortcuts.enter": "Confirm the typed value or finish the tool",
         "shortcuts.escape": "Cancel or put the tool away",
         "shortcuts.lineArc": "While drawing lines: next segment is an arc",
+        "shortcuts.noGrid": "Hold while clicking in a sketch: no snap to the grid",
         "prompt.pickCircleThird": "Pick the third point on the circle",
         "prompt.pickArcThrough": "Pick a point on the arc",
         "command.sketch.centerRectangle": "Center rectangle",

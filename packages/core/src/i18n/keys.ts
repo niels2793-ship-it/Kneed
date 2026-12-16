@@ -265,6 +265,7 @@ export const I18N_KEYS = [
     "shortcuts.enter",
     "shortcuts.escape",
     "shortcuts.lineArc",
+    "shortcuts.noGrid",
     "prompt.pickCircleThird",
     "prompt.pickArcThrough",
     "command.sketch.centerRectangle",

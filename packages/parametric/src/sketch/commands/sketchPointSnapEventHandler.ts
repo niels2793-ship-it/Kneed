@@ -14,6 +14,7 @@ import { type DragSnap, snapConstraintKind, snapPosition } from "../autoConstrai
 import { applyConstraintIcon, badgeSymbol } from "../editor/sketchAnnotations";
 import style from "../editor/sketchAnnotations.module.css";
 import { SketchEditor } from "../editor/sketchEditor";
+import { gridStep, roundToGrid } from "../sketchGrid";
 import { type ConstraintKind, toUV, toWorld } from "../sketchModel";
 import type { SketchPointSnapData } from "./sketchPointStep";
 
@@ -60,6 +61,7 @@ export class SketchPointSnapEventHandler extends PointSnapEventHandler {
         if (snap === undefined) {
             this.sketchTangentKind = tangentKind;
             this.fallbackToCoreSnap(shapeType, view, event);
+            if (!event.altKey) this.snapToGrid(editor, tolerance);
             return;
         }
 
@@ -79,6 +81,23 @@ export class SketchPointSnapEventHandler extends PointSnapEventHandler {
     private fallbackToCoreSnap(shapeType: ShapeType, view: IView, event: PointerEvent): void {
         this.sketchSnap = undefined;
         super.findSnapPoint(shapeType, view, event);
+    }
+
+    /**
+     * A plain hit on the sketch plane moves to the nearest grid point; any real snap (a point,
+     * an edge, a tracking line) is left alone, and so is a step's validator saying no.
+     */
+    private snapToGrid(editor: SketchEditor, tolerance: number): void {
+        const snapped = this._snaped;
+        const step = gridStep(tolerance);
+        if (snapped?.type !== "onSurface" || snapped.point === undefined || step === undefined) return;
+        const plane = editor.node.plane;
+        if (Math.abs(snapped.point.sub(plane.origin).dot(plane.normal)) > 1e-6) return;
+        const [u, v] = roundToGrid(toUV(plane, snapped.point), step);
+        const point = toWorld(plane, u, v);
+        if (this.data.validator !== undefined && !this.data.validator(point)) return;
+        const distance = this.data.refPoint?.().distanceTo(point) ?? snapped.distance;
+        this._snaped = { ...snapped, point, distance };
     }
 
     protected override formatSnapPrompt(

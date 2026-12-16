@@ -21,6 +21,7 @@ const TOOL_KEYS: readonly [string, I18nKeys][] = [
     ["Enter", "shortcuts.enter"],
     ["Escape", "shortcuts.escape"],
     ["A", "shortcuts.lineArc"],
+    ["Alt", "shortcuts.noGrid"],
 ];
 
 export interface ShortcutRow {

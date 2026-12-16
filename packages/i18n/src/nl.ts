@@ -272,6 +272,7 @@ export default {
         "shortcuts.enter": "Getypte maat bevestigen of het gereedschap afronden",
         "shortcuts.escape": "Annuleren of het gereedschap wegleggen",
         "shortcuts.lineArc": "Tijdens lijnen tekenen: volgende stuk wordt een boog",
+        "shortcuts.noGrid": "Ingedrukt bij klikken in een schets: niet naar het raster springen",
         "prompt.pickCircleThird": "Kies het derde punt op de cirkel",
         "prompt.pickArcThrough": "Kies een punt op de boog",
         "command.sketch.centerRectangle": "Rechthoek vanuit midden",
