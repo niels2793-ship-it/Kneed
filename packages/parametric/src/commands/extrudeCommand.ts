@@ -966,9 +966,10 @@ export class ExtrudeFeatureCommand
      * body cuts, out of one joins, meeting none is a body of its own. Which profiles get the
      * reading:
      *
-     * - a sketch's profiles, only on Press Pull's hand-off (`pressPull`, not `pickSettled` —
-     *   the pick may still be the target's own): the plain extrude of a sketch keeps its
-     *   explicit New Body default;
+     * - a sketch's profiles on Press Pull's hand-off (`pressPull`, not `pickSettled` —
+     *   the pick may still be the target's own), and a sketch drawn ON a solid face
+     *   (`planeRef`): as in Shapr3D, pushing such a profile into its body cuts and pulling
+     *   it out joins. A sketch on a datum plane keeps its explicit New Body default;
      * - a SOLID face, always: its prism stands on the body the face was picked from, so an
      *   unread drag pushes the prism INTO that body with no cut (an embedded, invisible new
      *   body), or across a slot without ever joining the wall on the far side. The source
@@ -1028,7 +1029,7 @@ export class ExtrudeFeatureCommand
 
     /** The reading applies to Press Pull's sketch profiles, and to a solid face always. */
     private booleanReadingApplies(node: INode): boolean {
-        if (node instanceof SketchNode) return this.pressPull;
+        if (node instanceof SketchNode) return this.pressPull || node.planeRef !== undefined;
         return node instanceof ParametricBodyNode;
     }
 
