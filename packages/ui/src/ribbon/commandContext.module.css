@@ -234,6 +234,16 @@
     border-left: 1px solid var(--border-color);
 }
 
+/* the way out stays grey until the pointer is on it, then shows its red */
+.cancelButton svg {
+    filter: grayscale(1) brightness(0.8);
+    transition: filter 0.15s;
+}
+
+.cancelButton :hover > svg {
+    filter: none;
+}
+
 .selectionInfo {
     display: flex;
     flex-direction: column;
