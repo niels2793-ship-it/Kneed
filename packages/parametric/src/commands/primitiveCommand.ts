@@ -59,6 +59,11 @@ const OPERATION_NEW: I18nKeys = "option.command.operation.new";
  * body the target detection finds in its way — which a real pose, unlike the old
  * default-placement command, finally makes meaningful.
  */
+/** The diameter under the cursor, as the typed number means it. */
+function diameterReadout(center: XYZ, snaped: SnapResult): string {
+    return snaped.point ? `Ø ${(2 * snaped.point.distanceTo(center)).toFixed(2)}` : "";
+}
+
 abstract class PrimitiveCommandBase extends MultistepCommand {
     abstract readonly primitive: PrimitiveKind;
 
@@ -220,7 +225,7 @@ abstract class RoundPrimitiveCommandBase extends PrimitiveCommandBase {
     protected override getSteps(): IStep[] {
         return [
             new PointStep("prompt.pickCircleCenter"),
-            new LengthAtPlaneStep("prompt.pickRadius", this.getRadiusData),
+            new LengthAtPlaneStep("prompt.pickDiameter", this.getRadiusData),
             new LengthAtAxisStep("prompt.pickNextPoint", this.getHeightStepData),
         ];
     }
@@ -231,6 +236,9 @@ abstract class RoundPrimitiveCommandBase extends PrimitiveCommandBase {
             point: () => point!,
             preview: this.circlePreview,
             plane: (tmp: XYZ | undefined) => this.findPlane(view, point!, tmp),
+            // as the sketch circle: a typed number is the diameter, and the readout says so
+            distanceScale: 0.5,
+            prompt: (snaped: SnapResult) => diameterReadout(point!, snaped),
             validator: (p: XYZ) => {
                 if (p.distanceTo(point!) < Precision.Distance) return false;
                 const plane = this.findPlane(view, point!, p);
@@ -496,7 +504,7 @@ export class PrimitiveSphereCommand extends PrimitiveCommandBase {
     protected override getSteps(): IStep[] {
         return [
             new PointStep("prompt.pickCircleCenter"),
-            new LengthAtPlaneStep("prompt.pickRadius", this.getRadiusData),
+            new LengthAtPlaneStep("prompt.pickDiameter", this.getRadiusData),
         ];
     }
 
@@ -506,6 +514,8 @@ export class PrimitiveSphereCommand extends PrimitiveCommandBase {
             point: () => point,
             preview: this.previewSphere,
             plane: () => this.stepDatas[0].view.workplane.translateTo(point),
+            distanceScale: 0.5,
+            prompt: (snaped: SnapResult) => diameterReadout(point, snaped),
             validator: (p: XYZ) => p.distanceTo(point) > Precision.Distance,
         };
     };

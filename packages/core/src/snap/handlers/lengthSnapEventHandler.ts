@@ -25,6 +25,8 @@ export interface SnapLengthAtPlaneData extends SnapData {
      * distance along the cursor — which would leave the rectangle with no width at all.
      */
     squareFromOneNumber?: boolean;
+    /** What one typed number is scaled by before it becomes the distance (0.5: a diameter). */
+    distanceScale?: number;
 }
 
 export class SnapLengthAtAxisHandler extends SnapEventHandler<LengthAtAxisSnapData> {
@@ -101,7 +103,7 @@ export class SnapLengthAtPlaneHandler extends SnapEventHandler<SnapLengthAtPlane
     /** Along the cursor; typed before the cursor has moved off the point, along the plane's x. */
     private calculatePointFromDistance(distance: number, plane: Plane): XYZ {
         const vector = this._snaped?.point?.sub(this.data.point()).normalize() ?? plane.xvec;
-        return this.data.point().add(vector.multiply(distance));
+        return this.data.point().add(vector.multiply(distance * (this.lengthData.distanceScale ?? 1)));
     }
 
     private calculatePointFromCoordinates(coords: number[], plane: Plane): XYZ {

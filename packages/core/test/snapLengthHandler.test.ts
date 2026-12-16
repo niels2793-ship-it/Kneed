@@ -437,4 +437,14 @@ describe("SnapLengthAtPlaneHandler — getPointFromInput", () => {
         const result = handler["getPointFromInput"](createHandlerMockView(), "40");
         expect(result.point!.distanceTo(new XYZ({ x: 40, y: 40, z: 0 }))).toBeLessThan(1e-9);
     });
+
+    test("a typed diameter lands at half the distance", () => {
+        const handler = new SnapLengthAtPlaneHandler(document, controller, {
+            point: () => XYZ.zero,
+            plane: () => Plane.XY,
+            distanceScale: 0.5,
+        });
+        const result = handler["getPointFromInput"](createHandlerMockView(), "20");
+        expect(result.point!.distanceTo(XYZ.zero)).toBeCloseTo(10, 9);
+    });
 });
