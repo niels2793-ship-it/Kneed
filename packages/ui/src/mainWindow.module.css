@@ -9,6 +9,8 @@ select {
     color: var(--input-text-color);
     background-color: var(--input-background-color);
     border: 1px solid var(--input-border-color);
+    /* checkboxes, radios and sliders take the app's blue instead of the system's */
+    accent-color: var(--primary-color);
 }
 
 button,
