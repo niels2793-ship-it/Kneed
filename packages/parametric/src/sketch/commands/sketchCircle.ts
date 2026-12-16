@@ -1,7 +1,10 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { command, Dimensions, type IStep, type XYZ } from "@chili3d/core";
+import { command, Dimensions, type IStep, PubSub, type ShapeMeshData, type XYZ } from "@chili3d/core";
+import type { TentativeEntity } from "../autoConstraints";
+import { toUV, toWorld } from "../sketchModel";
+import { threePointArc } from "./sketchArc3Point";
 import { SketchMultistepCommand } from "./sketchMultistepCommand";
 import { type SketchPointSnapData, SketchPointStep } from "./sketchPointStep";
 
@@ -56,5 +59,76 @@ export class SketchCircleCommand extends SketchMultistepCommand {
             this.meshLine(center, point),
             this.meshCreatedShape("circle", plane.normal, center, plane.projectDistance(center, point)),
         ];
+    };
+}
+
+/** Circle params (centre, radius) through three points; undefined when they are on one line. */
+export function threePointCircle(
+    a: [number, number],
+    b: [number, number],
+    c: [number, number],
+): [number, number, number] | undefined {
+    const params = threePointArc(a, b, c);
+    if (params === undefined) return undefined;
+    const [cx, cy] = params;
+    return [cx, cy, Math.hypot(a[0] - cx, a[1] - cy)];
+}
+
+/** Circle through three points on its rim, as Shapr3D's 3-point circle. */
+@command({ key: "sketch.circle3Point", icon: "icon-circle" })
+export class SketchCircle3PointCommand extends SketchMultistepCommand {
+    constructor() {
+        super();
+        this.repeatOperation = true;
+    }
+
+    getSteps(): IStep[] {
+        return [
+            new SketchPointStep("prompt.pickFistPoint"),
+            new SketchPointStep("prompt.pickNextPoint", this.getSecondData),
+            new SketchPointStep("prompt.pickCircleThird", this.getThirdData),
+        ];
+    }
+
+    protected executeMainTask(): void {
+        const params = threePointCircle(this.uvOf(0), this.uvOf(1), this.uvOf(2));
+        if (params === undefined) {
+            PubSub.default.pub("displayValidation", "The three points are on one line");
+            return;
+        }
+        this.commitNewEntity(this.editor.solver.addCircle(...params));
+    }
+
+    private readonly getSecondData = (): SketchPointSnapData => ({
+        refPoint: () => this.stepDatas[0].point!,
+        dimension: Dimensions.D1,
+        preview: (point) => {
+            const first = this.stepDatas[0].point!;
+            return point === undefined
+                ? [this.meshPoint(first)]
+                : [this.meshPoint(first), this.meshLine(first, point)];
+        },
+    });
+
+    private readonly getThirdData = (): SketchPointSnapData => ({
+        refPoint: () => this.stepDatas[1].point!,
+        preview: this.circlePreview,
+        tentative: (probe): TentativeEntity | undefined => {
+            const params = threePointCircle(this.uvOf(0), this.uvOf(1), probe);
+            return params === undefined ? undefined : { type: "circle", params };
+        },
+    });
+
+    private readonly circlePreview = (point: XYZ | undefined) => {
+        const plane = this.editor.node.plane;
+        const first = this.stepDatas[0].point!;
+        const second = this.stepDatas[1].point!;
+        const meshes: ShapeMeshData[] = [this.meshPoint(first), this.meshPoint(second)];
+        if (point === undefined) return meshes;
+        const params = threePointCircle(this.uvOf(0), this.uvOf(1), toUV(plane, point));
+        if (params === undefined) return [...meshes, this.meshLine(first, second)];
+        const [cx, cy, radius] = params;
+        meshes.push(this.meshCreatedShape("circle", plane.normal, toWorld(plane, cx, cy), radius));
+        return meshes;
     };
 }

@@ -261,6 +261,8 @@ export default {
         "command.sketch.tangentArc": "Raakboog",
         "prompt.pickCurveEnd": "Kies het eind van een lijn of boog",
         "command.sketch.arc3Point": "Boog door 3 punten",
+        "command.sketch.circle3Point": "Cirkel door 3 punten",
+        "prompt.pickCircleThird": "Kies het derde punt op de cirkel",
         "prompt.pickArcThrough": "Kies een punt op de boog",
         "command.sketch.centerRectangle": "Rechthoek vanuit midden",
         "prompt.pickRectCenter": "Kies het midden van de rechthoek",
