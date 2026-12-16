@@ -135,6 +135,7 @@ export class HotkeyService implements IService {
         // A focused text box keeps every shortcut a text box can use (Ctrl+Z and friends),
         // but saving has no meaning there: Ctrl+S must save wherever the caret is.
         if (!this.canHandleKey(e) && !this.isAlwaysAvailableChord(e)) return;
+        if (copiesPageText(e)) return;
 
         const keys: Keys = {
             key: e.key.toLowerCase(),
@@ -174,4 +175,11 @@ export class HotkeyService implements IService {
             this._keyMap.set(key.toLowerCase(), map[key]);
         });
     }
+}
+
+/** Ctrl+C / Ctrl+A over selected page text (an assistant answer, say) stays the browser's. */
+function copiesPageText(e: KeyboardEvent): boolean {
+    if (!(e.ctrlKey || e.metaKey) || !["c", "a"].includes(e.key.toLowerCase())) return false;
+    const text = globalThis.getSelection?.()?.toString() ?? "";
+    return text.length > 0;
 }

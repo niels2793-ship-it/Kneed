@@ -256,6 +256,11 @@ export default {
         "command.modify.scale": "Scale",
         "command.modify.align": "Align",
         "command.feature.thread": "Thread",
+        "command.edit.selectAll": "Select all",
+        "command.edit.copy": "Copy",
+        "command.edit.paste": "Paste",
+        "toast.copied": "Copied: Ctrl+V places a copy",
+        "toast.paste.otherDocument": "Paste works within the design you copied from",
         "command.feature.deleteFaces": "Delete face",
         "deleteFaces.failed":
             "This face cannot be removed and healed: try the feature that made it in the feature list.",

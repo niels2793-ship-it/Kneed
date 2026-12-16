@@ -90,6 +90,9 @@ export const Chili3dShortcuts: ShortcutMap = {
     "print.toggle": "ctrl+p",
     "ai.toggleChat": "ctrl+k",
     "modify.duplicate": "ctrl+d",
+    "edit.selectAll": "ctrl+a",
+    "edit.copy": "ctrl+c",
+    "edit.paste": "ctrl+v",
 };
 
 export const DefaultShortcuts: ShortcutMap = Chili3dShortcuts;

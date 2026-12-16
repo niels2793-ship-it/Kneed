@@ -247,6 +247,11 @@ export default {
         "command.modify.scale": "Schalen",
         "command.modify.align": "Uitlijnen",
         "command.feature.thread": "Schroefdraad",
+        "command.edit.selectAll": "Alles selecteren",
+        "command.edit.copy": "Kopiëren",
+        "command.edit.paste": "Plakken",
+        "toast.copied": "Gekopieerd: Ctrl+V plaatst een kopie",
+        "toast.paste.otherDocument": "Plakken kan alleen in het ontwerp waaruit je kopieerde",
         "command.feature.deleteFaces": "Vlak verwijderen",
         "deleteFaces.failed":
             "Dit vlak kan niet weg en dichtgemaakt worden: probeer het kenmerk dat het maakte in de lijst.",

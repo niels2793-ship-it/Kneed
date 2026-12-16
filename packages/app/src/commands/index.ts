@@ -6,6 +6,7 @@ export * from "./annotate";
 export * from "./application";
 export * from "./boolean";
 export * from "./checkShape";
+export * from "./clipboard";
 export * from "./create";
 export * from "./createActCommand";
 export * from "./createCommand";
