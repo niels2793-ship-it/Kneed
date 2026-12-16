@@ -59,6 +59,7 @@ export const MULTI_PART_TOOLS: CommandKeys[] = [
 /** With faces of one part picked (the second click on a part). */
 export const FACE_TOOLS: CommandKeys[] = [
     "feature.pressPull",
+    "sketch.create",
     "feature.offsetFace",
     "feature.shell",
     "feature.hole",
