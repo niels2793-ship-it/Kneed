@@ -6,6 +6,7 @@ import {
     AsyncController,
     BoundingBox,
     ComponentNode,
+    carrierOf,
     cloneForCopyNode,
     type EdgeMeshData,
     GeometryNode,
@@ -15,6 +16,7 @@ import {
     MeshDataUtils,
     MeshNode,
     MultistepCommand,
+    moveCarriedCopy,
     PubSub,
     property,
     Transaction,
@@ -123,9 +125,12 @@ export abstract class TransformedCommand extends MultistepCommand {
                     x.parent?.insertAfter(x, clone);
                 });
             } else {
-                this.models?.forEach((x) => {
-                    this.applyPlacement(x, transform);
-                });
+                const models = this.models ?? [];
+                for (const x of models) {
+                    // a linked copy moving with its original is carried by it already
+                    if (carrierOf(x, models) !== undefined) moveCarriedCopy(x, transform);
+                    else this.applyPlacement(x, transform);
+                }
             }
 
             this.document.visual.update();
