@@ -38,6 +38,7 @@ import {
     BufferGeometry,
     DirectionalLight,
     Group,
+    HemisphereLight,
     InstancedMesh,
     LineBasicMaterial,
     LineSegments,
@@ -174,7 +175,10 @@ export class ThreeVisualContext implements IVisualContext {
         studio.shadow.radius = 4;
         // the parts draw on their own layer; the shadow camera must see every one
         studio.shadow.camera.layers.enableAll();
-        this.scene.add(studio, studio.target);
+        // a soft fill so the sides turned from both lights stay light grey, not slate
+        const fill = new HemisphereLight(0xffffff, 0xb8c0c8, 0.25);
+        fill.position.set(0, 0, 1);
+        this.scene.add(studio, studio.target, fill);
         this._studio = studio;
         pmrem.dispose();
         room.dispose();
