@@ -91,7 +91,9 @@ chili3d-main-window {
     --bridge-connected-color: #187a2e;
     --bridge-retrying-color: #8a5700;
     --bridge-muted-color: #59636e;
-    --viewport-background-color: #888;
+    --viewport-background-color: #e4e8ed;
+    /* Shapr3D's studio: a light sky fading to a soft grey floor */
+    --viewport-background: linear-gradient(180deg, #f7f8fa 0%, #d8dde4 100%);
     --input-background-color: #ffffff;
     --input-border-color: #dddddd;
     --input-text-color: #333;
@@ -133,6 +135,7 @@ chili3d-main-window {
     --bridge-retrying-color: #d29922;
     --bridge-muted-color: #8b949e;
     --viewport-background-color: #242424;
+    --viewport-background: var(--viewport-background-color);
     --input-background-color: #1e1e1e;
     --input-border-color: #404040;
     --input-text-color: #ffffff;

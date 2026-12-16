@@ -36,6 +36,7 @@ import {
     Box3,
     BufferAttribute,
     BufferGeometry,
+    DirectionalLight,
     Group,
     InstancedMesh,
     LineBasicMaterial,
@@ -133,6 +134,11 @@ export class ThreeVisualContext implements IVisualContext {
         this._environmentTarget = pmrem.fromScene(room, 0.04);
         this.scene.environment = this._environmentTarget.texture;
         this.scene.environmentIntensity = 0.1;
+        // A light from high over the bed, fixed in the world: with the camera's own headlight
+        // alone every face facing the camera lit alike, so a box's sides read as one flat grey.
+        const studio = new DirectionalLight(0xffffff, 0.6);
+        studio.position.set(0.4, -0.6, 1);
+        this.scene.add(studio);
         pmrem.dispose();
         room.dispose();
 

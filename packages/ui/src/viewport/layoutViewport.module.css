@@ -1,7 +1,7 @@
 .root {
     display: flex;
     flex-direction: row;
-    background: var(--viewport-background-color);
+    background: var(--viewport-background, var(--viewport-background-color));
     position: relative;
 }
 

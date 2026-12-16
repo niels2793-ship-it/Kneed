@@ -34,21 +34,25 @@ export const DefaultDarkDrivenColor = 0x898989;
  */
 export const DefaultSketchFreeColor = 0x1c4eff;
 
+/** Shapr3D's part colour: a light blue-grey that keeps its faces apart under the studio light. */
+export const DefaultPartColor = 0xc4d0d8;
+
 export class VisualItemConfig extends Observable {
-    defaultFaceColor = 0xdedede;
-    highlightEdgeColor = 0x33ff33;
-    highlightFaceColor = 0x99ff00;
-    selectedEdgeColor = 0x33ff33;
-    selectedFaceColor = 0x33ff33;
+    defaultFaceColor = DefaultPartColor;
+    // Shapr3D marks what the pointer is over in a light blue and what is picked in a deep one
+    highlightEdgeColor = 0x5aa9ff;
+    highlightFaceColor = 0x8cc4ff;
+    selectedEdgeColor = 0x1a73e8;
+    selectedFaceColor = 0x1a73e8;
     editVertexSize = 7;
-    editVertexColor = 0x33ff33;
+    editVertexColor = 0x1a73e8;
     hintVertexSize = 5;
-    hintVertexColor = 0x33ff33;
+    hintVertexColor = 0x1a73e8;
     trackingVertexSize = 7;
-    trackingVertexColor = 0x33ff33;
+    trackingVertexColor = 0x1a73e8;
     temporaryVertexSize = 5;
-    temporaryVertexColor = 0x33ff33;
-    temporaryEdgeColor = 0x33ff33;
+    temporaryVertexColor = 0x1a73e8;
+    temporaryEdgeColor = 0x1a73e8;
 
     get defaultEdgeColor() {
         return this.getPrivateValue("defaultEdgeColor", DefaultLightEdgeColor);

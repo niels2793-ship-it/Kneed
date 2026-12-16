@@ -105,10 +105,10 @@ describe("ThreeView — construction", () => {
         expect(view.isClosed).toBe(false);
     });
 
-    test("dynamicLight is the key light, in the budget the environment shares", () => {
+    test("dynamicLight is the headlight, sharing the budget with the studio light and the environment", () => {
         const { view } = createTestView();
         expect(view.dynamicLight).toBeInstanceOf(DirectionalLight);
-        expect(view.dynamicLight.intensity).toBe(1);
+        expect(view.dynamicLight.intensity).toBe(0.7);
     });
 
     test("registers itself in document.application.views", () => {
