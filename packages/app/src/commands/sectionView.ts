@@ -8,10 +8,12 @@ import {
     Combobox,
     command,
     type I18nKeys,
+    type IFace,
     type IView,
     PubSub,
     property,
     type SectionPlane,
+    ShapeTypes,
     VisualNode,
     XYZ,
 } from "@chili3d/core";
@@ -39,16 +41,21 @@ export function sectionPlane(axis: number, position: number, flip: boolean): Sec
 /**
  * Section view, as in Shapr3D: the model on screen is cut by a plane so its inside shows — a
  * wall, a hole, a hollow part. Display only; nothing in the document changes. ✓ keeps the cut
- * while modelling goes on; running the command again (or ✗) takes it away.
+ * while modelling goes on; running the command again (or ✗) takes it away. With a flat face
+ * selected the cut runs parallel to that face, through the model's middle.
  */
 @command({ key: "view.section", icon: "icon-section" })
 export class SectionViewCommand extends CancelableCommand {
-    @property("section.axis", { combobox: Combobox.from(AXES) })
+    @property("section.axis", {
+        combobox: Combobox.from(AXES),
+        dependencies: [{ property: "showAxis", value: true }],
+    })
     get axis(): I18nKeys {
         return this.getPrivateValue("axis", "section.axis.z");
     }
     set axis(value: I18nKeys) {
         this.setProperty("axis", value, () => {
+            this.facePlane = undefined;
             this.position = this.centerAlong(this.axisIndex());
         });
     }
@@ -69,7 +76,17 @@ export class SectionViewCommand extends CancelableCommand {
         this.setProperty("flip", value, () => this.apply());
     }
 
+    /** The axis choice means nothing while the cut follows a picked face. */
+    get showAxis(): boolean {
+        return this.getPrivateValue("showAxis", true);
+    }
+    set showAxis(value: boolean) {
+        this.setProperty("showAxis", value);
+    }
+
     private view?: IView;
+    /** The plane of the flat face selected when the command started: the cut runs parallel to it. */
+    private facePlane?: SectionPlane;
 
     private axisIndex(): number {
         return Math.max(0, AXES.indexOf(this.axis));
@@ -83,7 +100,36 @@ export class SectionViewCommand extends CancelableCommand {
     }
 
     private apply(): void {
-        this.view?.setSection?.(sectionPlane(this.axisIndex(), this.position, this.flip));
+        const face = this.facePlane;
+        const plane =
+            face === undefined
+                ? sectionPlane(this.axisIndex(), this.position, this.flip)
+                : {
+                      origin: face.origin.add(face.normal.multiply(this.position)),
+                      normal: this.flip ? face.normal.multiply(-1) : face.normal,
+                  };
+        this.view?.setSection?.(plane);
+    }
+
+    /** The selected flat face's plane, in world space, or undefined. */
+    private selectedFacePlane(): SectionPlane | undefined {
+        const shapes = this.document.selection.getSelectedShapes?.() ?? [];
+        if (shapes.length !== 1 || shapes[0].shape.shapeType !== ShapeTypes.face) return undefined;
+        const world = shapes[0].shape.transformedMul(shapes[0].transform) as IFace;
+        try {
+            if (!world.surface().isPlanar()) return undefined;
+            const [origin, normal] = world.normal(0, 0);
+            return { origin, normal: normal.normalize() ?? normal };
+        } finally {
+            world.dispose();
+        }
+    }
+
+    /** How far from the face plane the model's centre lies — where a cut parallel to it opens. */
+    private centerFromFace(face: SectionPlane): number {
+        const box = this.view === undefined ? undefined : visibleBox(this.view);
+        if (box === undefined) return 0;
+        return Number(BoundingBox.center(box).sub(face.origin).dot(face.normal).toFixed(2));
     }
 
     override async execute(application: Parameters<CancelableCommand["execute"]>[0]): Promise<void> {
@@ -99,8 +145,13 @@ export class SectionViewCommand extends CancelableCommand {
     protected async executeAsync(): Promise<void> {
         this.view = this.application.activeView;
         if (this.view?.setSection === undefined) return;
+        this.facePlane = this.selectedFacePlane();
+        this.showAxis = this.facePlane === undefined;
         // Through the setter, so the open panel shows the number too; it applies the cut.
-        this.position = this.centerAlong(this.axisIndex());
+        this.position =
+            this.facePlane === undefined
+                ? this.centerAlong(this.axisIndex())
+                : this.centerFromFace(this.facePlane);
         this.apply();
         this.controller = new AsyncController();
         const controller = this.controller;
