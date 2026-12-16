@@ -821,8 +821,8 @@ export class ChatPanel extends HTMLElement {
             { className: style.field },
             ...PROVIDER_PRESETS.map((p) => option({ value: p.id, textContent: p.label })),
         );
-        this.baseURLInput = input({ className: style.field, placeholder: "base URL (OpenAI-compatible)" });
-        this.modelInput = input({ className: style.field, placeholder: "model" });
+        this.baseURLInput = input({ className: style.field, placeholder: I18n.translate("ai.baseURL") });
+        this.modelInput = input({ className: style.field, placeholder: I18n.translate("ai.model") });
         this.effortSelect = select(
             { className: style.field },
             // The empty value is the endpoint's own default, not a level: sending nothing is what
@@ -847,7 +847,7 @@ export class ChatPanel extends HTMLElement {
         });
         this.apiKeyInput = input({
             className: style.field,
-            placeholder: "API Key",
+            placeholder: I18n.translate("ai.apiKey"),
             type: "password",
             name: "password",
             autocomplete: "current-password",

@@ -740,20 +740,17 @@
 }
 
 .settingsLabel {
-    color: var(--foreground-muted-color);
+    color: var(--foreground-secondary-color, var(--foreground-muted-color));
     font-size: 11px;
+    font-weight: 600;
     margin-top: 8px;
 }
 
 .settingsHint {
-    color: var(--foreground-muted-color);
+    color: var(--foreground-secondary-color, var(--foreground-muted-color));
     font-size: 11px;
     line-height: 1.5;
-    background: var(--control-background-color);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 8px 10px;
-    opacity: 0.56;
+    padding: 0 2px;
 }
 
 .settingsFooter {
@@ -791,8 +788,9 @@
 
 .saveButton {
     align-self: flex-end;
-    color: var(--input-text-color);
-    border: 1px solid var(--border-color);
+    color: #fff;
+    background: var(--button-primary-background, var(--primary-color));
+    border: 1px solid transparent;
     border-radius: 8px;
     padding: 5px 14px;
     font-weight: 600;
@@ -800,7 +798,7 @@
 }
 
 .saveButton:hover {
-    background: var(--hover-background-color);
+    background: var(--button-primary-hover, var(--primary-color));
 }
 
 .imagePreview {
