@@ -1,13 +1,13 @@
 // Part of the Kneed project, under the AGPL-3.0 License.
 //
-// A model double-clicked in Windows Explorer (the installer associates .stl, .3mf, .step and
-// .stp with Kneed) arrives as the first command-line argument; the page asks for it once it
-// is ready and imports it.
+// A model double-clicked in Windows Explorer (the installer associates Kneed designs (.cd),
+// .stl, .3mf, .step and .stp with Kneed) arrives as the first command-line argument; the
+// page asks for it once it is ready and opens or imports it.
 
 use std::path::{Path, PathBuf};
 use tauri::ipc::Response;
 
-const MODEL_EXTENSIONS: &[&str] = &["stl", "3mf", "step", "stp", "iges", "igs"];
+const MODEL_EXTENSIONS: &[&str] = &["cd", "stl", "3mf", "step", "stp", "iges", "igs"];
 
 /// The first argument that names a model file that exists.
 pub fn model_argument(args: impl IntoIterator<Item = String>) -> Option<PathBuf> {
@@ -50,5 +50,9 @@ mod tests {
         assert_eq!(model_argument(missing), None);
         let other = ["kneed.exe", "notities.txt"].map(String::from);
         assert_eq!(model_argument(other), None);
+        let design = dir.join("Ontwerp.cd");
+        std::fs::write(&design, b"{}").unwrap();
+        let args = ["kneed.exe", design.to_str().unwrap()].map(String::from);
+        assert_eq!(model_argument(args), Some(design.clone()));
     }
 }

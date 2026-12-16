@@ -46,6 +46,12 @@
         "resources": ["resources/**/*"],
         "fileAssociations": [
             {
+                "ext": ["cd"],
+                "name": "Kneed-ontwerp",
+                "description": "Kneed-ontwerp",
+                "role": "Editor"
+            },
+            {
                 "ext": ["stl"],
                 "name": "STL-model",
                 "description": "3D-model (STL)",
