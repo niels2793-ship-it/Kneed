@@ -188,6 +188,11 @@ export class MoveArrowsHandler extends AxisDragHandler {
         return angle;
     }
 
+    /** Arrow drags land on round steps (Shift for free), like the extrude's arrow. */
+    protected override get roundsLength(): boolean {
+        return !isRing(this._active);
+    }
+
     protected override currentValue(): number {
         if (isRing(this._active)) return this.angles[this._active - 3];
         return this.offset.dot(AXES[this._active]);
