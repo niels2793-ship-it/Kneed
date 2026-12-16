@@ -373,6 +373,10 @@ export class MoveArrowsCommand extends CancelableCommand {
     private async pickParts(): Promise<VisualNode[]> {
         const selected = this.document.selection.getSelectedVisualNodes().filter(movableByArrows);
         if (selected.length > 0) return selected;
+        // A face or edge picked by clicking through: the part it belongs to is what moves.
+        const owners = new Set(this.document.selection.getSelectedShapes().map((shape) => shape.owner.node));
+        const fromShapes = [...owners].filter(movableByArrows);
+        if (fromShapes.length > 0) return fromShapes;
         this.controller = new AsyncController();
         const picked = await this.document.picker.pickNode("prompt.select.models", this.controller, {
             multi: true,
