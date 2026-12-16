@@ -56,6 +56,11 @@ const applicationCommands = new ObservableCollection<ApplicationCommand>(
         onclick: () => PubSub.default.pub("executeCommand", "doc.open"),
     },
     {
+        display: "command.create.printBox",
+        icon: "icon-box",
+        onclick: () => PubSub.default.pub("executeCommand", "create.printBox"),
+    },
+    {
         display: "command.file.import",
         icon: "icon-import",
         onclick: () => PubSub.default.pub("executeCommand", "file.import"),

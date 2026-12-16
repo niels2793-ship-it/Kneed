@@ -46,11 +46,13 @@ const readNumber = (field: HTMLInputElement) => Number(field.value.replace(",", 
 @command({
     key: "create.printBox",
     icon: "icon-box",
+    // the home screen starts it with no document open; it then opens one first
+    isApplicationCommand: true,
 })
 export class PrintBoxCommand implements ICommand {
     async execute(app: IApplication): Promise<void> {
-        const document = app.activeView?.document;
-        if (document === undefined) return;
+        const document =
+            app.activeView?.document ?? (await app.newDocument(I18n.translate("command.create.printBox")));
         const fields = FIELDS.map(({ key }) => numberField(DEFAULTS[key]));
         const lid = window.document.createElement("input");
         lid.type = "checkbox";
