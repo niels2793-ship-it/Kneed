@@ -5,8 +5,9 @@
 
 .header {
     margin: 2px 18px;
-    font-size: 1.15rem;
-    font-weight: bold;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--foreground-secondary-color);
     flex: 0;
 }
 
@@ -20,6 +21,9 @@
     border-top: 2px solid transparent;
     border-bottom: 2px solid transparent;
     background-color: var(--panel-background-color);
+    border-radius: 12px;
+    margin: 4px 8px 8px;
+    box-shadow: 0 1px 3px rgba(20, 40, 70, 0.08);
 }
 
 .properties {
