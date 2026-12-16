@@ -488,6 +488,9 @@ export abstract class AxisDragHandler extends PreviewConfirmHandler {
             // typed length has to repaint the preview here or it moves on screen never.
             this.refreshTempShapes(view);
             this.commitView = view;
+            // Typing a value and pressing Enter finishes the step, as in Shapr3D. Deferred so
+            // the box closes first; a zero length has nothing to build, so the step stays open.
+            if (Math.abs(value) > Precision.Float) setTimeout(() => this.confirm(), 0);
             return Result.ok(text);
         });
     }

@@ -62,6 +62,8 @@ export class CommandContext extends HTMLElement implements IDisposable {
      *  rather than under the command icon. */
     private readonly groupsContainer = div({ className: style.groups });
     private selectionControlContainer?: HTMLDivElement;
+    /** The step the confirm bar answers, so Enter in a field can confirm it too. */
+    private confirmController?: AsyncController;
     private closeIcon?: HTMLElement;
     private selectionCountCleanups: Array<() => void> = [];
     private resizeObserver?: ResizeObserver;
@@ -118,6 +120,7 @@ export class CommandContext extends HTMLElement implements IDisposable {
     private showControl(controller: AsyncController, showCount: boolean) {
         if (this.selectionControlContainer) return;
         if (this.closeIcon) this.closeIcon.style.display = "none";
+        this.confirmController = controller;
 
         this.selectionControlContainer = div(
             { className: style.selectionControl },
@@ -168,6 +171,7 @@ export class CommandContext extends HTMLElement implements IDisposable {
     private readonly clearSelectionControl = () => {
         this.selectionControlContainer?.remove();
         this.selectionControlContainer = undefined;
+        this.confirmController = undefined;
         if (this.closeIcon) this.closeIcon.style.display = "";
         this.selectionCountCleanups.forEach((fn) => fn());
         this.selectionCountCleanups = [];
@@ -590,7 +594,7 @@ export class CommandContext extends HTMLElement implements IDisposable {
                 },
                 onkeydown: (e) => {
                     e.stopPropagation();
-                    if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+                    if (e.key === "Enter") this.commitAndConfirm(e.target as HTMLInputElement);
                 },
             }),
         );
@@ -606,6 +610,17 @@ export class CommandContext extends HTMLElement implements IDisposable {
         return document?.variables.evaluate().scope ?? EMPTY_SCOPE;
     }
 
+    /**
+     * Enter in a field takes the value and, when the step shows a confirm bar, confirms it too:
+     * type 20, press Enter, done — as in Shapr3D and Fusion. A value the command refused (the
+     * field snaps back to the old one) confirms nothing.
+     */
+    private commitAndConfirm(field: HTMLInputElement) {
+        const typed = field.value;
+        field.blur();
+        if (field.value === typed) this.confirmController?.success();
+    }
+
     private newInput(g: Property, noType: any, converter?: (v: string) => any) {
         return div(
             label({ textContent: new Localize(g.display) }),
@@ -619,10 +634,7 @@ export class CommandContext extends HTMLElement implements IDisposable {
                 },
                 onkeydown: (e) => {
                     e.stopPropagation();
-                    if (e.key === "Enter") {
-                        const input = e.target as HTMLInputElement;
-                        input.blur();
-                    }
+                    if (e.key === "Enter") this.commitAndConfirm(e.target as HTMLInputElement);
                 },
             }),
         );
