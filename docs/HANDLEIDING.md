@@ -126,14 +126,16 @@ taal, bijvoorbeeld:
 
 **Importeren** opent `.stl`, `.step`, `.iges` en `.3mf` (bijvoorbeeld van Printables of
 MakerWorld); een 3MF met meerdere onderdelen komt binnen als losse onderdelen. Dubbelklikken
-op een `.stl`, `.3mf` of `.step` in Verkenner opent het ook in Kneed (na installatie).
+op een `.stl`, `.3mf`, `.step` of een Kneed-ontwerp (`.cd`) in Verkenner opent het ook in Kneed
+(na installatie).
 
 Een **`.svg`** (logo, tekst als paden, naambordje) komt binnen als schets op het bed, in de
 maat die de SVG opgeeft. Duw/trek de vlakken daarna omhoog tot een vorm.
 
 **Exporteren** → kies `.3mf` om het model in een andere slicer te openen (Creality Print,
 OrcaSlicer, Bambu Studio). Elk onderdeel blijft apart, met het CFS-vak van zijn kleur.
-`.stl` en `.step` kunnen ook.
+`.stl` en `.step` kunnen ook. In de Windows-versie kies je zelf map en naam in het
+vertrouwde **Opslaan als**-venster; **Opslaan als bestand** bewaart zo ook het ontwerp zelf (`.cd`).
 
 ## Nieuwe versie
 
