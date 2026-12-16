@@ -33,6 +33,8 @@ helpen, en slicen en versturen naar de printer (**Printen**).
    zijn kop. Het maken duurt een paar seconden. De AI-assistent kan het ook ("maak een M8-bout van 30 mm").
 10. **Schroefdraad** (Kenmerken): klik op de binnenkant van een gat of de zijkant van een pen.
     Kneed stelt de passende M-maat voor; na bevestigen wordt de draad erin gesneden (0,2 mm speling).
+11. **Olifantsvoet** (Kenmerken, onder Spiegelen): kies onderdelen; Kneed schuint de rand die op het bed
+    ligt een klein stukje af (standaard 0,5 mm), zodat de eerste laag niet breder uitloopt dan je ontwerp.
 
 Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat meteen op).
 

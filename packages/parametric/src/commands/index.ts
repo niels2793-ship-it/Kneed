@@ -26,5 +26,6 @@ import "./shellCommand";
 import "./splitCommand";
 import "./sweepCommand";
 import "./thickenCommand";
+import "./elephantFootCommand";
 import "./threadCommand";
 import "./variableCommand";
