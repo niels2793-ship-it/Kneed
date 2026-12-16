@@ -3,7 +3,9 @@
 
 import {
     HOLE_STANDARDS,
+    MAGNET_HOLES,
     PRINT_HOLES,
+    parseMagnetToken,
     parsePresetToken,
     parsePrintToken,
     presetTokens,
@@ -40,14 +42,18 @@ describe("hole standards table", () => {
     });
 
     test("preset tokens count the rows they cover", () => {
-        expect(presetTokens("simple")).toHaveLength(HOLE_STANDARDS.length * 3 + PRINT_HOLES.length * 2);
+        expect(presetTokens("simple")).toHaveLength(
+            HOLE_STANDARDS.length * 3 + PRINT_HOLES.length * 2 + MAGNET_HOLES.length,
+        );
         expect(presetTokens("counterbore")).toHaveLength(HOLE_STANDARDS.length);
         expect(presetTokens("countersink")).toHaveLength(HOLE_STANDARDS.length - 1);
     });
 
     test("every offered token parses back to its own row", () => {
         for (const style of ["simple", "counterbore", "countersink"] as const) {
-            for (const token of presetTokens(style).filter((t) => parsePrintToken(t) === undefined)) {
+            for (const token of presetTokens(style).filter(
+                (t) => parsePrintToken(t) === undefined && parseMagnetToken(t) === undefined,
+            )) {
                 const parsed = parsePresetToken(token);
                 expect(parsed).toBeDefined();
                 expect(token.startsWith(parsed!.row.size)).toBe(true);
@@ -84,5 +90,23 @@ describe("print holes", () => {
         const tokens = presetTokens("simple").filter((t) => /heat insert|self-tap/.test(t));
         expect(tokens).toHaveLength(PRINT_HOLES.length * 2);
         for (const token of tokens) expect(parsePrintToken(token)).toBeGreaterThan(0);
+    });
+});
+
+describe("magnet pockets", () => {
+    test("each offered magnet token parses back to a pocket a little larger than the magnet", () => {
+        const tokens = presetTokens("simple").filter((t) => t.startsWith("magnet "));
+        expect(tokens).toHaveLength(MAGNET_HOLES.length);
+        for (const token of tokens) {
+            const pocket = parseMagnetToken(token)!;
+            const [d, h] = token.split(" ")[1].split("×").map(Number);
+            expect(pocket.diameter).toBeCloseTo(d + 0.2);
+            expect(pocket.depth).toBeCloseTo(h + 0.2);
+        }
+    });
+
+    test("other tokens are no magnet tokens", () => {
+        expect(parseMagnetToken("M3 · heat insert · ⌀4")).toBeUndefined();
+        expect(parseMagnetToken("magnet 99×9 · ⌀99")).toBeUndefined();
     });
 });

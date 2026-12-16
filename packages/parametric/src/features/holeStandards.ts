@@ -115,6 +115,7 @@ export function presetTokens(style: "simple" | "counterbore" | "countersink"): s
                 CLEARANCE_CLASSES.map((cls) => `${row.size} · ${cls} · ⌀${row.clearance[cls]}`),
             ),
             ...printTokens(),
+            ...magnetTokens(),
         ];
     }
     if (style === "counterbore") {
@@ -163,6 +164,35 @@ export function parsePrintToken(token: string): number | undefined {
     const row = PRINT_HOLES.find((x) => x.size === match[1]);
     if (row === undefined) return undefined;
     return match[2] === PRINT_KINDS.insert ? row.insert : row.selfTap;
+}
+
+/**
+ * Pockets for round disc magnets (diameter × height): 0.2 mm wider and deeper than the magnet,
+ * which a 0.4 mm nozzle prints as a press fit, with a flat bottom (`MAGNET_DRILL_ANGLE`).
+ */
+export const MAGNET_HOLES: readonly { size: string; diameter: number; depth: number }[] = [
+    { size: "5×2", diameter: 5.2, depth: 2.2 },
+    { size: "6×2", diameter: 6.2, depth: 2.2 },
+    { size: "6×3", diameter: 6.2, depth: 3.2 },
+    { size: "8×2", diameter: 8.2, depth: 2.2 },
+    { size: "8×3", diameter: 8.2, depth: 3.2 },
+    { size: "10×2", diameter: 10.2, depth: 2.2 },
+    { size: "10×3", diameter: 10.2, depth: 3.2 },
+    { size: "12×3", diameter: 12.2, depth: 3.2 },
+];
+
+/** A drill point this blunt is flat to the eye: the cone is a few hundredths of a millimetre. */
+export const MAGNET_DRILL_ANGLE = 179;
+
+function magnetTokens(): string[] {
+    return MAGNET_HOLES.map((row) => `magnet ${row.size} · ⌀${row.diameter} ↓${row.depth}`);
+}
+
+/** The pocket a magnet token names, or undefined when it is no magnet token. */
+export function parseMagnetToken(token: string): { diameter: number; depth: number } | undefined {
+    const match = /^magnet (\S+) ·/.exec(token);
+    const row = match === null ? undefined : MAGNET_HOLES.find((x) => x.size === match[1]);
+    return row === undefined ? undefined : { diameter: row.diameter, depth: row.depth };
 }
 
 /** Reads a preset token back into its table row and clearance class (simple holes only). */

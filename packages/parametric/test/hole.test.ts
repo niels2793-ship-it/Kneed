@@ -96,8 +96,8 @@ describe("hole feature", () => {
                 .parameters(holeFeature())
                 .find((x) => x.key === "preset");
             expect(preset?.value).toBe("");
-            // 10 sizes × 3 clearance classes + 6 print sizes × 2; the tokens carry no i18n label.
-            expect(preset?.choices).toHaveLength(42);
+            // 10 sizes × 3 clearance classes + 6 print sizes × 2 + 8 magnets; the tokens carry no i18n label.
+            expect(preset?.choices).toHaveLength(50);
             expect(preset?.choices?.every((x) => x.display === undefined)).toBe(true);
         });
 
@@ -171,6 +171,13 @@ describe("hole feature", () => {
             expect(set(holeFeature(), "preset", "M8 · loose · ⌀10").diameter).toBe(10);
             expect(set(holeFeature(), "preset", "M3 · heat insert · ⌀4").diameter).toBe(4);
             expect(set(holeFeature(), "preset", "M2.5 · self-tap · ⌀2.1").diameter).toBe(2.1);
+        });
+
+        test("a magnet preset writes a flat-bottomed pocket", () => {
+            const result = set(holeFeature(), "preset", "magnet 6×3 · ⌀6.2 ↓3.2");
+            expect(result.diameter).toBe(6.2);
+            expect(result.depth).toBe(3.2);
+            expect(result.drillAngle).toBe(179);
         });
 
         test("a counterbore preset fills the diameter and the recess", () => {
@@ -514,7 +521,9 @@ describe("hole feature", () => {
     describe("the preset table drives the panel", () => {
         test("every simple token the row offers parses back", () => {
             for (const token of presetTokens("simple")) {
-                expect(token).toMatch(/^M[\d.]+ · (close|normal|loose|heat insert|self-tap) · ⌀/);
+                expect(token).toMatch(
+                    /^(M[\d.]+ · (close|normal|loose|heat insert|self-tap)|magnet [\d×]+) · ⌀/,
+                );
             }
         });
 
