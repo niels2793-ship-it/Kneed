@@ -9,11 +9,28 @@ interface MouseDownData {
 }
 
 const MOUSE_MIDDLE = 4;
+const MOUSE_RIGHT = 2;
+/** A right press that moves further than this (px) was a drag to turn the view, not a click for the menu. */
+const RIGHT_DRAG_SLOP = 4;
+
+/** Swallows the one context menu a right-drag would open on release (Windows fires it on mouse-up). */
+function suppressNextContextMenu() {
+    const swallow = (e: Event) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+    };
+    window.addEventListener("contextmenu", swallow, { capture: true, once: true });
+    // a release outside the window fires no menu: do not eat the next real one
+    window.setTimeout(() => window.removeEventListener("contextmenu", swallow, { capture: true }), 600);
+}
 
 export class ThreeViewHandler implements IEventHandler {
     private _lastDown: MouseDownData | undefined;
     private _clearDownId: number | undefined;
     private _offsetPoint: { x: number; y: number } | undefined;
+    /** Where a right press began, until it moves far enough to be a drag; then undefined. */
+    private _rightDown: { x: number; y: number } | undefined;
+    private _rightDragging = false;
     protected lastPointerEventMap: Map<number, PointerEvent> = new Map();
     protected currentPointerEventMap: Map<number, PointerEvent> = new Map();
 
@@ -49,6 +66,10 @@ export class ThreeViewHandler implements IEventHandler {
     }
 
     private handleMouseMove(view: IView, event: PointerEvent) {
+        if (event.buttons === MOUSE_RIGHT) {
+            this.handleRightDrag(view, event);
+            return;
+        }
         if (event.buttons !== MOUSE_MIDDLE) {
             return;
         }
@@ -70,6 +91,23 @@ export class ThreeViewHandler implements IEventHandler {
         }
 
         if (dx !== 0 && dy !== 0) this._lastDown = undefined;
+    }
+
+    /** Shapr3D's mouse: drag with the right button to turn the view, with Shift to pan it. */
+    private handleRightDrag(view: IView, event: PointerEvent) {
+        if (!this._offsetPoint) return;
+        if (!this._rightDragging) {
+            const start = this._rightDown ?? this._offsetPoint;
+            const moved = Math.hypot(event.offsetX - start.x, event.offsetY - start.y);
+            if (moved < RIGHT_DRAG_SLOP) return;
+            this._rightDragging = true;
+            suppressNextContextMenu();
+        }
+        const dx = event.offsetX - this._offsetPoint.x;
+        const dy = event.offsetY - this._offsetPoint.y;
+        this._offsetPoint = { x: event.offsetX, y: event.offsetY };
+        if (event.shiftKey) view.cameraController.pan(dx, dy);
+        else if (this.canRotate) view.cameraController.rotate(dx, dy);
     }
 
     private handleTouchMove(view: IView, event: PointerEvent) {
@@ -151,6 +189,11 @@ export class ThreeViewHandler implements IEventHandler {
             this._lastDown = undefined;
             view.cameraController.fitContent({ duration: CAMERA_FLY_DURATION });
             view.update();
+        } else if (event.buttons === MOUSE_RIGHT) {
+            view.cameraController.startRotate(event.offsetX, event.offsetY);
+            this._rightDown = { x: event.offsetX, y: event.offsetY };
+            this._rightDragging = false;
+            this._offsetPoint = { x: event.offsetX, y: event.offsetY };
         } else if (event.buttons === MOUSE_MIDDLE) {
             view.cameraController.startRotate(event.offsetX, event.offsetY);
             this._lastDown = {
@@ -182,6 +225,8 @@ export class ThreeViewHandler implements IEventHandler {
             }, 500);
         }
         this._offsetPoint = undefined;
+        this._rightDown = undefined;
+        this._rightDragging = false;
         this.lastPointerEventMap.delete(event.pointerId);
         this.currentPointerEventMap.delete(event.pointerId);
     }

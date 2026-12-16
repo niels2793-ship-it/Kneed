@@ -28,6 +28,12 @@ export interface Property {
         value: any;
     }[];
     combobox?: Combobox<any>;
+    /**
+     * False: the command does not carry this value over to its next run (a depth that came
+     * back by itself would be committed by a bare Enter). A value seeded by another command
+     * is still read, once.
+     */
+    remember?: false;
 }
 
 const PropertyKeyMap = new Map<object, Map<string | number | symbol, Property>>();

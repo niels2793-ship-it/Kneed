@@ -450,6 +450,38 @@ describe("Command System", () => {
             expect(second.depth).toBe(7);
         });
 
+        test("a property marked remember: false starts fresh, but takes a seed once", async () => {
+            class ForgetfulCommand extends CancelableCommand {
+                @property("common.name", { remember: false })
+                get depth(): number {
+                    return this.getPrivateValue("depth", 0);
+                }
+                set depth(value: number) {
+                    this.setProperty("depth", value);
+                }
+                protected override async executeAsync(): Promise<void> {}
+            }
+            CommandStore.registerCommand(ForgetfulCommand, { key: "test.cache.forget", icon: "icon" });
+            try {
+                const first = new ForgetfulCommand();
+                first.depth = 7;
+                await first.execute(mockApplication);
+                const second = new ForgetfulCommand();
+                await second.execute(mockApplication);
+                expect(second.depth).toBe(0);
+
+                CancelableCommand.seedOptions("test.cache.forget", { depth: 12 });
+                const seeded = new ForgetfulCommand();
+                await seeded.execute(mockApplication);
+                expect(seeded.depth).toBe(12);
+                const after = new ForgetfulCommand();
+                await after.execute(mockApplication);
+                expect(after.depth).toBe(0);
+            } finally {
+                CommandStore.unregisterCommand("test.cache.forget");
+            }
+        });
+
         test("an unregistered command falls back to the bare property name", async () => {
             const first = new CacheProbeCommand(); // never registered — the test-double path
             first.depth = 9;

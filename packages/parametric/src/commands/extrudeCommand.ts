@@ -773,6 +773,8 @@ export class ExtrudeFeatureCommand
     @property("option.command.depth", {
         unit: LENGTH_UNITS,
         dependencies: [{ property: "showDepth", value: true }],
+        // Shapr3D starts every extrude from zero: a remembered depth would be committed by Enter
+        remember: false,
     })
     get depth(): ParameterValue {
         return this.getPrivateValue("depth", 0);

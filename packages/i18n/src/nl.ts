@@ -846,7 +846,7 @@ export default {
         "text.depth": "Diepte",
         "text.edit": "Tekst bewerken",
         "text.size": "Hoogte",
-        "prompt.default{0}{1}": "{0}: schuiven · {1}: draaien · scrollwiel: zoomen",
+        "prompt.default{0}{1}": "Rechtermuisknop slepen of {1}: draaien · {0}: schuiven · scrollwiel: zoomen",
         "prompt.deleteDocument{0}": "Wil je {0} verwijderen?",
         "prompt.dragToPressPull": "Sleep de pijl om de afstand te kiezen, of typ hem",
         "prompt.pressPull":

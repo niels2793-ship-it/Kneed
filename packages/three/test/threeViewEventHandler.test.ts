@@ -641,3 +641,62 @@ describe("ThreeViewHandler — touch multi-finger gestures", () => {
         expect(gestureCalled).toBe(false);
     });
 });
+
+describe("ThreeViewHandler — right-button drag (Shapr3D mouse)", () => {
+    function setup() {
+        const handler = new ThreeViewHandler();
+        const rotateArgs: number[][] = [];
+        const panArgs: number[][] = [];
+        const cc = createMockCameraController();
+        cc.rotate = (dx, dy) => {
+            rotateArgs.push([dx, dy]);
+        };
+        cc.pan = (dx, dy) => {
+            panArgs.push([dx, dy]);
+        };
+        const view = createHandlerMockView({ cameraController: cc });
+        const move = (x: number, y: number, shiftKey = false) =>
+            handler.pointerMove(
+                view,
+                createPointerEvent({ pointerType: "mouse", buttons: 2, offsetX: x, offsetY: y, shiftKey }),
+            );
+        handler.pointerDown(
+            view,
+            createPointerEvent({ pointerType: "mouse", buttons: 2, offsetX: 100, offsetY: 100 }),
+        );
+        return { handler, view, rotateArgs, panArgs, move };
+    }
+
+    test("a small wobble is still a click: no turn, and the context menu opens", () => {
+        const { rotateArgs, move } = setup();
+        move(102, 101);
+        expect(rotateArgs).toEqual([]);
+        const menu = new MouseEvent("contextmenu", { cancelable: true });
+        window.dispatchEvent(menu);
+        expect(menu.defaultPrevented).toBe(false);
+    });
+
+    test("a drag turns the view from where the press began, and eats the menu on release", () => {
+        const { rotateArgs, move } = setup();
+        move(110, 100);
+        move(115, 103);
+        expect(rotateArgs).toEqual([
+            [10, 0],
+            [5, 3],
+        ]);
+        const menu = new MouseEvent("contextmenu", { cancelable: true });
+        window.dispatchEvent(menu);
+        expect(menu.defaultPrevented).toBe(true);
+        const next = new MouseEvent("contextmenu", { cancelable: true });
+        window.dispatchEvent(next);
+        expect(next.defaultPrevented).toBe(false);
+    });
+
+    test("with Shift it pans", () => {
+        const { rotateArgs, panArgs, move } = setup();
+        move(110, 110, true);
+        expect(panArgs).toEqual([[10, 10]]);
+        expect(rotateArgs).toEqual([]);
+        window.dispatchEvent(new MouseEvent("contextmenu", { cancelable: true }));
+    });
+});

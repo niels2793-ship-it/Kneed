@@ -170,6 +170,7 @@ export abstract class CancelableCommand extends Observable implements ICancelabl
             const cacheKey = this.cacheKeyOfProperty(x);
             if (CancelableCommand._propertiesCache.has(cacheKey)) {
                 this.setPrivateValue(x.name as keyof this, CancelableCommand._propertiesCache.get(cacheKey));
+                if (x.remember === false) CancelableCommand._propertiesCache.delete(cacheKey);
             }
         });
     }
@@ -177,6 +178,7 @@ export abstract class CancelableCommand extends Observable implements ICancelabl
     private saveProperties() {
         PropertyUtils.getProperties(this).forEach((x) => {
             // The member name reads the getter; only the cache lookup uses the composite key.
+            if (x.remember === false) return;
             const prop = (this as any)[x.name];
             if (typeof prop === "function") return;
             CancelableCommand._propertiesCache.set(this.cacheKeyOfProperty(x), prop);
