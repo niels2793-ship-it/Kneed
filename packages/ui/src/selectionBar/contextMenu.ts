@@ -15,7 +15,7 @@ import {
 } from "@chili3d/core";
 import { button, createIcon, span } from "@chili3d/element";
 import style from "./contextMenu.module.css";
-import { MULTI_PART_TOOLS, SINGLE_PART_TOOLS } from "./selectionBar";
+import { isSketchLike, MULTI_PART_TOOLS, SINGLE_PART_TOOLS, SKETCH_TOOLS } from "./selectionBar";
 
 /** Right-click on empty space: start something new. */
 export const EMPTY_SPACE_TOOLS: CommandKeys[] = [
@@ -97,8 +97,9 @@ export class ViewportContextMenu extends HTMLElement {
         if (!part) selection.clearSelection();
         else if (!selection.getSelectedNodes().includes(part)) selection.setSelectedNodes([part], false);
         const count = part ? selection.getSelectedNodes().filter((n) => n instanceof VisualNode).length : 0;
+        const sketch = count === 1 && part !== undefined && isSketchLike(part);
         this.show(
-            menuFor(count),
+            sketch ? SKETCH_TOOLS : menuFor(count),
             e.clientX - host.getBoundingClientRect().left,
             e.clientY - host.getBoundingClientRect().top,
         );

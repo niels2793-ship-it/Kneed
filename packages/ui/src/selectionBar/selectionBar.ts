@@ -10,6 +10,7 @@ import {
     type IDocument,
     type INode,
     type IView,
+    isReferenceGeometryNode,
     Localize,
     PubSub,
     type ShapeType,
@@ -69,6 +70,23 @@ export function toolsForShapes(types: ShapeType[]): CommandKeys[] {
     if (types.every((type) => type === ShapeTypes.face)) return FACE_TOOLS;
     if (types.every((type) => type === ShapeTypes.edge)) return EDGE_TOOLS;
     return ["feature.pressPull"];
+}
+
+/** With one sketch picked: make a solid of it, or open it again. */
+export const SKETCH_TOOLS: CommandKeys[] = [
+    "feature.extrude",
+    "feature.pressPull",
+    "feature.revolve",
+    "sketch.enter",
+    "modify.deleteNode",
+];
+
+/**
+ * A sketch (or any other input that is not placed geometry) cannot be moved, rounded or
+ * printed: it only feeds the features. Reference geometry such as a datum plane is not one.
+ */
+export function isSketchLike(node: INode): boolean {
+    return node instanceof VisualNode && node.transformMode === "none" && !isReferenceGeometryNode(node);
 }
 
 /** The tools for this many picked parts. */
@@ -196,6 +214,11 @@ export class SelectionBar extends HTMLElement {
         }
         if (shapes.length > 0) {
             this.showTools(toolsForShapes(shapes.map((shape) => shape.shape.shapeType)), false);
+            this.size.textContent = "";
+            return;
+        }
+        if (parts.length === 1 && isSketchLike(parts[0])) {
+            this.showTools(SKETCH_TOOLS, false);
             this.size.textContent = "";
             return;
         }
