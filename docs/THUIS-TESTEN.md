@@ -10,11 +10,19 @@ Duurt ongeveer 10 minuten. Neem een klein testmodel, bijvoorbeeld een blok van 2
    Verwacht: "Verbonden met Creality K2 (verbonden)".
 4. **Eén kleur:** teken een blok, **Slicen**, kies "Printen uit CFS-vak N" (het vak met PLA),
    **Versturen en printen**. Verwacht: de K2 begint (eventueel na het opwarmen).
-5. **Twee kleuren:** twee blokken met een andere kleur (Eigenschappen → Materiaal),
+5. **Twee kleuren:** twee blokken met een andere kleur (selecteer een blok → **Kleur** in de balk onderin),
    vink "Meerdere kleuren (CFS)" aan, klik **Kleuren uit de CFS** en controleer of elk vak klopt (soort filament en kleurvakje), Slicen, Versturen en printen.
    Verwacht: de K2 toont de kleurkoppeling en print met twee kleuren.
 
 6. **Voortgang:** tijdens het printen toont Kneed onder "Printer in het netwerk" het percentage
    en de resterende tijd (ververst elke 10 seconden). Klopt dat met het scherm van de K2?
+
+## Ook even proberen (zonder printer)
+
+- **Bestand openen:** dubbelklik een `.cd`-bestand in Verkenner; Kneed opent het.
+- **Opslaan als:** het gewone Windows-venster verschijnt en het bestand komt op de gekozen plek.
+- **Referentie-afbeelding** (groep Schets): een foto komt plat op het bed; trek hem over met een schets.
+- **Doorsnedeweergave** (groep Meten): het model wordt in beeld doorgesneden.
+- **Omwentelen:** sleep de pijl of typ een hoek en druk op `Enter`.
 
 Gaat iets mis? Stuur de foutmelding uit Kneed (en wat de K2 op het scherm laat zien).
