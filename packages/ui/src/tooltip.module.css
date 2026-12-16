@@ -27,3 +27,10 @@
     font-weight: 600;
     text-transform: uppercase;
 }
+
+/* on a dark window a near-black bubble disappears; a lighter grey with a rim stands out */
+:global(:root[theme="dark"]) .tooltip {
+    background-color: rgba(70, 76, 86, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
