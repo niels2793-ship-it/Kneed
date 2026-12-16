@@ -653,25 +653,28 @@ describe("typed dimensions", () => {
     ] as {
         name: string;
         input: SnapInput | undefined;
-    }[])(// a line is read by a lone number only: to it a pair says where the endpoint goes, not
-    // how long the segment is, and its size is what the single number already states
-    "a line takes no dimension from $name", ({ input }) => {
-        const editor = fakeEditor();
-        runCommand(
-            new SketchLineCommand(),
-            editor,
-            [
-                [0, 0],
-                [10, 0],
-            ],
-            [undefined, input],
-        );
+    }[])(
+        // a line is read by a lone number only: to it a pair says where the endpoint goes, not
+        // how long the segment is, and its size is what the single number already states
+        "a line takes no dimension from $name",
+        ({ input }) => {
+            const editor = fakeEditor();
+            runCommand(
+                new SketchLineCommand(),
+                editor,
+                [
+                    [0, 0],
+                    [10, 0],
+                ],
+                [undefined, input],
+            );
 
-        expect(
-            editor.solver.toData().constraints.filter((c) => c.kind === ConstraintKind.P2PDistance),
-        ).toEqual([]);
-        editor.solver.dispose();
-    });
+            expect(
+                editor.solver.toData().constraints.filter((c) => c.kind === ConstraintKind.P2PDistance),
+            ).toEqual([]);
+            editor.solver.dispose();
+        },
+    );
 });
 
 /**
@@ -923,6 +926,31 @@ describe("SketchPointCommand", () => {
                 { entityId: lineId, pointIndex: 1 },
             ],
         });
+        editor.solver.dispose();
+    });
+});
+
+describe("line tool arc mode", () => {
+    test("A bends the next segment into an arc tangent to the line, then draws lines again", () => {
+        const editor = fakeEditor();
+        const line = new SketchLineCommand();
+        runCommand(line, editor, [
+            [0, 0],
+            [10, 0],
+        ]);
+        (line as any).arcMode = true;
+        runCommand(line, editor, [
+            [10, 0],
+            [20, 10],
+        ]);
+        const types = editor.solver.entities().map((e) => e.type);
+        expect(types).toEqual(["line", "arc"]);
+        const arc = editor.solver.entities()[1];
+        // a quarter circle round (10, 10): the line's direction runs on into it
+        expect(arc.params[0]).toBeCloseTo(10);
+        expect(arc.params[1]).toBeCloseTo(10);
+        expect(editor.solver.constraintKindsOn(arc.id)).toContain(ConstraintKind.TangentLineArc);
+        expect((line as any).arcMode).toBe(false);
         editor.solver.dispose();
     });
 });

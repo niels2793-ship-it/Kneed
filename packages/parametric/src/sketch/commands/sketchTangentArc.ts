@@ -158,15 +158,7 @@ export class SketchTangentArcCommand extends SketchMultistepCommand {
             );
             return;
         }
-        const solver = this.editor.solver;
-        const [cx, cy, sx, sy, ex, ey] = arc.params;
-        const id = solver.addArc(cx, cy, sx, sy, ex, ey);
-        if (this.construction) solver.setConstruction(id, true);
-        // only the free end takes the hints' snaps; the joined end is stated below
-        applyAutoConstraints(solver, id, { pointTolerance: this.editor.screenTolerance() }, [
-            arc.startsAtStart ? 2 : 1,
-        ]);
-        joinTangent(solver, from, { entityId: id, pointIndex: arc.startsAtStart ? 1 : 2 });
+        addTangentArc(this.editor.solver, from, arc, this.editor.screenTolerance(), this.construction);
         this.solveAndCommit();
     }
 
@@ -197,6 +189,25 @@ export class SketchTangentArcCommand extends SketchMultistepCommand {
         );
         return meshes;
     };
+}
+
+/**
+ * Adds `arc` (from `tangentArc`) to the sketch, joined and tangent to `from`, and returns its
+ * id. Only its free end takes the drawing hints' snaps; the joined end is stated here.
+ */
+export function addTangentArc(
+    solver: SketchSolver,
+    from: CurveEnd,
+    arc: { params: number[]; startsAtStart: boolean },
+    pointTolerance: number,
+    construction: boolean,
+): number {
+    const [cx, cy, sx, sy, ex, ey] = arc.params;
+    const id = solver.addArc(cx, cy, sx, sy, ex, ey);
+    if (construction) solver.setConstruction(id, true);
+    applyAutoConstraints(solver, id, { pointTolerance }, [arc.startsAtStart ? 2 : 1]);
+    joinTangent(solver, from, { entityId: id, pointIndex: arc.startsAtStart ? 1 : 2 });
+    return id;
 }
 
 /** Joins the arc's end onto the curve's end and makes the two tangent there. */

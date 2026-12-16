@@ -264,6 +264,8 @@ export default {
         "command.sketch.rectangle3Point": "Rechthoek op 3 punten",
         "prompt.pickRectWidth": "Kies hoe breed de rechthoek wordt",
         "command.sketch.circle2Point": "Cirkel op 2 punten",
+        "toast.sketch.lineArc": "Boog: het volgende stuk buigt (A nog eens: recht)",
+        "toast.sketch.lineStraight": "Weer rechte lijnen",
         "command.sketch.circle3Point": "Cirkel door 3 punten",
         "prompt.pickCircleThird": "Kies het derde punt op de cirkel",
         "prompt.pickArcThrough": "Kies een punt op de boog",

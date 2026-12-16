@@ -257,6 +257,8 @@ export const I18N_KEYS = [
     "command.sketch.rectangle3Point",
     "prompt.pickRectWidth",
     "command.sketch.circle2Point",
+    "toast.sketch.lineArc",
+    "toast.sketch.lineStraight",
     "command.sketch.circle3Point",
     "prompt.pickCircleThird",
     "prompt.pickArcThrough",

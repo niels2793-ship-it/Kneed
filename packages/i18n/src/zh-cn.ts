@@ -265,6 +265,8 @@ export default {
         "command.sketch.rectangle3Point": "Rectangle 3-point",
         "prompt.pickRectWidth": "Pick how wide the rectangle is",
         "command.sketch.circle2Point": "Circle 2-point",
+        "toast.sketch.lineArc": "Arc: the next segment bends (A again: straight)",
+        "toast.sketch.lineStraight": "Straight lines again",
         "command.sketch.circle3Point": "Circle 3-point",
         "prompt.pickCircleThird": "Pick the third point on the circle",
         "prompt.pickArcThrough": "Pick a point on the arc",
