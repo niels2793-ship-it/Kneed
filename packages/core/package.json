@@ -3,5 +3,7 @@
     "version": "0.8.0",
     "description": "",
     "main": "src/index.ts",
-    "devDependencies": {}
+    "dependencies": {
+        "opentype.js": "2.0.0"
+    }
 }

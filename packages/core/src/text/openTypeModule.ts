@@ -69,6 +69,29 @@ export function loadOpenType(): Promise<Result<OpenTypeModule>> {
 }
 
 async function load(): Promise<Result<OpenTypeModule>> {
+    const bundled = await loadBundled();
+    return bundled.isOk ? bundled : loadFromCdn();
+}
+
+/**
+ * Kneed ships opentype.js in its own bundle, so text works without a network (a desktop app
+ * may be offline); the pinned CDN copy stays as the fallback when the bundled chunk cannot load.
+ */
+async function loadBundled(): Promise<Result<OpenTypeModule>> {
+    try {
+        const module = (await import("opentype.js")) as unknown as OpenTypeModule & {
+            default?: OpenTypeModule;
+        };
+        const parse = module.parse ?? module.default?.parse;
+        return typeof parse === "function"
+            ? Result.ok({ parse: (buffer: ArrayBuffer) => parse(buffer) })
+            : Result.err("bundled opentype.js has no parse() function");
+    } catch (error) {
+        return Result.err(`Failed to load bundled opentype.js: ${error}`);
+    }
+}
+
+async function loadFromCdn(): Promise<Result<OpenTypeModule>> {
     try {
         // The URL is built at runtime, so the bundler must leave the import alone.
         const module = (await import(/* webpackIgnore: true */ OPEN_TYPE_URL)) as OpenTypeModule;
