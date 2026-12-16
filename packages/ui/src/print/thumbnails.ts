@@ -26,6 +26,11 @@ export function modelThumbnails(
     camera.settle?.();
     const saved = { position: camera.cameraPosition, target: camera.cameraTarget, up: camera.cameraUp };
     try {
+        // always the same three-quarter view from the front right, whatever the user turned to
+        const t = saved.target;
+        const distance = Math.hypot(saved.position.x - t.x, saved.position.y - t.y, saved.position.z - t.z);
+        const d = distance / Math.sqrt(3);
+        camera.lookAt({ x: t.x + d, y: t.y - d, z: t.z + d }, t, { x: 0, y: 0, z: 1 }, { duration: 0 });
         camera.fitContent({ duration: 0 });
         view.update();
         return sizes.flatMap((size) => {
