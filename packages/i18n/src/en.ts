@@ -257,7 +257,7 @@ export default {
         "command.modify.align": "Align",
         "command.feature.thread": "Thread",
         "command.modify.moveArrows": "Move (arrows)",
-        "prompt.moveArrows": "Drag an arrow or type a distance, Enter to finish",
+        "prompt.moveArrows": "Drag an arrow (slide) or ring (turn), or type a value; Enter to finish",
         "home.tip7":
             "Click a part, then click it again to pick a face or edge: the bar below shows what fits.",
         "home.tip8":

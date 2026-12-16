@@ -248,7 +248,8 @@ export default {
         "command.modify.align": "Uitlijnen",
         "command.feature.thread": "Schroefdraad",
         "command.modify.moveArrows": "Verplaatsen",
-        "prompt.moveArrows": "Sleep een pijl of typ een afstand, Enter om af te ronden",
+        "prompt.moveArrows":
+            "Sleep een pijl (schuiven) of ring (draaien), of typ een maat; Enter om af te ronden",
         "home.tip7":
             "Klik een onderdeel, en nog een keer voor een vlak of rand: de balk onderin toont wat erbij past.",
         "home.tip8":

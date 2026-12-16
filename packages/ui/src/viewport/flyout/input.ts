@@ -42,8 +42,10 @@ export class Input extends HTMLElement implements IDisposable {
         this.written = text;
         // and taken as a whole again: the drag rewrites this on every step, and a rewrite
         // leaves the caret at the end of it, so without this the number being typed next
-        // would land after the one the hand is on rather than in its place
-        this.selectAll();
+        // would land after the one the hand is on rather than in its place. Only when it HAS
+        // the keys: `select()` focuses the box, and a readout that grabs focus swallows the
+        // Enter meant to confirm the drag it rides.
+        if (document.activeElement === this.textbox) this.selectAll();
     }
 
     onCancelled(callback: () => void) {

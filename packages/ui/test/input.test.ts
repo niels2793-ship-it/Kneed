@@ -41,12 +41,31 @@ describe("Input", () => {
 
         // a rewrite leaves the caret at the end of it, so the next number typed would land
         // after the one the hand is on rather than in its place
-        test("should take the whole text again after writing", () => {
+        test("should take the whole text again after writing while it has the keys", () => {
             const input = new Input("10", () => Result.ok("ok"));
-            const textbox = mustQuery<HTMLInputElement>(input, "input");
-            input.setText("20");
-            expect(textbox.selectionStart).toBe(0);
-            expect(textbox.selectionEnd).toBe(2);
+            document.body.appendChild(input);
+            try {
+                const textbox = mustQuery<HTMLInputElement>(input, "input");
+                textbox.focus();
+                input.setText("20");
+                expect(textbox.selectionStart).toBe(0);
+                expect(textbox.selectionEnd).toBe(2);
+            } finally {
+                input.remove();
+            }
+        });
+
+        test("should not take the keys from a drag it only reads out", () => {
+            const input = new Input("10", () => Result.ok("ok"));
+            document.body.appendChild(input);
+            try {
+                const textbox = mustQuery<HTMLInputElement>(input, "input");
+                input.setText("20");
+                expect(textbox.value).toBe("20");
+                expect(document.activeElement).not.toBe(textbox);
+            } finally {
+                input.remove();
+            }
         });
 
         test("should stop following once the user has cleared it", () => {

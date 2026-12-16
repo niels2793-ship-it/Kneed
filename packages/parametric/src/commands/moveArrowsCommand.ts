@@ -17,6 +17,7 @@ import {
     isConsumedTool,
     isReferenceGeometryNode,
     Matrix4,
+    Plane,
     Precision,
     PubSub,
     type ShapeMeshData,
@@ -38,17 +39,6 @@ export function movableByArrows(node: INode): node is VisualNode {
         node.transformMode !== "none" &&
         !isConsumedTool(node)
     );
-}
-
-/** Adds `offset` to every point of a flat xyz array. */
-export function shiftPoints(points: ArrayLike<number>, offset: XYZ): Float32Array {
-    const out = new Float32Array(points.length);
-    for (let i = 0; i < points.length; i += 3) {
-        out[i] = points[i] + offset.x;
-        out[i + 1] = points[i + 1] + offset.y;
-        out[i + 2] = points[i + 2] + offset.z;
-    }
-    return out;
 }
 
 /** The parts' faces and edges in world space: the ghost the preview slides around. */
@@ -89,19 +79,58 @@ function centerOf(nodes: readonly VisualNode[]): XYZ | undefined {
     return new XYZ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2);
 }
 
+/** Ring radius relative to the arrow length: just outside the arrow tips. */
+const RING_SCALE = 1.35;
+const RING_SEGMENTS = 64;
+/** A reference direction in each ring's plane, the zero of its angle. */
+const RING_REFS = [XYZ.unitY, XYZ.unitZ, XYZ.unitX];
+
+/** Handles 0-2 are the arrows along X/Y/Z, 3-5 the rings turning about them. */
+const isRing = (handle: number) => handle >= 3;
+const axisOf = (handle: number) => AXES[handle % 3];
+
+/** Points around a circle in the plane normal to `axis`, as line-segment pairs. */
+export function ringSegments(center: XYZ, axis: XYZ, ref: XYZ, radius: number): number[] {
+    const side = axis.cross(ref);
+    const at = (i: number) => {
+        const t = (2 * Math.PI * i) / RING_SEGMENTS;
+        return center.add(ref.multiply(radius * Math.cos(t))).add(side.multiply(radius * Math.sin(t)));
+    };
+    const out: number[] = [];
+    for (let i = 0; i < RING_SEGMENTS; i++) {
+        const [a, b] = [at(i), at(i + 1)];
+        out.push(a.x, a.y, a.z, b.x, b.y, b.z);
+    }
+    return out;
+}
+
+/** The placement a move-and-turn amounts to: the turns about the parts' centre, then the slide. */
+export function moveTransform(center: XYZ, offset: XYZ, angles: readonly number[]): Matrix4 {
+    let m = Matrix4.fromTranslation(0, 0, 0);
+    angles.forEach((deg, i) => {
+        if (Math.abs(deg) > Precision.Float)
+            m = m.multiply(Matrix4.fromAxisRad(center, AXES[i], (deg * Math.PI) / 180));
+    });
+    return m.multiply(Matrix4.fromTranslation(offset.x, offset.y, offset.z));
+}
+
 /**
- * Shapr3D-style move: three arrows on the parts' centre, one per world axis. Hover one and
- * drag it (or type a distance) to slide the parts along it; drags along different arrows add
- * up, and Enter or the check mark commits the total as one move.
+ * Shapr3D-style move: three arrows on the parts' centre, one per world axis, and a ring
+ * about each. Hover one and drag it (or type a distance or angle) to slide or turn the
+ * parts; gestures add up, and Enter or the check mark commits the total as one placement.
  */
 export class MoveArrowsHandler extends AxisDragHandler {
-    /** The move so far, in world millimetres. */
+    /** The slide so far, in world millimetres. */
     offset: XYZ = XYZ.zero;
-    /** The arrow a drag or a typed number applies to: the last one hovered (Z at first). */
+    /** The turns so far about world X, Y, Z through the centre, in degrees. */
+    readonly angles = [0, 0, 0];
+    /** The handle a drag or a typed number applies to: the last one hovered (Z arrow at first). */
     private _active = 2;
     private _hovered: number | undefined;
     private _arrowHovered = false;
     private _triadIds: number[] = [];
+    /** The last angle a ring drag read, to unwrap the jump at ±180°. */
+    private _lastAngle = 0;
     private readonly _ghost: ShapeMeshData[];
 
     constructor(
@@ -115,27 +144,66 @@ export class MoveArrowsHandler extends AxisDragHandler {
         this.start();
     }
 
-    protected override axis(): { origin: XYZ; normal: XYZ } {
-        return { origin: this.center, normal: AXES[this._active] };
+    /** The whole placement the gestures add up to. */
+    get transform(): Matrix4 {
+        return moveTransform(this.center, this.offset, this.angles);
     }
 
-    /** Degenerate: the base's single arrow is off, the triad is drawn in `refreshArrow`. */
-    protected override arrowSegment(): { start: XYZ; end: XYZ } {
-        const at = this.center.add(this.offset);
-        return { start: at, end: at };
+    get isIdentity(): boolean {
+        return (
+            this.offset.length() <= Precision.Float &&
+            this.angles.every((a) => Math.abs(a) <= Precision.Float)
+        );
     }
 
-    protected override scaleAnchor(): XYZ {
+    private get pivot(): XYZ {
         return this.center.add(this.offset);
     }
 
+    protected override axis(): { origin: XYZ; normal: XYZ } {
+        return { origin: isRing(this._active) ? this.pivot : this.center, normal: axisOf(this._active) };
+    }
+
+    /** Degenerate: the base's single arrow is off, the handles are drawn in `refreshArrow`. */
+    protected override arrowSegment(): { start: XYZ; end: XYZ } {
+        return { start: this.pivot, end: this.pivot };
+    }
+
+    protected override scaleAnchor(): XYZ {
+        return this.pivot;
+    }
+
+    protected override projectValue(view: IView, event: PointerEvent): number {
+        if (!isRing(this._active)) return super.projectValue(view, event);
+        const i = this._active - 3;
+        const plane = new Plane({ origin: this.pivot, normal: AXES[i], xvec: RING_REFS[i] });
+        const hit = plane.intersectRay(view.rayAt(event.offsetX, event.offsetY));
+        if (hit === undefined) return this._lastAngle;
+        const v = hit.sub(this.pivot);
+        const ref = RING_REFS[i];
+        let angle = (Math.atan2(ref.cross(v).dot(AXES[i]), ref.dot(v)) * 180) / Math.PI;
+        while (angle - this._lastAngle > 180) angle -= 360;
+        while (angle - this._lastAngle < -180) angle += 360;
+        this._lastAngle = angle;
+        return angle;
+    }
+
     protected override currentValue(): number {
+        if (isRing(this._active)) return this.angles[this._active - 3];
         return this.offset.dot(AXES[this._active]);
     }
 
     protected override setCurrentValue(value: number): void {
+        if (isRing(this._active)) {
+            this.angles[this._active - 3] = value;
+            return;
+        }
         const axis = AXES[this._active];
         this.offset = this.offset.add(axis.multiply(value - this.offset.dot(axis)));
+    }
+
+    protected override dragText(): string {
+        return String(Number(this.currentValue().toFixed(2)));
     }
 
     protected override get arrowHovered(): boolean {
@@ -146,44 +214,59 @@ export class MoveArrowsHandler extends AxisDragHandler {
     }
 
     protected override canConfirm(): boolean {
-        return this.offset.length() > Precision.Float;
+        return !this.isIdentity;
     }
 
     protected override buildPreview(): DragPreview {
-        if (this.offset.length() <= Precision.Float) return { meshes: [] };
-        const meshes = this._ghost.map((mesh) => ({
-            ...mesh,
-            position: shiftPoints(mesh.position, this.offset),
-        }));
+        if (this.isIdentity) return { meshes: [] };
+        const m = this.transform;
+        const meshes = this._ghost.map((mesh) => {
+            const moved = { ...mesh, position: new Float32Array(m.ofPoints(mesh.position)) };
+            const normal = (mesh as FaceMeshData).normal;
+            return normal ? { ...moved, normal: new Float32Array(m.ofVectors(normal)) } : moved;
+        });
         return { meshes, hide: [...this.nodes] };
     }
 
     protected override onHover(view: IView, event: PointerEvent): void {
         if (this.arrowLength === undefined) this.refreshArrow(view);
         if (this.gestureActive) return;
-        const hit = this.axisAt(view, event);
+        const hit = this.handleAt(view, event);
         if (hit === this._hovered) return;
         this._hovered = hit;
-        if (hit !== undefined) this._active = hit;
+        if (hit !== undefined) this.activate(hit);
         this.refreshArrow(view);
     }
 
     protected override isOverArrow(view: IView, event: PointerEvent): boolean {
-        const hit = this.axisAt(view, event);
-        if (hit !== undefined && !this.gestureActive) this._active = hit;
+        const hit = this.handleAt(view, event);
+        if (hit !== undefined && !this.gestureActive) this.activate(hit);
         return hit !== undefined;
+    }
+
+    private activate(handle: number): void {
+        this._active = handle;
+        if (isRing(handle)) this._lastAngle = this.angles[handle - 3];
     }
 
     protected override refreshArrow(view?: IView): void {
         super.refreshArrow(view);
-        const start = this.center.add(this.offset);
+        const start = this.pivot;
         const context = this.document.visual.context;
+        const lit = (i: number) => i === this._hovered || (this.gestureActive && i === this._active);
         AXES.forEach((axis, i) => {
-            const color = i === this._hovered || (this.gestureActive && i === this._active);
-            const meshes = this.arrowMeshesAt(start, axis, color ? ARROW_HOVER_COLOR : AXIS_COLORS[i]);
+            const meshes = this.arrowMeshesAt(start, axis, lit(i) ? ARROW_HOVER_COLOR : AXIS_COLORS[i]);
             for (const mesh of meshes) {
                 this._triadIds.push(context.displayMesh([mesh], { meshOpacity: 1, onTop: true }));
             }
+            const ring: EdgeMeshData = {
+                position: new Float32Array(ringSegments(start, axis, RING_REFS[i], this.ringRadius)),
+                color: lit(i + 3) ? ARROW_HOVER_COLOR : AXIS_COLORS[i],
+                lineType: "solid",
+                lineWidth: lit(i + 3) ? 4 : 2,
+                range: [],
+            };
+            this._triadIds.push(context.displayMesh([ring], { onTop: true }));
         });
         this.document.visual.update();
     }
@@ -194,18 +277,33 @@ export class MoveArrowsHandler extends AxisDragHandler {
         this._triadIds = [];
     }
 
-    /** The arrow under the pointer, by screen distance to its shaft. */
-    private axisAt(view: IView, event: PointerEvent): number | undefined {
-        const start = this.center.add(this.offset);
+    private get ringRadius(): number {
+        return this.handleLength * RING_SCALE;
+    }
+
+    /** The handle under the pointer, by screen distance: arrows first, then rings. */
+    private handleAt(view: IView, event: PointerEvent): number | undefined {
+        const start = this.pivot;
         const a = view.worldToScreen(start);
         let best: number | undefined;
         let bestDistance = ARROW_HOVER_TOLERANCE;
-        AXES.forEach((axis, i) => {
-            const b = view.worldToScreen(start.add(axis.multiply(this.handleLength)));
-            const distance = distanceToSegment(event.offsetX, event.offsetY, a, b);
+        const consider = (handle: number, p: XYZ, q: XYZ, from = view.worldToScreen(p)) => {
+            const distance = distanceToSegment(event.offsetX, event.offsetY, from, view.worldToScreen(q));
             if (distance <= bestDistance) {
-                best = i;
+                best = handle;
                 bestDistance = distance;
+            }
+        };
+        AXES.forEach((axis, i) => consider(i, start, start.add(axis.multiply(this.handleLength)), a));
+        if (best !== undefined) return best;
+        AXES.forEach((axis, i) => {
+            const pts = ringSegments(start, axis, RING_REFS[i], this.ringRadius);
+            for (let k = 0; k < pts.length; k += 6) {
+                consider(
+                    i + 3,
+                    new XYZ(pts[k], pts[k + 1], pts[k + 2]),
+                    new XYZ(pts[k + 3], pts[k + 4], pts[k + 5]),
+                );
             }
         });
         return best;
@@ -236,8 +334,8 @@ export class MoveArrowsCommand extends CancelableCommand {
         } finally {
             handler.dispose();
         }
-        if (this.controller.result?.status !== "success" || !handler.offset.length()) return;
-        this.apply(nodes, handler.offset);
+        if (this.controller.result?.status !== "success" || handler.isIdentity) return;
+        this.apply(nodes, handler.transform);
     }
 
     private async pickParts(): Promise<VisualNode[]> {
@@ -251,17 +349,16 @@ export class MoveArrowsCommand extends CancelableCommand {
         return picked.filter(movableByArrows);
     }
 
-    private apply(nodes: readonly VisualNode[], offset: XYZ): void {
+    private apply(nodes: readonly VisualNode[], transform: Matrix4): void {
         Transaction.execute(this.document, "excute modify.moveArrows", () => {
-            for (const node of nodes) moveBy(node, offset);
+            for (const node of nodes) moveBy(node, transform);
             this.document.visual.update();
         });
     }
 }
 
 /** A parametric body records the move through its own hook; anything else just moves. */
-function moveBy(node: VisualNode, offset: XYZ): void {
-    const transform = Matrix4.fromTranslation(offset.x, offset.y, offset.z);
+function moveBy(node: VisualNode, transform: Matrix4): void {
     const apply = (node as { applyTransform?: (matrix: Matrix4) => boolean }).applyTransform;
     if (apply === undefined) node.transform = node.transform.multiply(transform);
     else if (apply.call(node, transform) === false)

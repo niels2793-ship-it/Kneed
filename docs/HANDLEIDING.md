@@ -59,7 +59,7 @@ Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat met
 | `F` | Afronden |
 | `Shift+C` | Afschuinen |
 | `H` | Uithollen |
-| `M` | Verplaatsen met pijlen (sleep of typ een afstand) |
+| `M` | Verplaatsen: sleep een pijl om te schuiven of een ring om te draaien, of typ een maat |
 | `Shift+M` | Verplaatsen van punt naar punt |
 | `D` | Lengte meten |
 | `Delete` | Verwijderen |
