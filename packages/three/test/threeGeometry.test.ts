@@ -10,6 +10,7 @@ import {
     edgeMaterialOfWidth,
     lockFaceMaterial,
     lockLineMaterial,
+    partEdgeMaterial,
 } from "../src/materials";
 import { ThreeGeometry } from "../src/threeGeometry";
 import type { ThreeVisualContext } from "../src/threeVisualContext";
@@ -200,7 +201,7 @@ describe("ThreeGeometry", () => {
 
             geo.removeTemperaryMaterial();
             expect(geo.faces()?.material).toBe(originalFaceMat);
-            expect(geo.edges()?.material).toBe(defaultEdgeMaterial);
+            expect(geo.edges()?.material).toBe(partEdgeMaterial);
         });
 
         test("edges use a lineWidth-matched material and restore to it", () => {
@@ -412,7 +413,7 @@ describe("ThreeGeometry", () => {
             geo.setRenderOnTop(true);
             geo.setRenderOnTop(false);
 
-            expect(geo.edges()!.material).toBe(defaultEdgeMaterial);
+            expect(geo.edges()!.material).toBe(partEdgeMaterial);
             expect(geo.edges()!.renderOrder).toBe(0);
             expect(geo.faces()!.material).toBe(faceMaterial);
             expect(geo.faces()!.renderOrder).toBe(0);
@@ -462,12 +463,19 @@ describe("ThreeGeometry", () => {
             expect(geometry.getAttribute("instanceColorEnd")).toBeDefined();
         });
 
-        test("a flat colour keeps the shared per-width material", () => {
+        test("a loose curve keeps the theme's shared per-width material", () => {
+            const node = createTestGeometryNode({ hasFaces: false, hasVertexs: false });
+            const geo = new ThreeGeometry(node, context);
+
+            expect(geo.edges()!.material).toBe(defaultEdgeMaterial);
+        });
+
+        test("a part's flat-coloured outline shares the dark part material", () => {
             const node = createTestGeometryNode();
             const geo = new ThreeGeometry(node, context);
 
             const material = geo.edges()!.material as LineMaterial;
-            expect(material).toBe(defaultEdgeMaterial);
+            expect(material).toBe(partEdgeMaterial);
             expect(material.vertexColors).toBe(false);
             expect(geo.edges()!.geometry.getAttribute("instanceColorStart")).toBeUndefined();
         });
@@ -589,7 +597,7 @@ describe("ThreeGeometry", () => {
             expect(lines).toHaveLength(2);
             expect(geo.edges()).toBe(lines[0]);
             // the solid run keeps the shared per-width material, the dashed run owns its own
-            expect(lines[0].material).toBe(defaultEdgeMaterial);
+            expect(lines[0].material).toBe(partEdgeMaterial);
             const dashMaterial = lines[1].material as LineMaterial;
             expect(dashMaterial).not.toBe(defaultEdgeMaterial);
             expect(dashMaterial.dashed).toBe(true);
@@ -625,7 +633,7 @@ describe("ThreeGeometry", () => {
             expect(geo.edgeLines().map((x) => x.material)).toEqual([temp, temp]);
 
             geo.removeTemperaryMaterial();
-            expect(geo.edgeLines()[0].material).toBe(defaultEdgeMaterial);
+            expect(geo.edgeLines()[0].material).toBe(partEdgeMaterial);
             expect(geo.edgeLines()[1].material).toBe(dashMaterial);
         });
 

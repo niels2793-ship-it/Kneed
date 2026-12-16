@@ -12,6 +12,7 @@ import {
     highlightFaceMaterial,
     highlightVertexMaterial,
     hilightEdgeMaterial,
+    partEdgeMaterial,
     selectedEdgeMaterial,
     selectedVertexMaterial,
 } from "../src/materials";
@@ -574,7 +575,7 @@ describe("GeometryState with ThreeGeometry", () => {
 
         highlighter.removeState(geo, VisualStates.edgeHighlight, ShapeTypes.shape);
         // After removeState, materials should be restored (removeTemperaryMaterial called)
-        expect(geo.edges()?.material).toBe(defaultEdgeMaterial);
+        expect(geo.edges()?.material).toBe(partEdgeMaterial);
         expect(geo.edges()?.material).toBe(originalEdgeMat);
     });
 
@@ -585,7 +586,7 @@ describe("GeometryState with ThreeGeometry", () => {
         highlighter.resetState(geo);
         // Both states should be cleared
         expect(highlighter.getState(geo, ShapeTypes.shape)).toBeUndefined();
-        expect(geo.edges()?.material).toBe(defaultEdgeMaterial);
+        expect(geo.edges()?.material).toBe(partEdgeMaterial);
     });
 
     test("getState returns the correct combined state", () => {

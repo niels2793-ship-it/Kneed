@@ -36,6 +36,7 @@ import {
     edgeMaterialOfWidth,
     lockFaceMaterial,
     lockLineMaterial,
+    partEdgeMaterial,
 } from "./materials";
 import { ThreeGeometryFactory, TopRenderOrder } from "./threeGeometryFactory";
 import { ThreeHelper } from "./threeHelper";
@@ -276,8 +277,13 @@ export class ThreeGeometry extends ThreeVisualObject implements IVisualGeometry 
             ThreeGeometryFactory.setColor(geometry, data, material);
             return { material, owned: true };
         }
-        if (!Array.isArray(data.color))
-            return { material: edgeMaterialOfWidth(data.lineWidth), owned: false };
+        if (!Array.isArray(data.color)) {
+            const outline = this._faces !== undefined && (data.lineWidth ?? 1) === 1;
+            return {
+                material: outline ? partEdgeMaterial : edgeMaterialOfWidth(data.lineWidth),
+                owned: false,
+            };
+        }
         const material = edgeMaterialOfWidth(data.lineWidth).clone();
         // `setColor` puts the per-segment colours on the geometry and whitens the material —
         // the whitening is what matters here, since the clone inherited the shared material's

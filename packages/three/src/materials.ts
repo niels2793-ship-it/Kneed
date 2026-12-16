@@ -1,7 +1,7 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { VisualConfig, type VisualItemConfig } from "@chili3d/core";
+import { PartEdgeColor, VisualConfig, type VisualItemConfig } from "@chili3d/core";
 import { DoubleSide, MeshLambertMaterial, PointsMaterial } from "three";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { ThreeHelper } from "./threeHelper";
@@ -62,6 +62,17 @@ export function edgeMaterialOfWidth(lineWidth: number | undefined): LineMaterial
     }
     return material;
 }
+
+/**
+ * The outline of a solid part: dark in either theme, because the part is light in either theme —
+ * the dark theme's light line colour vanished against it. Loose curves keep `defaultEdgeColor`,
+ * which must stand out from the viewport instead.
+ */
+export const partEdgeMaterial = new LineMaterial({
+    ...defaultEdgeMaterialOptions,
+    color: PartEdgeColor,
+    linewidth: 1,
+});
 
 VisualConfig.onPropertyChanged((property: keyof VisualItemConfig) => {
     if (property === "defaultEdgeColor") {

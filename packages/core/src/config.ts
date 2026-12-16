@@ -22,6 +22,8 @@ export type OrbitMode = (typeof OrbitModes)[number];
 
 export const DefaultLightEdgeColor = 0x333333;
 export const DefaultDarkEdgeColor = 0xeeeeee;
+/** A solid part's outline, in either theme (the part itself is light in both). */
+export const PartEdgeColor = 0x3d4854;
 /** `DefaultLightEdgeColor` mixed halfway into the light theme's viewport background (#888888). */
 export const DefaultLightDrivenColor = 0x5e5e5e;
 /** `DefaultDarkEdgeColor` mixed halfway into the dark theme's viewport background (#242424). */
