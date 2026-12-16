@@ -6,6 +6,7 @@ import {
     ARROW_HOVER_TOLERANCE,
     AsyncController,
     CancelableCommand,
+    carrierOf,
     cloneForCopyNode,
     command,
     distanceToSegment,
@@ -389,11 +390,22 @@ export class MoveArrowsCommand extends CancelableCommand {
         Transaction.execute(this.document, "excute modify.moveArrows", () => {
             for (const node of nodes) {
                 if (this.isClone) node.parent?.insertAfter(node, cloneForCopyNode(node, transform));
+                else if (carrierOf(node, nodes) !== undefined) keepCarriedCopyInStep(node, transform);
                 else moveBy(node, transform);
             }
             this.document.visual.update();
         });
     }
+}
+
+/**
+ * A linked copy whose original is moving with it is carried by that move already (the original
+ * bakes it into the shape the copy reads): the move then acts in the copy's own frame, so its
+ * placement becomes M⁻¹·T·M to land where moving it in the world would have put it.
+ */
+function keepCarriedCopyInStep(node: VisualNode, transform: Matrix4): void {
+    const inverse = transform.invert();
+    if (inverse !== undefined) node.transform = inverse.multiply(node.transform).multiply(transform);
 }
 
 /** A parametric body records the move through its own hook; anything else just moves. */

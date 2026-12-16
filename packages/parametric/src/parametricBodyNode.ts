@@ -239,6 +239,11 @@ export class ParametricBodyNode
      * geometry lands in the wrong place. A body with no feature list has nothing to
      * replay, so it keeps the direct placement behavior.
      */
+    /** A move becomes a feature of the body, so its linked copies follow it. */
+    override get bakesTransform(): boolean {
+        return true;
+    }
+
     override applyTransform(transform: Matrix4): boolean {
         const placement = this.transform.multiply(transform);
         if (placement.equals(Matrix4.identity())) return true;

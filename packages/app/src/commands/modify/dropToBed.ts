@@ -13,7 +13,9 @@ import {
     PubSub,
     Transaction,
     VisualNode,
+    XYZ,
 } from "@chili3d/core";
+import { carriedMoves, moveBy } from "./moveUtils";
 
 /** How far `node` must move up (positive) or down to stand on the bed; undefined when it has no size. */
 export function dropDistance(node: VisualNode): number | undefined {
@@ -47,20 +49,15 @@ export class DropToBedCommand extends MultistepCommand {
             PubSub.default.pub("showToast", "toast.select.noSelected");
             return;
         }
+        const moves = carriedMoves(
+            nodes.map((node) => ({ node, delta: new XYZ({ x: 0, y: 0, z: dropDistance(node) ?? 0 }) })),
+        );
         Transaction.execute(this.document, "excute modify.dropToBed", () => {
-            for (const node of nodes) {
-                const distance = dropDistance(node);
-                if (distance === undefined || Math.abs(distance) < 1e-9) continue;
-                moveBy(node, Matrix4.fromTranslation(0, 0, distance));
+            for (const { node, delta } of moves) {
+                if (Math.abs(delta.z) < 1e-9) continue;
+                moveBy(node, Matrix4.fromTranslation(0, 0, delta.z));
             }
             this.document.visual.update();
         });
     }
-}
-
-export function moveBy(node: VisualNode, transform: Matrix4) {
-    const apply = (node as { applyTransform?: (matrix: Matrix4) => boolean }).applyTransform;
-    if (apply === undefined) node.transform = node.transform.multiply(transform);
-    else if (apply.call(node, transform) === false)
-        PubSub.default.pub("showToast", "toast.node.transformRefused");
 }

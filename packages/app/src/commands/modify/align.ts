@@ -15,8 +15,10 @@ import {
     PubSub,
     Transaction,
     VisualNode,
+    XYZ,
 } from "@chili3d/core";
 import { div, label, option, select } from "@chili3d/element";
+import { carriedMoves } from "./moveUtils";
 
 /** Where along one axis the parts line up with the first one: its low side, middle or high side. */
 export type AlignMode = "none" | "min" | "center" | "max";
@@ -125,12 +127,15 @@ export class AlignCommand extends MultistepCommand {
 
     private apply(nodes: VisualNode[], reference: BoundingBox, choice: AlignChoice) {
         Transaction.execute(this.document, "excute modify.align", () => {
-            for (const node of nodes) {
-                const box = node.boundingBox();
-                if (!box) continue;
-                const { x, y, z } = alignOffset(reference, box, choice);
-                if (Math.abs(x) + Math.abs(y) + Math.abs(z) < 1e-9) continue;
-                if (!node.applyTransform(Matrix4.fromTranslation(x, y, z)))
+            const moves = carriedMoves(
+                nodes.flatMap((node) => {
+                    const box = node.boundingBox();
+                    return box ? [{ node, delta: new XYZ(alignOffset(reference, box, choice)) }] : [];
+                }),
+            );
+            for (const { node, delta } of moves) {
+                if (Math.abs(delta.x) + Math.abs(delta.y) + Math.abs(delta.z) < 1e-9) continue;
+                if (!node.applyTransform(Matrix4.fromTranslation(delta.x, delta.y, delta.z)))
                     PubSub.default.pub("showToast", "toast.node.transformRefused");
             }
             this.document.visual.update();

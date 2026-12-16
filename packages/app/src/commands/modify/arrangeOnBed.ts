@@ -14,7 +14,7 @@ import {
     XYZ,
 } from "@chili3d/core";
 import { isPickablePart } from "../clipboard";
-import { moveBy } from "./dropToBed";
+import { carriedMoves, moveBy } from "./moveUtils";
 
 /** The space between two parts on the bed, in millimetres. */
 export const ARRANGE_GAP = 5;
@@ -100,23 +100,4 @@ export class ArrangeOnBedCommand implements ICommand {
         });
         if (!fits) PubSub.default.pub("showToast", "toast.arrange.tooBig");
     }
-}
-
-/**
- * A linked copy reads its original's shape, and moving a parametric body bakes the move into
- * that shape (`applyTransform`) — so the copy is carried along. Its own move is what is left.
- */
-export function carriedMoves<T extends { node: VisualNode; delta: XYZ }>(moves: readonly T[]): T[] {
-    const baked = new Map<string, XYZ>();
-    for (const { node, delta } of moves) {
-        if (typeof (node as { applyTransform?: unknown }).applyTransform === "function")
-            baked.set(node.id, delta);
-    }
-    return moves.map((move) => {
-        const sourceId = (move.node as { isInstance?: boolean; sourceId?: string }).isInstance
-            ? (move.node as { sourceId?: string }).sourceId
-            : undefined;
-        const carried = sourceId === undefined ? undefined : baked.get(sourceId);
-        return carried === undefined ? move : { ...move, delta: move.delta.sub(carried) };
-    });
 }

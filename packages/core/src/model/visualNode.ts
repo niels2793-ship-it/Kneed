@@ -35,6 +35,15 @@ export abstract class VisualNode extends Node {
     }
 
     /**
+     * Whether `applyTransform` writes the move into the shape itself (a parametric body records
+     * it as a feature) rather than into the placement — so a linked copy, which reads that
+     * shape, is carried along by the move.
+     */
+    get bakesTransform(): boolean {
+        return false;
+    }
+
+    /**
      * Applies a world-space incremental transform. Returns false when the node refuses it
      * (a sketch, whose geometry is defined in world space).
      */

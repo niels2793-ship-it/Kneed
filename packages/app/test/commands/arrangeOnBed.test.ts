@@ -2,7 +2,9 @@
 // See LICENSE file in the project root for full license information.
 
 import { type VisualNode, XYZ } from "@chili3d/core";
-import { ARRANGE_GAP, carriedMoves, shelfPack } from "../../src/commands/modify/arrangeOnBed";
+import { TestNode } from "@chili3d/core/test-utils";
+import { ARRANGE_GAP, shelfPack } from "../../src/commands/modify/arrangeOnBed";
+import { carriedMoves } from "../../src/commands/modify/moveUtils";
 
 describe("shelfPack", () => {
     const bed = { width: 100, depth: 100 };
@@ -42,9 +44,15 @@ describe("shelfPack", () => {
 
 describe("carriedMoves", () => {
     test("a linked copy of a body that bakes its moves only moves by what is left", () => {
-        const body = { id: "b", applyTransform: () => true } as unknown as VisualNode;
+        class BakingNode extends TestNode {
+            override get bakesTransform() {
+                return true;
+            }
+        }
+        const body = new BakingNode("body", "b");
+        // what `isInstanceNode` reads: a placement of "b"
         const copy = { id: "c", isInstance: true, sourceId: "b" } as unknown as VisualNode;
-        const loose = { id: "d" } as unknown as VisualNode;
+        const loose = new TestNode("loose", "d");
         const moves = carriedMoves([
             { node: body, delta: new XYZ({ x: 10, y: 0, z: 0 }) },
             { node: copy, delta: new XYZ({ x: 30, y: 5, z: 0 }) },

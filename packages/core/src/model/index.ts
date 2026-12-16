@@ -4,6 +4,7 @@
 export * from "./annotation";
 export * from "./annotationAssociation";
 export * from "./bodyInstanceNode";
+export * from "./carriedMoves";
 export * from "./childList";
 export * from "./cloneForCopy";
 export * from "./component";
