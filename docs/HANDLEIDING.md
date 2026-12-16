@@ -35,6 +35,8 @@ helpen, en slicen en versturen naar de printer (**Printen**).
     Kneed stelt de passende M-maat voor; na bevestigen wordt de draad erin gesneden (0,2 mm speling).
 11. **Olifantsvoet** (Kenmerken, onder Spiegelen): kies onderdelen; Kneed schuint de rand die op het bed
     ligt een klein stukje af (standaard 0,5 mm), zodat de eerste laag niet breder uitloopt dan je ontwerp.
+12. **Opdelen voor bed** (Kenmerken): een onderdeel dat te lang is voor de printer wordt over de
+    langste kant in gelijke stukken gesneden (standaard hoogstens 250 mm), met 10 mm ruimte ertussen.
 
 Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat meteen op).
 

@@ -256,6 +256,11 @@ export default {
         "command.modify.scale": "Scale",
         "command.modify.align": "Align",
         "command.feature.thread": "Thread",
+        "command.modify.splitForBed": "Split for bed",
+        "splitForBed.length": "Longest piece (mm)",
+        "splitForBed.invalid": "Enter a length between 10 and 1000 mm",
+        "splitForBed.done:{0}": "Split {0} part(s) into pieces that fit",
+        "splitForBed.fits": "Everything already fits; nothing was split",
         "command.feature.elephantFoot": "Elephant foot",
         "elephantFoot.size": "Bevel on the bottom rim (mm)",
         "elephantFoot.invalid": "Enter a size between 0 and 5 mm",
@@ -962,7 +967,7 @@ export default {
         "print.layer": "Layer",
         "print.tooManyCopies": "{0} copies do not fit on the bed; about {1} do. Lower the number of copies.",
         "print.tooBig":
-            "The model is {0} mm and does not fit on this printer's bed ({1} mm). Scale it down, turn it, or cut it into pieces with Split (Design → Features).",
+            "The model is {0} mm and does not fit on this printer's bed ({1} mm). Scale it down, turn it, or cut it into pieces that fit with Split for bed (Design → Features).",
         "print.overhang":
             "About {0} cm² hangs over air at more than 45°. Turn on supports, or turn the part so it rests on a flat side.",
         "print.enableSupports": "Turn on supports",

@@ -159,6 +159,7 @@ The workflow to teach:
 - {create.boltNut} (menu under the box) builds a hex bolt with a real metric thread (M4–M20) and/or its nut with 0.2 mm play, printed head down; the assistant builds the same with make_bolt.
 - {feature.thread} (Features) cuts a metric thread into a picked hole wall or pin side; it suggests the nearest M size.
 - {feature.elephantFoot} bevels the bottom rim of the picked parts (default 0.5 mm) so the squashed first layer does not widen the part.
+- {modify.splitForBed} cuts a part too long for the printer into equal pieces across its longest side (default at most 250 mm each).
 - {feature.hole} presets include 3D-print sizes: "heat insert" holes for brass inserts and "self-tap" pilots, M2–M6.
 - The selection bar under the view shows the picked parts' size, a Kleur button (filament colours for the CFS) and the tools that fit the pick.`,
 

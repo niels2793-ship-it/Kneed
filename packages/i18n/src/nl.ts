@@ -247,6 +247,11 @@ export default {
         "command.modify.scale": "Schalen",
         "command.modify.align": "Uitlijnen",
         "command.feature.thread": "Schroefdraad",
+        "command.modify.splitForBed": "Opdelen voor bed",
+        "splitForBed.length": "Langste stuk (mm)",
+        "splitForBed.invalid": "Vul een lengte tussen 10 en 1000 mm in",
+        "splitForBed.done:{0}": "{0} onderdeel/onderdelen opgedeeld in stukken die passen",
+        "splitForBed.fits": "Alles past al; er is niets opgedeeld",
         "command.feature.elephantFoot": "Olifantsvoet",
         "elephantFoot.size": "Afschuining onderrand (mm)",
         "elephantFoot.invalid": "Vul een maat tussen 0 en 5 mm in",
@@ -779,7 +784,7 @@ export default {
         "print.layer": "Laag",
         "print.tooManyCopies": "{0} kopieën passen niet op het bed; ongeveer {1} wel. Kies minder kopieën.",
         "print.tooBig":
-            "Het model is {0} mm en past niet op het bed van deze printer ({1} mm). Maak het kleiner, draai het, of verdeel het met Splitsen (Ontwerpen → Kenmerken) in stukken.",
+            "Het model is {0} mm en past niet op het bed van deze printer ({1} mm). Maak het kleiner, draai het, of verdeel het met Opdelen voor bed (Ontwerpen → Kenmerken) in stukken die passen.",
         "print.overhang":
             "Ongeveer {0} cm² hangt steiler dan 45° boven de lucht. Zet ondersteuning aan, of draai het onderdeel zodat het op een platte kant ligt.",
         "print.enableSupports": "Ondersteuning aanzetten",

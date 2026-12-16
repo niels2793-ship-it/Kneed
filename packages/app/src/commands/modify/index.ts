@@ -25,4 +25,5 @@ export * from "./sew";
 export * from "./shell";
 export * from "./simplify";
 export * from "./split";
+export * from "./splitForBed";
 export * from "./trim";
