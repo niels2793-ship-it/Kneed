@@ -1,27 +1,40 @@
+/* A small dark pill low in the window, over the viewport — out of the way of the model and of
+   the command strip at the top, and above the selection bar. */
 .toast {
     position: absolute;
     left: 50%;
-    top: 30%;
-    transform: translate(-50%, 0%);
+    bottom: 96px;
+    transform: translateX(-50%);
     z-index: 10000;
-    border-radius: 0.8em;
-    background-color: var(--background-color);
-    backdrop-filter: blur(10px);
-    font-size: 1.2em;
-    padding: 1em;
-    opacity: 0.85;
-    color: var(--foreground-color);
-    border: 1px solid var(--border-color);
+    max-width: min(560px, 80vw);
+    padding: 9px 16px;
+    border-radius: 12px;
+    background-color: rgba(32, 36, 42, 0.92);
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+    animation: toast-in 0.16s ease-out;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 6px);
+    }
 }
 
 .info {
-    color: var(--foreground-color);
+    color: #fff;
 }
 
+/* the kind shows as a coloured edge; the words stay white for contrast on the dark pill */
 .error {
-    color: var(--error-color);
+    border-left: 4px solid #ff6b6b;
 }
 
 .warning {
-    color: var(--warning-color);
+    border-left: 4px solid #ffb84d;
 }
