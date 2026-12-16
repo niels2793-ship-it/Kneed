@@ -50,6 +50,17 @@ pub struct SliceRequest {
     /// Heights (mm) to pause the print at, to drop in a magnet or a nut: the printer stops
     /// after the last layer at or below each height.
     pause_heights: Option<Vec<f64>>,
+    /// Pictures of the model for the printer's screen (PNG, base64), written into the G-code
+    /// when OrcaSlicer left none: its command line renders no thumbnails without a display.
+    thumbnails: Option<Vec<Thumbnail>>,
+}
+
+#[derive(Deserialize, Clone)]
+pub struct Thumbnail {
+    width: u32,
+    height: u32,
+    /// The PNG, base64-encoded, as the G-code carries it.
+    png: String,
 }
 
 #[derive(Serialize, Default)]
@@ -370,6 +381,7 @@ fn run_slice(slicer: &Path, profiles: &Path, request: &SliceRequest) -> Result<S
     }
 
     add_pauses(&gcode, &printer, request.pause_heights.as_deref().unwrap_or(&[]))?;
+    add_thumbnails(&gcode, request.thumbnails.as_deref().unwrap_or(&[]))?;
 
     let mut result = SliceResult {
         gcode_path: gcode.display().to_string(),
@@ -387,6 +399,47 @@ fn add_pauses(gcode: &Path, printer: &Path, heights: &[f64]) -> Result<(), Strin
     let text = fs::read_to_string(gcode).map_err(|e| e.to_string())?;
     let command = pause_command(printer);
     fs::write(gcode, insert_pauses(&text, heights, &command)).map_err(|e| e.to_string())
+}
+
+/// Writes the model's pictures into the G-code, unless OrcaSlicer already did.
+fn add_thumbnails(gcode: &Path, thumbnails: &[Thumbnail]) -> Result<(), String> {
+    if thumbnails.is_empty() {
+        return Ok(());
+    }
+    let text = fs::read_to_string(gcode).map_err(|e| e.to_string())?;
+    if text.contains("; thumbnail begin") {
+        return Ok(());
+    }
+    fs::write(gcode, insert_thumbnails(&text, thumbnails)).map_err(|e| e.to_string())
+}
+
+/// The thumbnail block as OrcaSlicer writes it (Klipper and the Creality K-series read this):
+/// after the header block when there is one, else at the very top.
+fn insert_thumbnails(text: &str, thumbnails: &[Thumbnail]) -> String {
+    let mut block = String::from(";\n; THUMBNAIL_BLOCK_START\n");
+    for thumbnail in thumbnails {
+        block.push_str(&format!(
+            ";\n; thumbnail begin {}x{} {}\n",
+            thumbnail.width,
+            thumbnail.height,
+            thumbnail.png.len()
+        ));
+        for line in thumbnail.png.as_bytes().chunks(78) {
+            block.push_str("; ");
+            block.push_str(&String::from_utf8_lossy(line));
+            block.push('\n');
+        }
+        block.push_str("; thumbnail end\n");
+    }
+    block.push_str(";\n; THUMBNAIL_BLOCK_END\n\n");
+    const HEADER_END: &str = "; HEADER_BLOCK_END\n";
+    match text.find(HEADER_END) {
+        Some(at) => {
+            let split = at + HEADER_END.len();
+            format!("{}{}{}", &text[..split], block, &text[split..])
+        }
+        None => format!("{block}{text}"),
+    }
 }
 
 /// The printer profile's own pause G-code (`PAUSE` on Klipper printers such as the K2, `M0`
@@ -510,6 +563,7 @@ mod tests {
             filament_slots: None,
             arrange: None,
             pause_heights: None,
+            thumbnails: None,
         };
         let target = dir.join("process.json");
         write_process(&source, &target, &request("gyroid")).unwrap();
@@ -529,6 +583,19 @@ mod tests {
         let json: Value = serde_json::from_str(&fs::read_to_string(&target).unwrap()).unwrap();
         assert_eq!(json["sparse_infill_pattern"], "grid");
         fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn writes_thumbnails_after_the_header_in_78_character_lines() {
+        let png = "A".repeat(100);
+        let thumbnails = [Thumbnail { width: 300, height: 300, png: png.clone() }];
+        let gcode = "; HEADER_BLOCK_START\n; x\n; HEADER_BLOCK_END\nG28\n";
+        let out = insert_thumbnails(gcode, &thumbnails);
+        assert!(out.starts_with("; HEADER_BLOCK_START\n; x\n; HEADER_BLOCK_END\n;\n; THUMBNAIL_BLOCK_START"));
+        assert!(out.contains("; thumbnail begin 300x300 100\n"));
+        assert!(out.contains(&format!("; {}\n; {}\n; thumbnail end", "A".repeat(78), "A".repeat(22))));
+        assert!(out.ends_with("; THUMBNAIL_BLOCK_END\n\nG28\n"));
+        assert!(insert_thumbnails("G28\n", &thumbnails).starts_with(";\n; THUMBNAIL_BLOCK_START"));
     }
 
     #[test]
@@ -581,6 +648,7 @@ mod tests {
             filament_slots: None,
             arrange: None,
             pause_heights: Some(vec![10.0]),
+            thumbnails: None,
         };
         let result = run_slice(Path::new(&orca), &profiles, &request).unwrap();
         assert!(Path::new(&result.gcode_path).exists());

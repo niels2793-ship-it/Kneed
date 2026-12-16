@@ -4,6 +4,7 @@
 // In a plain browser there is no shell, and every call reports that instead of failing.
 
 import type { BedSize } from "@chili3d/core";
+import type { GcodeThumbnail } from "./thumbnails";
 
 export interface CatalogEntry {
     name: string;
@@ -97,6 +98,8 @@ export interface SliceOptions {
     filamentSlots?: number;
     /** Heights (mm) where the printer pauses, to drop in a magnet or a nut. */
     pauseHeights?: number[];
+    /** Pictures of the model for the printer's screen, written into the G-code. */
+    thumbnails?: GcodeThumbnail[];
 }
 
 export interface SliceResult {

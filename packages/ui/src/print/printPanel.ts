@@ -50,6 +50,7 @@ import {
     type SlicerCatalog,
 } from "./slicer";
 import { build3mf, type ColorPart } from "./threeMf";
+import { modelThumbnails } from "./thumbnails";
 
 /** Paints (or, with none, clears) the overhangs in the 3D view and redraws it. */
 function showOverhang(triangles: Float32Array | undefined) {
@@ -421,6 +422,7 @@ export class PrintPanel extends HTMLElement {
                 ...this.settings,
                 filamentSlots: model.slots,
                 pauseHeights: parsePauseHeights(this.pauseInput.value),
+                thumbnails: modelThumbnails(getCurrentApplication().activeView),
                 ...(this.settings.copies > 1 ? { arrange: true } : {}),
             });
             this.showResult(this.lastResult);
