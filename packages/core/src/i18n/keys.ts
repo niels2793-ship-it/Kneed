@@ -248,6 +248,8 @@ export const I18N_KEYS = [
     "prompt.moveArrows",
     "home.tip7",
     "home.tip8",
+    "home.tip9",
+    "home.tip10",
     "corner.failed",
     "command.create.hinge",
     "hinge.width",

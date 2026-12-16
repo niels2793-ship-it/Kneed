@@ -258,6 +258,10 @@ export default {
             "Click a part, then click it again to pick a face or edge: the bar below shows what fits.",
         "home.tip8":
             "Right-click a part for everything you can do with it, or empty space to make something new.",
+        "home.tip9":
+            "Press R, C or L and click a plane or a face: the sketch opens there and you draw at once. 40 Tab 30 Enter makes a 40 × 30 rectangle.",
+        "home.tip10":
+            "M moves parts with arrows, or turns them with the rings. Type a number and press Enter to finish.",
         "corner.failed":
             "That size does not fit here (it is wider than the wall it sits on). Try a smaller one.",
         "command.create.hinge": "Hinge",

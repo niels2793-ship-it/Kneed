@@ -71,6 +71,8 @@ const HOME_TIPS: I18nKeys[] = [
     "home.tip1",
     "home.tip7",
     "home.tip8",
+    "home.tip9",
+    "home.tip10",
     "home.tip2",
     "home.tip3",
     "home.tip4",
