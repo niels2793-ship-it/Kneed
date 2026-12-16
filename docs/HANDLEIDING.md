@@ -25,7 +25,8 @@ helpen, en slicen en versturen naar de printer (**Printen**).
    bijvoorbeeld voor een naamplaatje. Zet het op een ander onderdeel en kies **Samenvoegen**
    (uitsteken) of **Uitsnijden** (graveren). Het standaardlettertype wordt de eerste keer via internet
    opgehaald; een lettertype van je eigen computer werkt ook zonder internet.
-7. **Gat**: klik op een vlak, zet de gaten en kies daarna bij het gat een **standaardmaat**. Naast de
+7. **Gat**: klik op een vlak (die klik is meteen het eerste gat; een al geselecteerd vlak wordt direct
+   gebruikt), zet eventueel meer gaten, `Enter`, en kies daarna bij het gat een **standaardmaat**. Naast de
    gewone schroefmaten (M3–M20) staan er maten voor 3D-prints: `heat insert` (gat voor een
    messing inzetmoer) en `self-tap` (de schroef draait direct in het plastic), M2 tot M6.
 8. **Doos** (startscherm, of in het menu onder **Blok**): typ lengte, breedte, hoogte, wanddikte

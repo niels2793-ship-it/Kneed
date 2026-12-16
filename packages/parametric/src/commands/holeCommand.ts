@@ -11,6 +11,7 @@ import {
     type EdgeMeshData,
     type I18nKeys,
     Id,
+    type IFace,
     type IStep,
     type IView,
     LENGTH_UNITS,
@@ -21,6 +22,7 @@ import {
     PubSub,
     property,
     type ShapeMeshData,
+    ShapeTypes,
     type SnapResult,
     Transaction,
     ViewUtils,
@@ -29,10 +31,11 @@ import {
 } from "@chili3d/core";
 import type { HoleFeatureData, HoleSketchPoints } from "../features/feature";
 import { findSketchPointAt, holePointUV, type SketchPointSnap } from "../features/hole";
+import { ParametricBodyNode } from "../parametricBodyNode";
 import { pointCrossMesh } from "../sketch/curveMesh";
 import type { PlaneFaceRef } from "../sketch/planeRef";
 import { HoleCenterPickHandler, type SketchPointGlyphHit } from "./holeCenterPickHandler";
-import { deduceHoleFace, type PickedHoleFace } from "./holeFace";
+import { capturePickedHoleFace, deduceHoleFace, type PickedHoleFace } from "./holeFace";
 
 /**
  * Hole: pick hole centers straight off the sketches' point glyphs (click toggles, Enter or the
@@ -170,6 +173,12 @@ export class HoleFeatureCommand extends MultistepCommand {
      */
     protected override async executeSteps(): Promise<boolean> {
         try {
+            // As in Shapr3D: a face already selected is the face to drill — go straight to centres.
+            const preselected = this.preselectedFace();
+            if (preselected !== undefined) {
+                this.picked = preselected;
+                return await this.collectRawPoints();
+            }
             while (true) {
                 this.controller = new AsyncController();
                 const handler = new HoleCenterPickHandler(this.document, this.controller, this.centerPicks);
@@ -190,6 +199,7 @@ export class HoleFeatureCommand extends MultistepCommand {
                 if (handler.faceResult !== undefined) {
                     this.picked = handler.faceResult;
                     this.bindCenterPicks();
+                    this.addClickedCenter(handler.faceClickPoint);
                     return await this.collectRawPoints();
                 }
                 if (this.centerPicks.length === 0) {
@@ -236,6 +246,24 @@ export class HoleFeatureCommand extends MultistepCommand {
             // A pick snapped to a sketch point binds to it rather than adding a raw center.
             if (!this.bindSketchPoint(data)) this.stepDatas.push(data);
         }
+    }
+
+    /** The one selected flat face of a parametric body, captured as the face to drill. */
+    private preselectedFace(): PickedHoleFace | undefined {
+        const shapes = this.document.selection.getSelectedShapes();
+        if (shapes.length !== 1 || shapes[0].shape.shapeType !== ShapeTypes.face) return undefined;
+        const { shape, owner, transform, indexes } = shapes[0];
+        const body = owner.node;
+        const face = shape as IFace;
+        if (!(body instanceof ParametricBodyNode) || !face.surface().isPlanar()) return undefined;
+        return capturePickedHoleFace(body, face, transform, indexes[0]);
+    }
+
+    /** The click that took the face also places the first hole, when it is on the face. */
+    private addClickedCenter(point: XYZ | undefined): void {
+        if (point === undefined || this.centerPicks.length > 0 || !this.pointOnFace(point)) return;
+        const view = this.application.activeView!;
+        this.stepDatas.push({ view, point, shapes: [], type: "input" } as SnapResult);
     }
 
     /** The picked sketch points as bound centers, projected onto the now-known face frame. */
