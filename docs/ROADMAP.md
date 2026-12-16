@@ -22,7 +22,7 @@ Gebruik: zie [HANDLEIDING.md](HANDLEIDING.md).
 
 - Commit en push regelmatig naar `main`.
 - Upstream bijhouden: remote `upstream` = xiangechen/chili3d.
-- 41 tests in `packages/core/test` (command/multistep/stepSelect/transaction) falen ook upstream; niet door Kneed.
+- Lokaal testen met Node 22: `NODE_OPTIONS="--require ./scripts/promise-try.cjs" npx rstest` (Node 22 kent `Promise.try` niet; zonder dit falen ruim 100 tests die in CI wel slagen).
 
 ## Printen — hoe het werkt
 
