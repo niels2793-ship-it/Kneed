@@ -78,7 +78,7 @@ function buildSetPrintSettingsTool(): Tool {
     return {
         name: "set_print_settings",
         description:
-            "Set print material, infill, supports, brim or auto-orient for the next slice. Only the given fields change: material by name (PLA, PETG, ABS, TPU), infill in percent. Use it after check_printability when the advice is to change a setting, or when the user asks for one.",
+            "Set print material, infill, walls, supports, brim or auto-orient for the next slice. Only the given fields change: material by name (PLA, PETG, ABS, TPU), infill in percent. Use it after check_printability when the advice is to change a setting, or when the user asks for one.",
         parameters: {
             type: "object",
             properties: {
@@ -88,11 +88,18 @@ function buildSetPrintSettingsTool(): Tool {
                 brim: { type: "boolean" },
                 autoOrient: { type: "boolean", description: "Let the slicer choose the orientation." },
                 copies: { type: "number", description: "How many to print at once, 1-50." },
+                walls: {
+                    type: "number",
+                    description:
+                        "Wall loops (perimeters), 1-10: more walls make a part stronger. 0 goes back to the quality profile's own.",
+                },
             },
         },
         handler: async (args: Record<string, unknown>) => {
             const changes: Partial<PrintSettings> = {};
-            const { material, infillPercent, copies } = args;
+            const { material, infillPercent, copies, walls } = args;
+            if (typeof walls === "number" && Number.isFinite(walls))
+                changes.walls = walls < 1 ? undefined : Math.min(10, Math.round(walls));
             if (typeof copies === "number" && Number.isFinite(copies))
                 changes.copies = Math.min(50, Math.max(1, Math.round(copies)));
             if (typeof material === "string" && material.trim()) changes.material = material;
@@ -111,6 +118,7 @@ function buildSetPrintSettingsTool(): Tool {
                 brim: settings.brim,
                 autoOrient: settings.autoOrient,
                 copies: settings.copies,
+                walls: settings.walls ?? null,
                 material: settings.material ?? null,
             });
         },

@@ -23,6 +23,8 @@ pub struct SliceRequest {
     infill_percent: Option<u32>,
     supports: Option<bool>,
     brim: Option<bool>,
+    /// Wall loops (perimeters); unset keeps the quality profile's own.
+    walls: Option<u32>,
     /// Let OrcaSlicer turn the part to the side that needs the least support.
     auto_orient: Option<bool>,
     /// CFS slots in use (multi-colour, from a 3MF whose parts name their slot): the one
@@ -135,6 +137,9 @@ fn write_process(
         }
         if let Some(supports) = request.supports {
             obj.insert("enable_support".into(), Value::String(if supports { "1" } else { "0" }.into()));
+        }
+        if let Some(walls) = request.walls {
+            obj.insert("wall_loops".into(), Value::String(walls.clamp(1, 10).to_string()));
         }
         if let Some(brim) = request.brim {
             obj.insert("brim_type".into(), Value::String(if brim { "outer_only" } else { "no_brim" }.into()));
@@ -463,6 +468,7 @@ mod tests {
             infill_percent: Some(20),
             supports: Some(false),
             brim: Some(true),
+            walls: Some(3),
             auto_orient: Some(true),
             filament_slots: None,
             arrange: None,

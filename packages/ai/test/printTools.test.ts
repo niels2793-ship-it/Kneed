@@ -68,6 +68,13 @@ describe("set_print_settings", () => {
         }
     });
 
+    test("sets the wall count, and 0 hands it back to the quality profile", async () => {
+        await tool().handler({ walls: 4.4 });
+        expect(loadPrintSettings().walls).toBe(4);
+        await tool().handler({ walls: 0 });
+        expect(loadPrintSettings().walls).toBeUndefined();
+    });
+
     test("refuses a call that changes nothing", async () => {
         const result = JSON.parse((await tool().handler({ infillPercent: "lots" })) as string);
 

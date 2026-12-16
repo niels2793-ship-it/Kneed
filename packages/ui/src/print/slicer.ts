@@ -71,6 +71,8 @@ export interface SliceOptions {
     infillPercent: number;
     supports: boolean;
     brim: boolean;
+    /** Wall loops; unset keeps the quality profile's own. */
+    walls?: number;
     /** Lay the parts out over the bed (several copies); by default only an STL is. */
     arrange?: boolean;
     /** Let the slicer turn the part to the side that needs the least support. */
@@ -179,4 +181,10 @@ export function bedSize(entry: CatalogEntry | undefined): BedSize | undefined {
     if (!(width > 0 && depth > 0)) return undefined;
     const height = Number(entry.height);
     return height > 0 ? { width, depth, height } : { width, depth };
+}
+
+/** Wall loops typed in the panel: a whole number 1-10, or undefined (empty: the profile's own). */
+export function parseWalls(text: string): number | undefined {
+    const walls = Number.parseInt(text, 10);
+    return Number.isFinite(walls) ? Math.min(10, Math.max(1, walls)) : undefined;
 }

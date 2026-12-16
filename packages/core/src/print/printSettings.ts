@@ -19,6 +19,8 @@ export interface PrintSettings {
     pricePerKg: number;
     /** How many of the model to print at once; the slicer lays them out over the bed. */
     copies: number;
+    /** Wall loops (perimeters), 1-10; unset keeps the quality profile's own. */
+    walls?: number;
     /**
      * A material asked for by name ("PETG") rather than by profile; the panel resolves it
      * against the filaments of the chosen printer the next time it fills its lists.

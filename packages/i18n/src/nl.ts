@@ -1010,6 +1010,7 @@ export default {
         "print.infill": "Vulling (%)",
         "print.pricePerKg": "Filamentprijs (per kg)",
         "print.pauseAt": "Pauze op hoogte (mm)",
+        "print.walls": "Wanden (leeg: zoals de kwaliteit)",
         "print.pauseAfterLayer": "⏸ pauze na deze laag",
         "print.cost": "Kosten",
         "print.copies": "Aantal kopieën",

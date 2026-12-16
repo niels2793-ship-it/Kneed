@@ -42,6 +42,7 @@ import {
     formatDuration,
     isDesktop,
     parsePauseHeights,
+    parseWalls,
     type SliceResult,
     Slicer,
     type SlicerCatalog,
@@ -63,6 +64,7 @@ export class PrintPanel extends HTMLElement {
     private readonly infillInput = input({ className: style.number, type: "number", min: "0", max: "100" });
     private readonly priceInput = input({ className: style.number, type: "number", min: "0", step: "0.5" });
     private readonly copiesInput = input({ className: style.number, type: "number", min: "1", max: "50" });
+    private readonly wallsInput = input({ className: style.number, type: "number", min: "1", max: "10" });
     private readonly pauseInput = input({ className: style.number, type: "text" });
     private readonly supportsInput = input({ type: "checkbox" });
     private readonly brimInput = input({ type: "checkbox" });
@@ -137,6 +139,7 @@ export class PrintPanel extends HTMLElement {
             this.field("print.quality", this.processSelect),
             this.field("print.filament", this.filamentSelect),
             this.field("print.infill", this.infillInput),
+            this.field("print.walls", this.wallsInput),
             this.field("print.copies", this.copiesInput),
             this.field("print.pricePerKg", this.priceInput),
             this.field("print.pauseAt", this.pauseInput),
@@ -161,6 +164,7 @@ export class PrintPanel extends HTMLElement {
         this.filamentSelect.onchange = () => this.save();
         this.infillInput.onchange = () => this.save();
         this.copiesInput.onchange = () => this.save();
+        this.wallsInput.onchange = () => this.save();
         this.priceInput.onchange = () => {
             this.save();
             if (this.lastResult) this.showResult(this.lastResult);
@@ -185,6 +189,7 @@ export class PrintPanel extends HTMLElement {
         this.infillInput.value = String(this.settings.infillPercent);
         this.priceInput.value = String(this.settings.pricePerKg);
         this.copiesInput.value = String(this.settings.copies);
+        this.wallsInput.value = this.settings.walls === undefined ? "" : String(this.settings.walls);
         this.supportsInput.checked = this.settings.supports;
         this.brimInput.checked = this.settings.brim;
         this.orientInput.checked = this.settings.autoOrient;
@@ -285,6 +290,7 @@ export class PrintPanel extends HTMLElement {
             multiColor: this.multiColorInput.checked,
             pricePerKg: Number.isFinite(price) && price >= 0 ? price : 20,
             copies: Number.isFinite(copies) ? Math.min(50, Math.max(1, copies)) : 1,
+            walls: parseWalls(this.wallsInput.value),
         };
         storePrintSettings(this.settings);
         this.publishBed();

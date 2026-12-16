@@ -170,7 +170,7 @@ The workflow to teach:
 - The selection bar under the view shows the picked parts' size, a Kleur button (filament colours for the CFS) and the tools that fit the pick.`,
 
     `## Printing (Printen panel, Ctrl+P)
-- Slices with the built-in OrcaSlicer for the chosen printer (default Creality K2 with CFS), material, infill, supports, brim, auto-orient and number of copies; shows weight, cost, time and the layers.
+- Slices with the built-in OrcaSlicer for the chosen printer (default Creality K2 with CFS), material, infill, walls, supports, brim, auto-orient and number of copies; shows weight, cost, time and the layers.
 - Multi-colour: each part colour gets a CFS slot; "Kleuren uit de CFS" reads the filament loaded in the printer and picks the closest slot per colour.
 - Send to printer: "Printer zoeken" finds the printer on the network (or type its IP), then "Versturen en printen" uploads and starts; progress is shown while it prints.
 - "Pauze op hoogte (mm)": the printer pauses after the layer at that height (several: "5; 12,4"), to drop in a magnet or a nut; the user resumes on the printer. Not a setting you can change: tell the user to type it in the panel.
