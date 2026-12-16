@@ -317,8 +317,44 @@ describe("ViewGizmo — update rendering", () => {
         gizmo.update();
 
         expect(fakeContext.calls.clearRect).toBe(1);
-        expect(fakeContext.calls.fill).toBe(1);
+        // the top, and the four turn arrows around it
+        expect(fakeContext.calls.fill).toBe(5);
         expect(fakeContext.calls.fillText).toEqual(["view.top"]);
+    });
+
+    test("a three-quarter view has no turn arrows", () => {
+        const { gizmo, cc } = createGizmo();
+        lookFromFrontRight(cc);
+
+        gizmo.update();
+        expect((gizmo as any)._arrows).toEqual([]);
+    });
+
+    test.each([
+        // looking down with the back at the top of the screen
+        [1, 0, "right"],
+        [-1, 0, "left"],
+        [0, -1, "back"],
+        [0, 1, "front"],
+    ])("from the top, the arrow toward (%i, %i) turns to the %s side", (dx, dy, name) => {
+        const { gizmo, cc } = createGizmo();
+        gizmo.update();
+        const arrow = (gizmo as any)._arrows.find(
+            (a: { dx: number; dy: number }) => a.dx === dx && a.dy === dy,
+        );
+        expect(arrow).toBeDefined();
+        (gizmo as any)._mouse = arrow.tip.clone();
+
+        gizmo.update();
+        expect((gizmo as any)._selectedArrow).toBe(arrow);
+        expect((gizmo as any)._selectedFace).toBeUndefined();
+
+        (gizmo as any)._onClick(pointerEvent({}));
+        const [eye] = cc.lookAt.mock.calls[0] as unknown as [XYZ];
+        const expected = faceNamed(gizmo, name).normal.clone().multiplyScalar(100);
+        expect([eye.x, eye.y, eye.z].map((x) => Math.round(x))).toEqual(
+            [expected.x, expected.y, expected.z].map((x) => Math.round(x) || 0),
+        );
     });
 
     test("from the front right, the top, front and right sides show", () => {

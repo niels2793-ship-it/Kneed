@@ -66,7 +66,8 @@ helpen, en slicen en versturen naar de printer (**Printen**).
     van een kuil: die wordt een doorgaand gat). Twee evenwijdige vlakken gekozen: de balk toont de afstand.
 
 16. **Weergavekubus** (rechtsboven): klik op **Boven**, **Voor**, **Rechts**, ... om recht op die kant te
-    kijken; sleep over de kubus om het beeld te draaien. Kneed opent van voor-rechts (de voorkant van het
+    kijken; sleep over de kubus om het beeld te draaien. Kijk je recht op een kant, dan draaien de
+    pijltjes rond de kubus naar de kant ernaast. Kneed opent van voor-rechts (de voorkant van het
     bed is de kant van de printerdeur). Houd de muis even op een knop voor de naam en de sneltoets.
 
 Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat meteen op).

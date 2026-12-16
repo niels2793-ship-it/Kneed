@@ -79,6 +79,33 @@ const LOOKS: Record<"light" | "dark", CubeLook> = {
     },
 };
 
+/** How far an arrow sits from the centre, and how big it is, in canvas pixels. */
+const ARROW_REACH = HALF + 30;
+const ARROW_SIZE = 11;
+/** A face this square-on counts as a straight view, the one the arrows turn from. */
+const STRAIGHT = 0.999;
+
+/** A turn arrow beside a straight-on side: its screen direction and where it is drawn. */
+export interface CubeArrow {
+    dx: number;
+    dy: number;
+    tip: Vector3;
+}
+
+/** The four arrows around the centre: right, left, up, down on the screen. */
+export function cubeArrows(center: Vector3): CubeArrow[] {
+    return [
+        [1, 0],
+        [-1, 0],
+        [0, -1],
+        [0, 1],
+    ].map(([dx, dy]) => ({
+        dx,
+        dy,
+        tip: new Vector3(center.x + dx * ARROW_REACH, center.y + dy * ARROW_REACH, 0),
+    }));
+}
+
 const currentLook = () => LOOKS[document.documentElement.getAttribute("theme") === "dark" ? "dark" : "light"];
 
 /** Is `p` inside the convex quad `q` (in either winding)? */
@@ -107,6 +134,9 @@ export class ViewGizmo extends HTMLElement implements IViewGizmo {
     readonly cameraController: CameraController;
     private _canClick: boolean = true;
     private _selectedFace?: CubeFace;
+    private _selectedArrow?: CubeArrow;
+    private _arrows: CubeArrow[] = [];
+    private readonly _allArrows: CubeArrow[];
     private _mouse?: Vector3;
 
     constructor(readonly view: ThreeView) {
@@ -114,6 +144,7 @@ export class ViewGizmo extends HTMLElement implements IViewGizmo {
         this.cameraController = view.cameraController;
         this._faces = cubeFaces();
         this._center = new Vector3(CANVAS_SIZE * 0.5, CANVAS_SIZE * 0.5, 0);
+        this._allArrows = cubeArrows(this._center);
         this._canvas = this._initCanvas();
         this._context = this._canvas.getContext("2d")!;
         this._initStyle();
@@ -203,8 +234,24 @@ export class ViewGizmo extends HTMLElement implements IViewGizmo {
             this._canClick = true;
             return;
         }
-        const face = this._selectedFace;
+        const face = this._selectedArrow ? this.faceBeside(this._selectedArrow) : this._selectedFace;
         if (!face) return;
+        this.flyTo(face);
+    };
+
+    /** The side next to the one in view, in the arrow's direction on the screen. */
+    private faceBeside(arrow: CubeArrow) {
+        const q = this.cameraController.camera.quaternion;
+        // the screen's y runs down, the camera's up runs up
+        const direction = new Vector3(arrow.dx, -arrow.dy, 0).applyQuaternion(q);
+        let best = this._faces[0];
+        for (const face of this._faces) {
+            if (face.normal.dot(direction) > best.normal.dot(direction)) best = face;
+        }
+        return best;
+    }
+
+    private flyTo(face: CubeFace) {
         const distance = this.cameraController.camera.position.distanceTo(this.cameraController.target);
         const position = face.normal.clone().multiplyScalar(distance).add(this.cameraController.target);
         // looking down or up, the screen's up is the bed's back (or front): the top reads as a plan
@@ -215,7 +262,7 @@ export class ViewGizmo extends HTMLElement implements IViewGizmo {
             duration: CAMERA_FLY_DURATION,
         });
         this.view.update();
-    };
+    }
 
     clear() {
         this._context.clearRect(0, 0, this._canvas.width, this._canvas.height);
@@ -228,7 +275,32 @@ export class ViewGizmo extends HTMLElement implements IViewGizmo {
         visible.sort((a, b) => a.depth - b.depth);
         this._selectedFace = this.faceUnderMouse(visible);
         const look = currentLook();
+        const straight = visible.length > 0 && visible[visible.length - 1].depth > STRAIGHT;
+        this._arrows = straight ? this._allArrows : [];
+        this._selectedArrow = this.arrowUnderMouse();
+        if (this._selectedArrow) this._selectedFace = undefined;
         for (const face of visible) this.drawFace(face, toView, look);
+        for (const arrow of this._arrows) this.drawArrow(arrow, look);
+    }
+
+    private arrowUnderMouse() {
+        const mouse = this._mouse;
+        if (!mouse || !this._canClick) return undefined;
+        return this._arrows.find((a) => a.tip.distanceTo(mouse) < ARROW_SIZE * 1.6);
+    }
+
+    /** A small triangle pointing away from the cube, toward the side it turns to. */
+    private drawArrow(arrow: CubeArrow, look: CubeLook) {
+        const ctx = this._context;
+        const { dx, dy, tip } = arrow;
+        const base = ARROW_SIZE;
+        ctx.beginPath();
+        ctx.moveTo(tip.x + dx * base * 0.6, tip.y + dy * base * 0.6);
+        ctx.lineTo(tip.x - dx * base * 0.4 + dy * base, tip.y - dy * base * 0.4 + dx * base);
+        ctx.lineTo(tip.x - dx * base * 0.4 - dy * base, tip.y - dy * base * 0.4 - dx * base);
+        ctx.closePath();
+        ctx.fillStyle = this._selectedArrow === arrow ? look.hoverText : look.edge;
+        ctx.fill();
     }
 
     /** Lays `face` out on screen; false when it faces away from the camera. */
