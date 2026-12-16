@@ -3,6 +3,7 @@
 
 import {
     BoundingBox,
+    carrierOf,
     command,
     GetOrSelectNodeStep,
     I18n,
@@ -11,6 +12,7 @@ import {
     isReferenceGeometryNode,
     Matrix4,
     MultistepCommand,
+    moveCarriedCopy,
     PubSub,
     Transaction,
     VisualNode,
@@ -136,7 +138,9 @@ export class ScaleCommand extends MultistepCommand {
     private apply(nodes: VisualNode[], matrix: Matrix4) {
         Transaction.execute(this.document, "excute modify.scale", () => {
             for (const node of nodes) {
-                if (!node.applyTransform(matrix))
+                // a linked copy scaled with its original is carried by it already
+                if (carrierOf(node, nodes) !== undefined) moveCarriedCopy(node, matrix);
+                else if (!node.applyTransform(matrix))
                     PubSub.default.pub("showToast", "toast.node.transformRefused");
             }
             this.document.visual.update();
