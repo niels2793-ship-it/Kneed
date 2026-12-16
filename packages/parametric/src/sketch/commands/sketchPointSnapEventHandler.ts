@@ -3,10 +3,13 @@
 
 import {
     type AsyncController,
+    GRID_PIXELS,
+    gridStep,
     type IDocument,
     type IView,
     type MessageType,
     PointSnapEventHandler,
+    roundToGrid,
     type ShapeType,
     type SnapResult,
 } from "@chili3d/core";
@@ -14,12 +17,11 @@ import { type DragSnap, snapConstraintKind, snapPosition } from "../autoConstrai
 import { applyConstraintIcon, badgeSymbol } from "../editor/sketchAnnotations";
 import style from "../editor/sketchAnnotations.module.css";
 import { SketchEditor } from "../editor/sketchEditor";
-import { gridStep, roundToGrid } from "../sketchGrid";
 import { type ConstraintKind, toUV, toWorld } from "../sketchModel";
 import type { SketchPointSnapData } from "./sketchPointStep";
 
-/** The grid's finest step is ~5 px on screen, where a snap reaches 8 px: fine enough to land anywhere. */
-const GRID_PIXELS_PER_SNAP_PIXELS = 5 / 8;
+/** The sketch's snap reach is 8 px; the grid's finest step is `GRID_PIXELS` of those. */
+const GRID_PIXELS_PER_SNAP_PIXELS = GRID_PIXELS / 8;
 
 /**
  * Point-snap handler for sketch drawing: snaps the cursor onto sketch targets

@@ -3,6 +3,7 @@
 
 import type { Plane, XYZ } from "../../math";
 import { ViewUtils } from "../../visual";
+import { GRID_PIXELS, gridStep, roundToGrid } from "../grid";
 import type { ISnap, MouseAndDetected, SnapResult } from "../snap";
 
 export abstract class PlaneSnapBase implements ISnap {
@@ -15,8 +16,9 @@ export abstract class PlaneSnapBase implements ISnap {
     protected snapAtPlane(plane: Plane, data: MouseAndDetected): SnapResult | undefined {
         plane = ViewUtils.ensurePlane(data.view, plane);
         const ray = data.view.rayAt(data.mx, data.my);
-        const point = plane.intersectRay(ray);
-        if (!point) return undefined;
+        const hit = plane.intersectRay(ray);
+        if (!hit) return undefined;
+        const point = data.free ? hit : onGrid(plane, hit, data);
 
         const distance = this.refPoint ? this.refPoint().distanceTo(point) : undefined;
 
@@ -28,6 +30,16 @@ export abstract class PlaneSnapBase implements ISnap {
             type: "onSurface",
         };
     }
+}
+
+/** The hit moved to the nearest grid point of the plane, the step following the zoom. */
+function onGrid(plane: Plane, hit: XYZ, data: MouseAndDetected): XYZ {
+    const pixel = ViewUtils.worldPerPixel(data.view, plane, data.mx, data.my);
+    const step = pixel === undefined ? undefined : gridStep(pixel * GRID_PIXELS);
+    if (step === undefined) return hit;
+    const offset = hit.sub(plane.origin);
+    const [u, v] = roundToGrid([offset.dot(plane.xvec), offset.dot(plane.yvec)], step);
+    return plane.origin.add(plane.xvec.multiply(u)).add(plane.yvec.multiply(v));
 }
 
 export class WorkplaneSnap extends PlaneSnapBase {

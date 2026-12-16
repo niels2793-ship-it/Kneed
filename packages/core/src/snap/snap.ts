@@ -86,6 +86,8 @@ export interface MouseAndDetected {
     filter?: IShapeFilter;
     /** Ignore visual rendering visibility, but still respect node.visible and node.parentVisible. */
     includeHiddenVisuals?: boolean;
+    /** Alt held: a plain plane hit stays where the cursor is instead of moving to the grid. */
+    free?: boolean;
 }
 
 export interface ISnap {

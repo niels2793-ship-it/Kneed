@@ -1,7 +1,7 @@
 // Part of the Kneed project, under the AGPL-3.0 License.
 
 import { describe, expect, test } from "@rstest/core";
-import { gridStep, roundToGrid } from "../../src/sketch/sketchGrid";
+import { gridStep, roundToGrid } from "../src/snap/grid";
 
 describe("sketch grid", () => {
     test.each([

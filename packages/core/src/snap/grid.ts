@@ -1,7 +1,10 @@
 // Part of the Kneed project, under the AGPL-3.0 License.
 //
-// Snap to a grid in a sketch, as Shapr3D and Fusion do: a click on empty sketch plane lands on
+// Snap to a grid on a sketch or the work plane, as Shapr3D and Fusion do: a click on empty sketch plane lands on
 // round numbers, with a step that follows the zoom so it never feels sticky or coarse.
+
+/** The grid's finest step on screen, in pixels: fine enough to land anywhere, coarse enough to feel. */
+export const GRID_PIXELS = 5;
 
 /** The steps the grid takes, in millimetres: round numbers only. */
 export const GRID_STEPS = [0.1, 0.5, 1, 5, 10, 50, 100] as const;

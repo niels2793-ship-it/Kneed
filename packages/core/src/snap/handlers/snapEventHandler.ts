@@ -176,6 +176,7 @@ export abstract class SnapEventHandler<D extends SnapData = SnapData> implements
             my: event.offsetY,
             filter: this.data.filter,
             includeHiddenVisuals: this.data.includeHiddenVisuals,
+            free: event.altKey,
         };
     }
 
