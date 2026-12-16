@@ -27,6 +27,7 @@ import { captureProfileRef } from "../features/profileRef";
 import { matchSourceFaceIndexes } from "../features/sourceFaceMatcher";
 import { ParametricBodyNode } from "../parametricBodyNode";
 import { SelectBodyFacesStep } from "./selectBodyFacesStep";
+import { listenForTypedValue } from "./typedValueKeys";
 
 const JOIN_ARC = "option.command.joinType.arc";
 const JOIN_INTERSECTION = "option.command.joinType.intersection";
@@ -104,9 +105,18 @@ export class ShellFeatureCommand extends MultistepCommand {
 
     protected override async executeAsync(): Promise<void> {
         this.document.selection.onShapeChanged.sub(this.updatePreview);
+        const stopTyping = listenForTypedValue(
+            (value) => {
+                if (!(Math.abs(value) > 0)) return "error.input.invalidNumber";
+                this.thickness = Math.abs(value);
+                return undefined;
+            },
+            () => this.controller?.success(),
+        );
         try {
             await super.executeAsync();
         } finally {
+            stopTyping();
             this.document.selection.onShapeChanged.remove(this.updatePreview);
             this.removePreview();
         }

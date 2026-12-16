@@ -29,6 +29,7 @@ import { matchSourceFaceIndexes } from "../features/sourceFaceMatcher";
 import { ParametricBodyNode } from "../parametricBodyNode";
 import type { PickSettledCommand } from "./pickSettled";
 import { SelectBodyFacesStep } from "./selectBodyFacesStep";
+import { listenForTypedValue } from "./typedValueKeys";
 
 /** The faces to move, picked on ONE parametric body — the shared body-face step, nothing extra. */
 export class SelectOffsetFacesStep extends SelectBodyFacesStep {
@@ -114,9 +115,18 @@ export class OffsetFaceFeatureCommand extends MultistepCommand implements PickSe
 
     protected override async executeAsync(): Promise<void> {
         this.document.selection.onShapeChanged.sub(this.updatePreview);
+        const stopTyping = listenForTypedValue(
+            (value) => {
+                if (!(Math.abs(value) > 0)) return "error.input.invalidNumber";
+                this.distance = value;
+                return undefined;
+            },
+            () => this.controller?.success(),
+        );
         try {
             await super.executeAsync();
         } finally {
+            stopTyping();
             this.document.selection.onShapeChanged.remove(this.updatePreview);
             this.removePreview();
         }

@@ -44,6 +44,7 @@ import {
 } from "./booleanTargets";
 import { FORM_FEATURE_OPERATIONS } from "./extrudeCommand";
 import { SelectBodyFacesStep } from "./selectBodyFacesStep";
+import { listenForTypedValue } from "./typedValueKeys";
 
 const OPERATION_NEW = "option.command.operation.new";
 
@@ -208,9 +209,18 @@ export class ThickenFeatureCommand extends MultistepCommand {
 
     protected override async executeAsync(): Promise<void> {
         this.document.selection.onShapeChanged.sub(this.updatePreview);
+        const stopTyping = listenForTypedValue(
+            (value) => {
+                if (!(Math.abs(value) > 0)) return "error.input.invalidNumber";
+                this.thickness = Math.abs(value);
+                return undefined;
+            },
+            () => this.controller?.success(),
+        );
         try {
             await super.executeAsync();
         } finally {
+            stopTyping();
             this.document.selection.onShapeChanged.remove(this.updatePreview);
             this.removePreview();
         }
