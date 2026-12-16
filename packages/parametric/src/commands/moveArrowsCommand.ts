@@ -84,6 +84,8 @@ function centerOf(nodes: readonly VisualNode[]): XYZ | undefined {
 /** Ring radius relative to the arrow length: just outside the arrow tips. */
 const RING_SCALE = 1.35;
 const RING_SEGMENTS = 64;
+/** A ring drag turns in steps of this many degrees (Shift for free). */
+const ANGLE_STEP = 5;
 /** A reference direction in each ring's plane, the zero of its angle. */
 const RING_REFS = [XYZ.unitY, XYZ.unitZ, XYZ.unitX];
 
@@ -200,9 +202,23 @@ export class MoveArrowsHandler extends AxisDragHandler {
         return this.offset.dot(AXES[this._active]);
     }
 
+    /** Set only while a pointer drag writes the value: typed angles are taken as typed. */
+    private _snapAngle = false;
+
+    protected override updateDrag(view: IView, event: PointerEvent): void {
+        this._snapAngle = !event.shiftKey;
+        try {
+            super.updateDrag(view, event);
+        } finally {
+            this._snapAngle = false;
+        }
+    }
+
     protected override setCurrentValue(value: number): void {
         if (isRing(this._active)) {
-            this.angles[this._active - 3] = value;
+            this.angles[this._active - 3] = this._snapAngle
+                ? Math.round(value / ANGLE_STEP) * ANGLE_STEP
+                : value;
             return;
         }
         const axis = AXES[this._active];
