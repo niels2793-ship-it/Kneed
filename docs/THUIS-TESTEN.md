@@ -29,5 +29,9 @@ Duurt ongeveer 10 minuten. Neem een klein testmodel, bijvoorbeeld een blok van 2
 - **Referentie-afbeelding** (groep Schets): een foto komt plat op het bed; trek hem over met een schets.
 - **Doorsnedeweergave** (groep Meten): het model wordt in beeld doorgesneden.
 - **Omwentelen:** sleep de pijl of typ een hoek en druk op `Enter`.
+- **Röntgen:** links boven in het werkvlak → Röntgen (doorzichtig).
+- **Schetsen:** cirkel op 2/3 punten, rechthoek op 3 punten, en `A` tijdens het lijnen tekenen voor een boog.
+- **Slicen met Meer instellingen:** wanden 4, vulpatroon Gyroïde, strijken, boomondersteuning. Klopt de printtijd ongeveer met Creality Print?
+- **Gat → magnet 6×3:** past een magneet van 6×3 mm na het printen?
 
 Gaat iets mis? Stuur de foutmelding uit Kneed (en wat de K2 op het scherm laat zien).
