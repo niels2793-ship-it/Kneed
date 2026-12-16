@@ -26,6 +26,9 @@ helpen, en slicen en versturen naar de printer (**Printen**).
    **Doorsnedeweergave** (tab Ontwerpen, groep Meten): het model wordt in beeld doorgesneden zodat je
    wanden, gaten en holtes van binnen ziet. Kies de as, de positie en eventueel de andere kant (is er een plat vlak geselecteerd, dan snijdt hij evenwijdig aan dat vlak door het midden); ✓ houdt de
    doorsnede aan terwijl je verder tekent, nog een keer klikken zet hem uit. Er verandert niets aan het model.
+   **Referentie-afbeelding** (groep Schets): zet een foto of tekening plat op het bed om over te trekken.
+   Hij komt 100 mm breed in het midden; met **Schalen** (tot een maat) zet je een bekende lengte goed. De
+   afbeelding wordt nooit geprint.
 6. **Tekst** (in het menu onder **Blok**): typ een woord en het wordt een massief onderdeel,
    bijvoorbeeld voor een naamplaatje. Zet het op een ander onderdeel en kies **Samenvoegen**
    (uitsteken) of **Uitsnijden** (graveren). Het standaardlettertype wordt de eerste keer via internet

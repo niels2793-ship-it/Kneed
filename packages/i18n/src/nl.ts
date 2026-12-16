@@ -247,6 +247,10 @@ export default {
         "command.modify.scale": "Schalen",
         "command.modify.align": "Uitlijnen",
         "command.feature.thread": "Schroefdraad",
+        "command.create.referenceImage": "Referentie-afbeelding",
+        "toast.referenceImage.unreadable": "Deze afbeelding kan niet gelezen worden",
+        "toast.referenceImage.placed":
+            "Afbeelding geplaatst, 100 mm breed. Met Schalen zet je een bekende maat goed.",
         "command.view.section": "Doorsnedeweergave",
         "section.axis": "Snijden langs",
         "section.axis.x": "X-as",

@@ -161,7 +161,7 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
         groups: [
             {
                 groupName: "ribbon.group.sketch",
-                items: ["sketch.create", "sketch.enter"],
+                items: ["sketch.create", "sketch.enter", ["create.referenceImage"]],
             },
             {
                 groupName: "ribbon.group.create",

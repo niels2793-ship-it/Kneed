@@ -28,6 +28,7 @@ export * from "./point";
 export * from "./polygon";
 export * from "./pyramid";
 export * from "./rect";
+export * from "./referenceImage";
 export * from "./refSegment";
 export * from "./regularPolygon";
 export * from "./revolve";
