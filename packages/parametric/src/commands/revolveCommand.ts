@@ -33,6 +33,7 @@ import type { BooleanOperation, RevolveFeatureData } from "../features/feature";
 import { sketchProfiles } from "../features/profileBuilder";
 import { captureProfileRef } from "../features/profileRef";
 import type { ParametricBodyNode } from "../parametricBodyNode";
+import { SketchEditor } from "../sketch/editor/sketchEditor";
 import { SketchNode } from "../sketch/sketchNode";
 import {
     candidateBodies,
@@ -109,6 +110,8 @@ export class RevolveFeatureCommand extends MultistepCommand {
     }
 
     protected override beforeExecute(): void {
+        // Like the extrude: revolving leaves an open sketch, since the result is 3D.
+        SketchEditor.exit();
         super.beforeExecute();
         // The panel is up by now (the base publishes it) and its list is subscribed, so this
         // both starts the run on auto-detection and repaints the boxes. The option cache
