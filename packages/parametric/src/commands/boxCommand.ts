@@ -1,0 +1,92 @@
+// Part of the Chili3d Project, under the AGPL-3.0 License.
+// See LICENSE file in the project root for full license information.
+
+import {
+    command,
+    I18n,
+    type I18nKeys,
+    type IApplication,
+    type ICommand,
+    type IDocument,
+    PubSub,
+    Transaction,
+} from "@chili3d/core";
+import { type BoxOptions, boxProblem, boxProgram } from "../program/boxProgram";
+import { runParametricProgram } from "../program/parametricProgram";
+
+const DEFAULTS: BoxOptions = { length: 60, width: 40, height: 30, wall: 2, lid: true };
+const FIELDS: { key: Exclude<keyof BoxOptions, "lid">; label: I18nKeys }[] = [
+    { key: "length", label: "box.length" },
+    { key: "width", label: "box.width" },
+    { key: "height", label: "box.height" },
+    { key: "wall", label: "box.wall" },
+];
+
+function row(text: string, field: HTMLElement): HTMLElement {
+    const line = document.createElement("label");
+    line.style.cssText = "display: flex; align-items: center; gap: 8px;";
+    const caption = document.createElement("span");
+    caption.textContent = text;
+    caption.style.minWidth = "160px";
+    line.append(caption, field);
+    return line;
+}
+
+function numberField(value: number): HTMLInputElement {
+    const field = document.createElement("input");
+    field.value = String(value);
+    field.style.width = "80px";
+    field.onkeydown = (e) => e.stopPropagation();
+    return field;
+}
+
+const readNumber = (field: HTMLInputElement) => Number(field.value.replace(",", ".").trim());
+
+/** Box: a dialog for the outside size, the wall and a lid, then a parametric box (and lid) on the bed. */
+@command({
+    key: "create.printBox",
+    icon: "icon-box",
+})
+export class PrintBoxCommand implements ICommand {
+    async execute(app: IApplication): Promise<void> {
+        const document = app.activeView?.document;
+        if (document === undefined) return;
+        const fields = FIELDS.map(({ key }) => numberField(DEFAULTS[key]));
+        const lid = window.document.createElement("input");
+        lid.type = "checkbox";
+        lid.checked = DEFAULTS.lid;
+        const content = window.document.createElement("div");
+        content.style.cssText = "display: flex; flex-direction: column; gap: 10px;";
+        content.append(
+            ...FIELDS.map(({ label }, i) => row(I18n.translate(label), fields[i])),
+            row(I18n.translate("box.lid"), lid),
+        );
+        PubSub.default.pub("showDialog", "command.create.printBox", content, () => {
+            const options: BoxOptions = {
+                length: readNumber(fields[0]),
+                width: readNumber(fields[1]),
+                height: readNumber(fields[2]),
+                wall: readNumber(fields[3]),
+                lid: lid.checked,
+            };
+            const problem = boxProblem(options);
+            if (problem !== undefined) {
+                PubSub.default.pub("showToast", problem === "wall" ? "box.tooThick" : "box.invalid");
+                return;
+            }
+            build(document, options);
+        });
+        setTimeout(() => fields[0].select(), 0);
+    }
+}
+
+function build(document: IDocument, options: BoxOptions) {
+    try {
+        Transaction.execute(document, "excute create.printBox", () => {
+            runParametricProgram(document, boxProgram(options));
+            document.visual.update();
+        });
+    } catch (error) {
+        PubSub.default.pub("showToast", "error.default:{0}", String(error));
+    }
+}
