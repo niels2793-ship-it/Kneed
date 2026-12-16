@@ -1,6 +1,6 @@
 // Part of the Kneed project, under the AGPL-3.0 License.
 
-import { parseGcode } from "../src/print/gcode";
+import { PAUSE_MARK, parseGcode } from "../src/print/gcode";
 
 describe("parseGcode", () => {
     test("groups extruding moves per layer and skips travel", () => {
@@ -36,5 +36,25 @@ describe("parseGcode", () => {
 
     test("ignores comments and unknown codes", () => {
         expect(parseGcode("; only a comment\nM104 S200\nG28")).toEqual([]);
+    });
+
+    test("marks the layer a pause follows, not the z-hop before it", () => {
+        const layers = parseGcode(
+            [
+                "M83",
+                "G1 Z0.2",
+                "G1 X5 E0.5",
+                "G1 Z0.6 ; z-hop",
+                `${PAUSE_MARK} op 0.2 mm`,
+                "PAUSE",
+                ";LAYER_CHANGE",
+                "G1 Z0.4",
+                "G1 X0 E0.5",
+            ].join("\n"),
+        );
+        expect(layers.map((l) => [l.z, l.pauseAfter ?? false])).toEqual([
+            [0.2, true],
+            [0.4, false],
+        ]);
     });
 });

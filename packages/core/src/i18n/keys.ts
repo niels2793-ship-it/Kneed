@@ -957,6 +957,7 @@ export const I18N_KEYS = [
     "print.infill",
     "print.pricePerKg",
     "print.pauseAt",
+    "print.pauseAfterLayer",
     "print.cost",
     "print.copies",
     "print.supports",

@@ -87,7 +87,8 @@ export class GcodePreview extends HTMLElement {
         this.setPoints(this.lower, below);
         this.setPoints(this.top, current ? [current] : []);
         const z = current ? current.z.toFixed(2) : "0";
-        this.label.textContent = `${I18n.translate("print.layer")} ${count} / ${this.layers.length} · Z ${z} mm`;
+        const pause = current?.pauseAfter ? ` · ${I18n.translate("print.pauseAfterLayer")}` : "";
+        this.label.textContent = `${I18n.translate("print.layer")} ${count} / ${this.layers.length} · Z ${z} mm${pause}`;
         this.requestRender();
     }
 

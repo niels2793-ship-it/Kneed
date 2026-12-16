@@ -979,6 +979,7 @@ export default {
         "print.infill": "Infill (%)",
         "print.pricePerKg": "Filament price (per kg)",
         "print.pauseAt": "Pause at height (mm)",
+        "print.pauseAfterLayer": "⏸ pause after this layer",
         "print.cost": "Cost",
         "print.copies": "Copies",
         "print.supports": "Supports",

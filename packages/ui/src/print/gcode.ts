@@ -8,7 +8,12 @@ export interface GcodeLayer {
     z: number;
     /** Extruding segments as x1,y1,z1,x2,y2,z2 runs. */
     segments: Float32Array;
+    /** The printer pauses once this layer is done (Kneed's "Pauze op hoogte"). */
+    pauseAfter?: boolean;
 }
+
+/** The comment Kneed writes above each pause it adds to the G-code. */
+export const PAUSE_MARK = "; Kneed: pauze";
 
 interface State {
     x: number;
@@ -17,6 +22,8 @@ interface State {
     e: number;
     absolute: boolean;
     absoluteE: boolean;
+    /** Z of the last extruding move: the layer a pause follows, whatever a z-hop did since. */
+    printedZ: number;
 }
 
 function readWord(line: string, letter: string): number | undefined {
@@ -34,10 +41,12 @@ function applyMode(code: string, state: State): boolean {
 }
 
 export function parseGcode(text: string): GcodeLayer[] {
-    const state: State = { x: 0, y: 0, z: 0, e: 0, absolute: true, absoluteE: true };
+    const state: State = { x: 0, y: 0, z: 0, e: 0, absolute: true, absoluteE: true, printedZ: 0 };
     const byZ = new Map<number, number[]>();
+    const pausedAt = new Set<number>();
 
     for (const raw of text.split("\n")) {
+        if (raw.startsWith(PAUSE_MARK)) pausedAt.add(zKey(state.printedZ));
         const line = raw.split(";")[0].trim();
         if (line.length === 0) continue;
         const code = line.split(/\s+/)[0].toUpperCase();
@@ -53,7 +62,15 @@ export function parseGcode(text: string): GcodeLayer[] {
 
     return [...byZ.entries()]
         .sort((a, b) => a[0] - b[0])
-        .map(([z, points]) => ({ z, segments: new Float32Array(points) }));
+        .map(([z, points]) => ({
+            z,
+            segments: new Float32Array(points),
+            ...(pausedAt.has(z) ? { pauseAfter: true } : {}),
+        }));
+}
+
+function zKey(z: number): number {
+    return Math.round(z * 1000) / 1000;
 }
 
 function moveTo(line: string, state: State, byZ: Map<number, number[]>) {
@@ -68,13 +85,14 @@ function moveTo(line: string, state: State, byZ: Map<number, number[]>) {
 
     const moved = x !== state.x || y !== state.y;
     if (extruded > 0 && moved && z === state.z) {
-        const key = Math.round(z * 1000) / 1000;
+        const key = zKey(z);
         let points = byZ.get(key);
         if (!points) {
             points = [];
             byZ.set(key, points);
         }
         points.push(state.x, state.y, z, x, y, z);
+        state.printedZ = z;
     }
     state.x = x;
     state.y = y;
