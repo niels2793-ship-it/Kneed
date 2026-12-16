@@ -95,3 +95,12 @@
 :global(.ribbon-icons) .smallIcon {
     margin-right: 0;
 }
+
+:global(.ribbon-narrow) .normal {
+    max-width: 62px;
+    padding: 4px 2px;
+}
+
+:global(.ribbon-narrow) .largeButtonText {
+    line-height: 1.15;
+}

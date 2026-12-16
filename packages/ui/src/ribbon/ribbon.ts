@@ -241,6 +241,7 @@ customElements.define("chili-ribbon", RibbonUI);
 
 const COMPACT = "ribbon-compact";
 const ICONS = "ribbon-icons";
+const NARROW = "ribbon-narrow";
 
 const fits = (panel: HTMLElement) => panel.scrollWidth <= panel.clientWidth;
 
@@ -249,7 +250,7 @@ const fits = (panel: HTMLElement) => panel.scrollWidth <= panel.clientWidth;
  * groups, one at a time, keep their small buttons as icons. With room to spare, every word stays.
  */
 export function fitRibbon(panel: HTMLElement) {
-    panel.classList.remove(COMPACT);
+    panel.classList.remove(COMPACT, NARROW);
     for (const group of panel.querySelectorAll(`.${ICONS}`)) group.classList.remove(ICONS);
     if (fits(panel)) return;
     panel.classList.add(COMPACT);
@@ -261,4 +262,6 @@ export function fitRibbon(panel: HTMLElement) {
         if (fits(panel)) return;
         group.classList.add(ICONS);
     }
+    // still too wide: the big buttons' names wrap onto two lines
+    if (!fits(panel)) panel.classList.add(NARROW);
 }

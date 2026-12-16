@@ -63,15 +63,36 @@ describe("fitRibbon", () => {
         expect(hidden.firstElementChild?.classList.length).toBe(0);
     });
 
+    test("when icons alone are not enough, the big buttons narrow too", () => {
+        const { panel, elements } = ribbon([
+            [600, 550],
+            [600, 550],
+        ]);
+        fitRibbon(panel);
+        expect(iconGroups(elements)).toEqual([true, true]);
+        expect(panel.classList.contains("ribbon-narrow")).toBe(true);
+    });
+
+    test("a ribbon that fits with icons is not narrowed", () => {
+        const { panel } = ribbon([
+            [300, 200],
+            [600, 300],
+            [400, 250],
+        ]);
+        fitRibbon(panel);
+        expect(panel.classList.contains("ribbon-narrow")).toBe(false);
+    });
+
     test("a wider window gives the words back", () => {
         const { panel, elements } = ribbon([
             [300, 200],
             [400, 300],
         ]);
-        panel.classList.add("ribbon-compact");
+        panel.classList.add("ribbon-compact", "ribbon-narrow");
         for (const group of elements) group.classList.add("ribbon-icons");
         fitRibbon(panel);
         expect(panel.classList.contains("ribbon-compact")).toBe(false);
+        expect(panel.classList.contains("ribbon-narrow")).toBe(false);
         expect(iconGroups(elements)).toEqual([false, false]);
     });
 });
