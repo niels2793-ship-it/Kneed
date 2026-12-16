@@ -254,6 +254,7 @@ export const I18N_KEYS = [
     "command.sketch.tangentArc",
     "prompt.pickCurveEnd",
     "command.sketch.arc3Point",
+    "command.sketch.circle2Point",
     "command.sketch.circle3Point",
     "prompt.pickCircleThird",
     "prompt.pickArcThrough",

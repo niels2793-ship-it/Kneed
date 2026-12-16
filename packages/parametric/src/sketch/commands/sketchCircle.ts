@@ -132,3 +132,50 @@ export class SketchCircle3PointCommand extends SketchMultistepCommand {
         return meshes;
     };
 }
+
+/** Circle params whose diameter runs from `a` to `b`. */
+export function twoPointCircle(a: [number, number], b: [number, number]): [number, number, number] {
+    return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.hypot(b[0] - a[0], b[1] - a[1]) / 2];
+}
+
+/** Circle across two points: the ends of its diameter, as Shapr3D's 2-point circle. */
+@command({ key: "sketch.circle2Point", icon: "icon-circle" })
+export class SketchCircle2PointCommand extends SketchMultistepCommand {
+    constructor() {
+        super();
+        this.repeatOperation = true;
+    }
+
+    getSteps(): IStep[] {
+        return [
+            new SketchPointStep("prompt.pickFistPoint"),
+            new SketchPointStep("prompt.pickDiameter", this.getSecondData),
+        ];
+    }
+
+    protected executeMainTask(): void {
+        const params = twoPointCircle(this.uvOf(0), this.uvOf(1));
+        if (params[2] <= 0) return;
+        this.commitNewEntity(this.editor.solver.addCircle(...params));
+    }
+
+    private readonly getSecondData = (): SketchPointSnapData => ({
+        refPoint: () => this.stepDatas[0].point!,
+        dimension: Dimensions.D1,
+        prompt: (snaped) => `Ø ${this.stepDatas[0].point!.distanceTo(snaped.point!).toFixed(2)}`,
+        preview: this.circlePreview,
+        tentative: (probe) => ({ type: "circle", params: twoPointCircle(this.uvOf(0), probe) }),
+    });
+
+    private readonly circlePreview = (point: XYZ | undefined) => {
+        const plane = this.editor.node.plane;
+        const first = this.stepDatas[0].point!;
+        if (point === undefined) return [this.meshPoint(first)];
+        const [cx, cy, radius] = twoPointCircle(this.uvOf(0), toUV(plane, point));
+        const meshes: ShapeMeshData[] = [this.meshPoint(first), this.meshLine(first, point)];
+        if (radius > 0) {
+            meshes.push(this.meshCreatedShape("circle", plane.normal, toWorld(plane, cx, cy), radius));
+        }
+        return meshes;
+    };
+}

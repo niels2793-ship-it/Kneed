@@ -35,7 +35,12 @@ export const SketchRibbonProfiles: RibbonProfileExtra[] = [
                     "sketch.line",
                     {
                         type: "split",
-                        items: ["sketch.circle", "sketch.circle3Point", "sketch.ellipse"],
+                        items: [
+                            "sketch.circle",
+                            "sketch.circle2Point",
+                            "sketch.circle3Point",
+                            "sketch.ellipse",
+                        ],
                     },
                     {
                         type: "split",
