@@ -18,6 +18,9 @@ import { gridStep, roundToGrid } from "../sketchGrid";
 import { type ConstraintKind, toUV, toWorld } from "../sketchModel";
 import type { SketchPointSnapData } from "./sketchPointStep";
 
+/** The grid's finest step is ~5 px on screen, where a snap reaches 8 px: fine enough to land anywhere. */
+const GRID_PIXELS_PER_SNAP_PIXELS = 5 / 8;
+
 /**
  * Point-snap handler for sketch drawing: snaps the cursor onto sketch targets
  * (origin, existing points, lines, axes, circles, arcs) before the core object
@@ -89,7 +92,7 @@ export class SketchPointSnapEventHandler extends PointSnapEventHandler {
      */
     private snapToGrid(editor: SketchEditor, tolerance: number): void {
         const snapped = this._snaped;
-        const step = gridStep(tolerance);
+        const step = gridStep(tolerance * GRID_PIXELS_PER_SNAP_PIXELS);
         if (snapped?.type !== "onSurface" || snapped.point === undefined || step === undefined) return;
         const plane = editor.node.plane;
         if (Math.abs(snapped.point.sub(plane.origin).dot(plane.normal)) > 1e-6) return;
