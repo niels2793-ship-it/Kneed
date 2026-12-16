@@ -18,5 +18,6 @@ export * from "./modify";
 export * from "./printCommand";
 export * from "./redo";
 export * from "./sectionView";
+export * from "./shortcutsCommand";
 export * from "./undo";
 export * from "./workingPlane";

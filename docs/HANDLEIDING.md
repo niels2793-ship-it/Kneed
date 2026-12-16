@@ -69,6 +69,7 @@ Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat met
 
 | Toets | Doet |
 |---|---|
+| `F1` of `?` | Overzicht van alle sneltoetsen |
 | `K` | Nieuwe schets |
 | `L` / `R` / `C` / `A` | Lijn / rechthoek / cirkel / boog tekenen (ook buiten een schets) |
 | In een schets: `F` / `Shift+C` / `O` / `T` | Hoek afronden / afschuinen / verschuiven (offset) / inkorten |
