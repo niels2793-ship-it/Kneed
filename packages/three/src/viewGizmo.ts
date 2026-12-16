@@ -1,56 +1,119 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { CAMERA_FLY_DURATION, type IViewGizmo, XYZ } from "@chili3d/core";
+import { CAMERA_FLY_DURATION, I18n, type I18nKeys, type IViewGizmo, XYZ } from "@chili3d/core";
 import { Matrix4, Vector3 } from "three";
 import type { CameraController } from "./cameraController";
 import type { ThreeView } from "./threeView";
 
 const MOUSE_LEFT = 1;
 
-const options = {
-    size: 200,
-    padding: 16,
-    bubbleSizePrimary: 18,
-    bubbleSizeSeconday: 10,
-    showSecondary: true,
-    lineWidth: 2,
-    fontSize: "24px",
-    fontFamily: "arial",
-    fontColor: "#151515",
-    fontYAdjust: 0,
-    colors: {
-        x: ["#f73c3c", "#942424"],
-        y: ["#6ccb26", "#417a17"],
-        z: ["#178cf0", "#0e5490"],
+/** The canvas is drawn at twice its CSS size, so it stays sharp on a high-DPI screen. */
+const CANVAS_SIZE = 200;
+/** Half the cube's edge, in canvas pixels: a corner reaches √3 of it from the centre. */
+const HALF = 46;
+const FONT = "600 21px system-ui, -apple-system, 'Segoe UI', sans-serif";
+
+/**
+ * One side of the view cube: the direction it faces (and the camera flies to), and the
+ * directions its label runs along, so the word lies flat on the side as it turns.
+ */
+export interface CubeFace {
+    name: string;
+    normal: Vector3;
+    right: Vector3;
+    down: Vector3;
+    label: I18nKeys;
+    /** Screen corners and depth from the last `update`; only facing sides are drawn. */
+    corners: Vector3[];
+    depth: number;
+}
+
+const face = (name: string, normal: number[], right: number[], down: number[], label: I18nKeys) => ({
+    name,
+    normal: new Vector3(...normal),
+    right: new Vector3(...right),
+    down: new Vector3(...down),
+    label,
+    corners: [] as Vector3[],
+    depth: 0,
+});
+
+/** Z is up and the front looks along +Y, as on the print bed. */
+function cubeFaces(): CubeFace[] {
+    return [
+        face("top", [0, 0, 1], [1, 0, 0], [0, -1, 0], "view.top"),
+        face("bottom", [0, 0, -1], [1, 0, 0], [0, 1, 0], "view.bottom"),
+        face("front", [0, -1, 0], [1, 0, 0], [0, 0, -1], "view.front"),
+        face("back", [0, 1, 0], [-1, 0, 0], [0, 0, -1], "view.back"),
+        face("right", [1, 0, 0], [0, 1, 0], [0, 0, -1], "view.right"),
+        face("left", [-1, 0, 0], [0, -1, 0], [0, 0, -1], "view.left"),
+    ];
+}
+
+interface CubeLook {
+    fill: string;
+    shade: string;
+    edge: string;
+    text: string;
+    hover: string;
+    hoverText: string;
+}
+
+const LOOKS: Record<"light" | "dark", CubeLook> = {
+    light: {
+        fill: "#f7f9fb",
+        shade: "#dde3ea",
+        edge: "#9aa7b4",
+        text: "#4a5561",
+        hover: "#d2e3fc",
+        hoverText: "#1a73e8",
+    },
+    dark: {
+        fill: "#4a525c",
+        shade: "#353b42",
+        edge: "#6b7785",
+        text: "#e6e9ed",
+        hover: "#2c4a6e",
+        hoverText: "#8ab4f8",
     },
 };
 
-export interface Axis {
-    axis: string;
-    direction: Vector3;
-    size: number;
-    position: Vector3;
-    color: string[];
-    lineWidth?: number;
-    label?: string;
+const currentLook = () => LOOKS[document.documentElement.getAttribute("theme") === "dark" ? "dark" : "light"];
+
+/** Is `p` inside the convex quad `q` (in either winding)? */
+export function insideQuad(p: Vector3, q: Vector3[]) {
+    let sign = 0;
+    for (let i = 0; i < q.length; i++) {
+        const a = q[i];
+        const b = q[(i + 1) % q.length];
+        const cross = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+        if (cross === 0) continue;
+        if (sign === 0) sign = Math.sign(cross);
+        else if (Math.sign(cross) !== sign) return false;
+    }
+    return true;
 }
 
+/**
+ * Shapr3D's view cube: the camera's turn shown on a cube whose sides are named; a click on a
+ * side flies the camera to look straight at it, and a drag on the cube turns the view.
+ */
 export class ViewGizmo extends HTMLElement implements IViewGizmo {
-    private readonly _axes: Axis[];
+    private readonly _faces: CubeFace[];
     private readonly _center: Vector3;
     private readonly _canvas: HTMLCanvasElement;
     private readonly _context: CanvasRenderingContext2D;
     readonly cameraController: CameraController;
     private _canClick: boolean = true;
-    private _selectedAxis?: Axis;
+    private _selectedFace?: CubeFace;
     private _mouse?: Vector3;
 
     constructor(readonly view: ThreeView) {
         super();
         this.cameraController = view.cameraController;
-        this._axes = this._initAxes();
-        this._center = new Vector3(options.size * 0.5, options.size * 0.5, 0);
+        this._faces = cubeFaces();
+        this._center = new Vector3(CANVAS_SIZE * 0.5, CANVAS_SIZE * 0.5, 0);
         this._canvas = this._initCanvas();
         this._context = this._canvas.getContext("2d")!;
         this._initStyle();
@@ -67,9 +130,8 @@ export class ViewGizmo extends HTMLElement implements IViewGizmo {
     private _initStyle() {
         this.style.zIndex = "999";
         this.style.position = "absolute";
-        this.style.top = "20px";
-        this.style.right = "20px";
-        this.style.borderRadius = "100%";
+        this.style.top = "12px";
+        this.style.right = "16px";
         this.style.cursor = "pointer";
         this.style.userSelect = "none";
         this.style.webkitUserSelect = "none";
@@ -77,65 +139,12 @@ export class ViewGizmo extends HTMLElement implements IViewGizmo {
 
     private _initCanvas() {
         const canvas = document.createElement("canvas");
-        canvas.width = options.size;
-        canvas.height = options.size;
-        canvas.style.width = `${options.size * 0.5}px`;
-        canvas.style.height = `${options.size * 0.5}px`;
+        canvas.width = CANVAS_SIZE;
+        canvas.height = CANVAS_SIZE;
+        canvas.style.width = `${CANVAS_SIZE * 0.5}px`;
+        canvas.style.height = `${CANVAS_SIZE * 0.5}px`;
         this.append(canvas);
         return canvas;
-    }
-
-    private _initAxes() {
-        return [
-            {
-                axis: "x",
-                direction: new Vector3(1, 0, 0),
-                position: new Vector3(),
-                size: options.bubbleSizePrimary,
-                color: options.colors.x,
-                lineWidth: options.lineWidth,
-                label: "X",
-            },
-            {
-                axis: "y",
-                direction: new Vector3(0, 1, 0),
-                position: new Vector3(),
-                size: options.bubbleSizePrimary,
-                color: options.colors.y,
-                lineWidth: options.lineWidth,
-                label: "Y",
-            },
-            {
-                axis: "z",
-                direction: new Vector3(0, 0, 1),
-                position: new Vector3(),
-                size: options.bubbleSizePrimary,
-                color: options.colors.z,
-                lineWidth: options.lineWidth,
-                label: "Z",
-            },
-            {
-                axis: "-x",
-                direction: new Vector3(-1, 0, 0),
-                position: new Vector3(),
-                size: options.bubbleSizeSeconday,
-                color: options.colors.x,
-            },
-            {
-                axis: "-y",
-                direction: new Vector3(0, -1, 0),
-                position: new Vector3(),
-                size: options.bubbleSizeSeconday,
-                color: options.colors.y,
-            },
-            {
-                axis: "-z",
-                direction: new Vector3(0, 0, -1),
-                position: new Vector3(),
-                size: options.bubbleSizeSeconday,
-                color: options.colors.z,
-            },
-        ];
     }
 
     connectedCallback() {
@@ -181,12 +190,11 @@ export class ViewGizmo extends HTMLElement implements IViewGizmo {
     private readonly _onPointerOut = (e: PointerEvent) => {
         e.stopPropagation();
         this._mouse = undefined;
-        this.style.backgroundColor = "transparent";
+        this.view.update();
     };
 
     private readonly _onPointerEnter = (e: PointerEvent) => {
         e.stopPropagation();
-        this.style.backgroundColor = "rgba(66, 66, 66, .9)";
     };
 
     private readonly _onClick = (e: MouseEvent) => {
@@ -195,20 +203,18 @@ export class ViewGizmo extends HTMLElement implements IViewGizmo {
             this._canClick = true;
             return;
         }
-        if (this._selectedAxis) {
-            const distance = this.cameraController.camera.position.distanceTo(this.cameraController.target);
-            const position = this._selectedAxis.direction
-                .clone()
-                .multiplyScalar(distance)
-                .add(this.cameraController.target);
-            let up = new XYZ({ x: 0, y: 0, z: 1 });
-            if (this._selectedAxis.axis === "z") up = new XYZ({ x: 0, y: 1, z: 0 });
-            else if (this._selectedAxis.axis === "-z") up = new XYZ({ x: 0, y: -1, z: 0 });
-            this.cameraController.lookAt(position, this.cameraController.target, up, {
-                duration: CAMERA_FLY_DURATION,
-            });
-            this.view.update();
-        }
+        const face = this._selectedFace;
+        if (!face) return;
+        const distance = this.cameraController.camera.position.distanceTo(this.cameraController.target);
+        const position = face.normal.clone().multiplyScalar(distance).add(this.cameraController.target);
+        // looking down or up, the screen's up is the bed's back (or front): the top reads as a plan
+        let up = new XYZ({ x: 0, y: 0, z: 1 });
+        if (face.name === "top") up = new XYZ({ x: 0, y: 1, z: 0 });
+        else if (face.name === "bottom") up = new XYZ({ x: 0, y: -1, z: 0 });
+        this.cameraController.lookAt(position, this.cameraController.target, up, {
+            duration: CAMERA_FLY_DURATION,
+        });
+        this.view.update();
     };
 
     clear() {
@@ -217,87 +223,92 @@ export class ViewGizmo extends HTMLElement implements IViewGizmo {
 
     update() {
         this.clear();
-        const invRotMat = new Matrix4().makeRotationFromEuler(this.cameraController.camera.rotation).invert();
-        this._axes.forEach((axis) => {
-            axis.position = this.getBubblePosition(axis.direction.clone().applyMatrix4(invRotMat));
-        });
-        this._axes.sort((a, b) => a.position.z - b.position.z);
-        this.setSelectedAxis(this._axes);
-        this.drawAxes(this._axes);
+        const toView = new Matrix4().makeRotationFromEuler(this.cameraController.camera.rotation).invert();
+        const visible = this._faces.filter((face) => this.project(face, toView));
+        visible.sort((a, b) => a.depth - b.depth);
+        this._selectedFace = this.faceUnderMouse(visible);
+        const look = currentLook();
+        for (const face of visible) this.drawFace(face, toView, look);
     }
 
-    private setSelectedAxis(axes: Axis[]) {
-        this._selectedAxis = undefined;
-        if (this._mouse && this._canClick) {
-            let closestDist = Infinity;
-            for (const axis of axes) {
-                const distance = this._mouse.distanceTo(axis.position);
-                if (distance < closestDist && distance < axis.size) {
-                    closestDist = distance;
-                    this._selectedAxis = axis;
-                }
-            }
+    /** Lays `face` out on screen; false when it faces away from the camera. */
+    private project(face: CubeFace, toView: Matrix4) {
+        const normal = face.normal.clone().applyMatrix4(toView);
+        face.depth = normal.z;
+        if (normal.z <= 1e-3) return false;
+        const centre = face.normal.clone().multiplyScalar(HALF);
+        const r = face.right.clone().multiplyScalar(HALF);
+        const d = face.down.clone().multiplyScalar(HALF);
+        face.corners = [
+            [-1, -1],
+            [1, -1],
+            [1, 1],
+            [-1, 1],
+        ].map(([i, j]) => this.toScreen(centre.clone().addScaledVector(r, i).addScaledVector(d, j), toView));
+        return true;
+    }
+
+    private toScreen(point: Vector3, toView: Matrix4) {
+        const v = point.clone().applyMatrix4(toView);
+        return new Vector3(this._center.x + v.x, this._center.y - v.y, v.z);
+    }
+
+    private faceUnderMouse(visible: CubeFace[]) {
+        if (!this._mouse || !this._canClick) return undefined;
+        // nearest first: the sides do not overlap, but a hit on a shared edge goes to the front one
+        for (let i = visible.length - 1; i >= 0; i--) {
+            if (insideQuad(this._mouse, visible[i].corners)) return visible[i];
         }
+        return undefined;
     }
 
-    drawAxes(axes: Axis[]) {
-        for (const axis of axes) {
-            const color = this.getAxisColor(axis);
-            this.drawCircle(axis.position, axis.size, color);
-            this.drawLine(this._center, axis.position, color, axis.lineWidth);
-            this.drawLabel(axis);
-        }
+    private drawFace(face: CubeFace, toView: Matrix4, look: CubeLook) {
+        const ctx = this._context;
+        const hovered = this._selectedFace === face;
+        ctx.beginPath();
+        face.corners.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.closePath();
+        // a side turned away from the viewer reads a shade darker, so the cube looks solid
+        ctx.fillStyle = hovered ? look.hover : mix(look.shade, look.fill, face.depth);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = look.edge;
+        ctx.stroke();
+        if (face.depth < 0.25) return;
+        this.drawLabel(face, toView, hovered ? look.hoverText : look.text);
     }
 
-    private getAxisColor(axis: Axis) {
-        let color;
-        if (this._selectedAxis === axis) {
-            color = "#FFFFFF";
-        } else if (axis.position.z >= -0.01) {
-            color = axis.color[0];
-        } else {
-            color = axis.color[1];
-        }
-        return color;
+    /** The side's name, lying flat on it: the text axes follow the side's own directions. */
+    private drawLabel(face: CubeFace, toView: Matrix4, color: string) {
+        const ctx = this._context;
+        const centre = this.toScreen(face.normal.clone().multiplyScalar(HALF), toView);
+        const r = face.right.clone().applyMatrix4(toView);
+        const d = face.down.clone().applyMatrix4(toView);
+        ctx.save();
+        ctx.setTransform(r.x, -r.y, d.x, -d.y, centre.x, centre.y);
+        ctx.font = FONT;
+        ctx.fillStyle = color;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const text = I18n.translate(face.label);
+        const width = ctx.measureText(text).width;
+        const room = HALF * 1.7;
+        if (width > room) ctx.scale(room / width, room / width);
+        ctx.fillText(text, 0, 0);
+        ctx.restore();
     }
+}
 
-    private drawCircle(p: Vector3, radius = 10, color = "#FF0000") {
-        this._context.beginPath();
-        this._context.arc(p.x, p.y, radius, 0, 2 * Math.PI, false);
-        this._context.fillStyle = color;
-        this._context.fill();
-        this._context.closePath();
-    }
-
-    private drawLine(p1: Vector3, p2: Vector3, color: string, width?: number) {
-        if (width) {
-            this._context.beginPath();
-            this._context.moveTo(p1.x, p1.y);
-            this._context.lineTo(p2.x, p2.y);
-            this._context.lineWidth = width;
-            this._context.strokeStyle = color;
-            this._context.stroke();
-            this._context.closePath();
-        }
-    }
-
-    private drawLabel(axis: Axis) {
-        if (axis.label) {
-            this._context.font = [options.fontSize, options.fontFamily].join(" ");
-            this._context.fillStyle = options.fontColor;
-            this._context.textBaseline = "middle";
-            this._context.textAlign = "center";
-            this._context.fillText(axis.label, axis.position.x, axis.position.y + options.fontYAdjust);
-        }
-    }
-
-    private getBubblePosition(vector: Vector3) {
-        return new Vector3(
-            vector.x * (this._center.x - options.bubbleSizePrimary / 2 - options.padding) + this._center.x,
-            this._center.y - vector.y * (this._center.y - options.bubbleSizePrimary / 2 - options.padding),
-            vector.z,
-        );
-    }
+/** `a` blended toward `b` by `t` (0–1), both "#rrggbb". */
+export function mix(a: string, b: string, t: number) {
+    const channel = (hex: string, i: number) => Number.parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+    const clamped = Math.min(1, Math.max(0, t));
+    const parts = [0, 1, 2].map((i) =>
+        Math.round(channel(a, i) + (channel(b, i) - channel(a, i)) * clamped)
+            .toString(16)
+            .padStart(2, "0"),
+    );
+    return `#${parts.join("")}`;
 }
 
 customElements.define("view-gizmo", ViewGizmo);

@@ -88,7 +88,7 @@ function removeXray(material: ThreeMaterial): void {
 
 /** Whether a material in `materialMap` is one of the document's physically based surfaces. */
 /** Where the studio light comes from: high over the bed, a little to the front right. */
-const STUDIO_DIRECTION = new Vector3(0.4, -0.6, 1).normalize();
+const STUDIO_DIRECTION = new Vector3(-0.35, -0.7, 1).normalize();
 
 function isPhysicalMaterial(material: ThreeMaterial): material is MeshPhysicalMaterial {
     return (material as Partial<MeshPhysicalMaterial>).isMeshPhysicalMaterial === true;
@@ -167,7 +167,7 @@ export class ThreeVisualContext implements IVisualContext {
         // A light from high over the bed, fixed in the world: with the camera's own headlight
         // alone every face facing the camera lit alike, so a box's sides read as one flat grey.
         // It also casts the soft shadow on the bed under each part (Shapr3D's grounding cue).
-        const studio = new DirectionalLight(0xffffff, 0.6);
+        const studio = new DirectionalLight(0xffffff, 0.95);
         studio.position.copy(STUDIO_DIRECTION);
         studio.castShadow = true;
         studio.shadow.mapSize.set(2048, 2048);

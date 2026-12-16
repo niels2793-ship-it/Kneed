@@ -77,9 +77,10 @@ export class CameraController extends Observable implements ICameraController {
     private _width: number = 100;
     private _height: number = 100;
     private _target: Vector3 = new Vector3();
+    /** From the front right, as Shapr3D and Fusion open: the bed's front is −Y, its back +Y. */
     private _position: Vector3 = new Vector3(
         DEFAULT_CAMERA_OFFSET,
-        DEFAULT_CAMERA_OFFSET,
+        -DEFAULT_CAMERA_OFFSET,
         DEFAULT_CAMERA_OFFSET,
     );
     private _rotateCenter: Vector3 | undefined;

@@ -5,9 +5,11 @@ import { CAMERA_FLY_DURATION, type XYZ } from "@chili3d/core";
 import { PerspectiveCamera, Vector3 } from "three";
 import type { CameraController } from "../src/cameraController";
 import type { ThreeView } from "../src/threeView";
-import type { Axis, ViewGizmo } from "../src/viewGizmo";
+import type { CubeFace, ViewGizmo } from "../src/viewGizmo";
 
 let ViewGizmoCtor: typeof ViewGizmo;
+let insideQuad: typeof import("../src/viewGizmo").insideQuad;
+let mix: typeof import("../src/viewGizmo").mix;
 
 beforeAll(async () => {
     // Importing the real module registers the "view-gizmo" custom element tag, but the test
@@ -21,7 +23,10 @@ beforeAll(async () => {
         }
     };
     try {
-        ViewGizmoCtor = (await import("../src/viewGizmo")).ViewGizmo;
+        const module = await import("../src/viewGizmo");
+        ViewGizmoCtor = module.ViewGizmo;
+        insideQuad = module.insideQuad;
+        mix = module.mix;
     } finally {
         customElements.define = originalDefine;
     }
@@ -37,32 +42,37 @@ beforeAll(async () => {
  * with a call-counting fake for the duration of these tests.
  */
 interface Fake2dContext {
-    calls: { clearRect: number; fillText: number; arc: number; stroke: number };
+    calls: { clearRect: number; fill: number; stroke: number; fillText: string[] };
 }
 
 let fakeContext: Fake2dContext;
 let originalGetContext: typeof HTMLCanvasElement.prototype.getContext;
 
 function createFake2dContext(): Fake2dContext {
-    const calls = { clearRect: 0, fillText: 0, arc: 0, stroke: 0 };
+    const calls = { clearRect: 0, fill: 0, stroke: 0, fillText: [] as string[] };
+    const noop = () => {};
     return {
         calls,
         clearRect: () => {
             calls.clearRect++;
         },
-        beginPath: () => {},
-        arc: () => {
-            calls.arc++;
+        beginPath: noop,
+        closePath: noop,
+        moveTo: noop,
+        lineTo: noop,
+        save: noop,
+        restore: noop,
+        setTransform: noop,
+        scale: noop,
+        measureText: (text: string) => ({ width: text.length * 10 }),
+        fill: () => {
+            calls.fill++;
         },
-        fill: () => {},
-        closePath: () => {},
-        moveTo: () => {},
-        lineTo: () => {},
         stroke: () => {
             calls.stroke++;
         },
-        fillText: () => {
-            calls.fillText++;
+        fillText: (text: string) => {
+            calls.fillText.push(text);
         },
         font: "",
         fillStyle: "",
@@ -92,6 +102,7 @@ interface MockController {
     lookAt: ReturnType<typeof rs.fn>;
 }
 
+/** A camera at 100 mm straight above the target: only the top of the cube faces it. */
 function createGizmo(): { gizmo: ViewGizmo; cc: MockController; update: ReturnType<typeof rs.fn> } {
     const cc: MockController = {
         camera: new PerspectiveCamera(),
@@ -108,12 +119,30 @@ function createGizmo(): { gizmo: ViewGizmo; cc: MockController; update: ReturnTy
     return { gizmo, cc, update };
 }
 
+/** Turns the camera to the usual three-quarter view from the front right, Z up. */
+function lookFromFrontRight(cc: MockController) {
+    cc.camera.up.set(0, 0, 1);
+    cc.camera.position.set(100, -100, 100);
+    cc.camera.lookAt(0, 0, 0);
+    cc.camera.updateMatrixWorld();
+}
+
 function canvasOf(gizmo: ViewGizmo): HTMLCanvasElement {
     return (gizmo as any)._canvas;
 }
 
-function axesOf(gizmo: ViewGizmo): Axis[] {
-    return (gizmo as any)._axes;
+function facesOf(gizmo: ViewGizmo): CubeFace[] {
+    return (gizmo as any)._faces;
+}
+
+function faceNamed(gizmo: ViewGizmo, name: string) {
+    const face = facesOf(gizmo).find((x) => x.name === name);
+    expect(face).toBeDefined();
+    return face!;
+}
+
+function centreOf(face: CubeFace) {
+    return face.corners.reduce((sum, p) => sum.add(p), new Vector3()).multiplyScalar(1 / face.corners.length);
 }
 
 function pointerEvent(props: Record<string, unknown>): PointerEvent {
@@ -158,29 +187,26 @@ describe("ViewGizmo — construction and dom", () => {
 });
 
 describe("ViewGizmo — pointer interaction", () => {
-    test("pointerenter sets the background, pointerout resets it and clears the mouse", () => {
-        const { gizmo } = createGizmo();
+    test("pointerout forgets the mouse and redraws, so no side stays lit", () => {
+        const { gizmo, update } = createGizmo();
         document.body.appendChild(gizmo);
         try {
-            canvasOf(gizmo).dispatchEvent(new PointerEvent("pointerenter"));
-            expect(gizmo.style.backgroundColor).toBe("rgba(66, 66, 66, .9)");
-
             (gizmo as any)._mouse = new Vector3(1, 2, 0);
             canvasOf(gizmo).dispatchEvent(new PointerEvent("pointerout"));
-            expect(gizmo.style.backgroundColor).toBe("transparent");
             expect((gizmo as any)._mouse).toBeUndefined();
+            expect(update).toHaveBeenCalledTimes(1);
         } finally {
             gizmo.remove();
         }
     });
 
     test("detached gizmo no longer reacts to canvas events", () => {
-        const { gizmo } = createGizmo();
+        const { gizmo, update } = createGizmo();
         document.body.appendChild(gizmo);
         gizmo.remove();
 
-        canvasOf(gizmo).dispatchEvent(new PointerEvent("pointerenter"));
-        expect(gizmo.style.backgroundColor).toBe("");
+        canvasOf(gizmo).dispatchEvent(new PointerEvent("pointerout"));
+        expect(update).not.toHaveBeenCalled();
     });
 
     test("left-button drag rotates the camera by 4x the movement", () => {
@@ -240,7 +266,7 @@ describe("ViewGizmo — click to align camera", () => {
     test("click right after a drag only re-arms clicking", () => {
         const { gizmo, cc } = createGizmo();
         (gizmo as any)._canClick = false;
-        (gizmo as any)._selectedAxis = axesOf(gizmo)[0];
+        (gizmo as any)._selectedFace = faceNamed(gizmo, "top");
 
         (gizmo as any)._onClick(pointerEvent({}));
 
@@ -248,27 +274,25 @@ describe("ViewGizmo — click to align camera", () => {
         expect(cc.lookAt).not.toHaveBeenCalled();
     });
 
-    test("click without a selected axis does nothing", () => {
+    test("click off the cube does nothing", () => {
         const { gizmo, cc } = createGizmo();
-        (gizmo as any)._selectedAxis = undefined;
+        (gizmo as any)._selectedFace = undefined;
 
         (gizmo as any)._onClick(pointerEvent({}));
 
         expect(cc.lookAt).not.toHaveBeenCalled();
-        expect(cc.camera.position.toArray()).toEqual([0, 0, 100]);
     });
 
     test.each([
-        ["x", [100, 0, 0], [0, 0, 1]],
-        ["-x", [-100, 0, 0], [0, 0, 1]],
-        ["y", [0, 100, 0], [0, 0, 1]],
-        ["z", [0, 0, 100], [0, 1, 0]],
-        ["-z", [0, 0, -100], [0, -1, 0]],
-    ])("click on axis %s positions the camera along that axis", (axisName, expectedPos, expectedUp) => {
+        ["right", [100, 0, 0], [0, 0, 1]],
+        ["left", [-100, 0, 0], [0, 0, 1]],
+        ["front", [0, -100, 0], [0, 0, 1]],
+        ["back", [0, 100, 0], [0, 0, 1]],
+        ["top", [0, 0, 100], [0, 1, 0]],
+        ["bottom", [0, 0, -100], [0, -1, 0]],
+    ])("a click on the %s side looks straight at it", (name, expectedPos, expectedUp) => {
         const { gizmo, cc, update } = createGizmo();
-        const axis = axesOf(gizmo).find((x) => x.axis === axisName);
-        expect(axis).toBeDefined();
-        (gizmo as any)._selectedAxis = axis;
+        (gizmo as any)._selectedFace = faceNamed(gizmo, name);
 
         (gizmo as any)._onClick(pointerEvent({}));
 
@@ -279,79 +303,83 @@ describe("ViewGizmo — click to align camera", () => {
             XYZ,
             { duration: number },
         ];
-        expect(eye.x).toBeCloseTo(expectedPos[0]);
-        expect(eye.y).toBeCloseTo(expectedPos[1]);
-        expect(eye.z).toBeCloseTo(expectedPos[2]);
-        expect(up.x).toBe(expectedUp[0]);
-        expect(up.y).toBe(expectedUp[1]);
-        expect(up.z).toBe(expectedUp[2]);
+        expect([eye.x, eye.y, eye.z].map((x) => Math.round(x))).toEqual(expectedPos);
+        expect([up.x, up.y, up.z]).toEqual(expectedUp);
         expect(options.duration).toBe(CAMERA_FLY_DURATION);
         expect(update).toHaveBeenCalledTimes(1);
     });
 });
 
 describe("ViewGizmo — update rendering", () => {
-    test("update clears the canvas and draws all axes with labels", () => {
+    test("looking straight down, only the top is drawn, with its name", () => {
         const { gizmo } = createGizmo();
 
         gizmo.update();
 
         expect(fakeContext.calls.clearRect).toBe(1);
-        // 6 axis bubbles, but only the 3 primary axes (x, y, z) draw a line and a label
-        expect(fakeContext.calls.arc).toBe(6);
-        expect(fakeContext.calls.stroke).toBe(3);
-        expect(fakeContext.calls.fillText).toBe(3);
+        expect(fakeContext.calls.fill).toBe(1);
+        expect(fakeContext.calls.fillText).toEqual(["view.top"]);
     });
 
-    test("update projects the x axis bubble to the right edge", () => {
-        const { gizmo } = createGizmo();
-
-        gizmo.update();
-
-        const xAxis = axesOf(gizmo).find((x) => x.axis === "x")!;
-        // center (100, 100) + direction (1, 0, 0) * (100 - bubbleSize/2 - padding)
-        expect(xAxis.position.x).toBeCloseTo(100 + (100 - 18 / 2 - 16));
-        expect(xAxis.position.y).toBeCloseTo(100);
-    });
-
-    test("update selects the axis closest to the mouse within its size", () => {
-        const { gizmo } = createGizmo();
-
-        gizmo.update();
-        const xAxis = axesOf(gizmo).find((x) => x.axis === "x")!;
-        (gizmo as any)._mouse = xAxis.position.clone();
-
-        gizmo.update();
-        expect((gizmo as any)._selectedAxis?.axis).toBe("x");
-    });
-
-    test("update selects nothing when the mouse is far from every axis", () => {
-        const { gizmo } = createGizmo();
-
-        (gizmo as any)._mouse = new Vector3(0, 0, 0);
-        gizmo.update();
-        expect((gizmo as any)._selectedAxis).toBeUndefined();
-    });
-
-    test("selected axis is clickable right after update", () => {
+    test("from the front right, the top, front and right sides show", () => {
         const { gizmo, cc } = createGizmo();
+        lookFromFrontRight(cc);
 
         gizmo.update();
-        const yAxis = axesOf(gizmo).find((x) => x.axis === "y")!;
-        (gizmo as any)._mouse = yAxis.position.clone();
+
+        expect(fakeContext.calls.fill).toBe(3);
+        expect([...fakeContext.calls.fillText].sort()).toEqual(["view.front", "view.right", "view.top"]);
+        // the right side lies right of the front one on screen
+        expect(centreOf(faceNamed(gizmo, "right")).x).toBeGreaterThan(centreOf(faceNamed(gizmo, "front")).x);
+    });
+
+    test("the side under the mouse is the one a click goes to", () => {
+        const { gizmo, cc } = createGizmo();
+        lookFromFrontRight(cc);
         gizmo.update();
-        expect((gizmo as any)._selectedAxis?.axis).toBe("y");
+        (gizmo as any)._mouse = centreOf(faceNamed(gizmo, "front"));
+
+        gizmo.update();
+        expect((gizmo as any)._selectedFace?.name).toBe("front");
 
         (gizmo as any)._onClick(pointerEvent({}));
-        expect(cc.lookAt).toHaveBeenCalledTimes(1);
-        const [eye, , , options] = cc.lookAt.mock.calls[0] as unknown as [
-            XYZ,
-            XYZ,
-            XYZ,
-            { duration: number },
-        ];
-        expect(eye.y).toBeCloseTo(100);
-        // clicking the cube flies the camera over rather than teleporting it
-        expect(options.duration).toBe(CAMERA_FLY_DURATION);
+        const [eye] = cc.lookAt.mock.calls[0] as unknown as [XYZ];
+        expect(eye.y).toBeLessThan(0);
+    });
+
+    test("a mouse off the cube selects nothing", () => {
+        const { gizmo } = createGizmo();
+
+        (gizmo as any)._mouse = new Vector3(2, 2, 0);
+        gizmo.update();
+        expect((gizmo as any)._selectedFace).toBeUndefined();
+    });
+
+    test("nothing is picked mid-drag", () => {
+        const { gizmo } = createGizmo();
+        (gizmo as any)._canClick = false;
+        (gizmo as any)._mouse = new Vector3(100, 100, 0);
+
+        gizmo.update();
+        expect((gizmo as any)._selectedFace).toBeUndefined();
+    });
+});
+
+describe("view cube helpers", () => {
+    const square = [new Vector3(0, 0), new Vector3(10, 0), new Vector3(10, 10), new Vector3(0, 10)];
+
+    test.each([
+        [5, 5, true],
+        [15, 5, false],
+        [0, 5, true],
+    ])("insideQuad(%d, %d) is %s, in either winding", (x, y, inside) => {
+        expect(insideQuad(new Vector3(x, y), square)).toBe(inside);
+        expect(insideQuad(new Vector3(x, y), [...square].reverse())).toBe(inside);
+    });
+
+    test("mix blends two colours and clamps the share", () => {
+        expect(mix("#000000", "#ffffff", 0.5)).toBe("#808080");
+        expect(mix("#102030", "#ffffff", 0)).toBe("#102030");
+        expect(mix("#102030", "#ffffff", 2)).toBe("#ffffff");
     });
 });

@@ -80,9 +80,9 @@ describe("CameraController — construction", () => {
     test("camera starts at default position", () => {
         const view = createFakeView();
         const cc = new CameraController(view);
-        // Default position: (DEFAULT_CAMERA_OFFSET on each axis)
+        // Default position: from the front right — (+offset, −offset, +offset)
         expect(cc.cameraPosition.x).toBeCloseTo(DEFAULT_CAMERA_OFFSET);
-        expect(cc.cameraPosition.y).toBeCloseTo(DEFAULT_CAMERA_OFFSET);
+        expect(cc.cameraPosition.y).toBeCloseTo(-DEFAULT_CAMERA_OFFSET);
         expect(cc.cameraPosition.z).toBeCloseTo(DEFAULT_CAMERA_OFFSET);
     });
 
@@ -209,7 +209,7 @@ describe("CameraController — pan", () => {
         expect(cc.target.y).toBe(0);
         expect(cc.target.z).toBe(0);
         expect(cc.cameraPosition.x).toBeCloseTo(DEFAULT_CAMERA_OFFSET);
-        expect(cc.cameraPosition.y).toBeCloseTo(DEFAULT_CAMERA_OFFSET);
+        expect(cc.cameraPosition.y).toBeCloseTo(-DEFAULT_CAMERA_OFFSET);
         expect(cc.cameraPosition.z).toBeCloseTo(DEFAULT_CAMERA_OFFSET);
     });
 });

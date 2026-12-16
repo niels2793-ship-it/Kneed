@@ -218,7 +218,7 @@ export class ThreeView extends Observable implements IView {
     private readonly _resizeObserver: ResizeObserver;
 
     readonly cameraController: CameraController;
-    readonly dynamicLight = new DirectionalLight(0xffffff, 0.7);
+    readonly dynamicLight = new DirectionalLight(0xffffff, 0.55);
 
     get name(): string {
         return this.getPrivateValue("name");

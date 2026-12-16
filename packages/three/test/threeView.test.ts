@@ -108,7 +108,7 @@ describe("ThreeView — construction", () => {
     test("dynamicLight is the headlight, sharing the budget with the studio light and the environment", () => {
         const { view } = createTestView();
         expect(view.dynamicLight).toBeInstanceOf(DirectionalLight);
-        expect(view.dynamicLight.intensity).toBe(0.7);
+        expect(view.dynamicLight.intensity).toBe(0.55);
     });
 
     test("registers itself in document.application.views", () => {
