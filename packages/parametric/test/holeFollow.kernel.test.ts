@@ -122,6 +122,17 @@ describe("hole geometry", () => {
         expect(faceIdsOf(body)).toEqual(expect.arrayContaining(["hole:h1:0:wall", "hole:h1:0:point"]));
     });
 
+    test("a magnet pocket is all but flat-bottomed: its whole depth is wall", () => {
+        const body = withHole(plate(), { diameter: 6.2, depth: 3.2, drillAngle: 179 });
+
+        expect(errors(body)).toEqual([undefined, undefined]);
+        const tip = 3.1 / Math.tan((179 / 2 / 180) * Math.PI);
+        expect(tip).toBeLessThan(0.03);
+        expect(round(body.shape.unchecked()!.volume())).toBe(
+            round(PLATE_VOLUME - blindRemoved(3.2, 3.1, tip)),
+        );
+    });
+
     test("a counterbore adds its step and names every face it builds", () => {
         const body = withHole(plate(), {
             depth: 12,
