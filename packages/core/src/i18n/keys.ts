@@ -958,6 +958,7 @@ export const I18N_KEYS = [
     "print.pricePerKg",
     "print.pauseAt",
     "print.walls",
+    "print.ironing",
     "print.infillPattern",
     "print.pattern.profile",
     "print.pattern.grid",

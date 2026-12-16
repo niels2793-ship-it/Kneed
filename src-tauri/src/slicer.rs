@@ -27,6 +27,8 @@ pub struct SliceRequest {
     walls: Option<u32>,
     /// OrcaSlicer's sparse infill pattern; unset keeps the quality profile's own.
     infill_pattern: Option<String>,
+    /// Iron the top surfaces smooth.
+    ironing: Option<bool>,
     /// Let OrcaSlicer turn the part to the side that needs the least support.
     auto_orient: Option<bool>,
     /// CFS slots in use (multi-colour, from a 3MF whose parts name their slot): the one
@@ -148,6 +150,12 @@ fn write_process(
         }
         if let Some(pattern) = request.infill_pattern.as_deref().filter(|p| INFILL_PATTERNS.contains(p)) {
             obj.insert("sparse_infill_pattern".into(), Value::String(pattern.into()));
+        }
+        if let Some(ironing) = request.ironing {
+            obj.insert(
+                "ironing_type".into(),
+                Value::String(if ironing { "top" } else { "no ironing" }.into()),
+            );
         }
         if let Some(brim) = request.brim {
             obj.insert("brim_type".into(), Value::String(if brim { "outer_only" } else { "no_brim" }.into()));
@@ -454,6 +462,7 @@ mod tests {
             brim: None,
             walls: Some(4),
             infill_pattern: Some(pattern.into()),
+            ironing: Some(true),
             auto_orient: None,
             filament_slots: None,
             arrange: None,
@@ -464,6 +473,7 @@ mod tests {
         let json: Value = serde_json::from_str(&fs::read_to_string(&target).unwrap()).unwrap();
         assert_eq!(json["wall_loops"], "4");
         assert_eq!(json["sparse_infill_pattern"], "gyroid");
+        assert_eq!(json["ironing_type"], "top");
         write_process(&source, &target, &request("bogus")).unwrap();
         let json: Value = serde_json::from_str(&fs::read_to_string(&target).unwrap()).unwrap();
         assert_eq!(json["sparse_infill_pattern"], "grid");
@@ -510,6 +520,7 @@ mod tests {
             brim: Some(true),
             walls: Some(3),
             infill_pattern: Some("gyroid".into()),
+            ironing: None,
             auto_orient: Some(true),
             filament_slots: None,
             arrange: None,

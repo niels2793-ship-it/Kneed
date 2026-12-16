@@ -980,6 +980,7 @@ export default {
         "print.pricePerKg": "Filament price (per kg)",
         "print.pauseAt": "Pause at height (mm)",
         "print.walls": "Walls (empty: as the quality)",
+        "print.ironing": "Ironing (smooth top, takes longer)",
         "print.infillPattern": "Infill pattern",
         "print.pattern.profile": "As the quality",
         "print.pattern.grid": "Grid",

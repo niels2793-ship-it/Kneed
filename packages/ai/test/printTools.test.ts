@@ -84,6 +84,12 @@ describe("set_print_settings", () => {
         expect(loadPrintSettings().infillPattern).toBeUndefined();
     });
 
+    test("turns ironing on", async () => {
+        const result = JSON.parse((await tool().handler({ ironing: true })) as string);
+        expect(result.ironing).toBe(true);
+        expect(loadPrintSettings().ironing).toBe(true);
+    });
+
     test("refuses a call that changes nothing", async () => {
         const result = JSON.parse((await tool().handler({ infillPercent: "lots" })) as string);
 

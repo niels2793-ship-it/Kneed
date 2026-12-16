@@ -25,6 +25,8 @@ export interface PrintSettings {
     copies: number;
     /** Wall loops (perimeters), 1-10; unset keeps the quality profile's own. */
     walls?: number;
+    /** Iron the top surfaces smooth (a second, flat pass; it takes longer). */
+    ironing?: boolean;
     /** OrcaSlicer's sparse infill pattern (one of `INFILL_PATTERNS`); unset keeps the profile's own. */
     infillPattern?: InfillPattern;
     /**

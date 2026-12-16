@@ -1011,6 +1011,7 @@ export default {
         "print.pricePerKg": "Filamentprijs (per kg)",
         "print.pauseAt": "Pauze op hoogte (mm)",
         "print.walls": "Wanden (leeg: zoals de kwaliteit)",
+        "print.ironing": "Strijken (gladde bovenkant, duurt langer)",
         "print.infillPattern": "Vulpatroon",
         "print.pattern.profile": "Zoals de kwaliteit",
         "print.pattern.grid": "Raster",

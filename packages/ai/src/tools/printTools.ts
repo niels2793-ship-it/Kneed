@@ -72,7 +72,7 @@ export function offBed(nodes: { name: string; boundingBox(): { min: { z: number 
     });
 }
 
-const BOOLEAN_SETTINGS = ["supports", "brim", "autoOrient"] as const;
+const BOOLEAN_SETTINGS = ["supports", "brim", "autoOrient", "ironing"] as const;
 
 /** The assistant's hand on the Printen panel: material, infill and the three on/off choices. */
 function buildSetPrintSettingsTool(): Tool {
@@ -87,6 +87,7 @@ function buildSetPrintSettingsTool(): Tool {
                 infillPercent: { type: "number", description: "Infill, 0-100 %." },
                 supports: { type: "boolean" },
                 brim: { type: "boolean" },
+                ironing: { type: "boolean", description: "Iron the top surfaces smooth (slower)." },
                 autoOrient: { type: "boolean", description: "Let the slicer choose the orientation." },
                 copies: { type: "number", description: "How many to print at once, 1-50." },
                 infillPattern: {
@@ -125,6 +126,7 @@ function buildSetPrintSettingsTool(): Tool {
                 supports: settings.supports,
                 brim: settings.brim,
                 autoOrient: settings.autoOrient,
+                ironing: settings.ironing ?? false,
                 copies: settings.copies,
                 walls: settings.walls ?? null,
                 infillPattern: settings.infillPattern ?? null,
