@@ -6,6 +6,7 @@ import {
     type IApplication,
     type ICommand,
     type IDocument,
+    type INode,
     Material,
     Matrix4,
     Mesh,
@@ -30,6 +31,14 @@ export function referenceImageMesh(width: number, height: number): Mesh {
     mesh.index!.set([0, 1, 2, 0, 2, 3]);
     mesh.color = 0xffffff;
     return mesh;
+}
+
+/** Whether a node is a placed picture: a mesh whose material shows an image. */
+export function isReferenceImage(node: INode): boolean {
+    if (!(node instanceof MeshNode)) return false;
+    const id = Array.isArray(node.materialId) ? node.materialId[0] : node.materialId;
+    const material = node.document.modelManager.materials.find((x) => x.id === id);
+    return material !== undefined && material.map.image !== "";
 }
 
 async function imageAspect(dataUrl: string): Promise<number> {

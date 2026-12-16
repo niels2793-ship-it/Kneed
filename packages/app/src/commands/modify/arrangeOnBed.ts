@@ -14,6 +14,7 @@ import {
     XYZ,
 } from "@chili3d/core";
 import { isPickablePart } from "../clipboard";
+import { isReferenceImage } from "../create/referenceImage";
 import { carriedMoves, moveBy } from "./moveUtils";
 
 /** The space between two parts on the bed, in millimetres. */
@@ -72,7 +73,10 @@ export class ArrangeOnBedCommand implements ICommand {
         const nodes: VisualNode[] =
             selected.length > 0
                 ? selected
-                : document.modelManager.findNodes(isPickablePart).filter(isPickablePart);
+                : document.modelManager
+                      .findNodes(isPickablePart)
+                      .filter(isPickablePart)
+                      .filter((x) => !isReferenceImage(x));
         const parts = nodes
             .map((node) => ({ node, box: node.boundingBox() }))
             .filter((x): x is { node: VisualNode; box: BoundingBox } => x.box !== undefined);
