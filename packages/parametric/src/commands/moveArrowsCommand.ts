@@ -6,6 +6,7 @@ import {
     ARROW_HOVER_TOLERANCE,
     AsyncController,
     CancelableCommand,
+    cloneForCopyNode,
     command,
     distanceToSegment,
     type EdgeMeshData,
@@ -20,6 +21,7 @@ import {
     Plane,
     Precision,
     PubSub,
+    property,
     type ShapeMeshData,
     Transaction,
     VisualNode,
@@ -320,6 +322,15 @@ export class MoveArrowsHandler extends AxisDragHandler {
     icon: "icon-move",
 })
 export class MoveArrowsCommand extends CancelableCommand {
+    /** Leave the parts where they are and place moved copies instead. */
+    @property("common.clone")
+    get isClone(): boolean {
+        return this.getPrivateValue("isClone", false);
+    }
+    set isClone(value: boolean) {
+        this.setProperty("isClone", value);
+    }
+
     protected override async executeAsync(): Promise<void> {
         const nodes = await this.pickParts();
         if (nodes.length === 0) return;
@@ -356,7 +367,10 @@ export class MoveArrowsCommand extends CancelableCommand {
 
     private apply(nodes: readonly VisualNode[], transform: Matrix4): void {
         Transaction.execute(this.document, "excute modify.moveArrows", () => {
-            for (const node of nodes) moveBy(node, transform);
+            for (const node of nodes) {
+                if (this.isClone) node.parent?.insertAfter(node, cloneForCopyNode(node, transform));
+                else moveBy(node, transform);
+            }
             this.document.visual.update();
         });
     }
