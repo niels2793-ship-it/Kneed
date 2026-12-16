@@ -249,6 +249,9 @@ export default {
         "command.modify.scale": "Scale",
         "command.modify.align": "Align",
         "command.feature.thread": "Thread",
+        "command.feature.deleteFaces": "Delete face",
+        "deleteFaces.failed":
+            "This face cannot be removed and healed: try the feature that made it in the feature list.",
         "prompt.pickDiameter": "type the diameter, Esc to cancel",
         "command.sketch.drawLine": "Draw line",
         "command.sketch.drawRect": "Draw rectangle",

@@ -241,6 +241,8 @@ export const I18N_KEYS = [
     "command.modify.scale",
     "command.modify.align",
     "command.feature.thread",
+    "command.feature.deleteFaces",
+    "deleteFaces.failed",
     "prompt.pickDiameter",
     "command.sketch.drawLine",
     "command.sketch.drawRect",

@@ -61,6 +61,7 @@ export const FACE_TOOLS: CommandKeys[] = [
     "feature.hole",
     "feature.thread",
     "feature.draft",
+    "feature.deleteFaces",
 ];
 
 /** With edges of one part picked. */

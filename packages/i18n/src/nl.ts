@@ -247,6 +247,9 @@ export default {
         "command.modify.scale": "Schalen",
         "command.modify.align": "Uitlijnen",
         "command.feature.thread": "Schroefdraad",
+        "command.feature.deleteFaces": "Vlak verwijderen",
+        "deleteFaces.failed":
+            "Dit vlak kan niet weg en dichtgemaakt worden: probeer het kenmerk dat het maakte in de lijst.",
         "prompt.pickDiameter": "typ de diameter, Esc om te annuleren",
         "command.sketch.drawLine": "Lijn tekenen",
         "command.sketch.drawRect": "Rechthoek tekenen",
