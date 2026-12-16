@@ -67,7 +67,7 @@ export class VisualItemConfig extends Observable {
      * different places — their backdrops are #888888 and #242424, which straddle a mid grey, so one
      * value cannot be quiet on the one and visible on the other (`DefaultLightDrivenColor` and
      * `DefaultDarkDrivenColor` are each their own theme's mix). No other annotation tone needs the
-     * split: the conflicts' red, the redundancy's amber and the selection's green all sit outside
+     * split: the conflicts' red, the redundancy's amber and the selection's blue all sit outside
      * the greys those backdrops swallow.
      */
     get drivenColor() {
