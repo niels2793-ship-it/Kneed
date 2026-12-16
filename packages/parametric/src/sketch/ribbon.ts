@@ -43,7 +43,12 @@ export const SketchRibbonProfiles: RibbonProfileExtra[] = [
                     },
                     {
                         type: "split",
-                        items: ["sketch.rectangle", "sketch.polygon", "sketch.slot"],
+                        items: [
+                            "sketch.rectangle",
+                            "sketch.centerRectangle",
+                            "sketch.polygon",
+                            "sketch.slot",
+                        ],
                     },
                     [
                         {

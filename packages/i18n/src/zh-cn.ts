@@ -249,6 +249,8 @@ export default {
         "command.modify.scale": "Scale",
         "command.modify.align": "Align",
         "command.feature.thread": "Thread",
+        "command.sketch.centerRectangle": "Center rectangle",
+        "prompt.pickRectCenter": "Pick the centre of the rectangle",
         "prompt.revolveAngle": "Drag the arrow or type an angle, Enter to finish",
         "command.modify.arrangeOnBed": "Arrange on bed",
         "toast.arrange.tooBig": "Not everything fits on the bed: print in parts or scale down",

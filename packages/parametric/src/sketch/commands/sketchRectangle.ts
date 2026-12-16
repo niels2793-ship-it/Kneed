@@ -116,7 +116,7 @@ export class SketchRectangleCommand extends SketchMultistepCommand {
     };
 }
 
-function addRectangle(
+export function addRectangle(
     solver: SketchSolver,
     corner1: [number, number],
     corner2: [number, number],
@@ -146,4 +146,89 @@ function addRectangle(
         });
     }
     return [top, right, bottom, left];
+}
+
+/**
+ * Rectangle from its centre and one corner, as Shapr3D draws one: the opposite corner mirrors
+ * the picked one through the centre. Typed as a pair (`40` `Tab` `30`), the numbers are the
+ * whole width and height, not the offsets to the corner.
+ */
+@command({ key: "sketch.centerRectangle", icon: "icon-rectCenter" })
+export class SketchCenterRectangleCommand extends SketchMultistepCommand {
+    constructor() {
+        super();
+        this.repeatOperation = true;
+    }
+
+    getSteps(): IStep[] {
+        return [
+            new SketchPointStep("prompt.pickRectCenter"),
+            new SketchPointStep("prompt.pickOppositeCorner", this.getCornerData),
+        ];
+    }
+
+    protected executeMainTask(): void {
+        const plane = this.editor.node.plane;
+        const [cu, cv] = toUV(plane, this.stepDatas[0].point!);
+        const [hu, hv] = this.halfSize(cu, cv);
+        if (Math.abs(hu) < Precision.Distance || Math.abs(hv) < Precision.Distance) {
+            PubSub.default.pub("displayValidation", "Rectangle sides are too small");
+            return;
+        }
+        const solver = this.editor.solver;
+        const edges = addRectangle(solver, [cu - hu, cv - hv], [cu + hu, cv + hv]);
+        if (this.construction) {
+            for (const id of edges) solver.setConstruction(id, true);
+        }
+        const [top, right, bottom, left] = edges;
+        this.solveAndCommit(
+            this.hasTypedOffsets(1) ? typedOffsetDimensions([left, right], [top, bottom]) : [],
+        );
+    }
+
+    /** Half the width and height: half the typed sizes, or the corner's offset from the centre. */
+    private halfSize(cu: number, cv: number): [number, number] {
+        const input = this.stepDatas[1].input;
+        if (this.hasTypedOffsets(1) && input !== undefined) {
+            return [input.values[0] / 2, input.values[1] / 2];
+        }
+        const [u, v] = toUV(this.editor.node.plane, this.stepDatas[1].point!);
+        return [u - cu, v - cv];
+    }
+
+    private readonly getCornerData = (): PointSnapData => ({
+        refPoint: () => this.stepDatas[0].point!,
+        dimension: Dimensions.D2,
+        preview: this.preview,
+        prompt: this.sizePrompt,
+    });
+
+    private readonly sizePrompt = (snaped: SnapResult): string => {
+        if (snaped.point === undefined) return "";
+        const plane = this.editor.node.plane;
+        const [cu, cv] = toUV(plane, this.stepDatas[0].point!);
+        const [u, v] = toUV(plane, snaped.point);
+        const width = formatMeasurement("length", 2 * Math.abs(u - cu));
+        const height = formatMeasurement("length", 2 * Math.abs(v - cv));
+        return `${width}, ${height}`;
+    };
+
+    private readonly preview = (point: XYZ | undefined) => {
+        const plane = this.editor.node.plane;
+        const center = this.stepDatas[0].point!;
+        if (point === undefined) return [this.meshPoint(center)];
+        const [cu, cv] = toUV(plane, center);
+        const [u, v] = toUV(plane, point);
+        const [du, dv] = [u - cu, v - cv];
+        const corners = [
+            toWorld(plane, cu - du, cv - dv),
+            toWorld(plane, cu + du, cv - dv),
+            toWorld(plane, cu + du, cv + dv),
+            toWorld(plane, cu - du, cv + dv),
+        ];
+        return [
+            this.meshPoint(center),
+            ...corners.map((corner, i) => this.meshLine(corner, corners[(i + 1) % 4])),
+        ];
+    };
 }
