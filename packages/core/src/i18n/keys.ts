@@ -241,6 +241,8 @@ export const I18N_KEYS = [
     "command.modify.scale",
     "command.modify.align",
     "command.feature.thread",
+    "command.modify.moveArrows",
+    "prompt.moveArrows",
     "home.tip7",
     "home.tip8",
     "corner.failed",

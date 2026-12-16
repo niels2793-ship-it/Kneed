@@ -247,6 +247,8 @@ export default {
         "command.modify.scale": "Schalen",
         "command.modify.align": "Uitlijnen",
         "command.feature.thread": "Schroefdraad",
+        "command.modify.moveArrows": "Verplaatsen",
+        "prompt.moveArrows": "Sleep een pijl of typ een afstand, Enter om af te ronden",
         "home.tip7":
             "Klik een onderdeel, en nog een keer voor een vlak of rand: de balk onderin toont wat erbij past.",
         "home.tip8":
@@ -488,7 +490,7 @@ export default {
         "align.top": "Bovenkanten",
         "toast.align.twoParts": "Kies minstens twee onderdelen om uit te lijnen",
         "command.modify.layFlat": "Op vlak leggen",
-        "command.modify.move": "Verplaatsen",
+        "command.modify.move": "Punt naar punt",
         "command.modify.paintBucket": "Verfemmer",
         "command.modify.removeFeature": "Kenmerk verwijderen",
         "command.modify.removeShapes": "Vormen verwijderen",

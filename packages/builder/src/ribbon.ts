@@ -200,7 +200,7 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
             },
             {
                 groupName: "ribbon.group.measure",
-                items: [["measure.length", "measure.angle", "modify.move"]],
+                items: [["measure.length", "measure.angle", "modify.moveArrows"]],
             },
             {
                 groupName: "ribbon.group.print",

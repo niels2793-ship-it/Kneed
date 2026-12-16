@@ -35,11 +35,11 @@ describe("SelectionBar", () => {
             if (event === "executeCommand") ran.push(key);
         }) as typeof PubSub.default.pub;
         try {
-            bar.querySelector<HTMLButtonElement>('button[data-command="modify.move"]')!.click();
+            bar.querySelector<HTMLButtonElement>('button[data-command="modify.moveArrows"]')!.click();
         } finally {
             PubSub.default.pub = original;
         }
-        expect(ran).toEqual(["modify.move"]);
+        expect(ran).toEqual(["modify.moveArrows"]);
     });
 });
 

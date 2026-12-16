@@ -29,3 +29,4 @@ import "./thickenCommand";
 import "./elephantFootCommand";
 import "./threadCommand";
 import "./variableCommand";
+import "./moveArrowsCommand";
