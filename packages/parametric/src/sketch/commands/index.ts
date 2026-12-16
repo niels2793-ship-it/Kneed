@@ -24,6 +24,7 @@ import "./sketchPolygon";
 import "./sketchProjectEdges";
 import "./sketchRectangle";
 import "./sketchSlot";
+import "./sketchTangentArc";
 import "./sketchText";
 import "./sketchToggleConstruction";
 import "./sketchTransform";

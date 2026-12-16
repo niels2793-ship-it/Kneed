@@ -39,7 +39,7 @@ export const SketchRibbonProfiles: RibbonProfileExtra[] = [
                     },
                     {
                         type: "split",
-                        items: ["sketch.arc", "sketch.arc3Point", "sketch.ellipseArc"],
+                        items: ["sketch.arc", "sketch.arc3Point", "sketch.tangentArc", "sketch.ellipseArc"],
                     },
                     {
                         type: "split",

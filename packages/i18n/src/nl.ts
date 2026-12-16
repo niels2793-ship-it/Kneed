@@ -247,6 +247,8 @@ export default {
         "command.modify.scale": "Schalen",
         "command.modify.align": "Uitlijnen",
         "command.feature.thread": "Schroefdraad",
+        "command.sketch.tangentArc": "Raakboog",
+        "prompt.pickCurveEnd": "Kies het eind van een lijn of boog",
         "command.sketch.arc3Point": "Boog door 3 punten",
         "prompt.pickArcThrough": "Kies een punt op de boog",
         "command.sketch.centerRectangle": "Rechthoek vanuit midden",

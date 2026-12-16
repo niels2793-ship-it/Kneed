@@ -256,6 +256,8 @@ export default {
         "command.modify.scale": "Scale",
         "command.modify.align": "Align",
         "command.feature.thread": "Thread",
+        "command.sketch.tangentArc": "Tangent arc",
+        "prompt.pickCurveEnd": "Pick the end of a line or arc",
         "command.sketch.arc3Point": "3-point arc",
         "prompt.pickArcThrough": "Pick a point on the arc",
         "command.sketch.centerRectangle": "Center rectangle",
