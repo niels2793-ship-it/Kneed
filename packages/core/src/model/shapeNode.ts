@@ -22,6 +22,18 @@ import { GeometryNode } from "./geometryNode";
 
 const SHAPE_UNDEFINED = "Shape not initialized";
 
+const SHAPE_TYPE_KEYS: ReadonlySet<string> = new Set<I18nKeys>([
+    "shapeType.shape",
+    "shapeType.compound",
+    "shapeType.compoundsolid",
+    "shapeType.solid",
+    "shapeType.shell",
+    "shapeType.face",
+    "shapeType.wire",
+    "shapeType.edge",
+    "shapeType.vertex",
+]);
+
 export abstract class ShapeNode extends GeometryNode {
     protected _shape: Result<IShape> = Result.err(SHAPE_UNDEFINED);
     get shape(): Result<IShape> {
@@ -31,13 +43,21 @@ export abstract class ShapeNode extends GeometryNode {
         this.setShape(value);
     }
 
-    @property("common.shapeType")
+    /** The kernel's English name — what the assistant and the tests read. */
     get shapeType(): string {
         if (!this._shape.isOk) {
             return this._shape.error;
         }
 
         return ShapeTypeUtils.stringValue(this._shape.value.shapeType);
+    }
+
+    /** `shapeType` in the user's language, for the property panel. */
+    @property("common.shapeType")
+    get shapeTypeLabel(): string {
+        const name = this.shapeType;
+        const key = `shapeType.${name.toLowerCase()}`;
+        return SHAPE_TYPE_KEYS.has(key) ? I18n.translate(key as I18nKeys) : name;
     }
 
     /**

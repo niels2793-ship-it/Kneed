@@ -8,6 +8,7 @@ import {
     type IShapeMeshData,
     Matrix4,
     Result,
+    ShapeTypes,
 } from "../src";
 import * as ShapeNodeClasses from "../src/model/shapeNode";
 import { MockShape, TestDocument } from "../test-utils";
@@ -57,6 +58,18 @@ describe("shapeNode", () => {
                 const shape = node.shape;
                 expect(shape.isOk).toBe(false);
                 expect(shape.error).toBe("Shape not initialized");
+            });
+        });
+
+        describe("shapeTypeLabel", () => {
+            test("names the kernel's type in the user's language, keeping shapeType English", () => {
+                node.setShape(Result.ok(new MockShape({ shapeType: ShapeTypes.solid })));
+                expect(node.shapeType).toBe("Solid");
+                expect(node.shapeTypeLabel).toBe("shapeType.solid");
+            });
+
+            test("passes a failure's message through unchanged", () => {
+                expect(node.shapeTypeLabel).toBe("Shape not initialized");
             });
         });
 
