@@ -178,6 +178,11 @@
     }
 }
 
+.viewModeCaret {
+    font-size: 10px;
+    opacity: 0.6;
+}
+
 .viewModeControl {
     position: absolute;
     top: 8px;
@@ -186,15 +191,17 @@
     color: var(--foreground-color);
 
     .viewModeDisplay {
-        padding: 6px;
+        padding: 5px 12px;
         cursor: pointer;
         user-select: none;
-        font-size: 14px;
+        font-size: 13px;
+        background-color: var(--panel-background-color);
+        box-shadow: 0 1px 3px rgba(20, 40, 70, 0.12);
         transition: background-color 0.2s;
         display: flex;
         flex-direction: row;
         align-items: center;
-        border-radius: 6px;
+        border-radius: 999px;
         gap: 4px;
 
         &:hover {

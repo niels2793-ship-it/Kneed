@@ -237,9 +237,8 @@ export class Viewport extends HTMLElement {
                         }
                     },
                 },
-                "[ ",
                 label,
-                " ]",
+                span({ className: style.viewModeCaret, textContent: "▾" }),
             ),
             div(
                 {
