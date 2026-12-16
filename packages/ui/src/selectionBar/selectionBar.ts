@@ -37,6 +37,7 @@ export const SINGLE_PART_TOOLS: CommandKeys[] = [
     "modify.scale",
     "modify.mirror",
     "modify.array",
+    "edit.hideSelected",
     "modify.deleteNode",
 ];
 
@@ -51,6 +52,7 @@ export const MULTI_PART_TOOLS: CommandKeys[] = [
     "modify.mirror",
     "modify.dropToBed",
     "modify.scale",
+    "edit.hideSelected",
     "modify.deleteNode",
 ];
 
@@ -58,6 +60,7 @@ export const MULTI_PART_TOOLS: CommandKeys[] = [
 export const FACE_TOOLS: CommandKeys[] = [
     "feature.pressPull",
     "feature.offsetFace",
+    "feature.shell",
     "feature.hole",
     "feature.thread",
     "feature.draft",

@@ -31,7 +31,7 @@ export function isPickablePart(node: INode): node is VisualNode {
 }
 
 /** Ctrl+A: every visible part of the active document. */
-@command({ key: "edit.selectAll", icon: "icon-select" })
+@command({ key: "edit.selectAll", icon: "icon-check" })
 export class SelectAllCommand implements ICommand {
     async execute(application: IApplication): Promise<void> {
         const document = application.activeView?.document;
@@ -63,7 +63,7 @@ export class CopyCommand implements ICommand {
 }
 
 /** Ctrl+V: places a copy of what Ctrl+C took beside the originals, one step further each time. */
-@command({ key: "edit.paste", icon: "icon-paste" })
+@command({ key: "edit.paste", icon: "icon-copy" })
 export class PasteCommand implements ICommand {
     async execute(application: IApplication): Promise<void> {
         const document = application.activeView?.document;
@@ -89,7 +89,7 @@ export class PasteCommand implements ICommand {
 }
 
 /** Shift+H: hides the selected parts (Shapr3D's Hide); Alt+H brings everything back. */
-@command({ key: "edit.hideSelected", icon: "icon-eye" })
+@command({ key: "edit.hideSelected", icon: "icon-eye-slash" })
 export class HideSelectedCommand implements ICommand {
     async execute(application: IApplication): Promise<void> {
         const document = application.activeView?.document;
