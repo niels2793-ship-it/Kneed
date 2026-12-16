@@ -241,6 +241,8 @@ export const I18N_KEYS = [
     "command.modify.scale",
     "command.modify.align",
     "command.feature.thread",
+    "command.sketch.arc3Point",
+    "prompt.pickArcThrough",
     "command.sketch.centerRectangle",
     "prompt.pickRectCenter",
     "prompt.revolveAngle",

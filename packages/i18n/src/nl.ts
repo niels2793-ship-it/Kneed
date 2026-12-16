@@ -247,6 +247,8 @@ export default {
         "command.modify.scale": "Schalen",
         "command.modify.align": "Uitlijnen",
         "command.feature.thread": "Schroefdraad",
+        "command.sketch.arc3Point": "Boog door 3 punten",
+        "prompt.pickArcThrough": "Kies een punt op de boog",
         "command.sketch.centerRectangle": "Rechthoek vanuit midden",
         "prompt.pickRectCenter": "Kies het midden van de rechthoek",
         "prompt.revolveAngle": "Sleep de pijl of typ een hoek, Enter om af te ronden",

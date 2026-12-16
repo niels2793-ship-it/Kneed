@@ -256,6 +256,8 @@ export default {
         "command.modify.scale": "Scale",
         "command.modify.align": "Align",
         "command.feature.thread": "Thread",
+        "command.sketch.arc3Point": "3-point arc",
+        "prompt.pickArcThrough": "Pick a point on the arc",
         "command.sketch.centerRectangle": "Center rectangle",
         "prompt.pickRectCenter": "Pick the centre of the rectangle",
         "prompt.revolveAngle": "Drag the arrow or type an angle, Enter to finish",
