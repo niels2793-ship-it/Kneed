@@ -1,8 +1,14 @@
 .root {
     position: absolute;
-    left: 50%;
+    /* both edges pinned and centred with auto margins: with `left: 50%` the bar could only
+       use the right half of the view, so its labels wrapped and it spilled over the left */
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    width: fit-content;
+    max-width: calc(100% - 32px);
+    box-sizing: border-box;
     bottom: 16px;
-    transform: translateX(-50%);
     z-index: 5;
     display: flex;
     gap: 2px;
@@ -106,4 +112,14 @@
     border-radius: 50%;
     border: 1px solid rgba(0, 0, 0, 0.25);
     cursor: pointer;
+}
+
+/* Too wide for the view: icons only, the name moves to the tooltip */
+.compact .tool {
+    min-width: 40px;
+    padding: 6px;
+}
+
+.compact .tool > span {
+    display: none;
 }

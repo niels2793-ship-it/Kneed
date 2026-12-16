@@ -42,6 +42,27 @@ describe("SelectionBar", () => {
         }
         expect(ran).toEqual(["modify.moveArrows"]);
     });
+
+    test.each([
+        [2000, false],
+        [400, true],
+    ])("in a view %i px wide, labels hidden: %s", (viewWidth, compact) => {
+        const view = document.createElement("div");
+        Object.defineProperty(view, "clientWidth", { value: viewWidth });
+        const bar = new SelectionBar(createMockApplication());
+        view.append(bar);
+        bar.showTools(SINGLE_PART_TOOLS);
+        Object.defineProperty(bar, "scrollWidth", { value: 1000 });
+
+        bar.fit();
+
+        const tool = bar.querySelector<HTMLButtonElement>('button[data-command="modify.moveArrows"]')!;
+        expect(tool).not.toBeNull();
+        // icons only: the name moves to the tooltip
+        expect(tool.hasAttribute("title")).toBe(compact);
+        expect(bar.classList.length).toBe(compact ? 2 : 1);
+        view.remove();
+    });
 });
 
 describe("formatVolume", () => {

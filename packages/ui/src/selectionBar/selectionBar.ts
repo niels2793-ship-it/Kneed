@@ -219,13 +219,18 @@ export class SelectionBar extends HTMLElement {
         );
     }
 
+    private readonly resizeObserver =
+        typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => this.fit());
+
     connectedCallback() {
+        if (this.parentElement) this.resizeObserver?.observe(this.parentElement);
         PubSub.default.sub("activeViewChanged", this.onActiveViewChanged);
         this.app.onPropertyChanged(this.onAppChanged);
         this.onActiveViewChanged(this.app.activeView);
     }
 
     disconnectedCallback() {
+        this.resizeObserver?.disconnect();
         PubSub.default.remove("activeViewChanged", this.onActiveViewChanged);
         this.app.removePropertyChanged(this.onAppChanged);
         this.watch(undefined);
@@ -259,6 +264,7 @@ export class SelectionBar extends HTMLElement {
             this.palette.hidden = true;
             return;
         }
+        requestAnimationFrame(() => this.fit());
         if (shapes.length > 0) {
             this.showTools(toolsForShapes(shapes.map((shape) => shape.shape.shapeType)), false);
             const gap = shapes.length === 2 ? faceGap(shapes[0], shapes[1]) : undefined;
@@ -283,6 +289,21 @@ export class SelectionBar extends HTMLElement {
         this.palette.hidden = true;
         const color = withColor ? [this.colorTool] : [];
         this.replaceChildren(this.palette, this.size, ...color, ...tools.map((key) => this.tool(key)));
+        requestAnimationFrame(() => this.fit());
+    }
+
+    /** Drops the labels when the bar is wider than the view; their names then show as tooltips. */
+    fit() {
+        this.classList.remove(style.compact);
+        for (const tool of this.querySelectorAll<HTMLElement>(`.${style.tool}`))
+            tool.removeAttribute("title");
+        const room = (this.parentElement?.clientWidth ?? 0) - 32;
+        if (room <= 0 || this.scrollWidth <= room) return;
+        this.classList.add(style.compact);
+        for (const tool of this.querySelectorAll<HTMLElement>(`.${style.tool}`)) {
+            const label = tool.querySelector("span")?.textContent;
+            if (label) tool.title = label;
+        }
     }
 }
 
