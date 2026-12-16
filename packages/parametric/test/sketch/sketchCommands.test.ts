@@ -165,7 +165,8 @@ describe("PlanePickHandler", () => {
             document,
             rayAt: () =>
                 new Ray({
-                    point: new XYZ({ x: 10, y: 10, z: 100 }),
+                    // inside the plane's quad, short of the XY datum quad (which starts at 10)
+                    point: new XYZ({ x: 5, y: 5, z: 100 }),
                     direction: new XYZ({ x: 0, y: 0, z: -1 }),
                 }),
         });
@@ -176,7 +177,7 @@ describe("PlanePickHandler", () => {
         const picked = handler.result as Extract<PlanePickResult, { kind: "planeNode" }>;
         expect(picked.nodeId).toBe(node.id);
         // The clicked point travels with the pick, so the offset preview lands there.
-        expect(picked.point?.isEqualTo(new XYZ(10, 10, 30))).toBe(true);
+        expect(picked.point?.isEqualTo(new XYZ(5, 5, 30))).toBe(true);
         expect(controller.result?.status).toBe("success");
     });
 
