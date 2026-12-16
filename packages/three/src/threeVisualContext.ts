@@ -86,6 +86,9 @@ function removeXray(material: ThreeMaterial): void {
 }
 
 /** Whether a material in `materialMap` is one of the document's physically based surfaces. */
+/** Where the studio light comes from: high over the bed, a little to the front right. */
+const STUDIO_DIRECTION = new Vector3(0.4, -0.6, 1).normalize();
+
 function isPhysicalMaterial(material: ThreeMaterial): material is MeshPhysicalMaterial {
     return (material as Partial<MeshPhysicalMaterial>).isMeshPhysicalMaterial === true;
 }
@@ -97,6 +100,8 @@ export class ThreeVisualContext implements IVisualContext {
     readonly materialMap = new Map<string, ThreeMaterial>();
 
     readonly visualShapes: Group;
+    private _studio?: DirectionalLight;
+    private readonly _shadowBox = new Box3();
     readonly tempShapes: Group;
     readonly cssObjects: Group;
     private _environmentTarget?: WebGLRenderTarget;
@@ -126,6 +131,30 @@ export class ThreeVisualContext implements IVisualContext {
      * lock overlays, which are lit Lambert surfaces. A document material carries the environment
      * itself, so its `Material.envMapIntensity` decides how much of the room it reflects.
      */
+    /**
+     * Points the studio light's shadow at whatever is in the scene now: centred on the parts,
+     * just wide enough to hold them, so a small part gets a crisp shadow and a large one a whole.
+     * Cheap per frame: each geometry's bounding box is computed once and only transformed here.
+     */
+    fitShadow() {
+        const studio = this._studio;
+        if (!studio) return;
+        const box = this._shadowBox.setFromObject(this.visualShapes, false);
+        if (box.isEmpty()) return;
+        const center = box.getCenter(new Vector3());
+        const radius = Math.max(box.getSize(new Vector3()).length() / 2, 20) * 1.2;
+        studio.target.position.copy(center);
+        studio.position.copy(center).addScaledVector(STUDIO_DIRECTION, radius * 2);
+        const camera = studio.shadow.camera;
+        camera.left = -radius;
+        camera.right = radius;
+        camera.top = radius;
+        camera.bottom = -radius;
+        camera.near = radius * 0.5;
+        camera.far = radius * 4;
+        camera.updateProjectionMatrix();
+    }
+
     initEnvironment(renderer: WebGLRenderer) {
         if (this._environmentTarget !== undefined) return;
 
@@ -136,9 +165,17 @@ export class ThreeVisualContext implements IVisualContext {
         this.scene.environmentIntensity = 0.1;
         // A light from high over the bed, fixed in the world: with the camera's own headlight
         // alone every face facing the camera lit alike, so a box's sides read as one flat grey.
+        // It also casts the soft shadow on the bed under each part (Shapr3D's grounding cue).
         const studio = new DirectionalLight(0xffffff, 0.6);
-        studio.position.set(0.4, -0.6, 1);
-        this.scene.add(studio);
+        studio.position.copy(STUDIO_DIRECTION);
+        studio.castShadow = true;
+        studio.shadow.mapSize.set(2048, 2048);
+        studio.shadow.bias = -0.0005;
+        studio.shadow.radius = 4;
+        // the parts draw on their own layer; the shadow camera must see every one
+        studio.shadow.camera.layers.enableAll();
+        this.scene.add(studio, studio.target);
+        this._studio = studio;
         pmrem.dispose();
         room.dispose();
 

@@ -15,6 +15,7 @@ import {
     Mesh,
     MeshBasicMaterial,
     PlaneGeometry,
+    ShadowMaterial,
 } from "three";
 
 const DEFAULT_BED: BedSize = { width: 260, depth: 260, height: 260 };
@@ -50,8 +51,8 @@ function outline(size: BedSize): BufferGeometry {
 
 /** The plate's look per theme: a pale sheet on the light studio, a faint one on the dark backdrop. */
 export const BED_LOOK = {
-    light: { plate: 0xffffff, plateOpacity: 0.45, grid: 0x8a96a3, edge: 0x9aa7b4 },
-    dark: { plate: 0x8fa3b8, plateOpacity: 0.12, grid: 0xffffff, edge: 0x6b7785 },
+    light: { plate: 0xffffff, plateOpacity: 0.45, grid: 0x8a96a3, edge: 0x9aa7b4, shadow: 0.1 },
+    dark: { plate: 0x8fa3b8, plateOpacity: 0.12, grid: 0xffffff, edge: 0x6b7785, shadow: 0.35 },
 } as const;
 
 function currentLook() {
@@ -100,7 +101,11 @@ export class PrintBed extends Group {
             new LineBasicMaterial({ color: look.grid, transparent: true, opacity: 0.35, depthWrite: false }),
         );
         const edge = new LineSegments(outline(size), new LineBasicMaterial({ color: look.edge }));
-        for (const child of [plate, fine, coarse, edge]) {
+        // catches the parts' shadows on the ground, and nothing else: no colour of its own
+        const shadow = new Mesh(new PlaneGeometry(4000, 4000), new ShadowMaterial({ opacity: look.shadow }));
+        shadow.receiveShadow = true;
+        shadow.position.z = -0.02;
+        for (const child of [plate, fine, coarse, edge, shadow]) {
             child.raycast = () => {};
             this.add(child);
         }

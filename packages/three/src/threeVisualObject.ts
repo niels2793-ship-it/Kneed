@@ -443,6 +443,7 @@ export class ThreeComponentObject extends ThreeVisualObject implements IHighligh
         if (data.groups.length > 1) buff.groups = data.groups;
         const materials = this.context.getMaterial(this.componentNode.component.mesh.faceMaterials);
         this._faces = new Mesh(buff, materials);
+        this._faces.castShadow = true;
         this._faces.layers.set(Constants.Layers.Solid);
         this.add(this._faces);
     }
@@ -457,6 +458,7 @@ export class ThreeComponentObject extends ThreeVisualObject implements IHighligh
         if (data.groups.length > 1) buff.groups = data.groups;
         const materials = this.context.getMaterial(this.componentNode.component.mesh.surfaceMaterials);
         this._surfaces = new Mesh(buff, materials);
+        this._surfaces.castShadow = true;
         this._surfaces.layers.set(Constants.Layers.Solid);
         this.add(this._surfaces);
     }

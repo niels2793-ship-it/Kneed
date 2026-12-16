@@ -51,6 +51,7 @@ import {
     Mesh,
     Object3D,
     OrthographicCamera,
+    PCFSoftShadowMap,
     PerspectiveCamera,
     Raycaster,
     type Scene,
@@ -312,6 +313,8 @@ export class ThreeView extends Observable implements IView {
             alpha: true,
         });
         renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = PCFSoftShadowMap;
 
         return renderer;
     }
@@ -520,6 +523,7 @@ export class ThreeView extends Observable implements IView {
         if (!this._needsUpdate) return;
 
         this.syncCameraDependentState();
+        this.content.fitShadow?.();
         this._renderer.render(this._scene, this.camera);
         this._cssRenderer.render(this._scene, this.camera);
         this._gizmo?.update();
