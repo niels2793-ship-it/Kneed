@@ -1,0 +1,25 @@
+// Part of the Chili3d Project, under the AGPL-3.0 License.
+// See LICENSE file in the project root for full license information.
+
+import { describe, expect, test } from "@rstest/core";
+import { EMPTY_SPACE_TOOLS, menuFor, PART_MENU_TOOLS } from "../src/selectionBar/contextMenu";
+import { MULTI_PART_TOOLS } from "../src/selectionBar/selectionBar";
+
+describe("viewport context menu", () => {
+    test("empty space offers new things to make", () => {
+        expect(menuFor(0)).toBe(EMPTY_SPACE_TOOLS);
+        expect(EMPTY_SPACE_TOOLS).toContain("create.printBox");
+    });
+
+    test("one part adds the print tools and keeps delete last", () => {
+        expect(menuFor(1)).toBe(PART_MENU_TOOLS);
+        expect(PART_MENU_TOOLS).toContain("feature.elephantFoot");
+        expect(PART_MENU_TOOLS).toContain("modify.splitForBed");
+        expect(PART_MENU_TOOLS.at(-1)).toBe("modify.deleteNode");
+        expect(PART_MENU_TOOLS.filter((key) => key === "modify.deleteNode")).toHaveLength(1);
+    });
+
+    test("several parts get the combine tools", () => {
+        expect(menuFor(3)).toBe(MULTI_PART_TOOLS);
+    });
+});

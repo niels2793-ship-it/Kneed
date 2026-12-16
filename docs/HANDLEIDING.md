@@ -39,6 +39,8 @@ helpen, en slicen en versturen naar de printer (**Printen**).
     langste kant in gelijke stukken gesneden (standaard hoogstens 250 mm), met 10 mm ruimte ertussen.
 13. **Scharnier** (in het menu onder **Blok**): een scharnier dat in één keer geprint wordt, plat op
     het bed, met pen en 0,4 mm speling. Kies breedte, bladlengte, dikte en het aantal ogen.
+14. **Rechtermuisknop** in het werkvlak: op een onderdeel krijg je alles wat je ermee kunt doen
+    (ook Olifantsvoet en Opdelen voor bed); op een lege plek wat je kunt maken (schets, blok, doos, bout, ...).
 
 Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat meteen op).
 

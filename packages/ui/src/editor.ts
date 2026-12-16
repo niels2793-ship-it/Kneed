@@ -20,6 +20,7 @@ import { MaterialDataContent, MaterialEditor } from "./property/material";
 import { showVariablesPanel } from "./property/variables";
 import { RibbonUI } from "./ribbon";
 import { CommandContext } from "./ribbon/commandContext";
+import { ViewportContextMenu } from "./selectionBar/contextMenu";
 import { SelectionBar } from "./selectionBar/selectionBar";
 import { Statusbar } from "./statusbar";
 import { LayoutViewport } from "./viewport";
@@ -54,6 +55,7 @@ export class Editor extends HTMLElement {
             { className: style.viewportContainer },
             viewport,
             new SelectionBar(app),
+            new ViewportContextMenu(app),
         );
         this.render();
         // Kneed opens with the whole width for the model; the assistant is one click away
