@@ -19,6 +19,7 @@ export * from "./extrude";
 export * from "./gordon";
 export * from "./group";
 export * from "./helix";
+export * from "./hinge";
 export * from "./line";
 export * from "./loft";
 export * from "./offset";

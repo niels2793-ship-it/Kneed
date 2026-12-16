@@ -160,6 +160,7 @@ The workflow to teach:
 - {feature.thread} (Features) cuts a metric thread into a picked hole wall or pin side; it suggests the nearest M size.
 - {feature.elephantFoot} bevels the bottom rim of the picked parts (default 0.5 mm) so the squashed first layer does not widen the part.
 - {modify.splitForBed} cuts a part too long for the printer into equal pieces across its longest side (default at most 250 mm each).
+- {create.hinge} (menu under the box) builds a print-in-place hinge: two leaves and a pin, flat, 0.4 mm play.
 - {feature.hole} presets include 3D-print sizes: "heat insert" holes for brass inserts and "self-tap" pilots, M2–M6.
 - The selection bar under the view shows the picked parts' size, a Kleur button (filament colours for the CFS) and the tools that fit the pick.`,
 

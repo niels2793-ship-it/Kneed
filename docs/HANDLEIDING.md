@@ -37,6 +37,8 @@ helpen, en slicen en versturen naar de printer (**Printen**).
     ligt een klein stukje af (standaard 0,5 mm), zodat de eerste laag niet breder uitloopt dan je ontwerp.
 12. **Opdelen voor bed** (Kenmerken): een onderdeel dat te lang is voor de printer wordt over de
     langste kant in gelijke stukken gesneden (standaard hoogstens 250 mm), met 10 mm ruimte ertussen.
+13. **Scharnier** (in het menu onder **Blok**): een scharnier dat in één keer geprint wordt, plat op
+    het bed, met pen en 0,4 mm speling. Kies breedte, bladlengte, dikte en het aantal ogen.
 
 Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat meteen op).
 
