@@ -256,6 +256,8 @@ export default {
         "command.modify.scale": "Scale",
         "command.modify.align": "Align",
         "command.feature.thread": "Thread",
+        "command.edit.hideSelected": "Hide",
+        "command.edit.showAll": "Show all",
         "command.edit.selectAll": "Select all",
         "command.edit.copy": "Copy",
         "command.edit.paste": "Paste",

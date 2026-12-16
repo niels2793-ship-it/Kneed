@@ -247,6 +247,8 @@ export default {
         "command.modify.scale": "Schalen",
         "command.modify.align": "Uitlijnen",
         "command.feature.thread": "Schroefdraad",
+        "command.edit.hideSelected": "Verbergen",
+        "command.edit.showAll": "Alles tonen",
         "command.edit.selectAll": "Alles selecteren",
         "command.edit.copy": "Kopiëren",
         "command.edit.paste": "Plakken",

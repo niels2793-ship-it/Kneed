@@ -87,3 +87,43 @@ export class PasteCommand implements ICommand {
         });
     }
 }
+
+/** Shift+H: hides the selected parts (Shapr3D's Hide); Alt+H brings everything back. */
+@command({ key: "edit.hideSelected", icon: "icon-eye" })
+export class HideSelectedCommand implements ICommand {
+    async execute(application: IApplication): Promise<void> {
+        const document = application.activeView?.document;
+        const nodes = document?.selection.getSelectedNodes().filter(isPickablePart) ?? [];
+        if (document === undefined || nodes.length === 0) {
+            PubSub.default.pub("showToast", "toast.select.noSelected");
+            return;
+        }
+        Transaction.execute(document, "excute edit.hideSelected", () => {
+            for (const node of nodes) node.visible = false;
+        });
+        document.selection.clearSelection();
+        document.visual.update();
+    }
+}
+
+/** Alt+H: shows every part that was hidden by hand. Sketches and planes keep their own state. */
+@command({ key: "edit.showAll", icon: "icon-eye" })
+export class ShowAllCommand implements ICommand {
+    async execute(application: IApplication): Promise<void> {
+        const document = application.activeView?.document;
+        if (document === undefined) return;
+        const hidden = document.modelManager.findNodes(
+            (node) =>
+                node instanceof VisualNode &&
+                !node.visible &&
+                node.transformMode !== "none" &&
+                !isReferenceGeometryNode(node) &&
+                !isConsumedTool(node),
+        );
+        if (hidden.length === 0) return;
+        Transaction.execute(document, "excute edit.showAll", () => {
+            for (const node of hidden) node.visible = true;
+        });
+        document.visual.update();
+    }
+}
