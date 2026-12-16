@@ -4,6 +4,7 @@
 import {
     command,
     EditableShapeNode,
+    GetOrSelectShapeStep,
     I18n,
     Id,
     type IFace,
@@ -14,7 +15,6 @@ import {
     MultistepCommand,
     nearestMetric,
     PubSub,
-    SelectShapeStep,
     ShapeNode,
     ShapeTypes,
     type ThreadSeat,
@@ -35,7 +35,7 @@ import { ParametricBodyNode } from "../parametricBodyNode";
 @command({ key: "feature.thread", icon: "icon-helix" })
 export class ThreadCommand extends MultistepCommand {
     protected override getSteps(): IStep[] {
-        return [new SelectShapeStep(ShapeTypes.face, "prompt.select.faces")];
+        return [new GetOrSelectShapeStep(ShapeTypes.face, "prompt.select.faces")];
     }
 
     protected override executeMainTask() {

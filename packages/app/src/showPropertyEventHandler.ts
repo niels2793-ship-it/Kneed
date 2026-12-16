@@ -7,6 +7,7 @@ import {
     dimensionLayoutFor,
     type IDocument,
     type INode,
+    type INodeFilter,
     type IView,
     type Matrix4,
     NOT_REFERENCE_GEOMETRY_FILTER,
@@ -17,6 +18,7 @@ import {
     type ShapeType,
     ShapeTypes,
     Transaction,
+    VisualStates,
     type XYZ,
 } from "@chili3d/core";
 
@@ -53,6 +55,43 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
     protected readonly handleSelectionChanged = (selected: INode[]) => {
         PubSub.default.pub("showProperties", this.document, selected);
     };
+
+    /**
+     * Shapr3D's drill-down: the first click on a part picks the part, the next click on the same
+     * part picks the edge or face under the pointer (an edge when one is close), and from there
+     * clicks stay on that part's edges and faces. Shift adds to the pick. Anywhere else, or a
+     * drag, is the ordinary part selection.
+     */
+    protected override select(view: IView, event: PointerEvent): number {
+        const picked = this.selectSubShape(view, event);
+        if (picked !== undefined) return picked;
+        const selection = this.document.selection;
+        if (selection.getSelectedShapes().length > 0)
+            selection.setSelectedShapes([], VisualStates.faceSelected, false);
+        return super.select(view, event);
+    }
+
+    private selectSubShape(view: IView, event: PointerEvent): number | undefined {
+        if (Math.abs(this.mouse.x - event.offsetX) > 3 || Math.abs(this.mouse.y - event.offsetY) > 3) {
+            return undefined;
+        }
+        const selection = this.document.selection;
+        const owners = new Set<INode>([
+            ...selection.getSelectedNodes(),
+            ...selection.getSelectedShapes().map((shape) => shape.owner.node),
+        ]);
+        if (owners.size !== 1) return undefined;
+        const [part] = owners;
+        const onPart: INodeFilter = { allow: (node: INode) => node === part };
+        for (const type of [ShapeTypes.edge, ShapeTypes.face]) {
+            const hit = view.detectShapes(type, event.offsetX, event.offsetY, undefined, onPart)[0];
+            if (!hit) continue;
+            if (selection.getSelectedNodeLength() > 0) selection.setSelectedNodes([], false);
+            const state = type === ShapeTypes.face ? VisualStates.faceSelected : VisualStates.edgeSelected;
+            return selection.setSelectedShapes([hit], state, event.shiftKey);
+        }
+        return undefined;
+    }
 
     override pointerDown(view: IView, event: PointerEvent): void {
         if (event.button === 0 && event.isPrimary) {

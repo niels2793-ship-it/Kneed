@@ -12,6 +12,8 @@ import {
     type IView,
     Localize,
     PubSub,
+    type ShapeType,
+    ShapeTypes,
     VisualNode,
 } from "@chili3d/core";
 import { button, createIcon, div, span } from "@chili3d/element";
@@ -49,6 +51,25 @@ export const MULTI_PART_TOOLS: CommandKeys[] = [
     "modify.scale",
     "modify.deleteNode",
 ];
+
+/** With faces of one part picked (the second click on a part). */
+export const FACE_TOOLS: CommandKeys[] = [
+    "feature.pressPull",
+    "feature.offsetFace",
+    "feature.hole",
+    "feature.thread",
+    "feature.draft",
+];
+
+/** With edges of one part picked. */
+export const EDGE_TOOLS: CommandKeys[] = ["feature.fillet", "feature.chamfer", "feature.pressPull"];
+
+/** The tools for picked edges and faces: faces only, edges only, or both (what fits both). */
+export function toolsForShapes(types: ShapeType[]): CommandKeys[] {
+    if (types.every((type) => type === ShapeTypes.face)) return FACE_TOOLS;
+    if (types.every((type) => type === ShapeTypes.edge)) return EDGE_TOOLS;
+    return ["feature.pressPull"];
+}
 
 /** The tools for this many picked parts. */
 export function toolsFor(count: number): CommandKeys[] {
@@ -158,16 +179,24 @@ export class SelectionBar extends HTMLElement {
 
     private watch(document: IDocument | undefined) {
         this.document?.selection.onNodeChanged.remove(this.onSelection);
+        this.document?.selection.onShapeChanged.remove(this.onSelection);
         this.document = document;
         this.document?.selection.onNodeChanged.sub(this.onSelection);
+        this.document?.selection.onShapeChanged.sub(this.onSelection);
     }
 
     private update() {
         const nodes: INode[] = this.document?.selection.getSelectedNodes() ?? [];
         const parts = nodes.filter((node) => node instanceof VisualNode);
-        this.hidden = parts.length === 0 || this.app.executingCommand !== undefined;
+        const shapes = parts.length === 0 ? (this.document?.selection.getSelectedShapes() ?? []) : [];
+        this.hidden = (parts.length === 0 && shapes.length === 0) || this.app.executingCommand !== undefined;
         if (this.hidden) {
             this.palette.hidden = true;
+            return;
+        }
+        if (shapes.length > 0) {
+            this.showTools(toolsForShapes(shapes.map((shape) => shape.shape.shapeType)), false);
+            this.size.textContent = "";
             return;
         }
         this.showTools(toolsFor(parts.length));
@@ -175,11 +204,12 @@ export class SelectionBar extends HTMLElement {
     }
 
     /** Puts these tools in the bar, unless they are there already. */
-    showTools(tools: CommandKeys[]) {
+    showTools(tools: CommandKeys[], withColor = true) {
         if (tools === this.shown) return;
         this.shown = tools;
         this.palette.hidden = true;
-        this.replaceChildren(this.palette, this.size, this.colorTool, ...tools.map((key) => this.tool(key)));
+        const color = withColor ? [this.colorTool] : [];
+        this.replaceChildren(this.palette, this.size, ...color, ...tools.map((key) => this.tool(key)));
     }
 }
 

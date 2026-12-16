@@ -1,9 +1,10 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
+import { ShapeTypes } from "@chili3d/core";
 import { describe, expect, test } from "@rstest/core";
 import { EMPTY_SPACE_TOOLS, menuFor, PART_MENU_TOOLS, shortcutOf } from "../src/selectionBar/contextMenu";
-import { MULTI_PART_TOOLS } from "../src/selectionBar/selectionBar";
+import { EDGE_TOOLS, FACE_TOOLS, MULTI_PART_TOOLS, toolsForShapes } from "../src/selectionBar/selectionBar";
 
 describe("viewport context menu", () => {
     test("empty space offers new things to make", () => {
@@ -28,5 +29,13 @@ describe("menu shortcuts", () => {
     test("a bound command shows its key, an unbound one nothing", () => {
         expect(shortcutOf("feature.pressPull")).not.toBe("");
         expect(shortcutOf("modify.splitForBed")).toBe("");
+    });
+});
+
+describe("edge and face tools", () => {
+    test("faces, edges, or both", () => {
+        expect(toolsForShapes([ShapeTypes.face, ShapeTypes.face])).toBe(FACE_TOOLS);
+        expect(toolsForShapes([ShapeTypes.edge])).toBe(EDGE_TOOLS);
+        expect(toolsForShapes([ShapeTypes.edge, ShapeTypes.face])).toEqual(["feature.pressPull"]);
     });
 });

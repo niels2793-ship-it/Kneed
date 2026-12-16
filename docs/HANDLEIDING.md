@@ -41,6 +41,9 @@ helpen, en slicen en versturen naar de printer (**Printen**).
     het bed, met pen en 0,4 mm speling. Kies breedte, bladlengte, dikte en het aantal ogen.
 14. **Rechtermuisknop** in het werkvlak: op een onderdeel krijg je alles wat je ermee kunt doen
     (ook Olifantsvoet en Opdelen voor bed); op een lege plek wat je kunt maken (schets, blok, doos, bout, ...).
+15. **Doorklikken** (zoals Shapr3D): klik één keer op een onderdeel om het te kiezen, nog een keer om het
+    vlak of de rand eronder te kiezen. De balk onderin toont dan Duwen/trekken, Gat, Schroefdraad (vlak) of
+    Afronden en Afschuinen (rand). Shift+klik voegt toe; klik ernaast om terug te gaan.
 
 Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat meteen op).
 
