@@ -26,7 +26,7 @@ helpen, en slicen en versturen naar de printer (**Printen**).
    **Doorsnedeweergave** (tab Ontwerpen, groep Meten): het model wordt in beeld doorgesneden zodat je
    wanden, gaten en holtes van binnen ziet. Kies de as, de positie en eventueel de andere kant (is er een plat vlak geselecteerd, dan snijdt hij evenwijdig aan dat vlak door het midden); ✓ houdt de
    doorsnede aan terwijl je verder tekent, nog een keer klikken zet hem uit. Er verandert niets aan het model.
-   **Röntgen**: klik links boven in het werkvlak op de weergave (`[ Massief en draadmodel ]`) en kies **Röntgen (doorzichtig)**: alle onderdelen worden doorzichtig, zodat je gaten en binnenkanten ziet.
+   **Röntgen**: klik links boven in het werkvlak op de weergave (**Massief en draadmodel ▾**) en kies **Röntgen (doorzichtig)**: alle onderdelen worden doorzichtig, zodat je gaten en binnenkanten ziet.
    **Referentie-afbeelding** (groep Schets): zet een foto of tekening plat op het bed om over te trekken.
    Hij komt 100 mm breed in het midden; met **Schalen** (tot een maat) zet je een bekende lengte goed. De
    afbeelding wordt nooit geprint.
@@ -64,6 +64,10 @@ helpen, en slicen en versturen naar de printer (**Printen**).
     Afronden en Afschuinen (rand). Shift+klik voegt toe; klik ernaast om terug te gaan.
     Met een vlak gekozen haalt `Delete` dat vlak weg en dicht het onderdeel eromheen (bijv. de bodem
     van een kuil: die wordt een doorgaand gat). Twee evenwijdige vlakken gekozen: de balk toont de afstand.
+
+16. **Weergavekubus** (rechtsboven): klik op **Boven**, **Voor**, **Rechts**, ... om recht op die kant te
+    kijken; sleep over de kubus om het beeld te draaien. Kneed opent van voor-rechts (de voorkant van het
+    bed is de kant van de printerdeur). Houd de muis even op een knop voor de naam en de sneltoets.
 
 Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat meteen op).
 
