@@ -9,7 +9,21 @@
  * same tick — which this used to do — cancels the download in Safari and Firefox. It is
  * released a little later instead, once the browser has read the blob.
  */
+/** Saves a file somewhere other than the browser's downloads — the desktop app's "Save as". */
+export type DownloadHandler = (blob: Blob, name: string) => void;
+
+let handler: DownloadHandler | undefined;
+
+/** Routes every `download` through `next` (undefined restores the browser download). */
+export function setDownloadHandler(next: DownloadHandler | undefined): void {
+    handler = next;
+}
+
 export function download(data: BlobPart[], name: string) {
+    if (handler !== undefined) {
+        handler(new Blob(data), name);
+        return;
+    }
     const blob = new Blob(data);
     const url = URL.createObjectURL(blob);
     try {

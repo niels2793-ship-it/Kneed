@@ -2,6 +2,7 @@
 
 mod creality;
 mod discover;
+mod files;
 mod printer;
 mod secrets;
 mod slicer;
@@ -33,6 +34,7 @@ pub fn run() {
             startup::startup_file_bytes,
             secrets::ai_key_load,
             secrets::ai_key_store,
+            files::save_bytes,
         ])
         .run(tauri::generate_context!())
         .expect("Kneed kon niet starten");

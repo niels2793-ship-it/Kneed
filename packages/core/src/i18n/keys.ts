@@ -241,6 +241,7 @@ export const I18N_KEYS = [
     "command.modify.scale",
     "command.modify.align",
     "command.feature.thread",
+    "toast.fileSaved{0}",
     "command.sketch.slot",
     "prompt.pickSlotEnd",
     "prompt.pickSlotWidth",

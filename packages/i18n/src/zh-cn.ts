@@ -249,6 +249,7 @@ export default {
         "command.modify.scale": "Scale",
         "command.modify.align": "Align",
         "command.feature.thread": "Thread",
+        "toast.fileSaved{0}": "Saved: {0}",
         "command.sketch.slot": "Slot",
         "prompt.pickSlotEnd": "pick the second centre, Esc to cancel",
         "prompt.pickSlotWidth": "pick or type the slot width, Esc to cancel",

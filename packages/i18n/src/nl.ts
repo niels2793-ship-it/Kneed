@@ -247,6 +247,7 @@ export default {
         "command.modify.scale": "Schalen",
         "command.modify.align": "Uitlijnen",
         "command.feature.thread": "Schroefdraad",
+        "toast.fileSaved{0}": "Opgeslagen: {0}",
         "command.sketch.slot": "Sleuf",
         "prompt.pickSlotEnd": "kies het tweede middelpunt, Esc om te annuleren",
         "prompt.pickSlotWidth": "kies of typ de breedte van de sleuf, Esc om te annuleren",

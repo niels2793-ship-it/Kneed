@@ -3,12 +3,14 @@
 
 import { AppBuilder } from "@chili3d/builder";
 import { type IApplication, Logger, PubSub, pendingWork, quietFrames } from "@chili3d/core";
+import { installDesktopSave } from "./desktopSave";
 import { installApplicationErrorCapture } from "./errorCapture";
 import { Loading } from "./loading";
 import { registerServiceWorker } from "./pwa";
 import { parseStartupParams } from "./startupParams";
 
 installApplicationErrorCapture();
+installDesktopSave();
 // The desktop build (Tauri) serves the files itself; a service worker would only cache stale copies.
 registerServiceWorker(__IS_PRODUCTION__ && !("__TAURI_INTERNALS__" in window));
 
