@@ -24,7 +24,8 @@ import {
     ShapeTypes,
     type SnapResult,
     Transaction,
-    type XYZ,
+    type VisualShapeData,
+    XYZ,
 } from "@chili3d/core";
 import { reportSilentIdLoss } from "../../features/idDiagnostics";
 import { ParametricBodyNode } from "../../parametricBodyNode";
@@ -182,6 +183,17 @@ function capturePlaneOwner(
 }
 
 async function pickPlane(document: IDocument, controller: AsyncController): Promise<PickedPlane | undefined> {
+    // As in Shapr3D: one flat face already selected is the plane, no second click needed.
+    const preselected = selectedPlanarFace(document);
+    if (preselected !== undefined) {
+        document.selection.clearSelection();
+        controller.success();
+        return resolvePlane(document, {
+            kind: "face",
+            data: preselected,
+            point: preselected.point ?? XYZ.zero,
+        });
+    }
     document.selection.clearSelection();
     const handler = new PlanePickHandler(document, controller);
     await document.picker.pickAsync(handler, "prompt.select.plane", controller, "none", "select.default");
@@ -210,6 +222,14 @@ function sketchDataFromPick(picked: PickedPlane): SketchData | undefined {
                 ? undefined
                 : Math.min(...picked.externalRefs.map((ref) => ref.entityId)) - 1,
     };
+}
+
+/** The one selected face, when it is flat — the plane a sketch can start on at once. */
+function selectedPlanarFace(document: IDocument): VisualShapeData | undefined {
+    const shapes = document.selection.getSelectedShapes();
+    if (shapes.length !== 1 || shapes[0].shape.shapeType !== ShapeTypes.face) return undefined;
+    const face = shapes[0].shape as IFace;
+    return face.surface().isPlanar() ? shapes[0] : undefined;
 }
 
 /**
