@@ -247,6 +247,7 @@ export default {
         "command.modify.scale": "Schalen",
         "command.modify.align": "Uitlijnen",
         "command.feature.thread": "Schroefdraad",
+        "command.sketch.drawArc": "Boog tekenen",
         "command.edit.hideSelected": "Verbergen",
         "command.edit.showAll": "Alles tonen",
         "command.edit.selectAll": "Alles selecteren",

@@ -420,6 +420,13 @@ export class QuickSketchCircle extends CreateSketch {
     }
 }
 
+@command({ key: "sketch.drawArc", icon: "icon-arc" })
+export class QuickSketchArc extends CreateSketch {
+    protected override get followUpTool(): CommandKeys {
+        return "sketch.arc";
+    }
+}
+
 @command({ key: "sketch.enter", icon: "icon-sketchEdit" })
 export class EnterSketch extends CancelableCommand {
     async executeAsync(): Promise<void> {
@@ -469,6 +476,10 @@ const SKETCH_HOTKEYS: Partial<Record<CommandKeys, CommandKeys>> = {
     "create.rect": "sketch.rectangle",
     "create.circle": "sketch.circle",
     "modify.trim": "sketch.trim",
+    "create.offset": "sketch.offset",
+    "feature.fillet": "sketch.fillet",
+    "feature.chamfer": "sketch.chamfer",
+    "sketch.drawArc": "sketch.arc",
 };
 
 addHotkeyRedirect((command) => (SketchEditor.getActive() ? SKETCH_HOTKEYS[command] : undefined));

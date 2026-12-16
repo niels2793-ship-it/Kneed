@@ -17,7 +17,7 @@ helpen, en slicen en versturen naar de printer (**Printen**).
    en druk op `Enter`. Bij **Uithollen** (`H`), **Verdikken** en **Vlak verschuiven**
    klik je de vlakken aan, typ je de dikte of afstand en druk je op `Enter`: klaar.
 5. **Schets** (`K`): teken een vorm op een vlak en maak er met **Extruderen** (`E`) een
-   onderdeel van. Of druk meteen op `R` (rechthoek), `C` (cirkel) of `L` (lijn) en klik een vlak of
+   onderdeel van. Of druk meteen op `R` (rechthoek), `C` (cirkel), `A` (boog) of `L` (lijn) en klik een vlak of
    een zijde van een onderdeel: de schets opent daar en je tekent direct. Maten typen kan ook: `40` `Tab` `30` `Enter` maakt een rechthoek van 40 × 30 mm. Bij een cirkel typ je de diameter. Het gereedschap blijft aan voor de volgende; `Esc` legt het weg. Typ tijdens het slepen een maat en druk op `Enter`: klaar. Een schets op een vlak
    van een onderdeel snijdt weg als je naar binnen duwt (bijv. `-5`) en groeit mee als je naar buiten trekt.
 6. **Tekst** (in het menu onder **Blok**): typ een woord en het wordt een massief onderdeel,
@@ -58,6 +58,8 @@ Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat met
 | Toets | Doet |
 |---|---|
 | `K` | Nieuwe schets |
+| `L` / `R` / `C` / `A` | Lijn / rechthoek / cirkel / boog tekenen (ook buiten een schets) |
+| In een schets: `F` / `Shift+C` / `O` / `T` | Hoek afronden / afschuinen / verschuiven (offset) / inkorten |
 | `E` | Extruderen |
 | `Q` | Duwen/trekken |
 | `B` / `Y` / `S` / `N` | Blok / cilinder / bol / kegel |

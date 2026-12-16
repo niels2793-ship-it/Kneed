@@ -57,6 +57,7 @@ export const Chili3dShortcuts: ShortcutMap = {
     "create.line": "l",
     "create.rect": "r",
     "create.circle": "c",
+    "sketch.drawArc": "a",
     "measure.length": "d",
 
     // Primitives: Kneed's are the parametric ones on the Ontwerpen tab

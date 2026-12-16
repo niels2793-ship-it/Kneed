@@ -241,6 +241,7 @@ export const I18N_KEYS = [
     "command.modify.scale",
     "command.modify.align",
     "command.feature.thread",
+    "command.sketch.drawArc",
     "command.edit.hideSelected",
     "command.edit.showAll",
     "command.edit.selectAll",

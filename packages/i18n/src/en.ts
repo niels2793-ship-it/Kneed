@@ -256,6 +256,7 @@ export default {
         "command.modify.scale": "Scale",
         "command.modify.align": "Align",
         "command.feature.thread": "Thread",
+        "command.sketch.drawArc": "Draw arc",
         "command.edit.hideSelected": "Hide",
         "command.edit.showAll": "Show all",
         "command.edit.selectAll": "Select all",
