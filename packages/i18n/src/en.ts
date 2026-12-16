@@ -100,7 +100,7 @@ export default {
             "Suppression variable “{0}” is missing or not a number — not suppressed",
         "body.meshNode": "Mesh Node",
         "body.multiShape": "Multi Shape",
-        "body.parametricBody": "Parametric Body",
+        "body.parametricBody": "Body",
         "body.plane": "Plane",
         "body.pipe": "Pipe",
         "body.point": "Point",

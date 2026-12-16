@@ -91,7 +91,7 @@ export default {
         "body.missingPick{0}": "Ontbrekende invoer #{0}",
         "body.meshNode": "Mesh",
         "body.multiShape": "Meerdere vormen",
-        "body.parametricBody": "Parametrisch lichaam",
+        "body.parametricBody": "Lichaam",
         "body.plane": "Vlak",
         "body.pipe": "Buis",
         "body.point": "Punt",
