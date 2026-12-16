@@ -49,7 +49,7 @@
 }
 
 :global(:root[theme="dark"]) .icon {
-    filter: grayscale(1) brightness(1.6);
+    filter: grayscale(1) brightness(1.15) opacity(0.8);
 }
 
 :global(:root[theme="dark"]) .tool:hover .icon {

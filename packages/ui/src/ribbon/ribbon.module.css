@@ -263,7 +263,7 @@
 }
 
 :global(:root[theme="dark"]) .tabContentPanel svg {
-    filter: grayscale(1) brightness(1.6);
+    filter: grayscale(1) brightness(1.15) opacity(0.8);
 }
 
 :global(:root[theme="dark"]) .tabContentPanel :hover > svg {
