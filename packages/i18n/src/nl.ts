@@ -1012,6 +1012,7 @@ export default {
         "print.pauseAt": "Pauze op hoogte (mm)",
         "print.walls": "Wanden (leeg: zoals de kwaliteit)",
         "print.ironing": "Strijken (gladde bovenkant, duurt langer)",
+        "print.more": "Meer instellingen",
         "print.vase": "Vaasmodus (één doorlopende wand, geen bovenkant)",
         "print.fuzzySkin": "Ruwe buitenkant (fuzzy skin)",
         "print.infillPattern": "Vulpatroon",

@@ -129,6 +129,7 @@ taal, bijvoorbeeld:
    zetten of het onderdeel automatisch te laten draaien.
 4. **Slicen**. Je ziet de printtijd, het filament, de kosten (prijs per kg instelbaar) en (met **Lagenvoorbeeld**) laag voor laag het
    resultaat. **G-code opslaan** bewaart het bestand.
+   Onder **Meer instellingen**:
    **Wanden**: meer wanden (bijv. 4) maken een onderdeel sterker; leeg = zoals de gekozen kwaliteit.
    **Strijken**: de printkop gaat nog een keer plat over de bovenkant, die wordt dan glad (duurt langer).
    **Vaasmodus**: één wand die in een spiraal omhoog loopt, zonder bovenkant en vulling (voor vazen en potjes; één onderdeel tegelijk).

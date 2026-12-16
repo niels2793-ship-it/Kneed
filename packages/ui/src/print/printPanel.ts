@@ -78,6 +78,7 @@ export class PrintPanel extends HTMLElement {
     private readonly brimInput = input({ type: "checkbox" });
     private readonly orientInput = input({ type: "checkbox" });
     private readonly ironingInput = input({ type: "checkbox" });
+    private moreSection?: HTMLDetailsElement;
     private readonly vaseInput = input({ type: "checkbox" });
     private readonly fuzzyInput = input({ type: "checkbox" });
     private readonly overhangInput = input({ type: "checkbox" });
@@ -150,23 +151,37 @@ export class PrintPanel extends HTMLElement {
             this.field("print.quality", this.processSelect),
             this.field("print.filament", this.filamentSelect),
             this.field("print.infill", this.infillInput),
-            this.field("print.infillPattern", this.patternSelect),
-            this.field("print.walls", this.wallsInput),
             this.field("print.copies", this.copiesInput),
             this.field("print.pricePerKg", this.priceInput),
-            this.field("print.pauseAt", this.pauseInput),
             this.checkbox("print.supports", this.supportsInput),
             this.checkbox("print.brim", this.brimInput),
-            this.checkbox("print.ironing", this.ironingInput),
-            this.checkbox("print.vase", this.vaseInput),
-            this.checkbox("print.fuzzySkin", this.fuzzyInput),
             this.checkbox("print.autoOrient", this.orientInput),
+            this.more(),
             this.checkbox("print.showOverhang", this.overhangInput),
             this.checkbox("print.multiColor", this.multiColorInput),
             this.colorSlots,
             div({ className: style.buttons }, this.sliceButton, this.saveButton),
             div({ className: style.buttons }, this.previewButton),
         );
+    }
+
+    /** The less used choices, folded away as Shapr3D keeps its panels calm; open once one is set. */
+    private more() {
+        const more = document.createElement("details");
+        more.className = style.more;
+        const title = document.createElement("summary");
+        title.append(span({ textContent: new Localize("print.more") }));
+        more.append(
+            title,
+            this.field("print.infillPattern", this.patternSelect),
+            this.field("print.walls", this.wallsInput),
+            this.field("print.pauseAt", this.pauseInput),
+            this.checkbox("print.ironing", this.ironingInput),
+            this.checkbox("print.vase", this.vaseInput),
+            this.checkbox("print.fuzzySkin", this.fuzzyInput),
+        );
+        this.moreSection = more;
+        return more;
     }
 
     private wire() {
@@ -215,10 +230,16 @@ export class PrintPanel extends HTMLElement {
         this.ironingInput.checked = this.settings.ironing ?? false;
         this.vaseInput.checked = this.settings.vase ?? false;
         this.fuzzyInput.checked = this.settings.fuzzySkin ?? false;
+        if (this.moreSection && this.hasMoreSet()) this.moreSection.open = true;
         this.orientInput.checked = this.settings.autoOrient;
         this.overhangInput.checked = this.settings.showOverhang;
         this.multiColorInput.checked = this.settings.multiColor;
         this.refreshColors();
+    }
+
+    private hasMoreSet(): boolean {
+        const { infillPattern, walls, ironing, vase, fuzzySkin } = this.settings;
+        return infillPattern !== undefined || walls !== undefined || !!ironing || !!vase || !!fuzzySkin;
     }
 
     private async load() {
