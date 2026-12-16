@@ -128,6 +128,9 @@ taal, bijvoorbeeld:
    zetten of het onderdeel automatisch te laten draaien.
 4. **Slicen**. Je ziet de printtijd, het filament, de kosten (prijs per kg instelbaar) en (met **Lagenvoorbeeld**) laag voor laag het
    resultaat. **G-code opslaan** bewaart het bestand.
+   **Pauze op hoogte (mm)**: vul bijv. `5` in (meer hoogtes: `5; 12,4`) en de printer stopt nadat de
+   laag op die hoogte klaar is, zodat je een magneet of moer in een uitsparing kunt leggen. Hervat de print
+   op het scherm van de printer.
 5. **Meerdere kleuren (CFS)**: geef onderdelen een eigen kleur (knop **Kleur** op de selectiebalk),
    vink de optie aan en kies per kleur het CFS-vak. Of klik **Kleuren uit de CFS**: Kneed vraagt de printer
    welk filament in elk vak zit en kiest per kleur het vak dat er het meest op lijkt.

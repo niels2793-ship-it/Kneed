@@ -77,6 +77,8 @@ export interface SliceOptions {
     autoOrient: boolean;
     /** Filament slots in use, for a multi-colour 3MF; the one filament profile fills each. */
     filamentSlots?: number;
+    /** Heights (mm) where the printer pauses, to drop in a magnet or a nut. */
+    pauseHeights?: number[];
 }
 
 export interface SliceResult {
@@ -140,6 +142,18 @@ export const Slicer = {
             options: { defaultPath, filters: [{ name: "G-code", extensions: ["gcode"] }] },
         }),
 };
+
+/**
+ * Pause heights typed as "5" or "5; 12,4": a comma is the Dutch decimal mark, so heights are
+ * parted by a semicolon or a space. The positive ones, sorted, each once.
+ */
+export function parsePauseHeights(text: string): number[] {
+    const heights = text
+        .split(/[;\s]+/)
+        .map((part) => Number.parseFloat(part.replace(",", ".")))
+        .filter((value) => Number.isFinite(value) && value > 0);
+    return [...new Set(heights)].sort((a, b) => a - b);
+}
 
 /** Processes and filaments list the printers they suit; an empty list means "any". */
 export function compatibleWith(entries: CatalogEntry[], printer: string): CatalogEntry[] {

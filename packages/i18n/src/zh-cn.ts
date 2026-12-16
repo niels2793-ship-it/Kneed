@@ -976,6 +976,7 @@ export default {
         "print.filament": "Filament",
         "print.infill": "Infill (%)",
         "print.pricePerKg": "Filament price (per kg)",
+        "print.pauseAt": "Pause at height (mm)",
         "print.cost": "Cost",
         "print.copies": "Copies",
         "print.supports": "Supports",

@@ -31,6 +31,9 @@ pub struct SliceRequest {
     /// Lay the parts out over the bed. By default an STL is arranged and a 3MF (which holds its
     /// parts where Kneed drew them) is not; a 3MF of several copies asks for it.
     arrange: Option<bool>,
+    /// Heights (mm) to pause the print at, to drop in a magnet or a nut: the printer stops
+    /// after the last layer at or below each height.
+    pause_heights: Option<Vec<f64>>,
 }
 
 #[derive(Serialize, Default)]
@@ -308,12 +311,53 @@ fn run_slice(slicer: &Path, profiles: &Path, request: &SliceRequest) -> Result<S
         return Err(format!("Slicen mislukt: {reason}"));
     }
 
+    add_pauses(&gcode, request.pause_heights.as_deref().unwrap_or(&[]))?;
+
     let mut result = SliceResult {
         gcode_path: gcode.display().to_string(),
         ..Default::default()
     };
     read_stats(&gcode, &mut result);
     Ok(result)
+}
+
+/// Writes the pauses into the sliced G-code; nothing to do without pause heights.
+fn add_pauses(gcode: &Path, heights: &[f64]) -> Result<(), String> {
+    if heights.is_empty() {
+        return Ok(());
+    }
+    let text = fs::read_to_string(gcode).map_err(|e| e.to_string())?;
+    fs::write(gcode, insert_pauses(&text, heights)).map_err(|e| e.to_string())
+}
+
+/// The G-code with a `PAUSE` (Klipper's, which the K2 runs too) before the first layer above
+/// each height: the layers up to the height are printed, then the printer parks and waits.
+/// Layers are found by OrcaSlicer's `;LAYER_CHANGE` + `;Z:` markers. A height above the
+/// last layer pauses nowhere.
+fn insert_pauses(text: &str, heights: &[f64]) -> String {
+    let mut pending: Vec<f64> = heights.iter().copied().filter(|h| *h > 0.0).collect();
+    pending.sort_by(|a, b| a.total_cmp(b));
+    let lines: Vec<&str> = text.lines().collect();
+    let mut out = String::with_capacity(text.len() + 64 * pending.len());
+    for (i, line) in lines.iter().enumerate() {
+        if *line == ";LAYER_CHANGE" && !pending.is_empty() {
+            let z = lines
+                .get(i + 1)
+                .and_then(|next| next.strip_prefix(";Z:"))
+                .and_then(|v| v.trim().parse::<f64>().ok());
+            if let Some(z) = z {
+                let passed = pending.iter().take_while(|h| z > **h + 1e-3).count();
+                if passed > 0 {
+                    let height = pending[passed - 1];
+                    out.push_str(&format!("; Kneed: pauze op {height} mm\nPAUSE\n"));
+                    pending.drain(..passed);
+                }
+            }
+        }
+        out.push_str(line);
+        out.push('\n');
+    }
+    out
 }
 
 /// The G-code text for the layer preview; only files Kneed itself sliced.
@@ -352,6 +396,22 @@ pub fn slicer_save_gcode(source: String, target: String) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pauses_before_the_first_layer_above_the_height() {
+        let gcode = ";LAYER_CHANGE\n;Z:0.2\nG1 X1\n;LAYER_CHANGE\n;Z:0.4\nG1 X2\n;LAYER_CHANGE\n;Z:0.6\nG1 X3\n";
+        let out = insert_pauses(gcode, &[0.4]);
+        assert_eq!(out.matches("PAUSE").count(), 1);
+        let pause = out.find("PAUSE").unwrap();
+        assert!(out.find("G1 X2").unwrap() < pause && pause < out.find(";Z:0.6").unwrap());
+    }
+
+    #[test]
+    fn pauses_once_per_height_and_never_past_the_top() {
+        let gcode = ";LAYER_CHANGE\n;Z:0.2\n;LAYER_CHANGE\n;Z:0.4\n;LAYER_CHANGE\n;Z:0.6\n";
+        assert_eq!(insert_pauses(gcode, &[0.5, 0.2, 9.0]).matches("PAUSE").count(), 2);
+        assert_eq!(insert_pauses(gcode, &[]), gcode);
+    }
 
     #[test]
     fn loads_the_filament_once_per_slot() {
@@ -394,12 +454,15 @@ mod tests {
             auto_orient: Some(true),
             filament_slots: None,
             arrange: None,
+            pause_heights: Some(vec![10.0]),
         };
         let result = run_slice(Path::new(&orca), &profiles, &request).unwrap();
         assert!(Path::new(&result.gcode_path).exists());
         assert_eq!(result.layers, Some(100));
         assert!(result.print_seconds.unwrap() > 60);
         assert!(result.filament_grams.unwrap() > 1.0);
+        let gcode = fs::read_to_string(&result.gcode_path).unwrap();
+        assert_eq!(gcode.matches("\nPAUSE\n").count(), 1);
 
         // The K2 (with CFS) profile only slices once fetch-slicer clamps its cutter retraction.
         let k2 = SliceRequest {

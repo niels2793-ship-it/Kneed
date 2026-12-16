@@ -1007,6 +1007,7 @@ export default {
         "print.filament": "Filament",
         "print.infill": "Vulling (%)",
         "print.pricePerKg": "Filamentprijs (per kg)",
+        "print.pauseAt": "Pauze op hoogte (mm)",
         "print.cost": "Kosten",
         "print.copies": "Aantal kopieën",
         "print.supports": "Ondersteuning",

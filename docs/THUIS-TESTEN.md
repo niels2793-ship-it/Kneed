@@ -17,6 +17,10 @@ Duurt ongeveer 10 minuten. Neem een klein testmodel, bijvoorbeeld een blok van 2
 6. **Voortgang:** tijdens het printen toont Kneed onder "Printer in het netwerk" het percentage
    en de resterende tijd (ververst elke 10 seconden). Klopt dat met het scherm van de K2?
 
+7. **Pauze:** teken een blok van 20 × 20 × 10 mm, vul bij **Pauze op hoogte** `5` in, Slicen, Versturen en printen.
+   Verwacht: de K2 stopt halverwege (rond 5 mm) en gaat verder als je op het scherm op Hervatten drukt.
+   Stopt hij niet, zeg het: dan gebruikt de K2 een ander pauzecommando dan `PAUSE`.
+
 ## Ook even proberen (zonder printer)
 
 - **Bestand openen:** dubbelklik een `.cd`-bestand in Verkenner; Kneed opent het.

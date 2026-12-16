@@ -41,6 +41,7 @@ import {
     compatibleWith,
     formatDuration,
     isDesktop,
+    parsePauseHeights,
     type SliceResult,
     Slicer,
     type SlicerCatalog,
@@ -62,6 +63,7 @@ export class PrintPanel extends HTMLElement {
     private readonly infillInput = input({ className: style.number, type: "number", min: "0", max: "100" });
     private readonly priceInput = input({ className: style.number, type: "number", min: "0", step: "0.5" });
     private readonly copiesInput = input({ className: style.number, type: "number", min: "1", max: "50" });
+    private readonly pauseInput = input({ className: style.number, type: "text" });
     private readonly supportsInput = input({ type: "checkbox" });
     private readonly brimInput = input({ type: "checkbox" });
     private readonly orientInput = input({ type: "checkbox" });
@@ -137,6 +139,7 @@ export class PrintPanel extends HTMLElement {
             this.field("print.infill", this.infillInput),
             this.field("print.copies", this.copiesInput),
             this.field("print.pricePerKg", this.priceInput),
+            this.field("print.pauseAt", this.pauseInput),
             this.checkbox("print.supports", this.supportsInput),
             this.checkbox("print.brim", this.brimInput),
             this.checkbox("print.autoOrient", this.orientInput),
@@ -331,6 +334,7 @@ export class PrintPanel extends HTMLElement {
             this.lastResult = await Slicer.slice(modelPath, {
                 ...this.settings,
                 filamentSlots: model.slots,
+                pauseHeights: parsePauseHeights(this.pauseInput.value),
                 ...(this.settings.copies > 1 ? { arrange: true } : {}),
             });
             this.showResult(this.lastResult);
