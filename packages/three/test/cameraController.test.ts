@@ -407,8 +407,8 @@ describe("CameraController — fitContent", () => {
         const cc = new CameraController(view);
         cc.fitContent();
 
-        // Empty scene produces an invalid sphere, so SHAPE_EMPTY_SIZE (800) is used
-        const expectedDistance = 800 / Math.sin((25 * Math.PI) / 180);
+        // Empty scene produces an invalid sphere, so SHAPE_EMPTY_SIZE (180) is used
+        const expectedDistance = 180 / Math.sin((25 * Math.PI) / 180);
         expect(cc.target.x).toBeCloseTo(0);
         expect(cc.target.y).toBeCloseTo(0);
         expect(cc.target.z).toBeCloseTo(0);
@@ -704,7 +704,7 @@ describe("CameraController — transitions", () => {
 
     test("fitContent with a duration flies rather than snapping", () => {
         const cc = new CameraController(createFakeView());
-        const distance = 800 / Math.sin((25 * Math.PI) / 180);
+        const distance = 180 / Math.sin((25 * Math.PI) / 180);
 
         cc.fitContent({ duration: 300 });
         expect(cc.cameraPosition.distanceTo(cc.cameraTarget)).toBeCloseTo(
@@ -726,7 +726,7 @@ describe("CameraController — transitions", () => {
         // mid-way from, which would leave it parked off to the side
         expect(cc.cameraPosition.x).toBeCloseTo(0);
         expect(cc.cameraPosition.y).toBeCloseTo(0);
-        expect(cc.cameraPosition.z).toBeCloseTo(800 / Math.sin((25 * Math.PI) / 180));
+        expect(cc.cameraPosition.z).toBeCloseTo(180 / Math.sin((25 * Math.PI) / 180));
     });
 
     test.each([

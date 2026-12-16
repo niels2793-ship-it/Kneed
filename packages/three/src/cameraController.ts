@@ -39,7 +39,8 @@ const CAMERA_FOV = 50;
 const CAMERA_NEAR = 0.1;
 const CAMERA_FAR = 1e6;
 const MIN_CARME_TO_TARGET = 50;
-const SHAPE_EMPTY_SIZE = 800;
+/** An empty scene frames the print bed (260 mm on the K2), not a field many times its size. */
+const SHAPE_EMPTY_SIZE = 180;
 // A frame that arrives late (a background tab waking up) must not skip the whole fly-to.
 const MAX_TRANSITION_STEP_MS = 100;
 
