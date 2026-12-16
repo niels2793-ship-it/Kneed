@@ -12,6 +12,12 @@ function circleParams(center: [number, number], rim: [number, number]): [number,
 
 @command({ key: "sketch.circle", icon: "icon-circle" })
 export class SketchCircleCommand extends SketchMultistepCommand {
+    constructor() {
+        super();
+        // As in Shapr3D the tool stays up for the next one; Escape puts it away.
+        this.repeatOperation = true;
+    }
+
     getSteps(): IStep[] {
         return [
             new SketchPointStep("prompt.pickCircleCenter"),

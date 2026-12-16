@@ -23,6 +23,12 @@ import { SketchPointStep } from "./sketchPointStep";
 /** Axis-aligned rectangle from two diagonal corners: 4 lines + coincident/H/V constraints. */
 @command({ key: "sketch.rectangle", icon: "icon-rect" })
 export class SketchRectangleCommand extends SketchMultistepCommand {
+    constructor() {
+        super();
+        // As in Shapr3D the tool stays up for the next one; Escape puts it away.
+        this.repeatOperation = true;
+    }
+
     getSteps(): IStep[] {
         return [
             new SketchPointStep("prompt.pickFistPoint"),
