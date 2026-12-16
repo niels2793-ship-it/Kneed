@@ -2,7 +2,7 @@
 // See LICENSE file in the project root for full license information.
 
 import { describe, expect, test } from "@rstest/core";
-import { EMPTY_SPACE_TOOLS, menuFor, PART_MENU_TOOLS } from "../src/selectionBar/contextMenu";
+import { EMPTY_SPACE_TOOLS, menuFor, PART_MENU_TOOLS, shortcutOf } from "../src/selectionBar/contextMenu";
 import { MULTI_PART_TOOLS } from "../src/selectionBar/selectionBar";
 
 describe("viewport context menu", () => {
@@ -21,5 +21,12 @@ describe("viewport context menu", () => {
 
     test("several parts get the combine tools", () => {
         expect(menuFor(3)).toBe(MULTI_PART_TOOLS);
+    });
+});
+
+describe("menu shortcuts", () => {
+    test("a bound command shows its key, an unbound one nothing", () => {
+        expect(shortcutOf("feature.pressPull")).not.toBe("");
+        expect(shortcutOf("modify.splitForBed")).toBe("");
     });
 });

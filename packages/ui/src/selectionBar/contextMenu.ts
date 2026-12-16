@@ -4,10 +4,13 @@
 import {
     type CommandKeys,
     CommandStore,
+    Config,
+    formatShortcutKey,
     type IApplication,
     type IView,
     Localize,
     PubSub,
+    ShortcutProfiles,
     VisualNode,
 } from "@chili3d/core";
 import { button, createIcon, span } from "@chili3d/element";
@@ -38,6 +41,13 @@ export const PART_MENU_TOOLS: CommandKeys[] = [
 export function menuFor(count: number): CommandKeys[] {
     if (count === 0) return EMPTY_SPACE_TOOLS;
     return count > 1 ? MULTI_PART_TOOLS : PART_MENU_TOOLS;
+}
+
+/** The active profile's key for a command ("Q", "Shift+C"), or "" when it has none. */
+export function shortcutOf(key: CommandKeys): string {
+    const bound = (ShortcutProfiles[Config.instance.navigation3D] ?? {})[key];
+    if (!bound) return "";
+    return (Array.isArray(bound) ? bound : [bound]).map(formatShortcutKey).join(" / ");
 }
 
 /** The part under the pointer, if any: what a right-click acts on. */
@@ -127,6 +137,7 @@ export class ViewportContextMenu extends HTMLElement {
             },
             icon,
             span({ textContent: new Localize(`command.${key}`) }),
+            span({ className: style.shortcut, textContent: shortcutOf(key) }),
         );
     }
 }
