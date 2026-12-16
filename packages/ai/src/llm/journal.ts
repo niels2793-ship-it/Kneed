@@ -24,6 +24,7 @@ export type JournalKind = "build" | "state" | "reference" | "record";
 const BUILD_TOOLS = new Set([
     "run_program",
     "run_parametric",
+    "make_box",
     "transform_node",
     "set_node_properties",
     "set_node_visible",

@@ -87,6 +87,7 @@ const HARD_CONTEXT_BUDGET_RATIO = 0.5;
 const MODELING_TOOLS = new Set([
     "run_program",
     "run_parametric",
+    "make_box",
     "transform_node",
     "move_nodes",
     "delete_node",

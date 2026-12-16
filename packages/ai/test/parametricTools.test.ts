@@ -60,3 +60,32 @@ describe("parametricTools", () => {
         }
     });
 });
+
+describe("make_box", () => {
+    const makeBox = () => buildParametricTools().find((tool) => tool.name === "make_box")!;
+
+    test("is registered after run_parametric, so the cached tool list only grows at the end", () => {
+        const names = buildTools().map((tool) => tool.name);
+        expect(names.indexOf("make_box")).toBeGreaterThan(names.indexOf("run_parametric"));
+        expect((makeBox().parameters as any).required).toEqual(["length", "width", "height"]);
+    });
+
+    test("returns the no-document error rather than throwing", async () => {
+        const result = await makeBox().handler({ length: 60, width: 40, height: 30 });
+        expect(JSON.parse(result as string).error).toBe(I18n.translate("ai.error.noDocument"));
+    });
+
+    test("names the problem instead of building an impossible box", async () => {
+        const app = createMockApplication();
+        (app as any).activeView = { document: createMockDocument() };
+        rs.stubGlobal("app", app);
+        try {
+            const result = JSON.parse(
+                (await makeBox().handler({ length: 60, width: 3, height: 30 })) as string,
+            );
+            expect(result.error).toBe("box not possible: wall");
+        } finally {
+            rs.unstubAllGlobals();
+        }
+    });
+});

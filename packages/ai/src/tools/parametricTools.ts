@@ -161,7 +161,57 @@ export function buildParametricTools(): Tool[] {
             parameters: RUN_PARAMETRIC_PARAMETERS,
             handler: runParametric,
         },
+        {
+            name: "make_box",
+            description:
+                "Build a printable box on the bed, optionally with a lid that fits (0.2 mm play), rounded corners and compartments. Sizes in mm, outside dimensions. Editable afterwards like any parametric body.",
+            parameters: MAKE_BOX_PARAMETERS,
+            handler: makeBox,
+        },
     ];
+}
+
+const MAKE_BOX_PARAMETERS = {
+    type: "object",
+    properties: {
+        length: { type: "number", description: "Outside length (x), mm" },
+        width: { type: "number", description: "Outside width (y), mm" },
+        height: { type: "number", description: "Outside height, mm" },
+        wall: { type: "number", description: "Wall and floor thickness, mm (default 2)" },
+        lid: { type: "boolean", description: "Add a lid beside the box (default true)" },
+        corner: { type: "number", description: "Outside corner radius, mm (default 0 = sharp)" },
+        cellsX: { type: "integer", description: "Compartments along the length (default 1)" },
+        cellsY: { type: "integer", description: "Compartments along the width (default 1)" },
+    },
+    required: ["length", "width", "height"],
+};
+
+async function makeBox(args: Record<string, unknown>): Promise<string> {
+    const document = requireDocument();
+    if (typeof document === "string") return document;
+    const num = (key: string, fallback: number) =>
+        typeof args[key] === "number" ? (args[key] as number) : fallback;
+    const options = {
+        length: num("length", Number.NaN),
+        width: num("width", Number.NaN),
+        height: num("height", Number.NaN),
+        wall: num("wall", 2),
+        lid: args["lid"] !== false,
+        corner: num("corner", 0),
+        cellsX: num("cellsX", 1),
+        cellsY: num("cellsY", 1),
+    };
+    const parametric = await loadParametric();
+    const problem = parametric.boxProblem(options);
+    if (problem !== undefined) return JSON.stringify({ error: `box not possible: ${problem}`, options });
+    let result: ProgramResult | undefined;
+    Transaction.execute(document, "make_box", () => {
+        result = parametric.runParametricProgram(document, parametric.boxProgram(options));
+        document.visual.update();
+    });
+    return JSON.stringify({
+        created: result?.created.filter((c) => c.name === "Doos" || c.name === "Deksel"),
+    });
 }
 
 async function runParametric(args: Record<string, unknown>): Promise<string> {

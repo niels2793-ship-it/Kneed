@@ -27,6 +27,7 @@ helpen, en slicen en versturen naar de printer (**Printen**).
    ronde hoeken (0 = scherp) en het aantal vakken (sorteerbak); Kneed maakt een
    open doos en (als je dat aanvinkt) een deksel ernaast, ondersteboven, met een rand die met
    0,2 mm speling in de doos past. Beide zijn gewone onderdelen die je daarna nog kunt aanpassen.
+   De AI-assistent kan het ook: "maak een doosje van 80 × 50 × 30 mm met 4 vakken".
 
 Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat meteen op).
 
