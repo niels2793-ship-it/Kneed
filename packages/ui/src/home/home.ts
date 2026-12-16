@@ -67,7 +67,16 @@ const applicationCommands = new ObservableCollection<ApplicationCommand>(
     },
 );
 
-const HOME_TIPS: I18nKeys[] = ["home.tip1", "home.tip2", "home.tip3", "home.tip4", "home.tip5", "home.tip6"];
+const HOME_TIPS: I18nKeys[] = [
+    "home.tip1",
+    "home.tip7",
+    "home.tip8",
+    "home.tip2",
+    "home.tip3",
+    "home.tip4",
+    "home.tip5",
+    "home.tip6",
+];
 
 export class Home extends HTMLElement {
     constructor(readonly app: IApplication) {

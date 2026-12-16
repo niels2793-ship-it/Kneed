@@ -247,6 +247,10 @@ export default {
         "command.modify.scale": "Schalen",
         "command.modify.align": "Uitlijnen",
         "command.feature.thread": "Schroefdraad",
+        "home.tip7":
+            "Klik een onderdeel, en nog een keer voor een vlak of rand: de balk onderin toont wat erbij past.",
+        "home.tip8":
+            "Rechtermuisknop op een onderdeel: alles wat je ermee kunt. Op een lege plek: iets nieuws maken.",
         "ai.error.noRefs": "nog niets geregistreerd",
         "ai.error.prefix": "Fout: {0}",
         "annotation.referenceLost{0}":

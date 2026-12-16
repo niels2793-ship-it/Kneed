@@ -256,6 +256,10 @@ export default {
         "command.modify.scale": "Scale",
         "command.modify.align": "Align",
         "command.feature.thread": "Thread",
+        "home.tip7":
+            "Click a part, then click it again to pick a face or edge: the bar below shows what fits.",
+        "home.tip8":
+            "Right-click a part for everything you can do with it, or empty space to make something new.",
         "corner.failed":
             "That size does not fit here (it is wider than the wall it sits on). Try a smaller one.",
         "command.create.hinge": "Hinge",
