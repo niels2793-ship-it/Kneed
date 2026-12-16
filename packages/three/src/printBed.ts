@@ -62,18 +62,18 @@ export class PrintBed extends Group {
         const size = readBedSize();
         const plate = new Mesh(
             new PlaneGeometry(size.width, size.depth),
-            new MeshBasicMaterial({ color: 0x8fa3b8, transparent: true, opacity: 0.18, depthWrite: false }),
+            new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, depthWrite: false }),
         );
         plate.position.z = -0.05;
         const fine = new LineSegments(
             gridLines(size, 10),
-            new LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false }),
+            new LineBasicMaterial({ color: 0x8a96a3, transparent: true, opacity: 0.18, depthWrite: false }),
         );
         const coarse = new LineSegments(
             gridLines(size, 50),
-            new LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false }),
+            new LineBasicMaterial({ color: 0x8a96a3, transparent: true, opacity: 0.35, depthWrite: false }),
         );
-        const edge = new LineSegments(outline(size), new LineBasicMaterial({ color: 0xff7a33 }));
+        const edge = new LineSegments(outline(size), new LineBasicMaterial({ color: 0x9aa7b4 }));
         for (const child of [plate, fine, coarse, edge]) {
             child.raycast = () => {};
             this.add(child);

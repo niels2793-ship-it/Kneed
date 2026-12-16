@@ -47,7 +47,8 @@ export class ThreeVisual implements IVisual {
     // sides off black, and it also gives the metallic materials something to reflect.
     initScene() {
         const scene = new Scene();
-        const axisHelper = new AxesHelper(250);
+        // a small marker at the origin, as Shapr3D shows it; long axes cut across the whole view
+        const axisHelper = new AxesHelper(30);
         scene.add(axisHelper, new PrintBed(), new OverhangOverlay());
         return scene;
     }
