@@ -13,6 +13,15 @@
     }
 }
 
+/* nothing went wrong: nothing to show. A red count appears with the first error. */
+.button[data-count="0"] {
+    display: none;
+}
+
+.button:not([data-count="0"]) {
+    color: var(--error-color, #d93025);
+}
+
 :global(chili3d-main-window:has(> chili-home)) .button:not([data-count="0"]) {
     position: fixed;
     left: 8px;
