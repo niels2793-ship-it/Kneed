@@ -247,6 +247,184 @@ export default {
         "command.modify.scale": "Schalen",
         "command.modify.align": "Uitlijnen",
         "command.feature.thread": "Schroefdraad",
+        "ai.error.noRefs": "nog niets geregistreerd",
+        "ai.error.prefix": "Fout: {0}",
+        "annotation.referenceLost{0}":
+            "De gemeten geometrie is na het herberekenen niet gevonden ({0}); de maat blijft op zijn laatste plek",
+        "body.suppressVariableMissing{0}":
+            "Onderdrukvariabele “{0}” ontbreekt of is geen getal — niet onderdrukt",
+        "ellipsoid.radiusX": "Straal X",
+        "ellipsoid.radiusY": "Straal Y",
+        "ellipsoid.radiusZ": "Straal Z",
+        "entity.editable": "Bewerkbaar object",
+        "entity.parameter": "Parametrisch object",
+        "error.create.gordon.input":
+            "Een Gordon-oppervlak heeft minstens 2 profielranden en 2 geleideranden nodig.",
+        "error.input.cannotInputANumber": "Valt samen met het referentiepunt; één getal invoeren kan niet",
+        "error.input.threeNumberCanBeInput": "Er is geen referentiepunt; alleen 3 getallen invoeren kan",
+        "material.bumpMap": "Reliëftextuur",
+        "material.emissiveMap": "Gloeitextuur",
+        "material.metalnessMap": "Metaaltextuur",
+        "material.normalMap": "Normaaltextuur",
+        "material.normalScale": "Normaalsterkte",
+        "material.roughnessMap": "Ruwheidstextuur",
+        "material.texture.wrapS": "Herhalen S",
+        "material.texture.wrapT": "Herhalen T",
+        "option.command.isConvertInstance": "Omzetten naar instantie",
+        "option.command.isRuled": "Rechte verbinding",
+        "option.command.normalOffset": "Verschuiving langs normaal",
+        "option.command.planeOffset": "Vlakverschuiving",
+        "option.command.specifyPlaneOffset": "Vlakverschuiving opgeven",
+        "option.command.profileControl.frenet": "Frenet",
+        "option.command.profileControl.correctedFrenet": "Gecorrigeerd Frenet",
+        "prompt.pickArcBulge": "Kies het bolpunt, Esc om te annuleren",
+        "prompt.pickArcHeight": "Vul de booghoogte in, Esc om te annuleren",
+        "prompt.pickConicControl": "Kies het controlepunt, Esc om te annuleren",
+        "prompt.pickConicShoulder": "Kies het schouderpunt (bepaalt rho), Esc om te annuleren",
+        "prompt.pickEllipseCenter": "Kies het middelpunt van de ellips, Esc om te annuleren",
+        "prompt.pickEllipseMajor": "Kies het punt op de lange as, Esc om te annuleren",
+        "prompt.pickEllipseMinor": "Kies het punt op de korte as, Esc om te annuleren",
+        "prompt.pickConstructionEntity":
+            "Kies schetsgeometrie om hulplijn aan/uit te zetten, Esc om te stoppen",
+        "prompt.pickArrayCenter": "Kies het middelpunt voor de reeks, Esc om te annuleren",
+        "prompt.pickArrayCurve": "Kies de lijn waarlangs de reeks loopt, Esc om te annuleren",
+        "prompt.pickArrayDirection": "Kies de lijn die de richting van de reeks geeft, Esc om te annuleren",
+        "prompt.pickArraySources":
+            "Kies wat in de reeks moet (klikken of een kader trekken), Esc/Enter om te stoppen",
+        "prompt.pickDimensionPosition": "Kies waar de maat komt, Esc om te annuleren",
+        "prompt.pickTextPosition": "Kies waar de tekst komt, Esc om te annuleren",
+        "prompt.pickTrimEntity": "Kies het stuk dat weg moet, Esc om te annuleren",
+        "prompt.transformEntities":
+            "Kies wat je wilt verplaatsen (klikken of kader trekken) en sleep een greep; Enter om te bevestigen",
+        "prompt.pickBreakEntity": "Kies het schetsdeel om te onderbreken, Esc om te annuleren",
+        "prompt.pickBreakSecondPoint": "Kies een tweede punt op de gesloten lijn, Esc om te annuleren",
+        "prompt.pickExtendTarget": "Kies het schetsdeel om te verlengen, Esc om te annuleren",
+        "prompt.pickExtendBoundary": "Kies tot waar het verlengd wordt, Esc om te annuleren",
+        "prompt.pickExternalRef":
+            "Kies een externe referentie (paars) om de rol te wisselen, Esc om te stoppen",
+        "prompt.pickLeaderPoint": "Kies het punt waar de pijl naar wijst, Esc om te annuleren",
+        "prompt.pickMirrorAxis": "Kies de spiegellijn, Esc om te annuleren",
+        "prompt.pickMirrorSources": "Kies wat gespiegeld moet worden, Esc om te stoppen",
+        "prompt.pickOffsetEntities":
+            "Kies wat je wilt verschuiven (klikken of kader trekken) en sleep de pijl voor de afstand",
+        "prompt.pickSketchEntity": "Kies een schetsdeel, Esc om te annuleren",
+        "prompt.pickSketchPoint": "Kies een schetspunt, Esc om te annuleren",
+        "prompt.polygon.close": "Sluiten",
+        "prompt.dragToDraft":
+            "Sleep de pijl voor de lossingshoek, klik een vlak om het toe te voegen of weg te halen, Esc om te annuleren",
+        "prompt.dragToOffset": "Sleep de pijl voor de verschuiving van het vlak, Esc om te annuleren",
+        "prompt.dragToPatternAngle": "Sleep de pijl voor de hoek van het patroon, Esc om te annuleren",
+        "prompt.curvePatternPreview": "Pas het patroon aan, Enter om te bevestigen, Esc om te annuleren",
+        "prompt.patternPreview":
+            "Sleep de pijlen of pas het patroon aan, Enter om te bevestigen, Esc om te annuleren",
+        "prompt.splitPreview": "Kies welke kant blijft, Enter om te bevestigen, Esc om te annuleren",
+        "prompt.select.boundary": "Kies de grensrand",
+        "prompt.select.circleEdge": "Kies een ronde rand of boog",
+        "prompt.select.cornerFaces": "Kies het vlak van een afronding of afschuining",
+        "prompt.select.direction2Edge":
+            "Kies de rand voor de tweede richting, of druk Enter om over te slaan",
+        "prompt.select.extendTarget": "Kies de rand om te verlengen",
+        "prompt.select.lineEdge": "Kies een rechte rand",
+        "prompt.select.ribChain": "Kies de open randen van de rib",
+        "prompt.select.sketchPoints":
+            "Kies schetspunten als middelpunt van een gat, of klik het vlak waar het gat in komt — Enter om af te ronden",
+        "prompt.select.splitTool": "Kies een hulpvlak of een vlak van een onderdeel",
+        "prompt.text.direction": "Kies de richting waarin de tekst loopt, Esc om te annuleren",
+        "prompt.text.height": "Kies de bovenkant van de tekst (hoogte en richting), Esc om te annuleren",
+        "features.suppressDependents{0}":
+            "Latere kenmerken gebruiken geometrie van dit kenmerk: {0}. Toch onderdrukken?",
+        "features.suppressedByVariable{0}": "Onderdrukt door variabele “{0}”",
+        "features.suppressVariableInvert": "Onderdrukken als de variabele niet nul is",
+        "sketch.dimensionSelectionTooMany": "Kies hoogstens twee delen om te bematen",
+        "sketch.dimensionSelectionUnsupported": "Tussen deze delen kan geen maat",
+        "sketch.driven": "Een afgeleide maat meet de vorm zonder hem vast te leggen",
+        "sketch.drivenNotEditable": "Een afgeleide maat kun je niet wijzigen — maak hem eerst weer sturend",
+        "sketch.drivenSelectDimension": "Kies een maat om te wisselen tussen sturend en afgeleid",
+        "sketch.externalRefFrozen":
+            "Een externe referentie is vastgezette geometrie — deze voorwaarde heeft minstens één schetsdeel nodig",
+        "sketch.externalRefsLost{0}":
+            "{0} externe referenties van de schets zijn hun bron kwijt; profielen gebruiken de vastgezette vorm",
+        "sketch.externalRefTypeChanged":
+            "Het soort externe referentie is veranderd — de voorwaarden erop zijn verwijderd",
+        "sketch.planeLost{0}": "Het hulpvlak ontbreekt ({0}); de schets houdt zijn laatste vlak",
+        "sketch.midpointHoldsPoint":
+            "Een middelpunt-voorwaarde houdt dat punt al op de lijn — er is geen punt-op-voorwaarde nodig",
+        "sketch.midpointOnOwnEnd":
+            "Dat punt is een uiteinde van de lijn zelf — een middelpunt heeft een punt naast de lijn nodig",
+        "sketch.pointOnOwnCenter":
+            "Dat punt is het middelpunt dat de maat bepaalt — het op de vorm vastzetten zou hem tot niets laten krimpen",
+        "sketch.pointOnOwnCurve": "Dat punt ligt al op de vorm — de voorwaarde voegt niets toe",
+        "sketch.pointOnSubsumed":
+            "Het middelpunt houdt dat punt al op de lijn, dus de dubbele punt-op-voorwaarde is weg",
+        "sketch.coincidentSubsumed": "De twee punten vallen samen, dus de dubbele punt-op-voorwaarde is weg",
+        "sketch.coincidentOffCurve":
+            "De lijn van die vorm loopt niet door dat punt — samenvoegen kan alleen als de vorm tot niets krimpt",
+        "sketch.midpointBlocksCoincident":
+            "Een middelpunt houdt dat punt al op die lijn — de punten kunnen alleen samenvallen als de lijn tot niets krimpt",
+        "sketch.arrayAngle": "Totale hoek",
+        "sketch.arrayAngleBadge{0}": "{0} over het hele patroon — dubbelklik om te wijzigen",
+        "sketch.arrayCountBadge{0}": "{0} stuks — dubbelklik om het aantal te wijzigen",
+        "sketch.arrayCountX": "Aantal langs X",
+        "sketch.arrayCountY": "Aantal langs Y",
+        "sketch.arraySpacingX": "Afstand langs X",
+        "sketch.arraySpacingY": "Afstand langs Y",
+        "sketch.arrayDissolve": "Reeks opheffen",
+        "sketch.arrayDissolved": "De reeks is opgeheven — de kopieën zijn nu gewone schetsdelen",
+        "sketch.arrayRemoved": "De reeks en de kopieën zijn weg",
+        "sketch.arraySpacingBadge{0}": "Afstand {0} — dubbelklik om te wijzigen",
+        "sketch.arrayInstanceRemoved{0}": "{0} stuks uit de reeks gehaald",
+        "sketch.arrayEvenSpacing": "Gelijke afstand",
+        "sketch.arrayInstanceReadOnly": "Een kopie volgt de reeks — wijzig of verwijder de reeks zelf",
+        "sketch.arrayRemove": "Reeks verwijderen",
+        "sketch.arraySpacing": "Afstand",
+        "sketch.mirrorSkippedSelfMirror{0}":
+            "Spiegelen heeft {0} delen overgeslagen die al symmetrisch om de lijn liggen",
+        "sketch.offsetBranched{0}":
+            "De gekozen randen komen samen in {0} hoeken die niet te verbinden zijn — ze worden los verschoven",
+        "sketch.offsetDistanceBadge{0}": "Verschuiving {0} — dubbelklik om te wijzigen",
+        "sketch.offsetDistance": "Afstand",
+        "sketch.offsetNoJoin{0}": "{0} hoeken konden niet worden verbonden: de verschoven lijnen blijven los",
+        "sketch.offsetBranchedNoJoin{0}{1}":
+            "De gekozen randen komen samen in {0} hoeken die niet te verbinden zijn — ze worden los verschoven — en nog {1} konden niet worden verbonden: de verschoven lijnen blijven los",
+        "sketch.noProjectableEdges": "Er konden geen randen op het schetsvlak worden geprojecteerd",
+        "sketch.recovery.conflict{0}": "Verwijder één van {0} om het conflict op te lossen",
+        "sketch.recovery.entangledConflict":
+            "Deze voorwaarden houden elkaar vast: één verwijderen lost het conflict niet op. Verwijder een combinatie.",
+        "sketch.recovery.entangledRedundant":
+            "Deze voorwaarden houden elkaar vast: één verwijderen lost de dubbeling niet op. Verwijder een combinatie.",
+        "sketch.recovery.find": "Zoek de oorzaak",
+        "sketch.recovery.guardConflict{0}":
+            "Een maat heeft {0} tot niets gedrukt: wijzig de sturende maat of maak de voorwaarde losser. Eén voorwaarde verwijderen helpt niet.",
+        "sketch.recovery.redundant{0}": "Verwijder één van {0} om de dubbeling op te lossen",
+        "sketch.recovery.truncated{0}":
+            "Alleen de eerste {0} voorwaarden zijn geprobeerd — het antwoord kan onvolledig zijn",
+        "sketch.rollbackFailed": "Sommige onderdelen konden niet terug naar het moment van de schets",
+        "sketch.trimRemovedConstraints{0}": "Bijsnijden heeft {0} voorwaarden verwijderd",
+        "sketch.transformRemovedConstraints{0}":
+            "Verplaatsen heeft {0} voorwaarden verwijderd die niet te houden waren",
+        "sketch.breakRemovedConstraints{0}": "Onderbreken heeft {0} voorwaarden verwijderd",
+        "sketch.extendRemovedConstraints{0}": "Verlengen heeft {0} voorwaarden verwijderd",
+        "toast.consumedTool.forbidden":
+            "Een opgebruikt combineer-gereedschap kun je niet kopiëren, verplaatsen of verwijderen — wijzig het via de kenmerken van het onderdeel",
+        "toast.annotation.groupUnsupported":
+            "Een onderdeel met een maat erop kan niet gegroepeerd worden — de maat zou zijn referentie kwijtraken",
+        "toast.instance.groupUnsupported":
+            "Gekoppelde kopieën en hun bron kunnen niet gegroepeerd worden — ze blijven los",
+        "toast.instance.sourceInUse":
+            "Dit onderdeel wordt door een gekoppelde kopie gebruikt — verwijder die eerst of maak hem zelfstandig",
+        "toast.node.notTransformable":
+            "Dit is invoergeometrie en kan niet verplaatst worden — bewerk het direct",
+        "toast.node.transformRefused": "Dit onderdeel kan niet zo verplaatst worden",
+        "toast.dimension.parallelEdges": "De twee randen lopen evenwijdig — er is geen hoek te meten",
+        "toast.text.defaultFontFailed":
+            "Het standaardlettertype kon niet geladen worden — de tekst blijft verborgen tot het opnieuw lukt",
+        "toast.text.fontMissing":
+            "Het lettertype van deze tekst is er niet — kies het opnieuw om de tekst te wijzigen",
+        "toast.text.fontFailed": "Het lettertype kon niet geladen worden",
+        "toast.text.fontUnavailable": "Het lettertype kon niet op alles worden toegepast",
+        "toast.modifyCorner.noTarget": "Het kenmerk dat je bewerkte zit niet meer in het onderdeel",
+        "toast.modifyCorner.wrongKind:{0}": "Dat vlak is gemaakt door een kenmerk {0}",
+        "variable.resizeColumn": "Sleep de kolomrand, of gebruik de pijltjestoetsen",
         "corner.failed": "Die maat past hier niet (breder dan de wand eronder). Probeer een kleinere maat.",
         "command.create.hinge": "Scharnier",
         "hinge.width": "Breedte langs de pen (mm)",
@@ -500,7 +678,7 @@ export default {
         "home.tip5": "Ctrl+P opent Printen: slicen, de lagen bekijken en naar de K2 sturen.",
         "home.tip6": "Ctrl+K opent de AI-assistent: laat hem tekenen, controleren of slicen.",
         "home.videos": "Video's",
-        "home.videos.recent": "Updates",
+        "home.videos.recent": "Nieuw",
         "home.videos.cases": "Voorbeelden",
         "home.videos.more": "Meer",
         "home.welcome": "Welkom bij Kneed",
