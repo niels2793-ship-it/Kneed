@@ -32,6 +32,8 @@ export const EMPTY_SPACE_TOOLS: CommandKeys[] = [
 /** Right-click on one part: the bar's tools plus the print-only ones that do not fit in the bar. */
 export const PART_MENU_TOOLS: CommandKeys[] = [
     ...SINGLE_PART_TOOLS.filter((key) => key !== "modify.deleteNode"),
+    "feature.hole",
+    "feature.thread",
     "feature.elephantFoot",
     "modify.splitForBed",
     "modify.deleteNode",
