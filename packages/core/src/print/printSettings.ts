@@ -27,6 +27,10 @@ export interface PrintSettings {
     walls?: number;
     /** Iron the top surfaces smooth (a second, flat pass; it takes longer). */
     ironing?: boolean;
+    /** Vase mode: one wall spiralling up, no top and no infill (OrcaSlicer's spiral mode). */
+    vase?: boolean;
+    /** Fuzzy skin: a rough, textured outer wall that hides layer lines. */
+    fuzzySkin?: boolean;
     /** OrcaSlicer's sparse infill pattern (one of `INFILL_PATTERNS`); unset keeps the profile's own. */
     infillPattern?: InfillPattern;
     /**

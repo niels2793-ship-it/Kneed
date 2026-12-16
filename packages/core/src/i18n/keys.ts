@@ -959,6 +959,8 @@ export const I18N_KEYS = [
     "print.pauseAt",
     "print.walls",
     "print.ironing",
+    "print.vase",
+    "print.fuzzySkin",
     "print.infillPattern",
     "print.pattern.profile",
     "print.pattern.grid",

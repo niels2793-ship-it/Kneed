@@ -131,6 +131,8 @@ taal, bijvoorbeeld:
    resultaat. **G-code opslaan** bewaart het bestand.
    **Wanden**: meer wanden (bijv. 4) maken een onderdeel sterker; leeg = zoals de gekozen kwaliteit.
    **Strijken**: de printkop gaat nog een keer plat over de bovenkant, die wordt dan glad (duurt langer).
+   **Vaasmodus**: één wand die in een spiraal omhoog loopt, zonder bovenkant en vulling (voor vazen en potjes; één onderdeel tegelijk).
+   **Ruwe buitenkant**: een korrelige buitenwand die de laagjes verbergt.
    **Vulpatroon**: Gyroïde is sterk in elke richting, Bliksem print snel maar draagt alleen de bovenkant.
    **Pauze op hoogte (mm)**: vul bijv. `5` in (meer hoogtes: `5; 12,4`) en de printer stopt nadat de
    laag op die hoogte klaar is, zodat je een magneet of moer in een uitsparing kunt leggen. Hervat de print

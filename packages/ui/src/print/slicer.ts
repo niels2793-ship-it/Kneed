@@ -77,6 +77,10 @@ export interface SliceOptions {
     infillPattern?: string;
     /** Iron the top surfaces smooth. */
     ironing?: boolean;
+    /** Vase mode: one spiralling wall. */
+    vase?: boolean;
+    /** A rough, textured outer wall. */
+    fuzzySkin?: boolean;
     /** Lay the parts out over the bed (several copies); by default only an STL is. */
     arrange?: boolean;
     /** Let the slicer turn the part to the side that needs the least support. */

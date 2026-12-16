@@ -78,6 +78,8 @@ export class PrintPanel extends HTMLElement {
     private readonly brimInput = input({ type: "checkbox" });
     private readonly orientInput = input({ type: "checkbox" });
     private readonly ironingInput = input({ type: "checkbox" });
+    private readonly vaseInput = input({ type: "checkbox" });
+    private readonly fuzzyInput = input({ type: "checkbox" });
     private readonly overhangInput = input({ type: "checkbox" });
     private readonly multiColorInput = input({ type: "checkbox" });
     private readonly colorSlots = new ColorSlots();
@@ -156,6 +158,8 @@ export class PrintPanel extends HTMLElement {
             this.checkbox("print.supports", this.supportsInput),
             this.checkbox("print.brim", this.brimInput),
             this.checkbox("print.ironing", this.ironingInput),
+            this.checkbox("print.vase", this.vaseInput),
+            this.checkbox("print.fuzzySkin", this.fuzzyInput),
             this.checkbox("print.autoOrient", this.orientInput),
             this.checkbox("print.showOverhang", this.overhangInput),
             this.checkbox("print.multiColor", this.multiColorInput),
@@ -184,6 +188,8 @@ export class PrintPanel extends HTMLElement {
         this.supportsInput.onchange = () => this.save();
         this.brimInput.onchange = () => this.save();
         this.ironingInput.onchange = () => this.save();
+        this.vaseInput.onchange = () => this.save();
+        this.fuzzyInput.onchange = () => this.save();
         this.orientInput.onchange = () => this.save();
         this.multiColorInput.onchange = () => {
             this.save();
@@ -207,6 +213,8 @@ export class PrintPanel extends HTMLElement {
         this.supportsInput.checked = this.settings.supports;
         this.brimInput.checked = this.settings.brim;
         this.ironingInput.checked = this.settings.ironing ?? false;
+        this.vaseInput.checked = this.settings.vase ?? false;
+        this.fuzzyInput.checked = this.settings.fuzzySkin ?? false;
         this.orientInput.checked = this.settings.autoOrient;
         this.overhangInput.checked = this.settings.showOverhang;
         this.multiColorInput.checked = this.settings.multiColor;
@@ -301,6 +309,8 @@ export class PrintPanel extends HTMLElement {
             supports: this.supportsInput.checked,
             brim: this.brimInput.checked,
             ironing: this.ironingInput.checked,
+            vase: this.vaseInput.checked,
+            fuzzySkin: this.fuzzyInput.checked,
             autoOrient: this.orientInput.checked,
             showOverhang: this.overhangInput.checked,
             multiColor: this.multiColorInput.checked,

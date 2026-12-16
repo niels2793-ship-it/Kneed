@@ -1016,6 +1016,8 @@ export default {
         "print.pauseAt": "Pause at height (mm)",
         "print.walls": "Walls (empty: as the quality)",
         "print.ironing": "Ironing (smooth top, takes longer)",
+        "print.vase": "Vase mode (one spiralling wall, no top)",
+        "print.fuzzySkin": "Rough outside (fuzzy skin)",
         "print.infillPattern": "Infill pattern",
         "print.pattern.profile": "As the quality",
         "print.pattern.grid": "Grid",

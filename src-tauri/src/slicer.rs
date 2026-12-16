@@ -29,6 +29,10 @@ pub struct SliceRequest {
     infill_pattern: Option<String>,
     /// Iron the top surfaces smooth.
     ironing: Option<bool>,
+    /// Vase mode: one wall spiralling up (OrcaSlicer's spiral mode).
+    vase: Option<bool>,
+    /// A rough, textured outer wall.
+    fuzzy_skin: Option<bool>,
     /// Let OrcaSlicer turn the part to the side that needs the least support.
     auto_orient: Option<bool>,
     /// CFS slots in use (multi-colour, from a 3MF whose parts name their slot): the one
@@ -155,6 +159,15 @@ fn write_process(
             obj.insert(
                 "ironing_type".into(),
                 Value::String(if ironing { "top" } else { "no ironing" }.into()),
+            );
+        }
+        if let Some(vase) = request.vase {
+            obj.insert("spiral_mode".into(), Value::String(if vase { "1" } else { "0" }.into()));
+        }
+        if let Some(fuzzy) = request.fuzzy_skin {
+            obj.insert(
+                "fuzzy_skin".into(),
+                Value::String(if fuzzy { "external" } else { "none" }.into()),
             );
         }
         if let Some(brim) = request.brim {
@@ -463,6 +476,8 @@ mod tests {
             walls: Some(4),
             infill_pattern: Some(pattern.into()),
             ironing: Some(true),
+            vase: Some(true),
+            fuzzy_skin: Some(true),
             auto_orient: None,
             filament_slots: None,
             arrange: None,
@@ -474,6 +489,8 @@ mod tests {
         assert_eq!(json["wall_loops"], "4");
         assert_eq!(json["sparse_infill_pattern"], "gyroid");
         assert_eq!(json["ironing_type"], "top");
+        assert_eq!(json["spiral_mode"], "1");
+        assert_eq!(json["fuzzy_skin"], "external");
         write_process(&source, &target, &request("bogus")).unwrap();
         let json: Value = serde_json::from_str(&fs::read_to_string(&target).unwrap()).unwrap();
         assert_eq!(json["sparse_infill_pattern"], "grid");
@@ -521,6 +538,8 @@ mod tests {
             walls: Some(3),
             infill_pattern: Some("gyroid".into()),
             ironing: None,
+            vase: None,
+            fuzzy_skin: None,
             auto_orient: Some(true),
             filament_slots: None,
             arrange: None,
