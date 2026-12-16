@@ -16,7 +16,6 @@
     padding: 1px;
     border: none;
     background-color: var(--panel-background-color);
-    opacity: 0.95;
     box-shadow: var(--panel-shadow);
     text-wrap: nowrap;
     font-size: 13px;
@@ -79,55 +78,14 @@
     text-overflow: ellipsis;
 }
 
+/* A quiet frame: a running command is told by its badge, not by an animated rainbow. */
 .panel::before {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: 16px;
-    padding: 2px;
-    background: linear-gradient(
-        90deg,
-        #e03131,
-        #e8590c,
-        #f08c00,
-        #2f9e44,
-        #1971c2,
-        #7048e8,
-        #c2255c,
-        #e03131
-    );
-    background-size: 300% 100%;
+    border: 1px solid var(--border-color);
     pointer-events: none;
-    -webkit-mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-    mask-composite: exclude;
-    animation:
-        rainbow-shift 8s linear infinite,
-        breathe-border 4s ease-in-out infinite;
-}
-
-@keyframes rainbow-shift {
-    to {
-        background-position: -300% 0;
-    }
-}
-
-@keyframes breathe-border {
-    0%,
-    100% {
-        opacity: 0.35;
-    }
-    35% {
-        opacity: 1;
-    }
-    65% {
-        opacity: 0.7;
-    }
 }
 
 .command {
