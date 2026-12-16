@@ -226,7 +226,8 @@ function sketchDataFromPick(picked: PickedPlane): SketchData | undefined {
 
 /** The one selected face, when it is flat — the plane a sketch can start on at once. */
 function selectedPlanarFace(document: IDocument): VisualShapeData | undefined {
-    const shapes = document.selection.getSelectedShapes();
+    // Optional call: a document without a live selection (a headless one) has none to offer.
+    const shapes = document.selection?.getSelectedShapes?.() ?? [];
     if (shapes.length !== 1 || shapes[0].shape.shapeType !== ShapeTypes.face) return undefined;
     const face = shapes[0].shape as IFace;
     return face.surface().isPlanar() ? shapes[0] : undefined;
