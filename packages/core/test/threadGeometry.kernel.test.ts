@@ -5,12 +5,16 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { initWasm, ShapeFactory } from "@chili3d/wasm";
 import { beforeAll, describe, expect, test } from "@rstest/core";
+import { type IFace, type IShape, Plane, ShapeTypes, XYZ } from "../src";
 import {
     boltAndNut,
     METRIC_SIZES,
+    nearestMetric,
     nutOffset,
     THREAD_CLEARANCE,
+    threadCutTool,
     threadedRod,
+    threadSeat,
 } from "../src/print/threadGeometry";
 
 let factory: ShapeFactory;
@@ -58,4 +62,49 @@ describe("boltAndNut", () => {
         expect(bolt!.checkShape()).toBe(true);
         expect(nut!.checkShape()).toBe(true);
     }, 60_000);
+});
+
+describe("threading a face", () => {
+    const Z = new XYZ({ x: 0, y: 0, z: 1 });
+    const cylinderFace = (shape: IShape) =>
+        (shape.findSubShapes(ShapeTypes.face) as IFace[]).find((face) => threadSeat(face) !== undefined)!;
+
+    test("a 7 mm hole through a block reads as an M8 hole and gets cut", () => {
+        const block = factory.box(Plane.XY, 30, 30, 20).value;
+        const hole = factory.cylinder(Z, new XYZ({ x: 15, y: 15, z: -1 }), 3.5, 22).value;
+        const part = factory.booleanCut([block], [hole]).value;
+        const seat = threadSeat(cylinderFace(part))!;
+        expect(seat.inside).toBe(true);
+        expect(round(seat.radius)).toBe(3.5);
+        expect(round(seat.length)).toBe(20);
+        expect(nearestMetric(seat).size).toBe("M8");
+
+        const tool = threadCutTool(factory, seat, nearestMetric(seat));
+        expect(tool.isOk).toBe(true);
+        const threaded = factory.booleanCut([part], [tool.value]).value;
+        expect(threaded.volume()).toBeLessThan(part.volume());
+        expect(threaded.volume()).toBeGreaterThan(part.volume() - Math.PI * (4.2 ** 2 - 3.5 ** 2) * 20);
+        expect(threaded.checkShape()).toBe(true);
+    }, 60_000);
+
+    test("an 8 mm pin reads as an M8 pin and gets a thread cut into it", () => {
+        const pin = factory.cylinder(new XYZ({ x: 1, y: 0, z: 0 }), XYZ.zero, 4, 15).value;
+        const seat = threadSeat(cylinderFace(pin))!;
+        expect(seat.inside).toBe(false);
+        expect(nearestMetric(seat).size).toBe("M8");
+        expect(Math.abs(seat.axis.x)).toBeCloseTo(1);
+
+        const tool = threadCutTool(factory, seat, nearestMetric(seat));
+        expect(tool.isOk).toBe(true);
+        const threaded = factory.booleanCut([pin], [tool.value]).value;
+        const minor = Math.PI * (4 - 0.6134 * 1.25) ** 2 * 15;
+        expect(threaded.volume()).toBeLessThan(pin.volume());
+        expect(threaded.volume()).toBeGreaterThan(minor);
+        expect(threaded.checkShape()).toBe(true);
+    }, 60_000);
+
+    test("a flat face is no seat", () => {
+        const block = factory.box(Plane.XY, 10, 10, 10).value;
+        expect(threadSeat((block.findSubShapes(ShapeTypes.face) as IFace[])[0])).toBeUndefined();
+    });
 });
