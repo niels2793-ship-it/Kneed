@@ -1080,7 +1080,7 @@ export default {
         "print.desktopOnly": "Slicen werkt in de Windows-versie van Kneed.",
         "print.noSlicer": "De slicer (OrcaSlicer) is niet gevonden in deze installatie.",
         "print.exportFailed": "Het model kon niet naar STL omgezet worden",
-        "print.hint": "Alle zichtbare volumes in het document worden op het bed gezet en gesliced.",
+        "print.hint": "Alle zichtbare onderdelen gaan op het bed en worden klaargemaakt om te printen.",
         "mouse.middle": "Middelste muisknop",
         "document.defaultName": "Ontwerp",
         "ribbon.tab.design": "Ontwerpen",
