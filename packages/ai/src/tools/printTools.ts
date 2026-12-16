@@ -6,6 +6,7 @@ import {
     changePrintSettings,
     checkStl,
     fitsBed,
+    INFILL_PATTERNS,
     loadSliceSummary,
     needsSupports,
     type PrintSettings,
@@ -78,7 +79,7 @@ function buildSetPrintSettingsTool(): Tool {
     return {
         name: "set_print_settings",
         description:
-            "Set print material, infill, walls, supports, brim or auto-orient for the next slice. Only the given fields change: material by name (PLA, PETG, ABS, TPU), infill in percent. Use it after check_printability when the advice is to change a setting, or when the user asks for one.",
+            "Set material, infill % or pattern, walls, supports, brim, auto-orient for the next slice. Only the given fields change: material by name (PLA, PETG, ABS, TPU). Use it after check_printability when the advice is to change a setting, or when the user asks for one.",
         parameters: {
             type: "object",
             properties: {
@@ -88,16 +89,23 @@ function buildSetPrintSettingsTool(): Tool {
                 brim: { type: "boolean" },
                 autoOrient: { type: "boolean", description: "Let the slicer choose the orientation." },
                 copies: { type: "number", description: "How many to print at once, 1-50." },
+                infillPattern: {
+                    type: "string",
+                    enum: [...INFILL_PATTERNS, "profile"],
+                    description: "gyroid: strong; lightning: fast; profile: the quality's own.",
+                },
                 walls: {
                     type: "number",
-                    description:
-                        "Wall loops (perimeters), 1-10: more walls make a part stronger. 0 goes back to the quality profile's own.",
+                    description: "Wall loops 1-10 (more is stronger); 0: the quality's own.",
                 },
             },
         },
         handler: async (args: Record<string, unknown>) => {
             const changes: Partial<PrintSettings> = {};
-            const { material, infillPercent, copies, walls } = args;
+            const { material, infillPercent, copies, walls, infillPattern } = args;
+            if (infillPattern === "profile") changes.infillPattern = undefined;
+            const pattern = INFILL_PATTERNS.find((candidate) => candidate === infillPattern);
+            if (pattern !== undefined) changes.infillPattern = pattern;
             if (typeof walls === "number" && Number.isFinite(walls))
                 changes.walls = walls < 1 ? undefined : Math.min(10, Math.round(walls));
             if (typeof copies === "number" && Number.isFinite(copies))
@@ -119,6 +127,7 @@ function buildSetPrintSettingsTool(): Tool {
                 autoOrient: settings.autoOrient,
                 copies: settings.copies,
                 walls: settings.walls ?? null,
+                infillPattern: settings.infillPattern ?? null,
                 material: settings.material ?? null,
             });
         },

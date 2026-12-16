@@ -75,6 +75,15 @@ describe("set_print_settings", () => {
         expect(loadPrintSettings().walls).toBeUndefined();
     });
 
+    test("sets a known infill pattern, ignores an unknown one, and 'profile' clears it", async () => {
+        await tool().handler({ infillPattern: "gyroid" });
+        expect(loadPrintSettings().infillPattern).toBe("gyroid");
+        await tool().handler({ infillPattern: "spaghetti", walls: 3 });
+        expect(loadPrintSettings().infillPattern).toBe("gyroid");
+        await tool().handler({ infillPattern: "profile" });
+        expect(loadPrintSettings().infillPattern).toBeUndefined();
+    });
+
     test("refuses a call that changes nothing", async () => {
         const result = JSON.parse((await tool().handler({ infillPercent: "lots" })) as string);
 

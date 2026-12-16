@@ -129,6 +129,7 @@ taal, bijvoorbeeld:
 4. **Slicen**. Je ziet de printtijd, het filament, de kosten (prijs per kg instelbaar) en (met **Lagenvoorbeeld**) laag voor laag het
    resultaat. **G-code opslaan** bewaart het bestand.
    **Wanden**: meer wanden (bijv. 4) maken een onderdeel sterker; leeg = zoals de gekozen kwaliteit.
+   **Vulpatroon**: Gyroïde is sterk in elke richting, Bliksem print snel maar draagt alleen de bovenkant.
    **Pauze op hoogte (mm)**: vul bijv. `5` in (meer hoogtes: `5; 12,4`) en de printer stopt nadat de
    laag op die hoogte klaar is, zodat je een magneet of moer in een uitsparing kunt leggen. Hervat de print
    op het scherm van de printer. In het **Lagenvoorbeeld** staat bij die laag "⏸ pauze na deze laag".

@@ -5,6 +5,10 @@
 export const PRINT_SETTINGS_KEY = "kneed.print";
 export const PRINT_SETTINGS_EVENT = "kneed-print-settings";
 
+/** The infill patterns the panel offers, as OrcaSlicer names them. */
+export const INFILL_PATTERNS = ["grid", "gyroid", "cubic", "honeycomb", "lightning"] as const;
+export type InfillPattern = (typeof INFILL_PATTERNS)[number];
+
 export interface PrintSettings {
     printer: string;
     process: string;
@@ -21,6 +25,8 @@ export interface PrintSettings {
     copies: number;
     /** Wall loops (perimeters), 1-10; unset keeps the quality profile's own. */
     walls?: number;
+    /** OrcaSlicer's sparse infill pattern (one of `INFILL_PATTERNS`); unset keeps the profile's own. */
+    infillPattern?: InfillPattern;
     /**
      * A material asked for by name ("PETG") rather than by profile; the panel resolves it
      * against the filaments of the chosen printer the next time it fills its lists.

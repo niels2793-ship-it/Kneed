@@ -11,6 +11,7 @@ import {
     getCurrentApplication,
     I18n,
     type I18nKeys,
+    INFILL_PATTERNS,
     Localize,
     loadPrintSettings,
     matchMaterial,
@@ -64,6 +65,13 @@ export class PrintPanel extends HTMLElement {
     private readonly infillInput = input({ className: style.number, type: "number", min: "0", max: "100" });
     private readonly priceInput = input({ className: style.number, type: "number", min: "0", step: "0.5" });
     private readonly copiesInput = input({ className: style.number, type: "number", min: "1", max: "50" });
+    private readonly patternSelect = select(
+        { className: style.select },
+        option({ value: "", textContent: new Localize("print.pattern.profile") }),
+        ...INFILL_PATTERNS.map((pattern) =>
+            option({ value: pattern, textContent: new Localize(`print.pattern.${pattern}`) }),
+        ),
+    );
     private readonly wallsInput = input({ className: style.number, type: "number", min: "1", max: "10" });
     private readonly pauseInput = input({ className: style.number, type: "text" });
     private readonly supportsInput = input({ type: "checkbox" });
@@ -139,6 +147,7 @@ export class PrintPanel extends HTMLElement {
             this.field("print.quality", this.processSelect),
             this.field("print.filament", this.filamentSelect),
             this.field("print.infill", this.infillInput),
+            this.field("print.infillPattern", this.patternSelect),
             this.field("print.walls", this.wallsInput),
             this.field("print.copies", this.copiesInput),
             this.field("print.pricePerKg", this.priceInput),
@@ -165,6 +174,7 @@ export class PrintPanel extends HTMLElement {
         this.infillInput.onchange = () => this.save();
         this.copiesInput.onchange = () => this.save();
         this.wallsInput.onchange = () => this.save();
+        this.patternSelect.onchange = () => this.save();
         this.priceInput.onchange = () => {
             this.save();
             if (this.lastResult) this.showResult(this.lastResult);
@@ -190,6 +200,7 @@ export class PrintPanel extends HTMLElement {
         this.priceInput.value = String(this.settings.pricePerKg);
         this.copiesInput.value = String(this.settings.copies);
         this.wallsInput.value = this.settings.walls === undefined ? "" : String(this.settings.walls);
+        this.patternSelect.value = this.settings.infillPattern ?? "";
         this.supportsInput.checked = this.settings.supports;
         this.brimInput.checked = this.settings.brim;
         this.orientInput.checked = this.settings.autoOrient;
@@ -291,6 +302,7 @@ export class PrintPanel extends HTMLElement {
             pricePerKg: Number.isFinite(price) && price >= 0 ? price : 20,
             copies: Number.isFinite(copies) ? Math.min(50, Math.max(1, copies)) : 1,
             walls: parseWalls(this.wallsInput.value),
+            infillPattern: INFILL_PATTERNS.find((pattern) => pattern === this.patternSelect.value),
         };
         storePrintSettings(this.settings);
         this.publishBed();

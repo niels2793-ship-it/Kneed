@@ -25,6 +25,8 @@ pub struct SliceRequest {
     brim: Option<bool>,
     /// Wall loops (perimeters); unset keeps the quality profile's own.
     walls: Option<u32>,
+    /// OrcaSlicer's sparse infill pattern; unset keeps the quality profile's own.
+    infill_pattern: Option<String>,
     /// Let OrcaSlicer turn the part to the side that needs the least support.
     auto_orient: Option<bool>,
     /// CFS slots in use (multi-colour, from a 3MF whose parts name their slot): the one
@@ -124,6 +126,9 @@ fn profile_path(profiles: &Path, relative: &str) -> Result<PathBuf, String> {
         .ok_or_else(|| format!("Profiel niet gevonden: {relative}"))
 }
 
+/// The infill patterns Kneed offers, as OrcaSlicer names them; anything else is ignored.
+const INFILL_PATTERNS: [&str; 5] = ["grid", "gyroid", "cubic", "honeycomb", "lightning"];
+
 fn write_process(
     source: &Path,
     target: &Path,
@@ -140,6 +145,9 @@ fn write_process(
         }
         if let Some(walls) = request.walls {
             obj.insert("wall_loops".into(), Value::String(walls.clamp(1, 10).to_string()));
+        }
+        if let Some(pattern) = request.infill_pattern.as_deref().filter(|p| INFILL_PATTERNS.contains(p)) {
+            obj.insert("sparse_infill_pattern".into(), Value::String(pattern.into()));
         }
         if let Some(brim) = request.brim {
             obj.insert("brim_type".into(), Value::String(if brim { "outer_only" } else { "no_brim" }.into()));
@@ -431,6 +439,38 @@ mod tests {
     }
 
     #[test]
+    fn writes_walls_and_a_known_infill_pattern_only() {
+        let dir = std::env::temp_dir().join(format!("kneed-process-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let source = dir.join("source.json");
+        fs::write(&source, r#"{"wall_loops":"2","sparse_infill_pattern":"grid"}"#).unwrap();
+        let request = |pattern: &str| SliceRequest {
+            model_path: String::new(),
+            printer: String::new(),
+            process: String::new(),
+            filament: String::new(),
+            infill_percent: None,
+            supports: None,
+            brim: None,
+            walls: Some(4),
+            infill_pattern: Some(pattern.into()),
+            auto_orient: None,
+            filament_slots: None,
+            arrange: None,
+            pause_heights: None,
+        };
+        let target = dir.join("process.json");
+        write_process(&source, &target, &request("gyroid")).unwrap();
+        let json: Value = serde_json::from_str(&fs::read_to_string(&target).unwrap()).unwrap();
+        assert_eq!(json["wall_loops"], "4");
+        assert_eq!(json["sparse_infill_pattern"], "gyroid");
+        write_process(&source, &target, &request("bogus")).unwrap();
+        let json: Value = serde_json::from_str(&fs::read_to_string(&target).unwrap()).unwrap();
+        assert_eq!(json["sparse_infill_pattern"], "grid");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
     fn loads_the_filament_once_per_slot() {
         assert_eq!(filament_list(Path::new("f.json"), None), "f.json");
         assert_eq!(filament_list(Path::new("f.json"), Some(3)), "f.json;f.json;f.json");
@@ -469,6 +509,7 @@ mod tests {
             supports: Some(false),
             brim: Some(true),
             walls: Some(3),
+            infill_pattern: Some("gyroid".into()),
             auto_orient: Some(true),
             filament_slots: None,
             arrange: None,

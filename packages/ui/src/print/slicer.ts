@@ -73,6 +73,8 @@ export interface SliceOptions {
     brim: boolean;
     /** Wall loops; unset keeps the quality profile's own. */
     walls?: number;
+    /** Sparse infill pattern; unset keeps the quality profile's own. */
+    infillPattern?: string;
     /** Lay the parts out over the bed (several copies); by default only an STL is. */
     arrange?: boolean;
     /** Let the slicer turn the part to the side that needs the least support. */
