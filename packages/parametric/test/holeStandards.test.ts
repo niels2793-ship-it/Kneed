@@ -1,7 +1,13 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { HOLE_STANDARDS, parsePresetToken, presetTokens } from "../src/features/holeStandards";
+import {
+    HOLE_STANDARDS,
+    PRINT_HOLES,
+    parsePresetToken,
+    parsePrintToken,
+    presetTokens,
+} from "../src/features/holeStandards";
 
 describe("hole standards table", () => {
     test("the clearance classes widen strictly, and every recess clears its hole", () => {
@@ -34,14 +40,14 @@ describe("hole standards table", () => {
     });
 
     test("preset tokens count the rows they cover", () => {
-        expect(presetTokens("simple")).toHaveLength(HOLE_STANDARDS.length * 3);
+        expect(presetTokens("simple")).toHaveLength(HOLE_STANDARDS.length * 3 + PRINT_HOLES.length * 2);
         expect(presetTokens("counterbore")).toHaveLength(HOLE_STANDARDS.length);
         expect(presetTokens("countersink")).toHaveLength(HOLE_STANDARDS.length - 1);
     });
 
     test("every offered token parses back to its own row", () => {
         for (const style of ["simple", "counterbore", "countersink"] as const) {
-            for (const token of presetTokens(style)) {
+            for (const token of presetTokens(style).filter((t) => parsePrintToken(t) === undefined)) {
                 const parsed = parsePresetToken(token);
                 expect(parsed).toBeDefined();
                 expect(token.startsWith(parsed!.row.size)).toBe(true);
@@ -58,5 +64,25 @@ describe("hole standards table", () => {
         expect(parsePresetToken("")).toBeUndefined();
         expect(parsePresetToken("1/4-20 UNC")).toBeUndefined();
         expect(parsePresetToken("M99 · normal · ⌀100")).toBeUndefined();
+    });
+});
+
+describe("print holes", () => {
+    test.each([
+        ["M3 · heat insert · ⌀4", 4],
+        ["M2.5 · self-tap · ⌀2.1", 2.1],
+        ["M6 · self-tap · ⌀5", 5],
+    ])("%s gives ⌀%d", (token, diameter) => {
+        expect(parsePrintToken(token)).toBe(diameter);
+    });
+
+    test("ISO tokens are no print tokens", () => {
+        expect(parsePrintToken("M3 · normal · ⌀3.4")).toBeUndefined();
+    });
+
+    test("the simple row offers every print hole and each parses back", () => {
+        const tokens = presetTokens("simple").filter((t) => /heat insert|self-tap/.test(t));
+        expect(tokens).toHaveLength(PRINT_HOLES.length * 2);
+        for (const token of tokens) expect(parsePrintToken(token)).toBeGreaterThan(0);
     });
 });

@@ -20,6 +20,9 @@ helpen, en slicen en versturen naar de printer (**Printen**).
    bijvoorbeeld voor een naamplaatje. Zet het op een ander onderdeel en kies **Samenvoegen**
    (uitsteken) of **Uitsnijden** (graveren). Het standaardlettertype wordt de eerste keer via internet
    opgehaald; een lettertype van je eigen computer werkt ook zonder internet.
+7. **Gat**: klik op een vlak, zet de gaten en kies daarna bij het gat een **standaardmaat**. Naast de
+   gewone schroefmaten (M3–M20) staan er maten voor 3D-prints: `heat insert` (gat voor een
+   messing inzetmoer) en `self-tap` (de schroef draait direct in het plastic), M2 tot M6.
 
 Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat meteen op).
 

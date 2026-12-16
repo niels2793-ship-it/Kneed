@@ -39,7 +39,7 @@ import {
     registerFeature,
     type UnresolvedInputs,
 } from "./feature";
-import { parsePresetToken, presetTokens } from "./holeStandards";
+import { parsePresetToken, parsePrintToken, presetTokens } from "./holeStandards";
 import { trackOperation } from "./operation";
 import { bornEdgeIdMap } from "./operationIds";
 import { indexesOfOverlappingId, writeUncontestedIds } from "./trackedId";
@@ -232,6 +232,8 @@ const holeHandler: FeatureHandler<HoleFeatureData> = {
 
 /** Writes a picked preset's NUMBERS into the feature — the token itself is never stored. */
 function applyPreset(feature: HoleFeatureData, token: string): HoleFeatureData {
+    const printed = feature.style === "simple" ? parsePrintToken(token) : undefined;
+    if (printed !== undefined) return { ...feature, diameter: printed };
     const parsed = parsePresetToken(token);
     if (parsed === undefined) return feature;
     const { row, clearance } = parsed;

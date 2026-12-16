@@ -110,9 +110,12 @@ export type ClearanceClass = (typeof CLEARANCE_CLASSES)[number];
  */
 export function presetTokens(style: "simple" | "counterbore" | "countersink"): string[] {
     if (style === "simple") {
-        return HOLE_STANDARDS.flatMap((row) =>
-            CLEARANCE_CLASSES.map((cls) => `${row.size} · ${cls} · ⌀${row.clearance[cls]}`),
-        );
+        return [
+            ...HOLE_STANDARDS.flatMap((row) =>
+                CLEARANCE_CLASSES.map((cls) => `${row.size} · ${cls} · ⌀${row.clearance[cls]}`),
+            ),
+            ...printTokens(),
+        ];
     }
     if (style === "counterbore") {
         return HOLE_STANDARDS.map(
@@ -127,6 +130,39 @@ export function presetTokens(style: "simple" | "counterbore" | "countersink"): s
                   `${row.size} · ⌀${row.clearance.normal} / ⌀${row.countersink.diameter}×${row.countersink.angle}°`,
               ],
     );
+}
+
+/**
+ * Holes for 3D-printed parts, simple style only: `insert` is the hole a brass heat-set insert is
+ * melted into (the common short-insert sizes), `selfTap` the pilot a screw cuts its own thread
+ * in, in PLA/PETG. Printed holes come out a little small, so these are the sizes that work as
+ * drawn on a 0.4 mm nozzle, not the drill sizes for metal.
+ */
+export const PRINT_HOLES: readonly { size: string; insert: number; selfTap: number }[] = [
+    { size: "M2", insert: 3.2, selfTap: 1.7 },
+    { size: "M2.5", insert: 3.5, selfTap: 2.1 },
+    { size: "M3", insert: 4.0, selfTap: 2.5 },
+    { size: "M4", insert: 5.6, selfTap: 3.3 },
+    { size: "M5", insert: 6.4, selfTap: 4.2 },
+    { size: "M6", insert: 8.0, selfTap: 5.0 },
+];
+
+/** The print-hole kinds as their tokens name them. */
+const PRINT_KINDS = { insert: "heat insert", selfTap: "self-tap" } as const;
+
+function printTokens(): string[] {
+    return (["insert", "selfTap"] as const).flatMap((kind) =>
+        PRINT_HOLES.map((row) => `${row.size} · ${PRINT_KINDS[kind]} · ⌀${row[kind]}`),
+    );
+}
+
+/** The diameter a print-hole token names, or undefined when it is no print-hole token. */
+export function parsePrintToken(token: string): number | undefined {
+    const match = /^(M[\d.]+)\s·\s(heat insert|self-tap)\s·/.exec(token);
+    if (match === null) return undefined;
+    const row = PRINT_HOLES.find((x) => x.size === match[1]);
+    if (row === undefined) return undefined;
+    return match[2] === PRINT_KINDS.insert ? row.insert : row.selfTap;
 }
 
 /** Reads a preset token back into its table row and clearance class (simple holes only). */
