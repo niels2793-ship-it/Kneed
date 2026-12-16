@@ -410,6 +410,7 @@ export const I18N_KEYS = [
     "common.area",
     "common.back",
     "common.cancel",
+    "common.close",
     "common.clone",
     "common.color",
     "common.confirm",

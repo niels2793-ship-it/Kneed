@@ -1,6 +1,7 @@
 dialog {
     border: none;
-    box-shadow: 0px 5px 10px var(--foreground-muted-color);
+    border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(20, 40, 70, 0.22);
     padding: 0px;
     background-color: var(--panel-background-color);
     backdrop-filter: blur(5px);
@@ -18,10 +19,10 @@ dialog::backdrop {
 }
 
 .title {
-    padding-top: 16px;
-    padding-bottom: 8px;
-    font-size: 1.5em;
-    font-weight: bold;
+    padding-top: 18px;
+    padding-bottom: 4px;
+    font-size: 1.15em;
+    font-weight: 600;
     margin: 0px auto;
     flex-shrink: 0;
 }
@@ -39,8 +40,8 @@ dialog::backdrop {
     flex-direction: row;
     flex-shrink: 0;
     justify-content: flex-end;
-    padding: 8px;
-    background-color: rgba(128, 128, 128, 0.25);
+    padding: 6px 10px;
+    border-top: 1px solid var(--border-color);
 
     & button {
         width: fit-content;
@@ -60,4 +61,20 @@ dialog::backdrop {
             color: var(--title-checked);
         }
     }
+
+    /* the first button is the answer the dialog expects: the app's blue, as Enter picks it */
+    & button:first-child {
+        border-color: transparent;
+        background-color: var(--button-primary-background, var(--primary-color));
+        color: #fff;
+
+        &:hover {
+            background-color: var(--button-primary-hover, var(--primary-color));
+        }
+    }
+}
+
+.content:focus-visible,
+.content :focus-visible:not(input, select, textarea, button) {
+    outline: none;
 }

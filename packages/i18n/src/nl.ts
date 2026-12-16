@@ -600,6 +600,7 @@ export default {
         "common.area": "Oppervlakte",
         "common.back": "Terug",
         "common.cancel": "Annuleren",
+        "common.close": "Sluiten",
         "common.clone": "Klonen",
         "common.color": "Kleur",
         "common.confirm": "Bevestigen",

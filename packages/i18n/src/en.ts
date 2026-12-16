@@ -432,6 +432,7 @@ export default {
         "common.area": "Area",
         "common.back": "Back",
         "common.cancel": "Cancel",
+        "common.close": "Close",
         "common.clone": "Clone",
         "common.color": "Color",
         "common.confirm": "Confirm",

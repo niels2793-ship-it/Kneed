@@ -52,18 +52,25 @@ export class ShortcutsCommand implements ICommand {
         const translate = (key: I18nKeys) => I18n.translate(key);
         const rows = shortcutRows(ShortcutProfiles[Config.instance.navigation3D], translate);
         const toolRows = TOOL_KEYS.map(([keys, label]) => ({ keys, label: translate(label) }));
-        PubSub.default.pub("showDialog", "command.help.shortcuts", shortcutTable([...rows, ...toolRows]));
+        PubSub.default.pub("showDialog", "command.help.shortcuts", shortcutTable([...rows, ...toolRows]), [
+            { content: "common.close" },
+        ]);
     }
 }
 
 function shortcutTable(rows: ShortcutRow[]): HTMLElement {
     const table = document.createElement("div");
     table.style.cssText =
-        "display:grid;grid-template-columns:auto 1fr;gap:4px 16px;max-height:60vh;overflow:auto;padding:4px 2px";
+        "display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 18px;max-height:60vh;" +
+        "overflow:auto;padding:4px 8px;outline:none;min-width:380px";
     for (const row of rows) {
         const keys = document.createElement("kbd");
         keys.textContent = row.keys;
-        keys.style.cssText = "font-family:inherit;font-weight:600;white-space:nowrap";
+        // a key cap, so the keys read apart from their names
+        keys.style.cssText =
+            "justify-self:start;font-family:inherit;font-size:12px;font-weight:600;white-space:nowrap;" +
+            "padding:2px 7px;border-radius:5px;border:1px solid var(--border-color);" +
+            "border-bottom-width:2px;background:var(--background-color)";
         const label = document.createElement("span");
         label.textContent = row.label;
         table.append(keys, label);

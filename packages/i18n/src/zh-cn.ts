@@ -425,6 +425,7 @@ export default {
         "common.area": "面积",
         "common.back": "返回",
         "common.cancel": "取消",
+        "common.close": "Close",
         "common.clone": "复制对象",
         "common.color": "颜色",
         "common.confirm": "确定",
