@@ -347,6 +347,7 @@ export class PrimitiveBoxCommand extends PrimitiveCommandBase {
             point: () => point!,
             preview: this.previewRect,
             plane: (tmp: XYZ | undefined) => this.findPlane(view, point!, tmp),
+            squareFromOneNumber: true,
             validator: (end: XYZ) => {
                 const data = this.rectData(end);
                 return !MathUtils.anyEqualZero(data.dx, data.dy);

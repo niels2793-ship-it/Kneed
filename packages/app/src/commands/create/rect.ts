@@ -47,6 +47,7 @@ export abstract class RectCommandBase extends CreateCommand {
             point: () => point!,
             preview: this.previewRect,
             plane: (tmp: XYZ | undefined) => this.findPlane(view, point!, tmp),
+            squareFromOneNumber: true,
             validator: this.handleValid,
             prompt: (snaped: SnapResult) => {
                 const data = this.rectDataFromTemp(snaped.point!);

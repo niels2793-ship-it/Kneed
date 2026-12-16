@@ -20,6 +20,11 @@ export interface LengthAtAxisSnapData extends SnapData {
 export interface SnapLengthAtPlaneData extends SnapData {
     point: () => XYZ;
     plane: (point: XYZ | undefined) => Plane;
+    /**
+     * A rectangle's corner: one typed number is a square of that side (as "40,40"), not a
+     * distance along the cursor — which would leave the rectangle with no width at all.
+     */
+    squareFromOneNumber?: boolean;
 }
 
 export class SnapLengthAtAxisHandler extends SnapEventHandler<LengthAtAxisSnapData> {
@@ -85,14 +90,18 @@ export class SnapLengthAtPlaneHandler extends SnapEventHandler<SnapLengthAtPlane
 
     private calculatePoint(text: string, plane: Plane): XYZ {
         const numbers = text.split(",").map(Number);
+        if (numbers.length === 1 && this.lengthData.squareFromOneNumber) {
+            return this.calculatePointFromCoordinates([numbers[0], numbers[0]], plane);
+        }
         return numbers.length === 1
-            ? this.calculatePointFromDistance(numbers[0])
+            ? this.calculatePointFromDistance(numbers[0], plane)
             : this.calculatePointFromCoordinates(numbers, plane);
     }
 
-    private calculatePointFromDistance(distance: number): XYZ {
-        const vector = this._snaped?.point!.sub(this.data.point()).normalize();
-        return this.data.point().add(vector!.multiply(distance));
+    /** Along the cursor; typed before the cursor has moved off the point, along the plane's x. */
+    private calculatePointFromDistance(distance: number, plane: Plane): XYZ {
+        const vector = this._snaped?.point?.sub(this.data.point()).normalize() ?? plane.xvec;
+        return this.data.point().add(vector.multiply(distance));
     }
 
     private calculatePointFromCoordinates(coords: number[], plane: Plane): XYZ {

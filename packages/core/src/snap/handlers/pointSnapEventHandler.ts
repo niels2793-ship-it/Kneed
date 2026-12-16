@@ -65,9 +65,14 @@ export class PointSnapEventHandler extends SnapEventHandler<PointSnapData> {
         return result;
     }
 
+    /** Along the cursor; typed before the cursor has moved off the point, along the plane's x. */
     private calculatePointFromDistance(refPoint: XYZ, distance: number): XYZ {
-        const vector = this._snaped!.point!.sub(refPoint).normalize()!;
+        const vector = this._snaped?.point?.sub(refPoint).normalize() ?? this.fallbackDirection();
         return refPoint.add(vector.multiply(distance * (this.data.distanceScale ?? 1)));
+    }
+
+    private fallbackDirection(): XYZ {
+        return (this.data.plane?.() ?? this._snaped?.view?.workplane)?.xvec ?? XYZ.unitX;
     }
 
     private calculatePointFromCoordinates(refPoint: XYZ, dims: number[]): XYZ {

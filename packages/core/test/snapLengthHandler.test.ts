@@ -401,3 +401,40 @@ describe("SnapLengthAtPlaneHandler — inputError", () => {
         expect(handler["inputError"]("10,20")).toBeUndefined();
     });
 });
+
+// ============================================================================
+// SnapLengthAtPlaneHandler — getPointFromInput
+// ============================================================================
+
+describe("SnapLengthAtPlaneHandler — getPointFromInput", () => {
+    let document: TestDocument;
+    let controller: AsyncController;
+
+    beforeEach(() => {
+        document = new TestDocument();
+        controller = new AsyncController();
+    });
+
+    afterEach(() => {
+        controller.dispose();
+    });
+
+    test("a number typed before the cursor moved goes along the plane's x", () => {
+        const handler = new SnapLengthAtPlaneHandler(document, controller, {
+            point: () => XYZ.zero,
+            plane: () => Plane.XY,
+        });
+        const result = handler["getPointFromInput"](createHandlerMockView(), "40");
+        expect(result.point!.distanceTo(new XYZ({ x: 40, y: 0, z: 0 }))).toBeLessThan(1e-9);
+    });
+
+    test("a rectangle's corner takes one number as a square", () => {
+        const handler = new SnapLengthAtPlaneHandler(document, controller, {
+            point: () => XYZ.zero,
+            plane: () => Plane.XY,
+            squareFromOneNumber: true,
+        });
+        const result = handler["getPointFromInput"](createHandlerMockView(), "40");
+        expect(result.point!.distanceTo(new XYZ({ x: 40, y: 40, z: 0 }))).toBeLessThan(1e-9);
+    });
+});
