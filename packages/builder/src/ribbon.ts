@@ -176,6 +176,7 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
                             "feature.primitiveCone",
                             "create.text",
                             "create.printBox",
+                            "create.boltNut",
                         ],
                     },
                     ["feature.revolve", "feature.loft", "feature.sweep"],

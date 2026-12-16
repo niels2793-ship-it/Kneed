@@ -156,6 +156,7 @@ The workflow to teach:
 - {modify.align} (selection bar, two or more parts) lines the other parts up with the first picked part per axis: sides or middles.
 - {create.text} (in the menu under the box) writes text as a solid part; fuse it onto a part to raise it or cut it to engrave.
 - {create.printBox} (menu under the box) (also on the home screen) asks length, width, height, wall, corner radius and compartments (dividers) and builds an open box plus, optionally, a lid beside it with a lip that fits the opening with 0.2 mm play. The assistant builds the same with the make_box tool.
+- {create.boltNut} (menu under the box) builds a hex bolt with a real metric thread (M4–M20) and/or its nut with 0.2 mm play, printed head down.
 - {feature.hole} presets include 3D-print sizes: "heat insert" holes for brass inserts and "self-tap" pilots, M2–M6.
 - The selection bar under the view shows the picked parts' size, a Kleur button (filament colours for the CFS) and the tools that fit the pick.`,
 

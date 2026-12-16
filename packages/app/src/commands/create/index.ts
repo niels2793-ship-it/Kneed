@@ -6,6 +6,7 @@ export * from "./arc2point";
 export * from "./arc3point";
 export * from "./arcTTR";
 export * from "./bezier";
+export * from "./boltNut";
 export * from "./box";
 export * from "./circle";
 export * from "./cone";
