@@ -41,21 +41,25 @@ export class MaterialProperty extends PropertyBase {
                 span({ textContent: new Localize("common.material") }),
                 this.materials.length > 1 ? span({ textContent: ` ${index + 1}` }) : "",
             ),
-            button({
-                textContent: material.name,
-                style: {
-                    backgroundColor: new Binding(material, "color", new ColorConverter()),
-                    backgroundImage: new PathBinding(material, "map.image", new UrlStringConverter()),
-                    backgroundBlendMode: "multiply",
-                    backgroundSize: "cover",
-                    cursor: "pointer",
+            button(
+                {
+                    onclick: (e) => {
+                        PubSub.default.pub("editMaterial", document, material, (material) => {
+                            this.setMaterial(e, material, index);
+                        });
+                    },
                 },
-                onclick: (e) => {
-                    PubSub.default.pub("editMaterial", document, material, (material) => {
-                        this.setMaterial(e, material, index);
-                    });
-                },
-            }),
+                span({
+                    className: style.swatch,
+                    style: {
+                        backgroundColor: new Binding(material, "color", new ColorConverter()),
+                        backgroundImage: new PathBinding(material, "map.image", new UrlStringConverter()),
+                        backgroundBlendMode: "multiply",
+                        backgroundSize: "cover",
+                    },
+                }),
+                span({ textContent: new Binding(material, "name") }),
+            ),
         );
     }
 
