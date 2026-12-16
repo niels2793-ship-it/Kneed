@@ -72,7 +72,15 @@ export function offBed(nodes: { name: string; boundingBox(): { min: { z: number 
     });
 }
 
-const BOOLEAN_SETTINGS = ["supports", "brim", "autoOrient", "ironing", "vase", "fuzzySkin"] as const;
+const BOOLEAN_SETTINGS = [
+    "supports",
+    "brim",
+    "autoOrient",
+    "ironing",
+    "vase",
+    "fuzzySkin",
+    "treeSupports",
+] as const;
 
 /** The assistant's hand on the Printen panel: material, infill and the three on/off choices. */
 function buildSetPrintSettingsTool(): Tool {
@@ -90,6 +98,10 @@ function buildSetPrintSettingsTool(): Tool {
                 ironing: { type: "boolean", description: "Iron the top surfaces smooth (slower)." },
                 vase: { type: "boolean", description: "Vase mode: one spiralling wall, no top or infill." },
                 fuzzySkin: { type: "boolean", description: "Rough, textured outer wall." },
+                treeSupports: {
+                    type: "boolean",
+                    description: "Tree supports: less material, easier to remove.",
+                },
                 autoOrient: { type: "boolean", description: "Let the slicer choose the orientation." },
                 copies: { type: "number", description: "How many to print at once, 1-50." },
                 infillPattern: {
@@ -131,6 +143,7 @@ function buildSetPrintSettingsTool(): Tool {
                 ironing: settings.ironing ?? false,
                 vase: settings.vase ?? false,
                 fuzzySkin: settings.fuzzySkin ?? false,
+                treeSupports: settings.treeSupports ?? false,
                 copies: settings.copies,
                 walls: settings.walls ?? null,
                 infillPattern: settings.infillPattern ?? null,

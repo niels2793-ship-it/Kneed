@@ -29,6 +29,8 @@ pub struct SliceRequest {
     infill_pattern: Option<String>,
     /// Iron the top surfaces smooth.
     ironing: Option<bool>,
+    /// Tree supports instead of the profile's normal ones.
+    tree_supports: Option<bool>,
     /// Vase mode: one wall spiralling up (OrcaSlicer's spiral mode).
     vase: Option<bool>,
     /// A rough, textured outer wall.
@@ -159,6 +161,12 @@ fn write_process(
             obj.insert(
                 "ironing_type".into(),
                 Value::String(if ironing { "top" } else { "no ironing" }.into()),
+            );
+        }
+        if let Some(tree) = request.tree_supports {
+            obj.insert(
+                "support_type".into(),
+                Value::String(if tree { "tree(auto)" } else { "normal(auto)" }.into()),
             );
         }
         if let Some(vase) = request.vase {
@@ -477,6 +485,7 @@ mod tests {
             infill_pattern: Some(pattern.into()),
             ironing: Some(true),
             vase: Some(true),
+            tree_supports: Some(true),
             fuzzy_skin: Some(true),
             auto_orient: None,
             filament_slots: None,
@@ -490,6 +499,7 @@ mod tests {
         assert_eq!(json["sparse_infill_pattern"], "gyroid");
         assert_eq!(json["ironing_type"], "top");
         assert_eq!(json["spiral_mode"], "1");
+        assert_eq!(json["support_type"], "tree(auto)");
         assert_eq!(json["fuzzy_skin"], "external");
         write_process(&source, &target, &request("bogus")).unwrap();
         let json: Value = serde_json::from_str(&fs::read_to_string(&target).unwrap()).unwrap();
@@ -539,6 +549,7 @@ mod tests {
             infill_pattern: Some("gyroid".into()),
             ironing: None,
             vase: None,
+            tree_supports: None,
             fuzzy_skin: None,
             auto_orient: Some(true),
             filament_slots: None,

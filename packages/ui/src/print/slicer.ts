@@ -77,6 +77,8 @@ export interface SliceOptions {
     infillPattern?: string;
     /** Iron the top surfaces smooth. */
     ironing?: boolean;
+    /** Tree supports instead of normal ones. */
+    treeSupports?: boolean;
     /** Vase mode: one spiralling wall. */
     vase?: boolean;
     /** A rough, textured outer wall. */

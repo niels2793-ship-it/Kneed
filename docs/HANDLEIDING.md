@@ -131,6 +131,7 @@ taal, bijvoorbeeld:
    resultaat. **G-code opslaan** bewaart het bestand.
    Onder **Meer instellingen**:
    **Wanden**: meer wanden (bijv. 4) maken een onderdeel sterker; leeg = zoals de gekozen kwaliteit.
+   **Boomondersteuning**: support als takken van een boom: minder materiaal en makkelijker te verwijderen (met Ondersteuning aan).
    **Strijken**: de printkop gaat nog een keer plat over de bovenkant, die wordt dan glad (duurt langer).
    **Vaasmodus**: één wand die in een spiraal omhoog loopt, zonder bovenkant en vulling (voor vazen en potjes; één onderdeel tegelijk).
    **Ruwe buitenkant**: een korrelige buitenwand die de laagjes verbergt.

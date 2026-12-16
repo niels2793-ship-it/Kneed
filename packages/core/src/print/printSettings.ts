@@ -27,6 +27,8 @@ export interface PrintSettings {
     walls?: number;
     /** Iron the top surfaces smooth (a second, flat pass; it takes longer). */
     ironing?: boolean;
+    /** Tree supports instead of the profile's normal ones: less material, easier to remove. */
+    treeSupports?: boolean;
     /** Vase mode: one wall spiralling up, no top and no infill (OrcaSlicer's spiral mode). */
     vase?: boolean;
     /** Fuzzy skin: a rough, textured outer wall that hides layer lines. */

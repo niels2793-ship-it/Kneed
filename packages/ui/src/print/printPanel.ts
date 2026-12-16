@@ -80,6 +80,7 @@ export class PrintPanel extends HTMLElement {
     private readonly ironingInput = input({ type: "checkbox" });
     private moreSection?: HTMLDetailsElement;
     private readonly vaseInput = input({ type: "checkbox" });
+    private readonly treeInput = input({ type: "checkbox" });
     private readonly fuzzyInput = input({ type: "checkbox" });
     private readonly overhangInput = input({ type: "checkbox" });
     private readonly multiColorInput = input({ type: "checkbox" });
@@ -176,6 +177,7 @@ export class PrintPanel extends HTMLElement {
             this.field("print.infillPattern", this.patternSelect),
             this.field("print.walls", this.wallsInput),
             this.field("print.pauseAt", this.pauseInput),
+            this.checkbox("print.treeSupports", this.treeInput),
             this.checkbox("print.ironing", this.ironingInput),
             this.checkbox("print.vase", this.vaseInput),
             this.checkbox("print.fuzzySkin", this.fuzzyInput),
@@ -204,6 +206,7 @@ export class PrintPanel extends HTMLElement {
         this.brimInput.onchange = () => this.save();
         this.ironingInput.onchange = () => this.save();
         this.vaseInput.onchange = () => this.save();
+        this.treeInput.onchange = () => this.save();
         this.fuzzyInput.onchange = () => this.save();
         this.orientInput.onchange = () => this.save();
         this.multiColorInput.onchange = () => {
@@ -229,6 +232,7 @@ export class PrintPanel extends HTMLElement {
         this.brimInput.checked = this.settings.brim;
         this.ironingInput.checked = this.settings.ironing ?? false;
         this.vaseInput.checked = this.settings.vase ?? false;
+        this.treeInput.checked = this.settings.treeSupports ?? false;
         this.fuzzyInput.checked = this.settings.fuzzySkin ?? false;
         if (this.moreSection && this.hasMoreSet()) this.moreSection.open = true;
         this.orientInput.checked = this.settings.autoOrient;
@@ -238,8 +242,15 @@ export class PrintPanel extends HTMLElement {
     }
 
     private hasMoreSet(): boolean {
-        const { infillPattern, walls, ironing, vase, fuzzySkin } = this.settings;
-        return infillPattern !== undefined || walls !== undefined || !!ironing || !!vase || !!fuzzySkin;
+        const { infillPattern, walls, ironing, vase, fuzzySkin, treeSupports } = this.settings;
+        return (
+            infillPattern !== undefined ||
+            walls !== undefined ||
+            !!ironing ||
+            !!vase ||
+            !!fuzzySkin ||
+            !!treeSupports
+        );
     }
 
     private async load() {
@@ -331,6 +342,7 @@ export class PrintPanel extends HTMLElement {
             brim: this.brimInput.checked,
             ironing: this.ironingInput.checked,
             vase: this.vaseInput.checked,
+            treeSupports: this.treeInput.checked,
             fuzzySkin: this.fuzzyInput.checked,
             autoOrient: this.orientInput.checked,
             showOverhang: this.overhangInput.checked,
