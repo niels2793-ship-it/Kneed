@@ -9,6 +9,7 @@ import {
     type IService,
     Logger,
     PubSub,
+    redirectHotkey,
     ShortcutProfiles,
 } from "@chili3d/core";
 
@@ -146,7 +147,7 @@ export class HotkeyService implements IService {
         if (command !== undefined) {
             e.preventDefault();
             e.stopImmediatePropagation();
-            PubSub.default.pub("executeCommand", command);
+            PubSub.default.pub("executeCommand", redirectHotkey(command));
         }
     };
 

@@ -3,7 +3,9 @@
 
 import {
     AsyncController,
+    addHotkeyRedirect,
     CancelableCommand,
+    type CommandKeys,
     command,
     type IApplication,
     type ICommand,
@@ -426,3 +428,13 @@ export class ToggleSketchConstraintsPanel implements ICommand {
         SketchEditor.getActive()?.toggleConstraintsPanel();
     }
 }
+
+/** Inside a sketch the drawing keys draw in the sketch, not loose 3D wires beside it. */
+const SKETCH_HOTKEYS: Partial<Record<CommandKeys, CommandKeys>> = {
+    "create.line": "sketch.line",
+    "create.rect": "sketch.rectangle",
+    "create.circle": "sketch.circle",
+    "modify.trim": "sketch.trim",
+};
+
+addHotkeyRedirect((command) => (SketchEditor.getActive() ? SKETCH_HOTKEYS[command] : undefined));

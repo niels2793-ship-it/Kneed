@@ -6,6 +6,7 @@ export * from "./commandData";
 export * from "./commandKeys";
 export * from "./commandStore";
 export * from "./decorator";
+export * from "./hotkeyRedirect";
 export * from "./multistepCommand";
 export * from "./shortcutProfiles";
 export * from "./targets";
