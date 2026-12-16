@@ -13,7 +13,8 @@ helpen, en slicen en versturen naar de printer (**Printen**).
    onderdelen, dan biedt de balk samenvoegen, uitsnijden en doorsnede aan.
 4. **Duwen/trekken** (`Q`, of dubbelklik op een onderdeel): klik een vlak aan en sleep de pijl. De maat springt naar ronde
    waarden die passen bij hoe ver je ingezoomd bent; houd `Shift` vast om vrij te slepen.
-   Of typ de maat en druk op `Enter`.
+   Of typ de maat en druk op `Enter`. Bij **Uithollen** (`H`), **Verdikken** en **Vlak verschuiven**
+   klik je de vlakken aan, typ je de dikte of afstand en druk je op `Enter`: klaar.
 5. **Schets** (`K`): teken een vorm op een vlak en maak er met **Extruderen** (`E`) een
    onderdeel van. Of druk meteen op `R` (rechthoek), `C` (cirkel) of `L` (lijn) en klik een vlak of
    een zijde van een onderdeel: de schets opent daar en je tekent direct. Maten typen kan ook: `40` `Tab` `30` `Enter` maakt een rechthoek van 40 × 30 mm. Bij een cirkel typ je de diameter. Het gereedschap blijft aan voor de volgende; `Esc` legt het weg. Typ tijdens het slepen een maat en druk op `Enter`: klaar. Een schets op een vlak
