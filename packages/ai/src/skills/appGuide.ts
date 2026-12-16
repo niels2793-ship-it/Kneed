@@ -166,7 +166,7 @@ The workflow to teach:
 - {create.hinge} (menu under the box) builds a print-in-place hinge: two leaves and a pin, flat, 0.4 mm play.
 - Right-click in the viewport: on a part, a menu of what fits it (it picks that part); on empty space, things to make.
 - Click a part to pick it; click it again to pick the face or edge under the pointer (Shift adds); the bottom bar then offers face or edge tools.
-- {feature.hole} presets include 3D-print sizes: "heat insert" holes for brass inserts and "self-tap" pilots, M2–M6.
+- {feature.hole} presets include 3D-print sizes: "heat insert" holes for brass inserts and "self-tap" pilots, M2–M6, and "magnet" pockets for disc magnets (5×2 to 12×3 mm, flat bottom, press fit). For a magnet inside the part, add a print pause at the pocket top ("Pauze op hoogte").
 - The selection bar under the view shows the picked parts' size, a Kleur button (filament colours for the CFS) and the tools that fit the pick.`,
 
     `## Printing (Printen panel, Ctrl+P)
