@@ -996,6 +996,7 @@ export default {
         "viewport.mode.solid": "Massief",
         "viewport.mode.wireframe": "Draadmodel",
         "viewport.mode.solidAndWireframe": "Massief en draadmodel",
+        "viewport.mode.xray": "Röntgen (doorzichtig)",
         "warning.script.fromDomain": "Vertrouw je scripts van de volgende domeinen?",
         "command.print.toggle": "Printen",
         "ribbon.tab.print": "Printen",

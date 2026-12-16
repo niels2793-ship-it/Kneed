@@ -1000,6 +1000,7 @@ export default {
         "viewport.mode.solid": "Solid",
         "viewport.mode.wireframe": "Wireframe",
         "viewport.mode.solidAndWireframe": "Solid And Wireframe",
+        "viewport.mode.xray": "X-ray",
         "warning.script.fromDomain": "Do you trust scripts from the following domains?",
         "command.print.toggle": "Print",
         "ribbon.tab.print": "Print",

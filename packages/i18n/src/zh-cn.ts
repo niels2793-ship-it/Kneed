@@ -965,6 +965,7 @@ export default {
         "viewport.mode.solid": "实体",
         "viewport.mode.wireframe": "线框",
         "viewport.mode.solidAndWireframe": "实体和线框",
+        "viewport.mode.xray": "X-ray",
         "warning.script.fromDomain": "是否信任来之以下域名的脚本？",
         "command.print.toggle": "Print",
         "ribbon.tab.print": "Print",

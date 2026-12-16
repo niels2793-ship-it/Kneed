@@ -16,7 +16,7 @@ import {
 import { createMockVisual, TestDocument } from "@chili3d/core/test-utils";
 import { Group, MeshBasicMaterial, type MeshPhysicalMaterial, Object3D, Scene, Texture } from "three";
 import { ThreeGeometry } from "../src/threeGeometry";
-import { ThreeVisualContext } from "../src/threeVisualContext";
+import { ThreeVisualContext, XrayOpacity } from "../src/threeVisualContext";
 import { createTestGeometryNode } from "./mocks";
 
 /**
@@ -480,6 +480,43 @@ describe("ThreeVisualContext (real instance)", () => {
             expect(id).toBeGreaterThan(0);
 
             context.removeMesh(id);
+        });
+    });
+
+    describe("x-ray", () => {
+        function addMaterial(opacity = 1) {
+            const material = new Material({ document: new TestDocument(), name: "m", color: 0x112233 });
+            material.opacity = opacity;
+            materialHandlers[0]({ action: "add", items: [material] });
+            return { material, three: context.materialMap.get(material.id)! };
+        }
+
+        test("makes every material see-through and puts it back after", () => {
+            const { three } = addMaterial();
+            context.setXray(true);
+            expect(three.transparent).toBe(true);
+            expect(three.opacity).toBe(XrayOpacity);
+            expect(three.depthWrite).toBe(false);
+            context.setXray(false);
+            expect(three.transparent).toBe(false);
+            expect(three.opacity).toBe(1);
+            expect(three.depthWrite).toBe(true);
+        });
+
+        test("covers a material added while it is on", () => {
+            context.setXray(true);
+            const { three } = addMaterial();
+            expect(three.opacity).toBe(XrayOpacity);
+        });
+
+        test("keeps an opacity changed under x-ray for when it goes off", () => {
+            const { material, three } = addMaterial();
+            context.setXray(true);
+            material.opacity = 0.6;
+            expect(three.opacity).toBe(XrayOpacity);
+            context.setXray(false);
+            expect(three.opacity).toBe(0.6);
+            expect(three.transparent).toBe(true);
         });
     });
 });

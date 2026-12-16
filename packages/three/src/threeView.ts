@@ -245,6 +245,7 @@ export class ThreeView extends Observable implements IView {
     set mode(value: ViewMode) {
         this.setProperty("mode", value, () => {
             this.cameraController.setCameraLayer(this.camera, this.mode);
+            this.content.setXray?.(this.mode === "xray");
         });
     }
 

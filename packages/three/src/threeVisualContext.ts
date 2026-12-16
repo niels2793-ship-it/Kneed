@@ -60,6 +60,30 @@ import { ThreeGeometryFactory } from "./threeGeometryFactory";
 import { ThreeHelper } from "./threeHelper";
 import { GroupVisualObject, ThreeComponentObject, ThreeMeshObject } from "./threeVisualObject";
 
+const XrayKey = "kneedXray";
+/** How opaque a surface is in the x-ray view: enough to see it, little enough to see past it. */
+export const XrayOpacity = 0.25;
+
+function applyXray(material: ThreeMaterial): void {
+    if (material.userData[XrayKey] !== undefined) return;
+    const { transparent, opacity, depthWrite } = material;
+    material.userData[XrayKey] = { transparent, opacity, depthWrite };
+    material.transparent = true;
+    material.opacity = Math.min(opacity, XrayOpacity);
+    material.depthWrite = false;
+    material.needsUpdate = true;
+}
+
+function removeXray(material: ThreeMaterial): void {
+    const saved = material.userData[XrayKey];
+    if (saved === undefined) return;
+    delete material.userData[XrayKey];
+    material.transparent = saved.transparent;
+    material.opacity = saved.opacity;
+    material.depthWrite = saved.depthWrite;
+    material.needsUpdate = true;
+}
+
 /** Whether a material in `materialMap` is one of the document's physically based surfaces. */
 function isPhysicalMaterial(material: ThreeMaterial): material is MeshPhysicalMaterial {
     return (material as Partial<MeshPhysicalMaterial>).isMeshPhysicalMaterial === true;
@@ -75,6 +99,7 @@ export class ThreeVisualContext implements IVisualContext {
     readonly tempShapes: Group;
     readonly cssObjects: Group;
     private _environmentTarget?: WebGLRenderTarget;
+    private _xray = false;
 
     constructor(
         readonly visual: IVisual,
@@ -149,6 +174,24 @@ export class ThreeVisualContext implements IVisualContext {
         this.attachEnvironment(result, material);
         DeepObserver.addDeepPropertyChangedHandler(material, this.onMaterialPropertyChanged);
         this.materialMap.set(material.id, result);
+        if (this._xray) applyXray(result);
+    }
+
+    get xray(): boolean {
+        return this._xray;
+    }
+
+    /**
+     * X-ray view: every document material see-through, so holes and pockets inside a body
+     * show. The materials' own transparency is kept aside and put back when it goes off.
+     */
+    setXray(on: boolean): void {
+        if (this._xray === on) return;
+        this._xray = on;
+        for (const material of this.materialMap.values()) {
+            if (on) applyXray(material);
+            else removeXray(material);
+        }
     }
 
     private removeThreeMaterial(item: Material) {
@@ -182,6 +225,11 @@ export class ThreeVisualContext implements IVisualContext {
         if (!path.includes(".")) {
             if (value instanceof Texture) {
                 this.setTexture(material, path, value);
+            } else if (path === "opacity" && material.userData[XrayKey] !== undefined) {
+                // under x-ray the material's own opacity waits until x-ray goes off
+                material.userData[XrayKey].opacity = value;
+                material.userData[XrayKey].transparent = value < 1;
+                return;
             } else {
                 material[path] = value;
             }

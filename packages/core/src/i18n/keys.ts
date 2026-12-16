@@ -943,6 +943,7 @@ export const I18N_KEYS = [
     "viewport.mode.solid",
     "viewport.mode.wireframe",
     "viewport.mode.solidAndWireframe",
+    "viewport.mode.xray",
     "warning.script.fromDomain",
     "command.print.toggle",
     "ribbon.tab.print",

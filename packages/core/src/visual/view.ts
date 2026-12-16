@@ -12,7 +12,7 @@ import type { ICameraController } from "./cameraController";
 import type { VisualShapeData } from "./detectedData";
 import type { IVisualObject } from "./visualObject";
 
-export const ViewModes = ["solid", "wireframe", "solidAndWireframe"] as const;
+export const ViewModes = ["solid", "wireframe", "solidAndWireframe", "xray"] as const;
 
 export type ViewMode = (typeof ViewModes)[number];
 
@@ -20,10 +20,8 @@ export const ViewModeI18nKeys = {
     [ViewModes[0]]: "viewport.mode.solid",
     [ViewModes[1]]: "viewport.mode.wireframe",
     [ViewModes[2]]: "viewport.mode.solidAndWireframe",
-} satisfies Record<
-    ViewMode,
-    Extract<I18nKeys, "viewport.mode.solid" | "viewport.mode.wireframe" | "viewport.mode.solidAndWireframe">
->;
+    [ViewModes[3]]: "viewport.mode.xray",
+} satisfies Record<ViewMode, Extract<I18nKeys, `viewport.mode.${string}`>>;
 
 export type HtmlTextOptions = {
     hideDelete?: boolean;
