@@ -97,7 +97,7 @@ ${navigationProfiles()}
 - Drag a row onto a folder to re-parent it. Only folders accept a drop — releasing beside a node makes it a sibling.
 - There is no rename in the tree and no right-click menu: rename a node in the property panel's Name field.
 - Three different removals, and users mix them up: {modify.deleteNode} removes the selected nodes entirely (this is what the Delete key runs); {modify.removeShapes} picks sub-shapes (edges or faces) on a shape and deletes just those, rebuilding the node; {modify.removeFeature} picks a face a feature created (for instance the rounded face of a fillet) and removes that feature. The last two replace the node with the healed shape, so undo is the way back.
-- Double-click a sketch node to open it for editing.
+- Double-click a sketch node to open it for editing. Double-clicking a body face starts push/pull; double-clicking a selected edge starts the fillet.
 - The property panel shows the selected node's Name, a transform expander (translation / scale / rotation), the shape's own parameters, and — for a parametric body — its feature list.
 - Every edit in the property panel applies immediately and is one undo step. The same rows are what get_node_properties reads and set_node_properties writes, so changing a dimension that already exists is a property edit — never a delete-and-recreate.`,
 

@@ -14,7 +14,7 @@ export * from "./svgImport";
 
 import "./commands";
 
-import { PubSub } from "@chili3d/core";
+import { getCurrentApplication, PubSub, ShapeTypes } from "@chili3d/core";
 import { SketchEditor } from "./editor/sketchEditor";
 import { SketchNode } from "./sketchNode";
 
@@ -31,8 +31,18 @@ PubSub.default.sub("nodeDoubleClicked", (node) => {
  */
 export function startPressPullOn(node: unknown): boolean {
     if (node instanceof SketchNode || SketchEditor.getActive() !== undefined) return false;
-    PubSub.default.pub("executeCommand", "feature.pressPull");
+    // As in Shapr3D, a double-click on an edge rounds it instead of pushing a face.
+    PubSub.default.pub("executeCommand", edgeSelected() ? "feature.fillet" : "feature.pressPull");
     return true;
+}
+
+function edgeSelected(): boolean {
+    try {
+        const shapes = getCurrentApplication().activeView?.document.selection.getSelectedShapes() ?? [];
+        return shapes.length > 0 && shapes.every((x) => x.shape.shapeType === ShapeTypes.edge);
+    } catch {
+        return false;
+    }
 }
 
 PubSub.default.sub("partDoubleClicked", startPressPullOn);
