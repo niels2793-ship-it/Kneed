@@ -96,6 +96,7 @@ export const Chili3dShortcuts: ShortcutMap = {
     "edit.paste": "ctrl+v",
     "edit.hideSelected": "shift+h",
     "edit.showAll": "alt+h",
+    "edit.isolate": "i",
 };
 
 export const DefaultShortcuts: ShortcutMap = Chili3dShortcuts;

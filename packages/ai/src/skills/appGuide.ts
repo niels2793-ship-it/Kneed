@@ -151,7 +151,7 @@ The workflow to teach:
 
     `## Kneed shortcuts on the Ontwerpen tab
 - Double-clicking a part in the viewport starts {feature.pressPull} on it; double-clicking a sketch opens it.
-- {modify.duplicate} (Ctrl+D) puts a linked copy right beside the picked parts. Ctrl+A selects every visible part; Ctrl+C then Ctrl+V pastes copies beside them, one step further each time.
+- {modify.duplicate} (Ctrl+D) puts a linked copy right beside the picked parts. Ctrl+A selects every visible part; Ctrl+C then Ctrl+V pastes copies beside them, one step further each time. Shift+H hides the selection, I isolates it, Alt+H shows everything again.
 - {modify.moveArrows} (M) shows red/green/blue arrows and rings on the picked parts: drag an arrow to slide, a ring to turn, or type a value; Enter commits; the Clone option moves a copy. {modify.move} (Shift+M) is point-to-point.
 - In any drag (extrude, press-pull, fillet, move) typing a number and pressing Enter finishes the step. A sketch drawn on a part's face extruded inward cuts it, outward joins it.
 - {modify.layFlat} turns a part so a picked flat face lies on the bed; {modify.dropToBed} moves parts straight down or up onto the bed (z = 0).

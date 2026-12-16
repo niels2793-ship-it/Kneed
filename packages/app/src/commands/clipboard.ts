@@ -127,3 +127,33 @@ export class ShowAllCommand implements ICommand {
         document.visual.update();
     }
 }
+
+/** I: shows only the selected parts (Shapr3D's Isolate); Alt+H brings the rest back. */
+@command({ key: "edit.isolate", icon: "icon-eye" })
+export class IsolateCommand implements ICommand {
+    async execute(application: IApplication): Promise<void> {
+        const document = application.activeView?.document;
+        const keep = new Set<INode>(document?.selection.getSelectedNodes().filter(isPickablePart) ?? []);
+        if (document === undefined || keep.size === 0) {
+            PubSub.default.pub("showToast", "toast.select.noSelected");
+            return;
+        }
+        const others = document.modelManager
+            .findNodes(isPickablePart)
+            .filter((node) => !keep.has(node) && !containsAny(node, keep));
+        Transaction.execute(document, "excute edit.isolate", () => {
+            for (const node of others) node.visible = false;
+        });
+        document.visual.update();
+    }
+}
+
+/** Whether `node` holds one of `parts` (a folder around a kept part must stay visible). */
+function containsAny(node: INode, parts: ReadonlySet<INode>): boolean {
+    for (const part of parts) {
+        for (let parent = part.parent; parent !== undefined; parent = parent.parent) {
+            if (parent === node) return true;
+        }
+    }
+    return false;
+}

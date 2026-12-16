@@ -77,6 +77,7 @@ Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat met
 | `Ctrl+D` | Dupliceren (kopie ernaast; volgt wijzigingen van het origineel) |
 | `Ctrl+A` | Alles selecteren |
 | `Shift+H` / `Alt+H` | Selectie verbergen / alles weer tonen |
+| `I` | Isoleren: alleen de selectie tonen (`Alt+H` toont de rest weer) |
 | `Ctrl+C` / `Ctrl+V` | Kopiëren en plakken (elke keer een stap verder ernaast) |
 | `Spatie` / `Enter` | Laatste opdracht nog eens |
 
