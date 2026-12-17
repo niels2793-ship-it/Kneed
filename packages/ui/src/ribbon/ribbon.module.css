@@ -262,10 +262,13 @@
     filter: none;
 }
 
+/* inverted to light; an icon without colours of its own is drawn dark first so it inverts too */
 :global(:root[theme="dark"]) .tabContentPanel svg {
-    filter: grayscale(1) brightness(1.15) opacity(0.8);
+    fill: #1a1a1a;
+    filter: grayscale(1) invert(1) brightness(0.9);
 }
 
 :global(:root[theme="dark"]) .tabContentPanel :hover > svg {
+    fill: currentColor;
     filter: none;
 }
