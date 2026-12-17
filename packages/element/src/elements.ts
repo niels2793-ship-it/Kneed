@@ -4,7 +4,11 @@
 import { type CommandIcon, Localize } from "@chili3d/core";
 import { Collection, type CollectionProps } from "./collection";
 import type { HTMLProps } from "./htmlProps";
+import { lineIconSymbol } from "./lineIcons";
 import { setProperties } from "./utils";
+
+/** The class on an icon drawn from `LINE_ICONS`: see `public/index.css`. */
+export const LINE_ICON_CLASS = "kneed-line-icon";
 
 export function createIcon(icon: CommandIcon): Element {
     if (typeof icon === "string") {
@@ -86,9 +90,12 @@ export const hr = createElement("hr");
 export function svg(props: HTMLProps<HTMLElement> & { icon: string }) {
     const ns = "http://www.w3.org/2000/svg";
     const child = document.createElementNS(ns, "use");
-    child.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", `#${props.icon}`);
+    const lineIcon = lineIconSymbol(props.icon);
+    child.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", `#${lineIcon ?? props.icon}`);
     const svg = document.createElementNS(ns, "svg");
     svg.append(child);
+    // drawn in the text colour: the filters that grey the inherited colour icons must skip it
+    if (lineIcon) svg.classList.add(LINE_ICON_CLASS);
     const className = String(props.className);
     delete props.className;
     setProperties(svg, props);
@@ -102,7 +109,9 @@ export function svg(props: HTMLProps<HTMLElement> & { icon: string }) {
 
 export function setSVGIcon(svg: SVGSVGElement, newIcon: string) {
     const child = svg.firstChild as SVGUseElement;
-    child?.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", `#${newIcon}`);
+    const lineIcon = lineIconSymbol(newIcon);
+    child?.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", `#${lineIcon ?? newIcon}`);
+    svg.classList.toggle(LINE_ICON_CLASS, lineIcon !== undefined);
 }
 
 function addTitle(props: HTMLProps<HTMLElement> & { icon: string }, svg: SVGSVGElement) {

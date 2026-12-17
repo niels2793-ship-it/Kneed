@@ -8,11 +8,13 @@ import {
     div,
     img,
     input,
+    LINE_ICON_CLASS,
     label,
     setSVGIcon,
     span,
     svg,
 } from "../src/elements";
+import { LINE_ICONS } from "../src/lineIcons";
 
 describe("createElement", () => {
     test("should create an element with the given tag", () => {
@@ -142,6 +144,17 @@ describe("setSVGIcon", () => {
         expect(href).toBe("#icon-new");
     });
 
+    test("switching to and from a line icon follows its symbol and its class", () => {
+        const el = svg({ icon: "icon-cog" });
+        setSVGIcon(el, "icon-eye-slash");
+        const useEl = el.children[0] as SVGUseElement;
+        expect(useEl.getAttributeNS("http://www.w3.org/1999/xlink", "href")).toBe("#kneed-icon-eye-slash");
+        expect(el.classList.contains(LINE_ICON_CLASS)).toBe(true);
+        setSVGIcon(el, "icon-cog");
+        expect(useEl.getAttributeNS("http://www.w3.org/1999/xlink", "href")).toBe("#icon-cog");
+        expect(el.classList.contains(LINE_ICON_CLASS)).toBe(false);
+    });
+
     test("should leave a childless SVG unchanged", () => {
         const emptySvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         expect(() => setSVGIcon(emptySvg as SVGSVGElement, "icon")).not.toThrow();
@@ -151,10 +164,24 @@ describe("setSVGIcon", () => {
 
 describe("createIcon", () => {
     test("should create SVG for string icon", () => {
-        const el = createIcon("icon-box");
+        const el = createIcon("icon-cog");
         expect(el.tagName).toBe("svg");
         const useEl = el.children[0] as SVGUseElement;
-        expect(useEl.getAttributeNS("http://www.w3.org/1999/xlink", "href")).toBe("#icon-box");
+        expect(useEl.getAttributeNS("http://www.w3.org/1999/xlink", "href")).toBe("#icon-cog");
+        expect(el.classList.contains(LINE_ICON_CLASS)).toBe(false);
+    });
+
+    test("an icon Kneed draws itself comes from its own line symbol, put in the page once", () => {
+        const a = createIcon("icon-box");
+        createIcon("icon-prism");
+        const useEl = a.children[0] as SVGUseElement;
+        expect(useEl.getAttributeNS("http://www.w3.org/1999/xlink", "href")).toBe("#kneed-icon-box");
+        expect(a.classList.contains(LINE_ICON_CLASS)).toBe(true);
+        expect(document.querySelectorAll("#kneed-line-icons").length).toBe(1);
+        const symbol = document.getElementById("kneed-icon-box");
+        expect(symbol).not.toBeNull();
+        expect(symbol!.getAttribute("viewBox")).toBe("0 0 24 24");
+        expect(Object.keys(LINE_ICONS).every((name) => document.getElementById(`kneed-${name}`))).toBe(true);
     });
 
     test("should create SVG element for svg type", () => {

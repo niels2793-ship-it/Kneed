@@ -11,3 +11,16 @@ body {
     color: var(--foreground-color);
     background-color: var(--background-color);
 }
+
+/* Kneed's line icons (packages/element/src/lineIcons.ts) are drawn in the text colour: the
+   filters that grey or invert the inherited colour icons would only blur or darken them. */
+svg.kneed-line-icon {
+    filter: none !important;
+    opacity: 0.85;
+    transition: color 0.15s, opacity 0.15s;
+}
+
+:hover > svg.kneed-line-icon {
+    color: var(--primary-color);
+    opacity: 1;
+}

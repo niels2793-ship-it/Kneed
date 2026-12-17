@@ -6,6 +6,7 @@ export * from "./converters";
 export * from "./elements";
 export * from "./expander";
 export * from "./htmlProps";
+export * from "./lineIcons";
 export * from "./radioGroup";
 export * from "./targetList";
 export * from "./utils";

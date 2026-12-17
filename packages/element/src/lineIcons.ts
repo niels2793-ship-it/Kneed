@@ -1,0 +1,81 @@
+// Part of the Chili3d Project, under the AGPL-3.0 License.
+// See LICENSE file in the project root for full license information.
+
+/**
+ * Kneed's own icons for the tools people use most, drawn in one style — thin strokes in the
+ * text colour, faces a light tint of it — the way Shapr3D draws its tools. They replace the
+ * inherited icons of the same name, which mix flat, filled and coloured 3D pictures.
+ *
+ * Each entry is the inside of a 24 × 24 drawing. `F` marks a tinted face.
+ */
+const F = 'fill="currentColor" fill-opacity="0.16"';
+const DASH = 'stroke-dasharray="2 2"';
+const CUBE = "M12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5Z";
+const CUBE_TOP = "M4 7.5 12 12 20 7.5M12 12V21";
+
+export const LINE_ICONS: Readonly<Record<string, string>> = {
+    "icon-sketchNew": `<path ${F} d="M12 10 21 14.5 12 19 3 14.5Z"/><path d="M18 2.5v6M15 5.5h6"/>`,
+    "icon-sketchEdit": `<path ${F} d="M12 10 21 14.5 12 19 3 14.5Z"/><path d="M9 15.5 10 12 18.5 3.5 21 6 12.5 14.5Z"/>`,
+    "icon-image": `<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="m3 17 5-5 4 4 3-3 6 6"/>`,
+    "icon-prism": `<path ${F} d="M12 14 19.5 17.5 12 21 4.5 17.5Z"/><path d="M12 17.5V3.5M8.5 7 12 3.5 15.5 7"/>`,
+    "icon-pressPull": `<path ${F} d="M12 9.5 19.5 13 12 16.5 4.5 13Z"/><path d="M12 9.5V2.5M9.5 5 12 2.5 14.5 5M12 16.5v5M9.5 19 12 21.5 14.5 19"/>`,
+    "icon-box": `<path ${F} d="${CUBE}"/><path d="${CUBE_TOP}"/>`,
+    "icon-cylinder": `<ellipse ${F} cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v12a7 2.6 0 0 0 14 0V6"/>`,
+    "icon-sphere": `<circle ${F} cx="12" cy="12" r="8.5"/><path d="M3.5 12a8.5 3 0 0 0 17 0"/><path ${DASH} d="M3.5 12a8.5 3 0 0 1 17 0"/>`,
+    "icon-cone": `<path ${F} d="M12 3.5 19 18a7 2.6 0 0 1-14 0Z"/><path d="M5 18a7 2.6 0 0 1 14 0"/>`,
+    "icon-text": `<path d="M5 5h14M12 5v15M9 20h6"/>`,
+    "icon-revolve": `<path ${DASH} d="M12 2v20"/><path ${F} d="M12 5h3.5l2 14H12"/><path d="M19.5 12.5a7.5 3 0 1 1-7.5-3"/><path d="m10.2 7.6 1.8 1.9-1.9 1.8"/>`,
+    "icon-loft": `<path ${F} d="M12 3 16.5 5.5 12 8 7.5 5.5ZM4 18a8 3 0 0 0 16 0 8 3 0 0 0-16 0Z"/><path d="M4 18 7.5 5.5M20 18 16.5 5.5"/>`,
+    "icon-sweep": `<circle ${F} cx="6" cy="17" r="3.2"/><path ${DASH} d="M6 17c5 0 6-11 13-11"/><path d="m16.5 3.5 2.8 2.5-2.6 2.8"/>`,
+    "icon-fillet": `<path ${F} d="M4 21V11a7 7 0 0 1 7-7h10v17Z"/><path stroke-width="2.4" d="M4 11a7 7 0 0 1 7-7"/>`,
+    "icon-chamfer": `<path ${F} d="M4 21V10l6-6h11v17Z"/><path stroke-width="2.4" d="m4 10 6-6"/>`,
+    "icon-hole": `<path ${F} d="${CUBE}"/><path d="${CUBE_TOP}"/><ellipse cx="12" cy="7.5" rx="3.6" ry="1.9"/>`,
+    "icon-helix": `<rect ${F} x="8" y="3" width="8" height="18" rx="1"/><path d="m8 8 8-2.5M8 12.5 16 10M8 17l8-2.5"/>`,
+    "icon-shell": `<path ${F} d="${CUBE}"/><path d="${CUBE_TOP}"/><path d="M12 5.2 16.4 7.5 12 9.8 7.6 7.5Z"/>`,
+    "icon-mirror": `<path ${DASH} d="M12 2v20"/><path ${F} d="M9 6v12H3Z"/><path d="M15 6v12h6Z"/>`,
+    "icon-array": `<rect ${F} x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/>`,
+    "icon-rotate": `<path d="M19.5 13A7.5 7.5 0 1 1 17 6.4"/><path d="m17.8 2.6-.6 3.9 3.9.5"/>`,
+    "icon-split": `<path ${F} d="M3 5h7v14H3Z"/><path d="M14 5h7v14h-7Z"/><path ${DASH} d="M12 2v20"/>`,
+    "icon-move": `<path d="M12 3v18M3 12h18M9.5 5.5 12 3l2.5 2.5M9.5 18.5 12 21l2.5-2.5M5.5 9.5 3 12l2.5 2.5M18.5 9.5 21 12l-2.5 2.5"/>`,
+    "icon-booleanFuse": `<path ${F} d="M3 3h12v6h6v12H9v-6H3Z"/>`,
+    "icon-booleanCut": `<path ${F} d="M3 3h12v6H9v6H3Z"/><path ${DASH} d="M15 9h6v12H9v-6"/>`,
+    "icon-booleanCommon": `<path ${DASH} d="M9 9V3H3v12h6M15 15v6h6V9h-6"/><path ${F} d="M9 9h6v6H9Z"/>`,
+    "icon-measureLength": `<rect ${F} x="2.5" y="8" width="19" height="8" rx="1"/><path d="M6.5 8v3M10.5 8v4.5M14.5 8v3M18.5 8v4.5"/>`,
+    "icon-measureAngle": `<path d="M4 19h17M4 19 15.5 5"/><path d="M11 19a7 7 0 0 0-1.6-4.4"/>`,
+    "icon-section": `<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M12 4v16M12 9l5-5M12 15l8-8M12 20l8-8M17 20l3-3"/>`,
+    "icon-print": `<path d="M3 21V3h18v18M2 21h20M3 7.5h18"/><path d="M10.5 7.5h3L12 10Z"/><rect ${F} x="8.5" y="15" width="7" height="6"/>`,
+    "icon-import": `<path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4M12 3v12M8 11l4 4 4-4"/>`,
+    "icon-export": `<path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4M12 15V3M8 7l4-4 4 4"/>`,
+    "icon-copy": `<rect ${F} x="8" y="8" width="13" height="13" rx="1.5"/><path d="M16 8V4.5A1.5 1.5 0 0 0 14.5 3h-10A1.5 1.5 0 0 0 3 4.5v10A1.5 1.5 0 0 0 4.5 16H8"/>`,
+    "icon-delete": `<path d="M4 6h16M9 6V4h6v2M6 6l1 14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-14M10 10v7M14 10v7"/>`,
+    "icon-eye": `<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>`,
+    "icon-eye-slash": `<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path d="m4 4 16 16"/>`,
+    "icon-draft": `<path ${F} d="M6 20 9.5 4H20v16Z"/><path ${DASH} d="M6 20V4"/>`,
+    "icon-offsetFace": `<path ${F} d="M3 6h10v12H3Z"/><path ${DASH} d="M13 6h6v12h-6"/><path d="M13 12h8M18.5 9.5 21 12l-2.5 2.5"/>`,
+};
+
+const SYMBOL_PREFIX = "kneed-";
+const SHEET_ID = "kneed-line-icons";
+
+/** The symbol a line icon is drawn from, or undefined when the name has none. */
+export function lineIconSymbol(name: string): string | undefined {
+    if (!(name in LINE_ICONS)) return undefined;
+    installLineIcons();
+    return `${SYMBOL_PREFIX}${name}`;
+}
+
+/** Puts the line icons into the page once, as symbols beside the inherited icon font. */
+export function installLineIcons(): void {
+    if (typeof document === "undefined" || document.getElementById(SHEET_ID)) return;
+    const symbols = Object.entries(LINE_ICONS)
+        .map(
+            ([name, body]) =>
+                `<symbol id="${SYMBOL_PREFIX}${name}" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${body}</g></symbol>`,
+        )
+        .join("");
+    const sheet = document.createElement("div");
+    sheet.id = SHEET_ID;
+    sheet.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+    sheet.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">${symbols}</svg>`;
+    document.body.append(sheet);
+}
