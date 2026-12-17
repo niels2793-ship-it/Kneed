@@ -447,11 +447,22 @@ export class ThreeHighlighter implements IHighlighter {
     addState(geometry: ThreeVisualObject, state: VisualState, type: ShapeType, ...index: number[]) {
         const geometryState = this.getOrInitState(geometry);
         geometryState.addState(state, type, index);
+        this.requestFrame();
     }
 
     removeState(geometry: ThreeVisualObject, state: VisualState, type: ShapeType, ...index: number[]) {
         const geometryState = this.getOrInitState(geometry);
         geometryState.removeState(state, type, index);
+        this.requestFrame();
+    }
+
+    /**
+     * A state change shows only in the next frame, and the views draw on request: without
+     * this a ghost taken away while the pointer rests stays on screen until something else
+     * asks. Asking twice in one tick costs nothing — a view draws once per animation frame.
+     */
+    private requestFrame() {
+        this.content.visual?.update?.();
     }
 
     private getOrInitState(geometry: ThreeVisualObject) {
