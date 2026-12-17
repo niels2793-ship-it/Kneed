@@ -114,13 +114,18 @@ describe("PlanePickHandler", () => {
         } as unknown as PointerEvent;
     }
 
-    function setup(rayAt: IView["rayAt"], detectShapes?: IView["detectShapes"], allowCurved = false) {
+    function setup(
+        rayAt: IView["rayAt"],
+        detectShapes?: IView["detectShapes"],
+        allowCurved = false,
+        pickGround = false,
+    ) {
         const document = new TestDocument();
         document.visual = createMockVisualWithDocument(document) as any;
         const controller = new AsyncController();
         let completed = false;
         controller.onCompleted(() => (completed = true));
-        const handler = new PlanePickHandler(document, controller, allowCurved);
+        const handler = new PlanePickHandler(document, controller, allowCurved, pickGround);
         const view = createMockView({ document, rayAt, ...(detectShapes ? { detectShapes } : {}) });
         return { controller, handler, view, isCompleted: () => completed };
     }
@@ -206,22 +211,46 @@ describe("PlanePickHandler", () => {
             name: "in the gap between the axes and the quad",
             rayAt: () =>
                 new Ray({ point: new XYZ({ x: 5, y: 5, z: 10 }), direction: new XYZ({ x: 0, y: 0, z: -1 }) }),
+            pickGround: false,
         },
         {
-            name: "parallel to all datum planes",
+            name: "parallel to all datum planes, even with the ground pickable",
             rayAt: () =>
                 new Ray({
                     point: new XYZ({ x: 50, y: 50, z: 10 }),
                     direction: new XYZ({ x: 1, y: 0, z: 0 }),
                 }),
+            pickGround: true,
         },
-    ])("clicking $name selects nothing", ({ rayAt }) => {
-        const { handler, view, isCompleted } = setup(rayAt);
+    ])("clicking $name selects nothing", ({ rayAt, pickGround }) => {
+        const { handler, view, isCompleted } = setup(rayAt, undefined, false, pickGround);
 
         click(handler, view);
 
         expect(handler.result).toBeUndefined();
         expect(isCompleted()).toBe(false);
+    });
+
+    test.each([
+        { name: "in the gap between the axes and the quad", at: new XYZ(5, 5, 10) },
+        { name: "on the bed far from the quad", at: new XYZ(-80, -60, 10) },
+    ])("clicking the ground $name picks the XY plane, as Shapr3D draws on the ground", ({ at }) => {
+        const { handler, view, isCompleted } = setup(
+            () => new Ray({ point: at, direction: new XYZ({ x: 0, y: 0, z: -1 }) }),
+            undefined,
+            false,
+            true,
+        );
+
+        click(handler, view);
+
+        expect(handler.result).toEqual({
+            kind: "datum",
+            plane: Plane.XY,
+            name: "XY",
+            point: new XYZ(at.x, at.y, 0),
+        });
+        expect(isCompleted()).toBe(true);
     });
 
     /** A planar face the ray would hit first, i.e. one sitting in front of the quads. */

@@ -47,6 +47,10 @@ const DATUM_PLANES: ReadonlyArray<{ name: DatumPlaneName; plane: Plane }> = DATU
     plane: datumPlaneOf(name),
 }));
 
+/** The ground the parts stand on: the XY datum, the print bed's plane. */
+const GROUND_INDEX = DATUM_PLANE_NAMES.indexOf("XY");
+const GROUND = datumPlaneOf("XY");
+
 /** Display frames for the datum quads, in name order — see `datumDisplayPlane`. */
 const DATUM_DISPLAY_PLANES = DATUM_PLANE_NAMES.map(datumDisplayPlane);
 
@@ -158,7 +162,17 @@ export class PlanePickHandler extends ShapeSelectionHandler {
     private readonly _planeNodeQuads: PlaneNodeQuad[] = [];
     private _hoveredPlaneNode = -1;
 
-    constructor(document: IDocument, controller: AsyncController, allowCurved = false) {
+    /**
+     * `pickGround`: a click on the empty ground picks the XY plane — what a sketch wants
+     * (Shapr3D draws wherever the ground is clicked), not a split or a draft, where a missed
+     * click must not choose a plane.
+     */
+    constructor(
+        document: IDocument,
+        controller: AsyncController,
+        allowCurved = false,
+        private readonly pickGround = false,
+    ) {
         super(
             document,
             ShapeTypes.face,
@@ -210,7 +224,7 @@ export class PlanePickHandler extends ShapeSelectionHandler {
 
     protected override setHighlight(view: IView, event: PointerEvent): void {
         const ray = view.rayAt(event.offsetX, event.offsetY);
-        const hoveredDatum = this.detectDatum(ray);
+        let hoveredDatum = this.detectDatum(ray);
         const hoveredPlaneNode = hoveredDatum >= 0 ? -1 : this.detectPlaneNode(ray);
         if (hoveredDatum >= 0 || hoveredPlaneNode >= 0) {
             // Drawing and picking stay in step: a quad under the pointer wins over the
@@ -218,6 +232,10 @@ export class PlanePickHandler extends ShapeSelectionHandler {
             this.cleanHighlights();
         } else {
             super.setHighlight(view, event);
+            // Shapr3D draws on the ground wherever it is clicked: the bed is the XY plane,
+            // not only its small quad — as long as no face is in the way.
+            if (this.pickGround && !this._highlights?.length && GROUND.intersectRay(ray) !== undefined)
+                hoveredDatum = GROUND_INDEX;
         }
         this.setHoveredDatum(view, hoveredDatum);
         this.setHoveredPlaneNode(view, hoveredPlaneNode);

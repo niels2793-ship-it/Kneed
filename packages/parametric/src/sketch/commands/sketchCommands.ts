@@ -195,7 +195,7 @@ async function pickPlane(document: IDocument, controller: AsyncController): Prom
         });
     }
     document.selection.clearSelection();
-    const handler = new PlanePickHandler(document, controller);
+    const handler = new PlanePickHandler(document, controller, false, true);
     await document.picker.pickAsync(handler, "prompt.select.plane", controller, "none", "select.default");
     controller.dispose();
     handler.dispose();
