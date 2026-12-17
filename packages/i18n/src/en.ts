@@ -318,7 +318,7 @@ export default {
         "shortcuts.group.sketch": "Sketching",
         "shortcuts.group.shape": "Shapes",
         "shortcuts.group.move": "Moving",
-        "shortcuts.group.view": "View",
+        "shortcuts.group.view": "View and measure",
         "shortcuts.group.general": "General",
         "shortcuts.group.tool": "While a tool runs",
         "sketch.startHint.typing": "Type sizes while drawing: 40 Tab 30 Enter is a 40 × 30 rectangle",

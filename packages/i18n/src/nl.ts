@@ -312,7 +312,7 @@ export default {
         "shortcuts.group.sketch": "Schetsen",
         "shortcuts.group.shape": "Vormen",
         "shortcuts.group.move": "Verplaatsen",
-        "shortcuts.group.view": "Weergave",
+        "shortcuts.group.view": "Weergave en meten",
         "shortcuts.group.general": "Algemeen",
         "shortcuts.group.tool": "Tijdens een gereedschap",
         "sketch.startHint.typing":
