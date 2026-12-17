@@ -316,6 +316,7 @@ export default {
         "shortcuts.group.view": "View",
         "shortcuts.group.general": "General",
         "shortcuts.group.tool": "While a tool runs",
+        "sketch.startHint.typing": "Type sizes while drawing: 40 Tab 30 Enter is a 40 × 30 rectangle",
         "toast.paste.otherDocument": "Paste works within the design you copied from",
         "command.feature.deleteFaces": "Delete face",
         "deleteFaces.failed":

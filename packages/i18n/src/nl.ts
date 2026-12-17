@@ -310,6 +310,8 @@ export default {
         "shortcuts.group.view": "Weergave",
         "shortcuts.group.general": "Algemeen",
         "shortcuts.group.tool": "Tijdens een gereedschap",
+        "sketch.startHint.typing":
+            "Typ maten tijdens het tekenen: 40 Tab 30 Enter is een rechthoek van 40 × 30",
         "toast.paste.otherDocument": "Plakken kan alleen in het ontwerp waaruit je kopieerde",
         "command.feature.deleteFaces": "Vlak verwijderen",
         "deleteFaces.failed":

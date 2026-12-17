@@ -61,6 +61,7 @@ import { RegionTint } from "./regionTint";
 import { SketchAnnotationManager } from "./sketchAnnotations";
 import { SketchConstraintsPanel } from "./sketchConstraintsPanel";
 import { SketchEventHandler } from "./sketchEventHandler";
+import { SketchStartHint } from "./sketchStartHint";
 import { promptSketchText, type SketchTextEdit } from "./sketchTextPrompt";
 
 /**
@@ -188,6 +189,7 @@ export class SketchEditor implements IDisposable {
     readonly annotations: SketchAnnotationManager;
     /** The faint fill of the closed regions — see `RegionTint`. */
     private readonly regionTint: RegionTint;
+    private readonly startHint: SketchStartHint;
     /** Label anchors (relative to the referenced geometry) for datum constraints. */
     readonly dimensionAnchors = new Map<number, DimensionAnchor>();
 
@@ -293,6 +295,13 @@ export class SketchEditor implements IDisposable {
 
             this.regionTint = new RegionTint(node);
             teardown.push(() => this.regionTint.dispose());
+
+            this.startHint = new SketchStartHint(
+                this.view.dom,
+                this.document.application,
+                () => this.node.data,
+            );
+            teardown.push(() => this.startHint.dispose());
 
             node.onPropertyChanged(this.onNodeDataChanged);
             teardown.push(() => this.node.removePropertyChanged(this.onNodeDataChanged));
@@ -666,6 +675,7 @@ export class SketchEditor implements IDisposable {
     private readonly onNodeDataChanged = (property: string) => {
         if (property !== "dataJson" || this.disposed) return;
         this.regionTint.schedule();
+        this.startHint.refresh();
         const history = this.document.history;
         if (history.isUndoing || history.isRedoing) {
             const data = this.node.data;

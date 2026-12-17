@@ -301,6 +301,7 @@ export const I18N_KEYS = [
     "shortcuts.group.view",
     "shortcuts.group.general",
     "shortcuts.group.tool",
+    "sketch.startHint.typing",
     "toast.paste.otherDocument",
     "command.feature.deleteFaces",
     "deleteFaces.failed",

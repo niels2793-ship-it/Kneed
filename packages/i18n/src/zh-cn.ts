@@ -309,6 +309,7 @@ export default {
         "shortcuts.group.view": "视图",
         "shortcuts.group.general": "常规",
         "shortcuts.group.tool": "工具运行时",
+        "sketch.startHint.typing": "绘制时可输入尺寸：40 Tab 30 Enter 即 40 × 30 矩形",
         "toast.paste.otherDocument": "Paste works within the design you copied from",
         "command.feature.deleteFaces": "Delete face",
         "deleteFaces.failed":

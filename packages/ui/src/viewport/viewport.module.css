@@ -246,6 +246,14 @@
 
 /* An empty bed says how to start; it lets every pointer event through to the view. */
 .emptyHint {
+    padding: 10px 16px;
+    border-radius: 12px;
+    background-color: color-mix(
+        in srgb,
+        var(--panel-background-color, var(--background-color)) 80%,
+        transparent
+    );
+    backdrop-filter: blur(4px);
     position: absolute;
     left: 50%;
     bottom: 22%;
