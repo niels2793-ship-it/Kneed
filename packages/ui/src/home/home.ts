@@ -57,7 +57,7 @@ const applicationCommands = new ObservableCollection<ApplicationCommand>(
     },
     {
         display: "command.create.printBox",
-        icon: "icon-box",
+        icon: "icon-printBox",
         onclick: () => PubSub.default.pub("executeCommand", "create.printBox"),
     },
     {

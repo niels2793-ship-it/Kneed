@@ -31,7 +31,7 @@ function row(text: string, field: HTMLElement) {
 /** Bolt and nut: a printable hex bolt with a real thread, and/or the nut that runs on it. */
 @command({
     key: "create.boltNut",
-    icon: "icon-helix",
+    icon: "icon-bolt",
     isApplicationCommand: true,
 })
 export class BoltNutCommand implements ICommand {

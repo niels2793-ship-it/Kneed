@@ -57,7 +57,7 @@ const readNumber = (field: HTMLInputElement) => Number(field.value.replace(",", 
 /** Box: a dialog for the outside size, the wall and a lid, then a parametric box (and lid) on the bed. */
 @command({
     key: "create.printBox",
-    icon: "icon-box",
+    icon: "icon-printBox",
     // the home screen starts it with no document open; it then opens one first
     isApplicationCommand: true,
 })

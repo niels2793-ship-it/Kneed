@@ -25,7 +25,7 @@ const FIELDS = [
 /** Hinge: a print-in-place hinge, both leaves and the pin printed in one go, flat on the bed. */
 @command({
     key: "create.hinge",
-    icon: "icon-revolve",
+    icon: "icon-hinge",
     isApplicationCommand: true,
 })
 export class HingeCommand implements ICommand {
