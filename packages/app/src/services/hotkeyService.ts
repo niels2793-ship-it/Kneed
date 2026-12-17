@@ -109,7 +109,7 @@ export class HotkeyService implements IService {
     private chordCommand(e: KeyboardEvent): CommandKeys | undefined {
         const chord = formatChord(e.key.toLowerCase(), {
             ctrlKey: e.ctrlKey || e.metaKey,
-            shiftKey: e.shiftKey,
+            shiftKey: countsShift(e),
             altKey: e.altKey,
         });
         return this._keyMap.get(chord);
@@ -140,7 +140,7 @@ export class HotkeyService implements IService {
         const keys: Keys = {
             key: e.key.toLowerCase(),
             ctrlKey: e.ctrlKey || e.metaKey,
-            shiftKey: e.shiftKey,
+            shiftKey: countsShift(e),
             altKey: e.altKey,
         };
 
@@ -182,4 +182,14 @@ function copiesPageText(e: KeyboardEvent): boolean {
     if (!(e.ctrlKey || e.metaKey) || !["c", "a"].includes(e.key.toLowerCase())) return false;
     const text = globalThis.getSelection?.()?.toString() ?? "";
     return text.length > 0;
+}
+
+/**
+ * Shift is part of a typed symbol, not a modifier on it: "?" is Shift+/ on a US layout and "/"
+ * is Shift+7 on a Dutch one, so a symbol's shortcut is written bare and matches either way.
+ * Letters, digits and named keys (Tab, Delete, F1) keep Shift as a modifier.
+ */
+export function countsShift(e: Pick<KeyboardEvent, "key" | "shiftKey">): boolean {
+    if (!e.shiftKey) return false;
+    return e.key.length > 1 || /^[\p{L}\p{N}]$/u.test(e.key);
 }

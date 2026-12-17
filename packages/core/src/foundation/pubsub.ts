@@ -96,6 +96,8 @@ export interface PubSubEventMap {
     toggleChatPanel: () => void;
     /** Shows or hides the left panel (parts and properties), leaving the view the width. */
     toggleSidebar: () => void;
+    /** Opens or closes the command search (Fusion's "S"). */
+    toggleCommandSearch: () => void;
     togglePrintPanel: () => void;
     /**
      * Replaces what the floating input holds, for a drag that keeps it up as a readout. A box

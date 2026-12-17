@@ -14,6 +14,7 @@ import {
     type RibbonTabProfile,
     VisualConfig,
 } from "@chili3d/core";
+import { CommandSearch } from "./commandSearch/commandSearch";
 import { showDialog } from "./dialog";
 import { Editor } from "./editor";
 import { showFloatPanel } from "./floatPanel";
@@ -24,6 +25,7 @@ import { installTooltips } from "./tooltip";
 
 const quickCommands: CommandKeys[] = [
     "view.toggleSidebar",
+    "view.commandSearch",
     "doc.save",
     "doc.saveToFile",
     "edit.undo",
@@ -111,6 +113,7 @@ export class MainWindow extends HTMLElement implements IWindow {
         PubSub.default.sub("showDialog", showDialog);
         PubSub.default.sub("showFloatPanel", showFloatPanel);
         PubSub.default.sub("showPermanent", Permanent.show);
+        PubSub.default.sub("toggleCommandSearch", () => CommandSearch.toggle(this.ribbon, this));
         PubSub.default.sub("activeViewChanged", (view) => displayHome(app, view === undefined));
         PubSub.default.sub("displayHome", (show) => displayHome(app, show));
 

@@ -98,6 +98,7 @@ export const LINE_ICONS: Readonly<Record<string, string>> = {
     "icon-rib": `<path d="M3 20V8M21 20V8M3 20h18"/><path ${F} d="M10.5 20V11h3v9Z"/>`,
     "icon-paintBucket": `<path ${F} d="M4 11 11 4l7 7-7 7Z"/><path d="M8 2.5 11 4M19 15s2 2.5 2 4a2 2 0 0 1-4 0c0-1.5 2-4 2-4Z"/>`,
     "icon-tag": `<path ${F} d="M3 4v7l9.5 9.5 8-8L11 3H4Z"/><circle cx="7.5" cy="7.5" r="1.5"/>`,
+    "icon-search": `<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>`,
     "icon-zoomin": `<circle ${F} cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6"/>`,
     "icon-zoomout": `<circle ${F} cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M7.5 10.5h6"/>`,
     "icon-fitcontent": `<path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><rect ${F} x="8" y="8" width="8" height="8" rx="1"/>`,

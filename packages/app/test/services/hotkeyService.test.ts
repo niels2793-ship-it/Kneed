@@ -7,7 +7,7 @@ import { createMockApplication } from "@chili3d/core/test-utils";
 import { afterEach, beforeEach, describe, expect, test } from "@rstest/core";
 // Registers the `doc.save` command (and its `alwaysAvailable` flag) with the CommandStore.
 import "../../src/commands/application/saveDocument";
-import { type HotkeyMap, HotkeyService } from "../../src/services/hotkeyService";
+import { countsShift, type HotkeyMap, HotkeyService } from "../../src/services/hotkeyService";
 
 describe("HotkeyService", () => {
     let service: HotkeyService;
@@ -418,5 +418,16 @@ describe("HotkeyService", () => {
                 window.dispatchEvent(event);
             }).not.toThrow();
         });
+    });
+});
+
+describe("countsShift", () => {
+    test("a typed symbol carries its Shift; letters, digits and named keys keep it as a modifier", () => {
+        expect(countsShift({ key: "?", shiftKey: true })).toBe(false);
+        expect(countsShift({ key: "/", shiftKey: true })).toBe(false);
+        expect(countsShift({ key: "C", shiftKey: true })).toBe(true);
+        expect(countsShift({ key: "7", shiftKey: true })).toBe(true);
+        expect(countsShift({ key: "Tab", shiftKey: true })).toBe(true);
+        expect(countsShift({ key: "c", shiftKey: false })).toBe(false);
     });
 });

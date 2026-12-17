@@ -91,6 +91,8 @@ export const Chili3dShortcuts: ShortcutMap = {
     "print.toggle": "ctrl+p",
     "ai.toggleChat": "ctrl+k",
     "view.toggleSidebar": "ctrl+b",
+    // a symbol is matched however it is typed: "/" is Shift+7 on a Dutch layout (`countsShift`)
+    "view.commandSearch": ["/", "ctrl+f"],
     "view.fit": "z",
     "view.lookAtFace": "v",
     "modify.duplicate": "ctrl+d",
@@ -100,7 +102,7 @@ export const Chili3dShortcuts: ShortcutMap = {
     "edit.hideSelected": "shift+h",
     "edit.showAll": "alt+h",
     "edit.isolate": "i",
-    "help.shortcuts": ["F1", "shift+?"],
+    "help.shortcuts": ["F1", "?"],
 };
 
 export const DefaultShortcuts: ShortcutMap = Chili3dShortcuts;

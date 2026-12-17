@@ -7,6 +7,7 @@ export * from "./application";
 export * from "./boolean";
 export * from "./checkShape";
 export * from "./clipboard";
+export * from "./commandSearchCommand";
 export * from "./create";
 export * from "./createActCommand";
 export * from "./createCommand";

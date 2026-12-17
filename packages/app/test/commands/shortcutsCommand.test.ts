@@ -31,7 +31,7 @@ describe("shortcutRows", () => {
         const rows = shortcutRows(Chili3dShortcuts, (key) =>
             key === "command.help.shortcuts" ? "Help" : "x",
         );
-        expect(rows.find((row) => row.label === "Help")?.keys).toBe("F1 / Shift+?");
+        expect(rows.find((row) => row.label === "Help")?.keys).toBe("F1 / ?");
     });
 
     test("two commands with one name share a row, the plain key first", () => {
