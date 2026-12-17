@@ -124,6 +124,33 @@ export const selectedEdgeMaterial = new LineMaterial({
     polygonOffsetUnits: -12,
 });
 
+/**
+ * A tangent edge of a hovered or selected part: the state's colour, but as faint as the edge is
+ * at rest — a rounded part keeps reading as one smooth surface while it is picked.
+ */
+function smoothVariant(of: LineMaterial): LineMaterial {
+    return new LineMaterial({
+        linewidth: 1.5,
+        color: of.color.clone(),
+        side: DoubleSide,
+        transparent: true,
+        opacity: 0.4,
+        polygonOffset: true,
+        polygonOffsetFactor: -8,
+        polygonOffsetUnits: -12,
+    });
+}
+
+export const hilightSmoothEdgeMaterial = smoothVariant(hilightEdgeMaterial);
+export const selectedSmoothEdgeMaterial = smoothVariant(selectedEdgeMaterial);
+
+/** The faint stand-in a smooth edge takes for a state's edge material, or the material itself. */
+export function smoothEdgeMaterialOf(material: LineMaterial): LineMaterial {
+    if (material === hilightEdgeMaterial) return hilightSmoothEdgeMaterial;
+    if (material === selectedEdgeMaterial) return selectedSmoothEdgeMaterial;
+    return material;
+}
+
 export const faceTransparentMaterial = new MeshLambertMaterial({
     transparent: true,
     side: DoubleSide,

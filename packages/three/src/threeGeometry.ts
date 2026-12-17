@@ -38,6 +38,7 @@ import {
     lockLineMaterial,
     partEdgeMaterial,
     partSmoothEdgeMaterial,
+    smoothEdgeMaterialOf,
 } from "./materials";
 import { ThreeGeometryFactory, TopRenderOrder } from "./threeGeometryFactory";
 import { ThreeHelper } from "./threeHelper";
@@ -310,7 +311,10 @@ export class ThreeGeometry extends ThreeVisualObject implements IVisualGeometry 
     }
 
     setEdgesMateiralTemperary(material: LineMaterial) {
-        for (const part of this._edgeParts) part.line.material = material;
+        for (const part of this._edgeParts) {
+            part.line.material =
+                part.material === partSmoothEdgeMaterial ? smoothEdgeMaterialOf(material) : material;
+        }
     }
 
     setVertexsMateiralTemperary(material: PointsMaterial) {

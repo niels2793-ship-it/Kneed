@@ -8,9 +8,14 @@ import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import {
     defaultEdgeMaterial,
     edgeMaterialOfWidth,
+    hilightEdgeMaterial,
+    hilightSmoothEdgeMaterial,
     lockFaceMaterial,
     lockLineMaterial,
     partEdgeMaterial,
+    partSmoothEdgeMaterial,
+    selectedEdgeMaterial,
+    selectedSmoothEdgeMaterial,
 } from "../src/materials";
 import { ThreeGeometry } from "../src/threeGeometry";
 import type { ThreeVisualContext } from "../src/threeVisualContext";
@@ -621,6 +626,25 @@ describe("ThreeGeometry", () => {
             // the dashed run ends at x=3, the solid one at x=1 — the union admits both
             expect(geo.box()?.min.x).toBe(0);
             expect(geo.box()?.max.x).toBe(3);
+        });
+
+        test("a hovered or selected part keeps its tangent edges faint", () => {
+            const edges = mixedEdges();
+            edges.range[1] = { ...edges.range[1], lineType: "smooth" };
+            const geo = new ThreeGeometry(createTestGeometryNode({ edges }), context);
+            const [sharp, smooth] = geo.edgeLines();
+            expect(smooth.material).toBe(partSmoothEdgeMaterial);
+
+            geo.setEdgesMateiralTemperary(selectedEdgeMaterial);
+            expect(sharp.material).toBe(selectedEdgeMaterial);
+            expect(smooth.material).toBe(selectedSmoothEdgeMaterial);
+            expect((smooth.material as LineMaterial).opacity).toBeLessThan(1);
+
+            geo.setEdgesMateiralTemperary(hilightEdgeMaterial);
+            expect(smooth.material).toBe(hilightSmoothEdgeMaterial);
+
+            geo.removeTemperaryMaterial();
+            expect(smooth.material).toBe(partSmoothEdgeMaterial);
         });
 
         test("temporary materials apply to every run and restore each one's own", () => {
