@@ -59,6 +59,12 @@ export const LINE_ICONS: Readonly<Record<string, string>> = {
     "icon-layer-group": `<path ${F} d="M12 3.5 21 8 12 12.5 3 8Z"/><path d="m3 12 9 4.5 9-4.5M3 16l9 4.5 9-4.5"/>`,
     "icon-lock": `<rect ${F} x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>`,
     "icon-unlock": `<rect ${F} x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 7.7-1.6"/>`,
+    "icon-home": `<path d="M3 11 12 3.5 21 11M5.5 9v11h5v-6h3v6h5V9"/>`,
+    "icon-Directory-tree": `<rect x="3" y="4" width="18" height="16" rx="2"/><path ${F} d="M3 6a2 2 0 0 1 2-2h4v16H5a2 2 0 0 1-2-2Z"/>`,
+    "icon-save": `<path d="M4 5a1 1 0 0 1 1-1h11l4 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z"/><path d="M8 4v4.5h7V4"/><rect ${F} x="7" y="13" width="10" height="7"/>`,
+    "icon-download": `<path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4M12 3v12M8 11l4 4 4-4"/>`,
+    "icon-undo": `<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>`,
+    "icon-redo": `<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>`,
 };
 
 const SYMBOL_PREFIX = "kneed-";
