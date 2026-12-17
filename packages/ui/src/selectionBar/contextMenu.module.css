@@ -36,6 +36,21 @@
 .icon {
     width: 18px;
     height: 18px;
+    /* grey like the ribbon and the selection bar, its colour under the pointer */
+    filter: grayscale(1) brightness(0.55);
+    transition: filter 0.15s;
+}
+
+.item:hover .icon {
+    filter: none;
+}
+
+:global(:root[theme="dark"]) .icon {
+    filter: grayscale(1) brightness(1.15) opacity(0.8);
+}
+
+:global(:root[theme="dark"]) .item:hover .icon {
+    filter: none;
 }
 
 .shortcut {
