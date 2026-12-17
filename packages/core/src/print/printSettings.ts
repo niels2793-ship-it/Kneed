@@ -47,6 +47,11 @@ export interface PrintSettings {
      * against the filaments of the chosen printer the next time it fills its lists.
      */
     material?: string;
+    /**
+     * A layer height asked for in mm (0.12) rather than by profile; the panel picks the quality
+     * whose layer height is nearest the next time it fills its lists.
+     */
+    layerHeight?: number;
 }
 
 export const DEFAULT_PRINT_SETTINGS: PrintSettings = {
@@ -109,6 +114,27 @@ export function matchMaterial(names: string[], material: string): number {
     const best = Math.min(...hits);
     if (Number.isFinite(best)) return best % n;
     return words.findIndex((w) => w.includes(wanted));
+}
+
+/**
+ * The quality profile among `names` ("0.12mm Detail @…") whose layer height is nearest `mm`; on a
+ * tie a Standard or Optimal profile wins over a special one (HueForge, SuperDetail). -1 when none
+ * names a layer height.
+ */
+export function matchLayerHeight(names: string[], mm: number): number {
+    let best = -1;
+    let bestScore = Number.POSITIVE_INFINITY;
+    names.forEach((name, i) => {
+        const height = /^(\d+(?:\.\d+)?)\s*mm/i.exec(name.trim());
+        if (!height) return;
+        const plain = /Standard|Optimal/i.test(name) ? 0 : 1e-4;
+        const score = Math.abs(Number(height[1]) - mm) + plain;
+        if (score < bestScore) {
+            bestScore = score;
+            best = i;
+        }
+    });
+    return best;
 }
 
 /** What the last slice made, kept for the assistant ("how long will it print?"). */

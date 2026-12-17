@@ -3,7 +3,7 @@
 
 import { describe, expect, test } from "@rstest/core";
 import { checkStl, copiesPerBed, fitsBed, needsSupports, overhangTriangles } from "../src/print/printCheck";
-import { filamentCost, matchMaterial } from "../src/print/printSettings";
+import { filamentCost, matchLayerHeight, matchMaterial } from "../src/print/printSettings";
 
 type Tri = number[];
 
@@ -94,6 +94,36 @@ describe("matchMaterial", () => {
         ["", -1],
     ])("%s picks profile %i", (material, expected) => {
         expect(matchMaterial(names, material)).toBe(expected);
+    });
+});
+
+describe("matchLayerHeight", () => {
+    const names = [
+        "0.08mm HueForge @Creality K2 0.4 nozzle",
+        "0.08mm SuperDetail @Creality K2 0.4 nozzle",
+        "0.12mm Detail @Creality K2 0.4 nozzle",
+        "0.16mm Optimal @Creality K2 0.4 nozzle",
+        "0.20mm Standard @Creality K2 0.4 nozzle",
+        "0.24mm Draft @Creality K2 0.4 nozzle",
+        "Custom profile",
+    ];
+
+    test.each([
+        [0.12, 2],
+        [0.2, 4],
+        [0.3, 5],
+        [0.05, 0],
+        [0.17, 3],
+    ])("%f mm picks profile %i", (mm, expected) => {
+        expect(matchLayerHeight(names, mm)).toBe(expected);
+    });
+
+    test("prefers a standard profile on a tie", () => {
+        expect(matchLayerHeight(["0.20mm Speed @K2", "0.20mm Standard @K2"], 0.2)).toBe(1);
+    });
+
+    test("finds nothing without layer heights", () => {
+        expect(matchLayerHeight(["Custom"], 0.2)).toBe(-1);
     });
 });
 

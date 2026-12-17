@@ -89,7 +89,7 @@ function buildSetPrintSettingsTool(): Tool {
     return {
         name: "set_print_settings",
         description:
-            "Set material, infill % or pattern, walls, supports, brim, auto-orient for the next slice. Only the given fields change: material by name (PLA, PETG, ABS, TPU). Use it after check_printability when the advice is to change a setting, or when the user asks for one.",
+            "Set material, layer height, infill, walls, supports, brim, auto-orient for the next slice. Only the given fields change: material by name (PLA, PETG, ABS, TPU). Use it after check_printability when the advice is to change a setting, or when the user asks for one.",
         parameters: {
             type: "object",
             properties: {
@@ -120,6 +120,10 @@ function buildSetPrintSettingsTool(): Tool {
                     enum: [...INFILL_PATTERNS, "profile"],
                     description: "gyroid: strong; lightning: fast; profile: the quality's own.",
                 },
+                layerHeight: {
+                    type: "number",
+                    description: "mm: 0.12 fine, 0.2 normal, 0.28 fast",
+                },
                 walls: {
                     type: "number",
                     description: "Wall loops 1-10 (more is stronger); 0: the quality's own.",
@@ -140,6 +144,9 @@ function buildSetPrintSettingsTool(): Tool {
             if (typeof copies === "number" && Number.isFinite(copies))
                 changes.copies = Math.min(50, Math.max(1, Math.round(copies)));
             if (typeof material === "string" && material.trim()) changes.material = material;
+            const { layerHeight } = args;
+            if (typeof layerHeight === "number" && layerHeight > 0 && layerHeight < 1)
+                changes.layerHeight = layerHeight;
             if (typeof infillPercent === "number" && Number.isFinite(infillPercent))
                 changes.infillPercent = infillPercent;
             for (const key of BOOLEAN_SETTINGS) {
@@ -164,6 +171,7 @@ function buildSetPrintSettingsTool(): Tool {
                 walls: settings.walls ?? null,
                 infillPattern: settings.infillPattern ?? null,
                 material: settings.material ?? null,
+                layerHeight: settings.layerHeight ?? null,
             });
         },
     };

@@ -14,6 +14,7 @@ import {
     INFILL_PATTERNS,
     Localize,
     loadPrintSettings,
+    matchLayerHeight,
     matchMaterial,
     needsSupports,
     overhangTriangles,
@@ -315,9 +316,19 @@ export class PrintPanel extends HTMLElement {
         const printer = this.selectedPrinterName();
         const processes = compatibleWith(this.catalog?.processes ?? [], printer);
         const filaments = compatibleWith(this.catalog?.filaments ?? [], printer);
-        this.fillSelect(this.processSelect, processes, this.settings.process, /Standard/);
+        this.fillSelect(this.processSelect, processes, this.wantedProcess(processes), /Standard/);
         this.fillSelect(this.filamentSelect, filaments, this.wantedFilament(filaments), /PLA/);
-        if (this.settings.material !== undefined) this.save();
+        if (this.settings.material !== undefined || this.settings.layerHeight !== undefined) this.save();
+    }
+
+    private wantedProcess(processes: CatalogEntry[]) {
+        const height = this.settings.layerHeight;
+        if (height === undefined) return this.settings.process;
+        const index = matchLayerHeight(
+            processes.map((p) => p.name),
+            height,
+        );
+        return index >= 0 ? processes[index].file : this.settings.process;
     }
 
     private wantedFilament(filaments: CatalogEntry[]) {

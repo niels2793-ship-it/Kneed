@@ -93,6 +93,13 @@ describe("set_print_settings", () => {
         expect(loadPrintSettings().seam).toBeUndefined();
     });
 
+    test("asks for a layer height in mm and ignores a nonsense one", async () => {
+        const result = JSON.parse((await tool().handler({ layerHeight: 0.12 })) as string);
+        expect(result.layerHeight).toBe(0.12);
+        await tool().handler({ layerHeight: 12, walls: 3 });
+        expect(loadPrintSettings().layerHeight).toBe(0.12);
+    });
+
     test("turns ironing on", async () => {
         const result = JSON.parse((await tool().handler({ ironing: true })) as string);
         expect(result.ironing).toBe(true);
