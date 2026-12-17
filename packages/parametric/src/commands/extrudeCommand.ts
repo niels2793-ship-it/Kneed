@@ -1633,9 +1633,10 @@ export class ExtrudeFeatureCommand
                     node instanceof SketchNode ? node.plane.normal : plane.normal,
                     worldFaces,
                 );
-                if (node instanceof SketchNode) {
+                if (node instanceof SketchNode && this.usesEveryRegion(node)) {
                     // The sketch is consumed by the feature; hide it. Same transaction,
-                    // so undo restores the visibility together with the body.
+                    // so undo restores the visibility together with the body. A sketch
+                    // with regions left over stays, as in Shapr3D: they are still to use.
                     node.visible = false;
                 }
                 this.document.visual.update();
@@ -1643,6 +1644,13 @@ export class ExtrudeFeatureCommand
         } finally {
             owned.forEach((x) => x.dispose());
         }
+    }
+
+    /** Whether the feature takes every region of the sketch: no pick (the whole of it), or all. */
+    private usesEveryRegion(sketch: SketchNode): boolean {
+        const picked = new Set(this.dragData.shapes.flatMap((shape) => shape.indexes));
+        if (picked.size === 0) return true;
+        return picked.size >= (sketch.mesh.faces?.range.length ?? 0);
     }
 
     /**

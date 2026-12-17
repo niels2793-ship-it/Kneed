@@ -1968,6 +1968,8 @@ describe("ExtrudeEndTargetStep", () => {
             plane: Plane.XY,
             data: { entities: [], constraints: [] },
         });
+        // one region, the one picked: the commit asks how many there are to hide the sketch
+        Object.defineProperty(sketch, "mesh", { value: { faces: { range: [{}] } } });
         doc.modelManager.addNode(sketch);
         const cmd = new ExtrudeFeatureCommand();
         (cmd as any)._application = app;
@@ -2196,6 +2198,7 @@ describe("ExtrudeEndTargetStep", () => {
             plane: Plane.XY,
             data: { entities: [], constraints: [] },
         });
+        Object.defineProperty(sketch, "mesh", { value: { faces: { range: [{}] } } });
         doc.modelManager.addNode(sketch);
         const cmd = new ExtrudeFeatureCommand();
         (cmd as any)._application = app;
@@ -3597,5 +3600,25 @@ describe("ExtrudeFeatureCommand push-pull operation", () => {
                 (CancelableCommand as any)._propertiesCache.delete("feature.extrude:operation");
             }
         });
+    });
+});
+
+describe("ExtrudeFeatureCommand leftover regions", () => {
+    /** Whether the commit would hide a sketch of `regions` regions after these were picked. */
+    function hides(regions: number, pickedIndexes: number[][]): boolean {
+        const cmd = new ExtrudeFeatureCommand();
+        const sketch = { mesh: { faces: { range: Array.from({ length: regions }, () => ({})) } } };
+        (cmd as any).stepDatas = [{}, { shapes: pickedIndexes.map((indexes) => ({ indexes })) }];
+        return (cmd as any).usesEveryRegion(sketch);
+    }
+
+    test("a sketch with a region left over stays in view, as in Shapr3D", () => {
+        expect(hides(2, [[0]])).toBe(false);
+    });
+
+    test("a sketch whose every region went into the feature is hidden", () => {
+        expect(hides(2, [[0], [1]])).toBe(true);
+        // no pick at all is the whole sketch
+        expect(hides(2, [])).toBe(true);
     });
 });
