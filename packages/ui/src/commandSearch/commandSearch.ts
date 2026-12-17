@@ -26,6 +26,30 @@ export interface CommandEntry {
 }
 
 const MAX_RESULTS = 8;
+const RECENT_KEY = "kneed.recentCommands";
+const MAX_RECENT = 5;
+/** Commands that say nothing as a "recent" entry: repeat-last and the search itself. */
+const NOT_RECENT = new Set(["special.last", "view.commandSearch"]);
+
+export function recentCommands(): string[] {
+    try {
+        const value = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]");
+        return Array.isArray(value) ? value.filter((x): x is string => typeof x === "string") : [];
+    } catch {
+        return [];
+    }
+}
+
+/** Remembers a command that ran, newest first, for the empty search's top rows. */
+export function rememberCommand(key: string) {
+    if (NOT_RECENT.has(key)) return;
+    const recent = [key, ...recentCommands().filter((x) => x !== key)].slice(0, MAX_RECENT);
+    try {
+        localStorage.setItem(RECENT_KEY, JSON.stringify(recent));
+    } catch {
+        // private mode or a full store: the search simply starts alphabetically
+    }
+}
 
 /** Every command a visible ribbon tab offers, in ribbon order, each once. */
 export function ribbonCommands(ribbon: Pick<Ribbon, "tabs">): string[] {
@@ -67,11 +91,23 @@ function score(entry: CommandEntry, query: string): number | undefined {
     return undefined;
 }
 
-/** Best first: the name starts with the query, then a word in it does, then it holds it anywhere. */
-export function rankCommands(entries: CommandEntry[], query: string, limit = MAX_RESULTS): CommandEntry[] {
+/**
+ * Best first: the name starts with the query, then a word in it does, then it holds it anywhere.
+ * With nothing typed, the recently used commands (newest first) lead the alphabetical rest.
+ */
+export function rankCommands(
+    entries: CommandEntry[],
+    query: string,
+    limit = MAX_RESULTS,
+    recent: readonly string[] = [],
+): CommandEntry[] {
     const wanted = fold(query.trim());
+    const recentRank = (entry: CommandEntry) => {
+        const i = recent.indexOf(entry.key);
+        return i < 0 ? recent.length : i - recent.length;
+    };
     const scored = entries
-        .map((entry) => ({ entry, rank: wanted === "" ? 0 : score(entry, wanted) }))
+        .map((entry) => ({ entry, rank: wanted === "" ? recentRank(entry) : score(entry, wanted) }))
         .filter((x): x is { entry: CommandEntry; rank: number } => x.rank !== undefined);
     scored.sort((a, b) => a.rank - b.rank || a.entry.label.localeCompare(b.entry.label));
     return scored.slice(0, limit).map((x) => x.entry);
@@ -147,7 +183,7 @@ export class CommandSearch {
     };
 
     private update() {
-        this.results = rankCommands(this.entries, this.field.value);
+        this.results = rankCommands(this.entries, this.field.value, MAX_RESULTS, recentCommands());
         this.active = 0;
         this.render();
     }

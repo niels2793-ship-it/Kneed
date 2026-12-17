@@ -2,7 +2,14 @@
 
 import { ObservableCollection } from "@chili3d/core";
 import { describe, expect, test } from "@rstest/core";
-import { type CommandEntry, fold, rankCommands, ribbonCommands } from "../src/commandSearch/commandSearch";
+import {
+    type CommandEntry,
+    fold,
+    rankCommands,
+    recentCommands,
+    rememberCommand,
+    ribbonCommands,
+} from "../src/commandSearch/commandSearch";
 
 describe("ribbonCommands", () => {
     test("collects every command of the visible tabs once, from stacks, pulldowns and push buttons", () => {
@@ -50,7 +57,23 @@ describe("rankCommands", () => {
         expect(rankCommands(entries, "xyz")).toEqual([]);
     });
 
+    test("leads an empty search with the recent commands, newest first", () => {
+        const ranked = rankCommands(entries, "", 3, ["modify.split", "feature.primitiveBox"]);
+        expect(ranked.map((x) => x.label)).toEqual(["Opdelen voor bed", "Blok", "Afronden"]);
+    });
+
     test("ignores case and accents", () => {
         expect(fold("Creëer")).toBe("creeer");
+    });
+});
+
+describe("recent commands", () => {
+    test("keeps the newest five, each once, and skips repeat-last and the search", () => {
+        localStorage.removeItem("kneed.recentCommands");
+        for (const key of ["a", "b", "c", "a", "special.last", "view.commandSearch", "d", "e", "f"]) {
+            rememberCommand(key);
+        }
+        expect(recentCommands()).toEqual(["f", "e", "d", "a", "c"]);
+        localStorage.removeItem("kneed.recentCommands");
     });
 });
