@@ -34,6 +34,11 @@ export interface Property {
      * is still read, once.
      */
     remember?: false;
+    /**
+     * A refinement most runs leave alone (an offset, a draft, a second direction): the command's
+     * panel folds it away behind "more options", as Shapr3D keeps only the size in view.
+     */
+    advanced?: true;
 }
 
 const PropertyKeyMap = new Map<object, Map<string | number | symbol, Property>>();

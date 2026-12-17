@@ -80,15 +80,15 @@ export class CommandContext extends HTMLElement implements IDisposable {
         const data = CommandStore.getComandData(this.command);
         const icon = createIcon(data!.icon);
         icon.classList.add(style.icon);
-        this.container.append(
-            div(
-                { className: style.command },
-                icon,
-                label({ className: style.title, textContent: new Localize(`command.${data!.key}`) }),
-            ),
-            this.groupsContainer,
+        const badge = div(
+            { className: style.command },
+            icon,
+            label({ className: style.title, textContent: new Localize(`command.${data!.key}`) }),
         );
+        this.container.append(badge, this.groupsContainer);
         this.initContext();
+        const toggle = this.advancedToggle();
+        if (toggle !== undefined) badge.append(toggle);
         if (isCancelableCommand(this.command)) {
             this.closeIcon = div(
                 { className: style.cancelButton },
@@ -417,10 +417,39 @@ export class CommandContext extends HTMLElement implements IDisposable {
 
             const group = this.findGroup(groupMap, property);
             const item = this.createItem(this.command, property);
+            this.items.push([property, item]);
             this.setVisible(item, property);
             this.cacheDependencies(item, property);
             group.append(item);
         });
+    }
+
+    /** Every option the panel shows, with the control it got — what the fold walks over. */
+    private readonly items: [Property, HTMLElement][] = [];
+    /** Whether the folded options are open. Shared by every panel: once opened, they stay open. */
+    private static showAdvanced = false;
+
+    /** The "more options" switch under the command's name, when it has options to fold away. */
+    private advancedToggle(): HTMLElement | undefined {
+        if (!this.items.some(([property]) => property.advanced)) return undefined;
+        const toggle = button({
+            className: style.moreOptions,
+            type: "button",
+            onclick: () => {
+                CommandContext.showAdvanced = !CommandContext.showAdvanced;
+                this.syncAdvanced(toggle);
+            },
+        });
+        this.syncAdvanced(toggle, false);
+        return toggle;
+    }
+
+    private syncAdvanced(toggle: HTMLElement, refit = true) {
+        toggle.textContent = I18n.translate(
+            CommandContext.showAdvanced ? "command.fewerOptions" : "command.moreOptions",
+        );
+        for (const [property, item] of this.items) this.setVisible(item, property);
+        if (refit) this.scheduleFit();
     }
 
     private cacheDependencies(item: HTMLElement, g: Property) {
@@ -433,7 +462,9 @@ export class CommandContext extends HTMLElement implements IDisposable {
     }
 
     private setVisible(control: HTMLElement, property: Property) {
-        let visible = !PropertyUtils.isHiddenProperty(this.command, property.name);
+        let visible =
+            !PropertyUtils.isHiddenProperty(this.command, property.name) &&
+            (!property.advanced || CommandContext.showAdvanced);
         if (visible && property.dependencies) {
             for (const d of property.dependencies) {
                 if ((this.command as any)[d.property] !== d.value) {

@@ -300,6 +300,8 @@ export const I18N_KEYS = [
     "home.tip10",
     "corner.failed",
     "feature.failed",
+    "command.moreOptions",
+    "command.fewerOptions",
     "command.create.hinge",
     "hinge.width",
     "hinge.leaf",

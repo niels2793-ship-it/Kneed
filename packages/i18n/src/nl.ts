@@ -491,6 +491,8 @@ export default {
         "variable.resizeColumn": "Sleep de kolomrand, of gebruik de pijltjestoetsen",
         "corner.failed": "Die maat past hier niet (breder dan de wand eronder). Probeer een kleinere maat.",
         "feature.failed": "Dit kenmerk lukt niet met de huidige maten of verwijzingen.",
+        "command.moreOptions": "Meer opties",
+        "command.fewerOptions": "Minder opties",
         "command.create.hinge": "Scharnier",
         "hinge.width": "Breedte langs de pen (mm)",
         "hinge.leaf": "Lengte van een blad (mm)",

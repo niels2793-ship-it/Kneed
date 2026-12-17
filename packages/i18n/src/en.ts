@@ -321,6 +321,8 @@ export default {
         "corner.failed":
             "That size does not fit here (it is wider than the wall it sits on). Try a smaller one.",
         "feature.failed": "This feature cannot be built with its current sizes or references.",
+        "command.moreOptions": "More options",
+        "command.fewerOptions": "Fewer options",
         "command.create.hinge": "Hinge",
         "hinge.width": "Width along the pin (mm)",
         "hinge.leaf": "Leaf length (mm)",

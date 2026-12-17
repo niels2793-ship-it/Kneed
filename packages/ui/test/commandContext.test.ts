@@ -41,6 +41,7 @@ rs.mock("../src/ribbon/commandContext.module.css", () => ({
     input: "cc-input",
     button: "cc-button",
     materialButton: "cc-material-button",
+    moreOptions: "cc-moreOptions",
 }));
 
 // Mock element helpers
@@ -826,5 +827,73 @@ describe("CommandContext", () => {
                 "MaterialEditor only support CancelableCommand",
             );
         });
+    });
+});
+
+const ADVANCED_CMD_KEY = "test.context.advanced";
+
+class AdvancedCommand extends Observable {
+    async execute() {}
+
+    @property("test.size" as I18nKeys)
+    get size() {
+        return 1;
+    }
+    set size(_value: number) {}
+
+    @property("test.detail" as I18nKeys, { advanced: true })
+    get offset() {
+        return 0;
+    }
+    set offset(_value: number) {}
+}
+
+describe("CommandContext — more options", () => {
+    beforeEach(() => {
+        CommandStore.registerCommand(AdvancedCommand, { key: ADVANCED_CMD_KEY as never, icon: "icon-ctx" });
+    });
+
+    afterEach(() => {
+        CommandStore.unregisterCommand(ADVANCED_CMD_KEY as never);
+    });
+
+    const shown = (ctx: CommandContext) =>
+        [...ctx.querySelectorAll<HTMLElement>(".cc-group > *")].filter(
+            (item) => item.style.display !== "none",
+        );
+
+    test("folds the refinements away until asked, and remembers the choice", () => {
+        const ctx = new CommandContext(new AdvancedCommand());
+        try {
+            const toggle = ctx.querySelector<HTMLButtonElement>(".cc-moreOptions");
+            expect(toggle).not.toBeNull();
+            expect(shown(ctx)).toHaveLength(1);
+
+            // the element mock keeps handlers on `_onclick` instead of wiring them
+            const click = () => (toggle as unknown as { _onclick: () => void })._onclick();
+            click();
+            expect(shown(ctx)).toHaveLength(2);
+
+            // the next panel opens the way the last one was left
+            const next = new CommandContext(new AdvancedCommand());
+            expect(shown(next)).toHaveLength(2);
+            next.dispose();
+
+            click();
+            expect(shown(ctx)).toHaveLength(1);
+        } finally {
+            ctx.dispose();
+        }
+    });
+
+    test("a command with nothing to fold has no switch", () => {
+        CommandStore.registerCommand(LengthCommand, { key: LENGTH_CMD_KEY, icon: "icon-ctx" });
+        const ctx = new CommandContext(new LengthCommand());
+        try {
+            expect(ctx.querySelector(".cc-moreOptions")).toBeNull();
+        } finally {
+            ctx.dispose();
+            CommandStore.unregisterCommand(LENGTH_CMD_KEY);
+        }
     });
 });

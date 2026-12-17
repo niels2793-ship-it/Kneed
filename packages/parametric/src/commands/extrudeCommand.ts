@@ -547,6 +547,7 @@ export class ExtrudeFeatureCommand
      * is lost (and the box-detection stand-in — see `detectionDepth`).
      */
     @property("feature.extrude.endCondition", {
+        advanced: true,
         combobox: Combobox.from([
             END_CONDITION_BLIND,
             END_CONDITION_THROUGH_ALL,
@@ -667,7 +668,7 @@ export class ExtrudeFeatureCommand
         super.afterExecute();
     }
 
-    @property("option.command.symmetric")
+    @property("option.command.symmetric", { advanced: true })
     get symmetric() {
         return this.getPrivateValue("symmetric", false);
     }
@@ -685,7 +686,7 @@ export class ExtrudeFeatureCommand
      * `executeMainTask`). The drag's measurement axis stays the natural normal — the flip
      * lives in the sweep vectors, so toggling this mid-drag only re-runs the preview.
      */
-    @property("option.command.oppositeDirection")
+    @property("option.command.oppositeDirection", { advanced: true })
     get oppositeDirection(): boolean {
         return this.getPrivateValue("oppositeDirection", false);
     }
@@ -695,7 +696,7 @@ export class ExtrudeFeatureCommand
         this._endTargetStep?.refreshPreview();
     }
 
-    @property("option.command.startOffset", { unit: LENGTH_UNITS })
+    @property("option.command.startOffset", { unit: LENGTH_UNITS, advanced: true })
     get startOffset(): ParameterValue {
         return this.getPrivateValue("startOffset", 0);
     }
@@ -743,6 +744,7 @@ export class ExtrudeFeatureCommand
      * overshoots the target along the sweep direction, negative stops short of it.
      */
     @property("feature.extrude.endOffset", {
+        advanced: true,
         unit: LENGTH_UNITS,
         dependencies: [{ property: "showEndOffset", value: true }],
     })
@@ -760,7 +762,7 @@ export class ExtrudeFeatureCommand
      * feature and the `draft` feature share. Applied to the preview as well, so the sides
      * move as the number is typed.
      */
-    @property("feature.extrude.draftAngle", { unit: ANGLE_UNITS })
+    @property("feature.extrude.draftAngle", { unit: ANGLE_UNITS, advanced: true })
     get draftAngle(): ParameterValue {
         return this.getPrivateValue("draftAngle", 0);
     }

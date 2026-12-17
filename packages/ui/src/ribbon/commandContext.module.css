@@ -105,6 +105,23 @@
         font-weight: bold;
         margin-top: 1px;
     }
+
+    /* Shapr3D keeps only the size in view: the refinements fold away behind this link */
+    .moreOptions {
+        margin-top: 4px;
+        padding: 1px 6px;
+        border: none;
+        border-radius: 4px;
+        background: none;
+        color: var(--primary-color);
+        font-size: 11px;
+        cursor: pointer;
+        white-space: nowrap;
+
+        &:hover {
+            background-color: var(--hover-background-color);
+        }
+    }
 }
 
 /* A group often holds every parameter of the command. Each label-and-control pair gets the
