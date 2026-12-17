@@ -320,6 +320,7 @@ export default {
             "M moves parts with arrows, or turns them with the rings. Type a number and press Enter to finish.",
         "corner.failed":
             "That size does not fit here (it is wider than the wall it sits on). Try a smaller one.",
+        "feature.failed": "This feature cannot be built with its current sizes or references.",
         "command.create.hinge": "Hinge",
         "hinge.width": "Width along the pin (mm)",
         "hinge.leaf": "Leaf length (mm)",

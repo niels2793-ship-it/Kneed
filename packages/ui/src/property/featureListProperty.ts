@@ -190,7 +190,11 @@ export class FeatureListProperty extends HTMLElement {
         // warnings are computed only after a fully successful chain).
         const message =
             item.error !== undefined
-                ? div({ className: style.errorText, textContent: item.error })
+                ? div(
+                      { className: style.errorText },
+                      div({ textContent: new Localize("feature.failed") }),
+                      div({ className: style.errorDetail, textContent: item.error }),
+                  )
                 : item.warning !== undefined
                   ? div({ className: style.warningText, textContent: item.warning })
                   : undefined;

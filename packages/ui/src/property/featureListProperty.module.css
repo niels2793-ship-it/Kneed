@@ -112,6 +112,13 @@
     word-break: break-word;
 }
 
+/* the kernel's own words under the plain message: for whoever wants the detail */
+.errorDetail {
+    color: var(--foreground-muted-color);
+    font-size: 11px;
+    margin-top: 2px;
+}
+
 .warningText {
     color: var(--warning-color);
     font-size: 12px;

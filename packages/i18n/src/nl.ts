@@ -490,6 +490,7 @@ export default {
         "toast.modifyCorner.wrongKind:{0}": "Dat vlak is gemaakt door een kenmerk {0}",
         "variable.resizeColumn": "Sleep de kolomrand, of gebruik de pijltjestoetsen",
         "corner.failed": "Die maat past hier niet (breder dan de wand eronder). Probeer een kleinere maat.",
+        "feature.failed": "Dit kenmerk lukt niet met de huidige maten of verwijzingen.",
         "command.create.hinge": "Scharnier",
         "hinge.width": "Breedte langs de pen (mm)",
         "hinge.leaf": "Lengte van een blad (mm)",
