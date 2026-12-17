@@ -26,11 +26,15 @@ import { ShowPropertyEventHandler } from "../src/showPropertyEventHandler";
 describe("ShowPropertyEventHandler", () => {
     let document: IDocument;
     let listeners: ((selected: INode[]) => void)[];
+    let shapeListeners: ((selected: VisualShapeData[]) => void)[];
+    let selectedNodeCount: number;
     let collectedEvents: { event: string; args: any[] }[];
     let handler: ShowPropertyEventHandler;
 
     beforeEach(() => {
         listeners = [];
+        shapeListeners = [];
+        selectedNodeCount = 0;
         collectedEvents = [];
 
         // Collect events via subscription
@@ -57,6 +61,13 @@ describe("ShowPropertyEventHandler", () => {
             name: "test",
             selection: {
                 onNodeChanged: onNodeChangedSignal,
+                onShapeChanged: {
+                    sub: (listener: (selected: VisualShapeData[]) => void) => shapeListeners.push(listener),
+                    remove: (listener: (selected: VisualShapeData[]) => void) => {
+                        shapeListeners = shapeListeners.filter((l) => l !== listener);
+                    },
+                },
+                getSelectedNodeLength: () => selectedNodeCount,
             } as unknown as ISelection,
             visual: {
                 update: () => {},
@@ -148,6 +159,27 @@ describe("ShowPropertyEventHandler", () => {
 
             const newEvents = collectedEvents.length - before;
             expect(newEvents).toBe(3);
+        });
+    });
+
+    describe("picking faces or edges", () => {
+        const pick = (node: INode) => ({ owner: { node } }) as unknown as VisualShapeData;
+
+        test("shows the part the picked faces or edges belong to, once each", () => {
+            const part = { id: "part" } as INode;
+            shapeListeners[0]([pick(part), pick(part)]);
+            expect(collectedEvents.at(-1)!.args[1]).toEqual([part]);
+        });
+
+        test("empties the panel when the pick is cleared", () => {
+            shapeListeners[0]([]);
+            expect(collectedEvents.at(-1)!.args[1]).toEqual([]);
+        });
+
+        test("leaves the panel alone while whole parts are selected", () => {
+            selectedNodeCount = 1;
+            shapeListeners[0]([pick({ id: "part" } as INode)]);
+            expect(collectedEvents).toHaveLength(0);
         });
     });
 

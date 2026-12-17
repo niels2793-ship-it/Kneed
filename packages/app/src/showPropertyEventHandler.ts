@@ -51,10 +51,21 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
     constructor(document: IDocument) {
         super(document, true);
         document.selection.onNodeChanged.sub(this.handleSelectionChanged);
+        document.selection.onShapeChanged.sub(this.handleShapesChanged);
     }
 
     protected readonly handleSelectionChanged = (selected: INode[]) => {
         PubSub.default.pub("showProperties", this.document, selected);
+    };
+
+    /**
+     * A face or edge picked on a part shows that part's properties, as Shapr3D keeps the part's
+     * panel open while you work on its faces; clearing the pick empties the panel again.
+     */
+    protected readonly handleShapesChanged = (shapes: VisualShapeData[]) => {
+        if (this.document.selection.getSelectedNodeLength() > 0) return;
+        const owners = [...new Set(shapes.map((shape) => shape.owner.node))];
+        PubSub.default.pub("showProperties", this.document, owners);
     };
 
     /**
@@ -227,6 +238,7 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
     override disposeInternal() {
         this.endDrag("rollback");
         this.document.selection.onNodeChanged.remove(this.handleSelectionChanged);
+        this.document.selection.onShapeChanged.remove(this.handleShapesChanged);
         super.disposeInternal();
     }
 
