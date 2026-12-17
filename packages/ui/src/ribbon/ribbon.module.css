@@ -219,6 +219,19 @@
     }
 }
 
+/* The title bar holds its icons loose, not each in a button: hovering the bar (or a tab in it)
+   must not light every icon at once, only the one under the pointer. */
+.ribbonTitlePanel:hover > svg:global(.kneed-line-icon):not(:hover),
+.ribbonTitlePanel .quickCommands:hover > svg:global(.kneed-line-icon):not(:hover) {
+    color: inherit;
+    opacity: 0.85;
+}
+
+.ribbonTitlePanel svg:global(.kneed-line-icon):hover {
+    color: var(--primary-color);
+    opacity: 1;
+}
+
 .tabContentPanel {
     display: flex;
     flex-direction: row;
