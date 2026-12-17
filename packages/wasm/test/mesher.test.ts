@@ -73,6 +73,27 @@ describe("Mesher — box", () => {
         expect(edges!.range.length).toBe(12); // box has 12 edges
     });
 
+    test("a box's edges are all sharp", () => {
+        const box = createBox(factory, 10, 10, 10);
+        expect(box.mesh.edges!.range.filter((x) => x.lineType === "smooth")).toHaveLength(0);
+    });
+
+    test("a cylinder's seam is a smooth edge, its rims are not", () => {
+        const cylinder = unwrapOk(factory.cylinder(XYZ.unitZ, XYZ.zero, 5, 10));
+        const smooth = cylinder.mesh.edges!.range.filter((x) => x.lineType === "smooth");
+        expect(cylinder.mesh.edges!.range).toHaveLength(3);
+        expect(smooth).toHaveLength(1);
+    });
+
+    test("a fillet's borders are smooth edges", () => {
+        const box = createBox(factory, 10, 10, 10);
+        const rounded = unwrapOk(factory.fillet(box, [0], 2));
+        const smooth = rounded.mesh.edges!.range.filter((x) => x.lineType === "smooth");
+        // the round meets the two faces it joins along one tangent edge each
+        expect(smooth.length).toBeGreaterThanOrEqual(2);
+        expect(smooth.length).toBeLessThan(rounded.mesh.edges!.range.length);
+    });
+
     test("repeated mesh access returns same cached data", () => {
         const box = createBox(factory);
         const faces1 = box.mesh.faces;

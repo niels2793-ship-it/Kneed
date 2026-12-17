@@ -74,6 +74,15 @@ export const partEdgeMaterial = new LineMaterial({
     linewidth: 1,
 });
 
+/** A part's tangent edges (`LineType` "smooth"): the outline colour, mostly faded into the face. */
+export const partSmoothEdgeMaterial = new LineMaterial({
+    ...defaultEdgeMaterialOptions,
+    color: PartEdgeColor,
+    linewidth: 1,
+    transparent: true,
+    opacity: 0.22,
+});
+
 VisualConfig.onPropertyChanged((property: keyof VisualItemConfig) => {
     if (property === "defaultEdgeColor") {
         defaultEdgeMaterial.color.set(VisualConfig.defaultEdgeColor);

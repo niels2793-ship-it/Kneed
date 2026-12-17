@@ -37,6 +37,7 @@ import {
     lockFaceMaterial,
     lockLineMaterial,
     partEdgeMaterial,
+    partSmoothEdgeMaterial,
 } from "./materials";
 import { ThreeGeometryFactory, TopRenderOrder } from "./threeGeometryFactory";
 import { ThreeHelper } from "./threeHelper";
@@ -279,6 +280,8 @@ export class ThreeGeometry extends ThreeVisualObject implements IVisualGeometry 
         }
         if (!Array.isArray(data.color)) {
             const outline = this._faces !== undefined && (data.lineWidth ?? 1) === 1;
+            if (outline && data.lineType === "smooth")
+                return { material: partSmoothEdgeMaterial, owned: false };
             return {
                 material: outline ? partEdgeMaterial : edgeMaterialOfWidth(data.lineWidth),
                 owned: false,

@@ -1056,10 +1056,15 @@ export class Mesher implements IShapeMeshData, IDisposable {
 
     private getEdgeRanges(data: OccEdgeMeshData): ShapeMeshRange[] {
         const result: ShapeMeshRange[] = [];
+        const seams = seamEdges(this.shape.shape);
         for (let i = 0; i < data.edges.length; i++) {
+            const edge = data.edges[i];
+            const smooth = wasm.BrepHelps.hasSomeContinue(edge) || seams.some((x) => x.isSame(edge));
             result.push({
                 start: data.group[2 * i],
                 count: data.group[2 * i + 1],
+                // a tangent edge — a fillet's border, a cylinder's or sphere's seam — is drawn faint
+                ...(smooth ? { lineType: "smooth" as const } : {}),
                 shape: new OccSubEdgeShape({
                     parent: this.shape,
                     shape: data.edges[i],
@@ -1068,6 +1073,7 @@ export class Mesher implements IShapeMeshData, IDisposable {
                 }),
             });
         }
+        for (const seam of seams) seam.delete();
         return result;
     }
 
@@ -1087,4 +1093,25 @@ export class Mesher implements IShapeMeshData, IDisposable {
         }
         return result;
     }
+}
+
+/**
+ * The seams of a shape: an edge a closed face meets itself along (a cylinder's or a sphere's),
+ * which is no edge of the part at all. OCCT records no continuity on it, so it is found face by
+ * face. A handful per part at most; the faces' and edges' handles are released here, the seams
+ * themselves are copies the caller compares against and drops.
+ */
+function seamEdges(shape: TopoDS_Shape): TopoDS_Edge[] {
+    const seams: TopoDS_Edge[] = [];
+    gc((c) => {
+        for (const faceShape of wasm.Shape.findSubShapes(shape, wasm.TopAbs_ShapeEnum.TopAbs_FACE)) {
+            const face = c(wasm.TopoDS.face(c(faceShape)));
+            for (const edgeShape of wasm.Shape.findSubShapes(face, wasm.TopAbs_ShapeEnum.TopAbs_EDGE)) {
+                const edge = wasm.TopoDS.edge(c(edgeShape));
+                if (wasm.BrepHelps.isClosed(edge, face)) seams.push(edge);
+                else edge.delete();
+            }
+        }
+    });
+    return seams;
 }
