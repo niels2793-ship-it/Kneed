@@ -189,9 +189,15 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
                     "feature.pressPull",
                     "feature.fillet",
                     "feature.chamfer",
-                    ["feature.hole", "feature.thread", "feature.shell"],
-                    ["feature.patternLinear", "feature.patternCircular", "feature.split"],
-                    ["feature.mirror", "feature.elephantFoot", "modify.splitForBed"],
+                    [
+                        { type: "split", items: ["feature.hole", "feature.thread"] },
+                        "feature.shell",
+                        "feature.mirror",
+                    ],
+                    [
+                        { type: "split", items: ["feature.patternLinear", "feature.patternCircular"] },
+                        "feature.split",
+                    ],
                 ],
             },
             {
@@ -207,12 +213,12 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
                 items: [
                     "print.toggle",
                     ["modify.layFlat", "modify.dropToBed", "modify.arrangeOnBed"],
-                    ["modify.scale"],
+                    ["modify.scale", "feature.elephantFoot", "modify.splitForBed"],
                 ],
             },
             {
                 groupName: "ribbon.group.other",
-                items: ["ai.toggleChat", "file.import", "file.export"],
+                items: ["ai.toggleChat", ["file.import", "file.export"]],
             },
         ],
     },

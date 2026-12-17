@@ -1,6 +1,7 @@
+/* Three equal rows, so a stack of two lines up with the rows of its neighbours of three. */
 .root {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    align-items: center;
     overflow: hidden;
 }

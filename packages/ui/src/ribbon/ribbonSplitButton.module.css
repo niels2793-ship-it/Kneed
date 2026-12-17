@@ -177,3 +177,12 @@
     font-size: 12px;
     white-space: nowrap;
 }
+
+/* Icon-only groups (see `fitRibbon`): a split button drops its word like every other small button. */
+:global(.ribbon-icons) .smallText {
+    display: none;
+}
+
+:global(.ribbon-icons) .smallMainArea {
+    margin-right: 0;
+}
