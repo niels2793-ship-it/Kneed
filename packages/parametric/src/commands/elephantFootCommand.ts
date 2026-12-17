@@ -56,7 +56,7 @@ export function elephantFootSize(text: string): number | undefined {
  * rim takes that bulge back, so the part keeps its size and still sits flat. On a parametric body
  * it lands as an ordinary chamfer feature; a plain shape is bevelled itself.
  */
-@command({ key: "feature.elephantFoot", icon: "icon-chamfer" })
+@command({ key: "feature.elephantFoot", icon: "icon-elephantFoot" })
 export class ElephantFootCommand extends MultistepCommand {
     protected override getSteps(): IStep[] {
         return [new GetOrSelectNodeStep("prompt.select.models", { multiple: true })];
