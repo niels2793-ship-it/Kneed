@@ -10,12 +10,14 @@ import {
     I18n,
     type IApplication,
     type ICommand,
+    type IDocument,
+    isReferenceGeometryNode,
     PropertyUtils,
     PubSub,
     property,
     readFilesAsync,
     SelectNodeStep,
-    type VisualNode,
+    VisualNode,
 } from "@chili3d/core";
 import { importFiles } from "../utils";
 
@@ -34,6 +36,18 @@ export class Import implements ICommand {
         }
         if (files.value.length > 0) importFiles(application, files.value);
     }
+}
+
+/** Every part that shows: what "export everything" means — no sketches, no datum planes. */
+export function exportableParts(document: IDocument): VisualNode[] {
+    return document.modelManager.findNodes(
+        (node) =>
+            node instanceof VisualNode &&
+            node.visible &&
+            node.parentVisible &&
+            node.transformMode !== "none" &&
+            !isReferenceGeometryNode(node),
+    ) as VisualNode[];
 }
 
 @command({
@@ -99,7 +113,7 @@ export class Export extends CancelableCommand {
     private async exportMergedAsync(nodes: VisualNode[]) {
         const data = await this.application.dataExchange.export(this.format, nodes);
         if (!data) return;
-        download(data, `${nodes[0].name}${this.suffix}`);
+        download(data, `${this.fileStem(nodes)}${this.suffix}`);
     }
 
     // Browsers block multiple automatic downloads, so pack the files into one zip.
@@ -114,7 +128,14 @@ export class Export extends CancelableCommand {
             zip.file(this.uniqueFileName(node.name, usedNames), new Blob(data));
         }
 
-        download([await zip.generateAsync({ type: "blob" })], `${nodes[0].name}.zip`);
+        download([await zip.generateAsync({ type: "blob" })], `${this.fileStem(nodes)}.zip`);
+    }
+
+    /** One part keeps its own name; several are the design, named after the document. */
+    private fileStem(nodes: VisualNode[]): string {
+        return nodes.length === 1
+            ? nodes[0].name
+            : (this.application.activeView?.document.name ?? nodes[0].name);
     }
 
     private uniqueFileName(nodeName: string, usedNames: Set<string>) {
@@ -129,8 +150,14 @@ export class Export extends CancelableCommand {
 
     private async selectNodesAsync() {
         this.controller = new AsyncController();
-        const step = new SelectNodeStep("prompt.select.models", { multiple: true, keepSelection: true });
-        const data = await step.execute(this.application.activeView?.document!, this.controller);
+        const step = new SelectNodeStep("prompt.select.modelsOrAll", { multiple: true, keepSelection: true });
+        const document = this.application.activeView?.document!;
+        const data = await step.execute(document, this.controller);
+        // ✓ with nothing picked exports the whole design, as Shapr3D's export does
+        if (!data?.nodes?.length && this.controller.result?.status === "success") {
+            const all = exportableParts(document);
+            if (all.length > 0) return all;
+        }
         if (!data?.nodes) {
             PubSub.default.pub("showToast", "prompt.select.noModelSelected");
             return undefined;

@@ -303,6 +303,7 @@ export default {
         "toast.redone{0}": "Opnieuw: {0}",
         "viewport.emptyHint.drop": "of sleep een STEP-, STL- of 3MF-bestand hierheen",
         "toast.lookAt.pickFace": "Kies eerst een vlak, druk dan V om er recht op te kijken",
+        "prompt.select.modelsOrAll": "Kies onderdelen, of klik ✓ voor het hele ontwerp",
         "toast.paste.otherDocument": "Plakken kan alleen in het ontwerp waaruit je kopieerde",
         "command.feature.deleteFaces": "Vlak verwijderen",
         "deleteFaces.failed":

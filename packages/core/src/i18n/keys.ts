@@ -294,6 +294,7 @@ export const I18N_KEYS = [
     "toast.redone{0}",
     "viewport.emptyHint.drop",
     "toast.lookAt.pickFace",
+    "prompt.select.modelsOrAll",
     "toast.paste.otherDocument",
     "command.feature.deleteFaces",
     "deleteFaces.failed",

@@ -302,6 +302,7 @@ export default {
         "toast.redone{0}": "已重做：{0}",
         "viewport.emptyHint.drop": "或将 STEP、STL 或 3MF 文件拖到这里",
         "toast.lookAt.pickFace": "请先选择一个面，然后按 V 正视它",
+        "prompt.select.modelsOrAll": "选择零件，或点击 ✓ 导出整个设计",
         "toast.paste.otherDocument": "Paste works within the design you copied from",
         "command.feature.deleteFaces": "Delete face",
         "deleteFaces.failed":

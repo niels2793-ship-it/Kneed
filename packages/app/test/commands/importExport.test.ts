@@ -13,7 +13,7 @@ import {
 } from "@chili3d/core";
 import { createMockApplication, createMockDocument } from "@chili3d/core/test-utils";
 import { describe, expect, rs, test } from "@rstest/core";
-import { Export, Import } from "../../src/commands/importExport";
+import { Export, exportableParts, Import } from "../../src/commands/importExport";
 
 // Ensure a mock application is set (Export constructor calls getCurrentApplication)
 try {
@@ -258,7 +258,7 @@ describe("Export", () => {
                 await ctx.permanentCallback!();
 
                 expect(ctx.exportedNames).toEqual(["a,b"]);
-                expect(ctx.downloads).toEqual(["a.step"]);
+                expect(ctx.downloads).toEqual(["mock-doc.step"]);
             } finally {
                 ctx.restore();
             }
@@ -277,7 +277,7 @@ describe("Export", () => {
                 await ctx.permanentCallback!();
 
                 expect(ctx.exportedNames).toEqual(["a", "b"]);
-                expect(ctx.downloads).toEqual(["a.zip"]);
+                expect(ctx.downloads).toEqual(["mock-doc.zip"]);
                 expect(await zipFileNames(ctx.blobs[0])).toEqual(["a.step", "b.step"]);
             } finally {
                 ctx.restore();
@@ -295,7 +295,7 @@ describe("Export", () => {
                 await (cmd as any).executeAsync();
                 await ctx.permanentCallback!();
 
-                expect(ctx.downloads).toEqual(["a.zip"]);
+                expect(ctx.downloads).toEqual(["mock-doc.zip"]);
                 expect(await zipFileNames(ctx.blobs[0])).toEqual(["a-1.step", "a.step"]);
             } finally {
                 ctx.restore();
@@ -401,3 +401,26 @@ async function zipFileNames(blob: Blob): Promise<string[]> {
     const zip = await JSZip.loadAsync(blob);
     return Object.keys(zip.files).sort();
 }
+
+describe("exportableParts", () => {
+    test("is every visible part, leaving out hidden parts, sketches and datum planes", async () => {
+        const { BoxNode } = await import("../../src/bodys/box");
+        const { defaultPlane } = await import("../bodys/_utils");
+        const doc = createMockDocument();
+        const box = (name: string) => {
+            const node = new BoxNode({ document: doc, plane: defaultPlane(), dx: 1, dy: 1, dz: 1 });
+            node.name = name;
+            return node;
+        };
+        const shown = box("shown");
+        const hidden = box("hidden");
+        hidden.visible = false;
+        const sketch = box("sketch");
+        Object.defineProperty(sketch, "transformMode", { value: "none" });
+        const nodes = [shown, hidden, sketch, { name: "not a visual node" }];
+        doc.modelManager.findNodes = ((predicate: (n: unknown) => boolean) =>
+            nodes.filter(predicate)) as typeof doc.modelManager.findNodes;
+
+        expect(exportableParts(doc).map((n) => n.name)).toEqual(["shown"]);
+    });
+});
