@@ -94,7 +94,12 @@
                 height: 18px;
                 flex-shrink: 0;
                 color: var(--foreground-color);
-                fill: currentColor;
+                /* quiet grey like the ribbon's icons; the colour shows under the pointer */
+                filter: grayscale(1) brightness(0.55);
+            }
+
+            &:hover svg {
+                filter: none;
             }
 
             &:hover {
@@ -105,6 +110,24 @@
             &:focus-visible {
                 outline: 2px solid var(--primary-color);
                 outline-offset: 2px;
+            }
+        }
+
+        /* "Nieuw document" is the one thing most visits come for: Shapr3D's blue start button */
+        & .buttons > .button:first-child {
+            border-color: var(--primary-color);
+            background-color: var(--primary-color);
+            color: #fff;
+
+            & svg,
+            & span {
+                color: #fff;
+                filter: none;
+            }
+
+            &:hover {
+                border-color: var(--primary-color);
+                background-color: color-mix(in srgb, var(--primary-color) 88%, #000);
             }
         }
 
@@ -637,4 +660,8 @@
             }
         }
     }
+}
+
+:global(:root[theme="dark"]) .root .buttons > .button:not(:first-child) svg {
+    filter: grayscale(1) brightness(1.15) opacity(0.8);
 }
