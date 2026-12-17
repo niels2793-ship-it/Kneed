@@ -631,37 +631,36 @@ describe("runAgent", () => {
         expect(ran).toEqual(["ran"]);
     });
 
-    test.each([
-        "Which face should I fillet?",
-        "Let me know if you want it taller.",
-        "The box is 10x20x5.",
-    ])("does not nudge an ordinary answer: %s", async (text) => {
-        let calls = 0;
-        const provider: LLMProvider = {
-            id: "fake",
-            streamChat: async function* () {
-                calls++;
-                yield { type: "text", text };
-                yield { type: "done", stopReason: "end_turn" };
-            },
-        };
+    test.each(["Which face should I fillet?", "Let me know if you want it taller.", "The box is 10x20x5."])(
+        "does not nudge an ordinary answer: %s",
+        async (text) => {
+            let calls = 0;
+            const provider: LLMProvider = {
+                id: "fake",
+                streamChat: async function* () {
+                    calls++;
+                    yield { type: "text", text };
+                    yield { type: "done", stopReason: "end_turn" };
+                },
+            };
 
-        await runAgent({
-            config: { provider: "anthropic", apiKey: "k", model: "claude-opus-5" },
-            system: SYSTEM,
-            messages: [],
-            tools: [],
-            callbacks: {
-                onTextDelta: () => {},
-                onToolCall: () => {},
-                onThinkingDelta: () => {},
-                onUsage: () => {},
-            },
-            provider,
-        });
+            await runAgent({
+                config: { provider: "anthropic", apiKey: "k", model: "claude-opus-5" },
+                system: SYSTEM,
+                messages: [],
+                tools: [],
+                callbacks: {
+                    onTextDelta: () => {},
+                    onToolCall: () => {},
+                    onThinkingDelta: () => {},
+                    onUsage: () => {},
+                },
+                provider,
+            });
 
-        expect(calls).toBe(1);
-    });
+            expect(calls).toBe(1);
+        },
+    );
 
     test("caps idle nudges at MAX_IDLE_NUDGES", async () => {
         let calls = 0;

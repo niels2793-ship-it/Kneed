@@ -31,6 +31,7 @@ const NAMED_RECORDS: Readonly<Record<string, I18nKeys>> = {
     run_parametric: "command.ai.toggleChat",
     make_box: "command.ai.toggleChat",
     make_bolt: "command.ai.toggleChat",
+    make_hinge: "command.ai.toggleChat",
     delete: "common.delete",
     "change color": "common.color",
     "colour parts": "common.color",

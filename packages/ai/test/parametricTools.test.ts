@@ -111,3 +111,28 @@ describe("make_bolt", () => {
         }
     });
 });
+
+describe("make_hinge", () => {
+    const makeHinge = () => buildParametricTools().find((tool) => tool.name === "make_hinge")!;
+
+    test("is registered after make_bolt", () => {
+        const names = buildTools().map((tool) => tool.name);
+        expect(names.indexOf("make_hinge")).toBeGreaterThan(names.indexOf("make_bolt"));
+    });
+
+    test.each([
+        [{ knuckles: 4 }, /odd/],
+        [{ thickness: 1 }, /2\.5-20/],
+        [{ width: 5, knuckles: 9 }, /at least 2 mm/],
+    ])("refuses %j before touching the kernel", async (args, message) => {
+        const app = createMockApplication();
+        (app as any).activeView = { document: createMockDocument() };
+        rs.stubGlobal("app", app);
+        try {
+            const result = JSON.parse((await makeHinge().handler(args)) as string);
+            expect(result.error).toMatch(message);
+        } finally {
+            rs.unstubAllGlobals();
+        }
+    });
+});

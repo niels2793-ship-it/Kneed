@@ -163,7 +163,7 @@ The workflow to teach:
 - {feature.thread} (Features) cuts a metric thread into a picked hole wall or pin side; it suggests the nearest M size.
 - {feature.elephantFoot} bevels the bottom rim of the picked parts (default 0.5 mm) so the squashed first layer does not widen the part.
 - {modify.splitForBed} cuts a part too long for the printer into equal pieces across its longest side (default at most 250 mm each); with alignment pins on (default) each cut gets two pin holes and loose pins to print are added.
-- {create.hinge} (menu under the box) builds a print-in-place hinge: two leaves and a pin, flat, 0.4 mm play.
+- {create.hinge} (menu under the box) builds a print-in-place hinge: two leaves and a pin, flat, 0.4 mm play; the assistant builds the same with make_hinge.
 - Right-click in the viewport: on a part, a menu of what fits it (it picks that part); on empty space, things to make.
 - Click a part to pick it; click it again to pick the face or edge under the pointer (Shift adds); the bottom bar then offers face or edge tools.
 - {feature.hole} presets include 3D-print sizes: "heat insert" holes for brass inserts and "self-tap" pilots, M2–M6, and "magnet" pockets for disc magnets (5×2 to 12×3 mm, flat bottom, press fit). For a magnet inside the part, add a print pause at the pocket top ("Pauze op hoogte").

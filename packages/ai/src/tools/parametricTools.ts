@@ -1,7 +1,7 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { boltAndNut, EditableShapeNode, METRIC_SIZES, Transaction } from "@chili3d/core";
+import { boltAndNut, EditableShapeNode, hinge, METRIC_SIZES, Transaction } from "@chili3d/core";
 import type { ParametricOp, ProgramResult } from "@chili3d/parametric";
 import type { Tool } from "../llm/types";
 import { requireDocument } from "./documentContext";
@@ -175,7 +175,58 @@ export function buildParametricTools(): Tool[] {
             parameters: MAKE_BOLT_PARAMETERS,
             handler: makeBolt,
         },
+        {
+            name: "make_hinge",
+            description: "Print-in-place hinge, printed flat in one go, 0.4 mm play. Sizes in mm.",
+            parameters: MAKE_HINGE_PARAMETERS,
+            handler: makeHinge,
+        },
     ];
+}
+
+const MAKE_HINGE_PARAMETERS = {
+    type: "object",
+    properties: {
+        width: { type: "number", description: "Along the pin (40)" },
+        leaf: { type: "number", description: "Leaf depth (20)" },
+        thickness: { type: "number", description: "2.5-20 (3)" },
+        knuckles: { type: "integer", description: "Odd, >= 3 (5)" },
+    },
+};
+
+const HINGE_PROBLEMS: Record<string, string> = {
+    positive: "width, leaf and thickness must be above 0",
+    thickness: "thickness must be 2.5-20 mm",
+    knuckles: "knuckles must be an odd whole number, at least 3",
+    narrow: "too many knuckles for this width: each needs at least 2 mm",
+};
+
+async function makeHinge(args: Record<string, unknown>): Promise<string> {
+    const document = requireDocument();
+    if (typeof document === "string") return document;
+    const num = (key: string, fallback: number) =>
+        typeof args[key] === "number" ? (args[key] as number) : fallback;
+    const options = {
+        width: num("width", 40),
+        leaf: num("leaf", 20),
+        thickness: num("thickness", 3),
+        knuckles: num("knuckles", 5),
+    };
+    const built = hinge(shapeFactory, options);
+    if (!built.isOk) return JSON.stringify({ error: HINGE_PROBLEMS[built.error] ?? built.error });
+    const created: { nodeId: string; name: string }[] = [];
+    Transaction.execute(document, "make_hinge", () => {
+        for (const [name, shape] of [
+            ["Hinge A", built.value.a],
+            ["Hinge B", built.value.b],
+        ] as const) {
+            const node = new EditableShapeNode({ document, name, shape });
+            document.modelManager.addNode(node);
+            created.push({ nodeId: node.id, name });
+        }
+        document.visual.update();
+    });
+    return JSON.stringify({ created });
 }
 
 const MAKE_BOLT_PARAMETERS = {
