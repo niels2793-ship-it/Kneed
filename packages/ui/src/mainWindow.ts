@@ -30,6 +30,17 @@ const quickCommands: CommandKeys[] = [
     "edit.redo",
 ];
 
+/**
+ * Tabs a Kneed user has no use for: "Beheer" holds only the upstream performance test. It
+ * stays in the profiles, where other tabs anchor their place on it.
+ */
+const HIDDEN_TABS: readonly string[] = ["ribbon.tab.manager"];
+
+/** The tabs the ribbon shows. */
+export function visibleTabs(tabs: RibbonTabProfile[]): RibbonTabProfile[] {
+    return tabs.filter((tab) => !HIDDEN_TABS.includes(tab.tabName));
+}
+
 export class MainWindow extends HTMLElement implements IWindow {
     readonly ribbon: Ribbon;
     private _inited: boolean = false;
@@ -44,7 +55,7 @@ export class MainWindow extends HTMLElement implements IWindow {
         super();
         this.tabIndex = 0;
         this.ensureDom(dom);
-        this.ribbon = new Ribbon(quickCommands, tabs.map(RibbonTab.fromProfile));
+        this.ribbon = new Ribbon(quickCommands, visibleTabs(tabs).map(RibbonTab.fromProfile));
     }
 
     protected ensureDom(dom?: HTMLElement) {
