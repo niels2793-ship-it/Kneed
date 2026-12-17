@@ -330,6 +330,7 @@ export default {
             "Right-click a part for everything you can do with it, or empty space to make something new.",
         "home.tip9":
             "Press R, C or L and click a plane or a face: the sketch opens there and you draw at once. 40 Tab 30 Enter makes a 40 × 30 rectangle.",
+        "home.tip11": "找不到工具？按 / 并输入几个字母。",
         "home.tip10":
             "M moves parts with arrows, or turns them with the rings. Type a number and press Enter to finish.",
         "corner.failed":

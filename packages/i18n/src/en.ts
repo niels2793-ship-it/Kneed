@@ -337,6 +337,7 @@ export default {
             "Right-click a part for everything you can do with it, or empty space to make something new.",
         "home.tip9":
             "Press R, C or L and click a plane or a face: the sketch opens there and you draw at once. 40 Tab 30 Enter makes a 40 × 30 rectangle.",
+        "home.tip11": 'Can\'t find a tool? Press / and type a few letters, like "fil" for Fillet.',
         "home.tip10":
             "M moves parts with arrows, or turns them with the arcs between the arrows. Type a number and press Enter to finish.",
         "corner.failed":

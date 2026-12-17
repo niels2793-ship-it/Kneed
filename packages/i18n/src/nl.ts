@@ -333,6 +333,7 @@ export default {
             "Rechtermuisknop op een onderdeel: alles wat je ermee kunt. Op een lege plek: iets nieuws maken.",
         "home.tip9":
             "Druk R, C of L en klik een vlak of zijde: de schets opent daar en je tekent meteen. 40 Tab 30 Enter maakt een rechthoek van 40 × 30.",
+        "home.tip11": 'Kwijt waar iets zit? Druk / en typ een paar letters, zoals "afr" voor Afronden.',
         "home.tip10":
             "M verplaatst onderdelen met pijlen of draait ze met de boogjes tussen de pijlen. Typ een maat en druk Enter om af te ronden.",
         "ai.error.noRefs": "nog niets geregistreerd",

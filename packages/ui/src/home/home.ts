@@ -69,6 +69,7 @@ const applicationCommands = new ObservableCollection<ApplicationCommand>(
 
 const HOME_TIPS: I18nKeys[] = [
     "home.tip1",
+    "home.tip11",
     "home.tip7",
     "home.tip8",
     "home.tip9",

@@ -319,6 +319,7 @@ export const I18N_KEYS = [
     "home.tip8",
     "home.tip9",
     "home.tip10",
+    "home.tip11",
     "corner.failed",
     "feature.failed",
     "command.moreOptions",
