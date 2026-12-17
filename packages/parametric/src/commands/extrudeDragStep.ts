@@ -221,6 +221,11 @@ export class ExtrudeDragHandler extends AxisDragHandler {
         return this.state.dist;
     }
 
+    /** The value rides the arrow in the floating box, so the hand never has to look away. */
+    protected override dragText(): string {
+        return String(Number(this.currentValue().toFixed(2)));
+    }
+
     protected override setCurrentValue(value: number): void {
         this.state.dist = value;
         this.data.onDist?.(value);

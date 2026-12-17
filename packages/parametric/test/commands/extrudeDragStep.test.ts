@@ -123,6 +123,24 @@ describe("ExtrudeDragHandler", () => {
         pub.mockRestore();
     });
 
+    test("the dragged depth rides along in the floating box", () => {
+        const pub = rs.spyOn(PubSub.default, "pub").mockImplementation(() => {});
+        try {
+            const handler = new ExtrudeDragHandler(doc, controller, dragData());
+            const view = dragView();
+            handler.pointerDown(view, createPointerEvent({ offsetX: 100, offsetY: 200 }));
+            handler.pointerMove(view, createPointerEvent({ offsetX: 113, offsetY: 200 }));
+            handler.pointerMove(view, createPointerEvent({ offsetX: 120, offsetY: 200, shiftKey: true }));
+            const shown = pub.mock.calls.find((x) => x[0] === "showInput");
+            const updates = pub.mock.calls.filter((x) => x[0] === "updateInput").map((x) => x[1]);
+            expect(shown?.[1]).toBe("0");
+            expect(updates.at(-1)).toBe(String(Number(handler.state.dist.toFixed(2))));
+            expect(handler.state.dist).toBeCloseTo(7);
+        } finally {
+            pub.mockRestore();
+        }
+    });
+
     test("overlays are drawn translucent and on top of the preview", () => {
         const pub = rs.spyOn(PubSub.default, "pub").mockImplementation(() => {});
         const overlay = fakeMesh();
