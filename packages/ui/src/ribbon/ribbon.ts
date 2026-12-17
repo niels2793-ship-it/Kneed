@@ -192,6 +192,7 @@ export class RibbonUI extends HTMLElement {
         });
         const fit = () => requestAnimationFrame(() => fitRibbon(panel));
         if (typeof ResizeObserver !== "undefined") new ResizeObserver(fit).observe(panel);
+        panel.addEventListener("scroll", () => markScrollEdges(panel), { passive: true });
         // test doubles of the ribbon may not be observable
         this.dataContent.onPropertyChanged?.((property) => {
             if (property === "activeTab") fit();
@@ -245,6 +246,25 @@ const fits = (panel: HTMLElement) => panel.scrollWidth <= panel.clientWidth;
  * groups, one at a time, keep their small buttons as icons. With room to spare, every word stays.
  */
 export function fitRibbon(panel: HTMLElement) {
+    shrinkRibbon(panel);
+    markScrollEdges(panel);
+}
+
+const MORE_LEFT = "ribbon-more-left";
+const MORE_RIGHT = "ribbon-more-right";
+
+/**
+ * A ribbon that still overflows scrolls sideways; a fade on each side with more tools behind it
+ * says so, instead of a button cut in half that reads as the last one.
+ */
+export function markScrollEdges(panel: HTMLElement) {
+    const left = panel.scrollLeft > 1;
+    const right = panel.scrollLeft + panel.clientWidth < panel.scrollWidth - 1;
+    panel.classList.toggle(MORE_LEFT, left);
+    panel.classList.toggle(MORE_RIGHT, right);
+}
+
+function shrinkRibbon(panel: HTMLElement) {
     panel.classList.remove(COMPACT, NARROW);
     for (const group of panel.querySelectorAll(`.${ICONS}`)) group.classList.remove(ICONS);
     if (fits(panel)) return;

@@ -1,7 +1,7 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { fitRibbon } from "../src/ribbon/ribbon";
+import { fitRibbon, markScrollEdges } from "../src/ribbon/ribbon";
 
 /**
  * A 1000 px window with one tab of groups `[full, iconOnly]` px wide; spacing tightens all by
@@ -94,5 +94,30 @@ describe("fitRibbon", () => {
         expect(panel.classList.contains("ribbon-compact")).toBe(false);
         expect(panel.classList.contains("ribbon-narrow")).toBe(false);
         expect(iconGroups(elements)).toEqual([false, false]);
+    });
+});
+
+describe("markScrollEdges", () => {
+    function scroller(scrollLeft: number) {
+        const panel = document.createElement("div");
+        Object.defineProperty(panel, "clientWidth", { value: 1000 });
+        Object.defineProperty(panel, "scrollWidth", { value: 1300 });
+        Object.defineProperty(panel, "scrollLeft", { value: scrollLeft });
+        markScrollEdges(panel);
+        return [panel.classList.contains("ribbon-more-left"), panel.classList.contains("ribbon-more-right")];
+    }
+
+    test.each([
+        [0, [false, true]],
+        [150, [true, true]],
+        [300, [true, false]],
+    ])("scrolled %i px: fades on the sides with more behind them", (left, expected) => {
+        expect(scroller(left)).toEqual(expected);
+    });
+
+    test("a ribbon that fits has no fade", () => {
+        const { panel } = ribbon([[400, 200]]);
+        fitRibbon(panel);
+        expect(panel.classList.contains("ribbon-more-right")).toBe(false);
     });
 });

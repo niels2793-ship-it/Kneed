@@ -253,6 +253,18 @@
 }
 
 /* Shapr3D keeps its tools quiet: grey icons at rest, their colour once the pointer is on them */
+.tabContentPanel:global(.ribbon-more-right) {
+    mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+}
+
+.tabContentPanel:global(.ribbon-more-left) {
+    mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent);
+}
+
+.tabContentPanel:global(.ribbon-more-left.ribbon-more-right) {
+    mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+}
+
 .tabContentPanel svg {
     filter: grayscale(1) brightness(0.55);
     transition: filter 0.15s;
