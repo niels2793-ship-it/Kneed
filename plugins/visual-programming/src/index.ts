@@ -5,6 +5,7 @@ import type { CommandKeys, Plugin, RibbonGroupKeys, RibbonTabKeys } from "@chili
 import { OpenVisualProgrammingEditorCommand } from "./command";
 import { cn } from "./i18n/cn";
 import { en } from "./i18n/en";
+import { nl } from "./i18n/nl";
 import { ru } from "./i18n/ru";
 
 const VisualProgrammingPlugin: Plugin = {
@@ -20,7 +21,7 @@ const VisualProgrammingPlugin: Plugin = {
             ],
         },
     ],
-    i18nResources: [en, ru, cn],
+    i18nResources: [en, nl, ru, cn],
 };
 
 export default VisualProgrammingPlugin;
