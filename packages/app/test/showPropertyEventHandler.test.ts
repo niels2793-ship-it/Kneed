@@ -16,6 +16,7 @@ import {
     type ShapeType,
     ShapeTypes,
     type Signal,
+    VisualNode,
     type VisualShapeData,
     XYZ,
 } from "@chili3d/core";
@@ -516,5 +517,55 @@ describe("ShowPropertyEventHandler — drilling into a part", () => {
 
         expect(masks).toEqual([(ShapeTypes.edge | ShapeTypes.face) as ShapeType]);
         expect(setSelectedShapes.mock.calls[0][0]).toEqual([front]);
+    });
+
+    /** A stand-in node: a sketch when it cannot be placed, a part otherwise. */
+    function nodeOf(transformMode: "none" | "transform"): VisualNode {
+        const node = Object.create(VisualNode.prototype) as VisualNode;
+        Object.defineProperty(node, "transformMode", { value: transformMode });
+        return node;
+    }
+
+    function hitOn(node: INode, z: number): VisualShapeData {
+        return {
+            shape: { shapeType: ShapeTypes.face },
+            owner: { node },
+            point: new XYZ({ x: 0, y: 0, z }),
+        } as unknown as VisualShapeData;
+    }
+
+    function pickWithNothingSelected(hits: VisualShapeData[]) {
+        const setSelectedShapes = rs.fn((_shapes: VisualShapeData[], _state: number, _toggle: boolean) => 1);
+        const document = createMockDocument({
+            selection: {
+                getSelectedNodes: () => [],
+                getSelectedShapes: () => [],
+                getSelectedNodeLength: () => 0,
+                setSelectedShapes,
+            },
+        });
+        const view = createMockView({ detectShapes: () => hits } as Partial<IView>);
+        new Drill(document).pick(view, 10, 10);
+        return setSelectedShapes;
+    }
+
+    test("the first click on a sketch picks the region under the pointer, as Shapr3D does", () => {
+        const region = hitOn(nodeOf("none"), 0);
+        const setSelectedShapes = pickWithNothingSelected([region]);
+        expect(setSelectedShapes.mock.calls[0][0]).toEqual([region]);
+    });
+
+    test("a sketch on a face is picked through that face, level with it", () => {
+        const face = hitOn(nodeOf("transform"), 0);
+        const region = hitOn(nodeOf("none"), 0.0001);
+        const setSelectedShapes = pickWithNothingSelected([face, region]);
+        expect(setSelectedShapes.mock.calls[0][0]).toEqual([region]);
+    });
+
+    test("a sketch behind a part is not picked through it", () => {
+        const face = hitOn(nodeOf("transform"), 0);
+        const region = hitOn(nodeOf("none"), -5);
+        const setSelectedShapes = pickWithNothingSelected([face, region]);
+        expect(setSelectedShapes).not.toHaveBeenCalled();
     });
 });

@@ -9,6 +9,7 @@ import {
     type INode,
     type INodeFilter,
     type IView,
+    isReferenceGeometryNode,
     type Matrix4,
     NOT_REFERENCE_GEOMETRY_FILTER,
     NodeSelectionHandler,
@@ -18,6 +19,7 @@ import {
     type ShapeType,
     ShapeTypes,
     Transaction,
+    VisualNode,
     type VisualShapeData,
     VisualStates,
     type XYZ,
@@ -42,6 +44,38 @@ interface ActiveDimensionDrag extends PendingDimensionDrag {
     readonly transaction: Transaction;
     /** Geometric feature snap for the measurement endpoints; the text point moves freely. */
     readonly objectSnap?: ObjectSnap;
+}
+
+/** How far apart two hits may lie and still be one spot on screen: a sketch drawn on a face. */
+const SAME_SPOT = 1e-3;
+
+/**
+ * A sketch region under the pointer, when nothing stands in front of it. A sketch on a face of a
+ * part lies on that face, so a region level with the front face counts as in front.
+ */
+function sketchRegionAt(view: IView, event: PointerEvent): VisualShapeData | undefined {
+    const hits = view.detectShapes(
+        ShapeTypes.face,
+        event.offsetX,
+        event.offsetY,
+        undefined,
+        NOT_REFERENCE_GEOMETRY_FILTER,
+    );
+    const front = hits[0];
+    if (front === undefined) return undefined;
+    return hits.find(
+        (hit) =>
+            isSketchNode(hit.owner.node) &&
+            (hit === front ||
+                (hit.point !== undefined &&
+                    front.point !== undefined &&
+                    hit.point.distanceTo(front.point) < SAME_SPOT)),
+    );
+}
+
+/** A sketch, or other unplaced input, rather than a part: it only feeds the features. */
+function isSketchNode(node: INode): boolean {
+    return node instanceof VisualNode && node.transformMode === "none" && !isReferenceGeometryNode(node);
 }
 
 export class ShowPropertyEventHandler extends NodeSelectionHandler {
@@ -99,15 +133,22 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
         );
     }
 
-    /** The edge (preferred) or face under the pointer on the one part being drilled into, if any. */
+    /**
+     * The edge (preferred) or face under the pointer on the one part being drilled into, if any —
+     * or, on a sketch, the region under the pointer straight away: in Shapr3D a sketch is picked
+     * by its regions, the one you mean to extrude, never as a whole on the first click.
+     */
     private subShapeAt(view: IView, event: PointerEvent): VisualShapeData | undefined {
         const selection = this.document.selection;
         const owners = new Set<INode>([
             ...selection.getSelectedNodes(),
             ...selection.getSelectedShapes().map((shape) => shape.owner.node),
         ]);
-        if (owners.size !== 1) return undefined;
-        const [part] = owners;
+        const drilled = owners.size === 1 ? this.drilledSubShapeAt(view, event, [...owners][0]) : undefined;
+        return drilled ?? sketchRegionAt(view, event);
+    }
+
+    private drilledSubShapeAt(view: IView, event: PointerEvent, part: INode): VisualShapeData | undefined {
         const onPart: INodeFilter = { allow: (node: INode) => node === part };
         // One pick for both, so a face in front hides the edges behind it: an edge-only pick sees
         // through the part and took a hidden back edge over the face under the pointer.
