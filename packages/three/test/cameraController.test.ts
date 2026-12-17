@@ -423,7 +423,8 @@ describe("CameraController — fitContent", () => {
         const cc = new CameraController(view);
         cc.fitContent();
 
-        const radius = Math.sqrt(3 * 10 * 10);
+        // 1.3: the room `fitContent` leaves around the shape.
+        const radius = Math.sqrt(3 * 10 * 10) * 1.3;
         const expectedDistance = radius / Math.sin((25 * Math.PI) / 180);
         expect(cc.target.x).toBeCloseTo(0);
         expect(cc.target.y).toBeCloseTo(0);
@@ -450,7 +451,7 @@ describe("CameraController — fitContent", () => {
         const position = cc.cameraPosition;
         expect([position.x, position.y, position.z].every(Number.isFinite)).toBe(true);
         expect(position.distanceTo(cc.cameraTarget)).toBeCloseTo(
-            Math.sqrt(3 * 10 * 10) / Math.sin((25 * Math.PI) / 180),
+            (Math.sqrt(3 * 10 * 10) * 1.3) / Math.sin((25 * Math.PI) / 180),
         );
     });
 
@@ -478,7 +479,7 @@ describe("CameraController — fitContent", () => {
         cc.fitContent();
 
         // The 500 mm datum square must not decide the framing.
-        const radius = Math.sqrt(3 * 10 * 10);
+        const radius = Math.sqrt(3 * 10 * 10) * 1.3;
         const expectedDistance = radius / Math.sin((25 * Math.PI) / 180);
         expect(cc.cameraPosition.distanceTo(cc.cameraTarget)).toBeCloseTo(expectedDistance);
         expect(part.parent).toBe(visualShapes);
@@ -491,7 +492,7 @@ describe("CameraController — fitContent", () => {
         cc.cameraType = "orthographic";
         cc.fitContent();
 
-        const radius = Math.sqrt(3 * 10 * 10);
+        const radius = Math.sqrt(3 * 10 * 10) * 1.3;
         const expectedDistance = radius / Math.sin((25 * Math.PI) / 180);
         const cam = cc.camera as OrthographicCamera;
         expect(cam.top).toBeCloseTo(expectedDistance * Math.tan((25 * Math.PI) / 180));

@@ -41,6 +41,11 @@ const CAMERA_FAR = 1e6;
 const MIN_CARME_TO_TARGET = 50;
 /** An empty scene frames the print bed (260 mm on the K2), not a field many times its size. */
 const SHAPE_EMPTY_SIZE = 180;
+/**
+ * Room left around a fitted shape, as Shapr3D leaves it: the exact sphere fit puts a corner on
+ * the frame's edge, under the selection bar that floats over the bottom of the view.
+ */
+const FIT_MARGIN = 1.3;
 // A frame that arrives late (a background tab waking up) must not skip the whole fly-to.
 const MAX_TRANSITION_STEP_MS = 100;
 
@@ -340,9 +345,7 @@ export class CameraController extends Observable implements ICameraController {
 
         const sphere = new Sphere();
         box.getBoundingSphere(sphere);
-        if (sphere.radius < 0) {
-            sphere.radius = SHAPE_EMPTY_SIZE;
-        }
+        sphere.radius = sphere.radius < 0 ? SHAPE_EMPTY_SIZE : sphere.radius * FIT_MARGIN;
         return sphere;
     }
 
