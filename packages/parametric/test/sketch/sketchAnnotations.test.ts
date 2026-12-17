@@ -438,15 +438,15 @@ describe("SketchAnnotationManager mesh text", () => {
             expect(face?.position.length).toBe((6 + 6) * 3);
 
             // px = 1 in the mock view: the clamped offset puts the dimension line at
-            // y = 14, the anchor half a text height above it; the first glyph corner
-            // (-1, -0.5) ems lands at (5 - em, 14) — the em lift cancels out
+            // y = 14, the anchor half a text height (plus 3 px of air) above it; the first glyph
+            // corner (-1, -0.5) ems lands at (5 - em, 14 + 3) — the em lift cancels out
             const em = SKETCH_TEXT_HEIGHT_PX;
             const position = Array.from(face?.position ?? []);
             const hit = position.some(
                 (_, i) =>
                     i % 3 === 0 &&
                     Math.abs(position[i] - (5 - em)) < 1e-6 &&
-                    Math.abs(position[i + 1] - 14) < 1e-6 &&
+                    Math.abs(position[i + 1] - 17) < 1e-6 &&
                     Math.abs(position[i + 2]) < 1e-6,
             );
             expect(hit).toBe(true);
@@ -486,7 +486,7 @@ describe("SketchAnnotationManager mesh text", () => {
                 (_, i) =>
                     i % 3 === 0 &&
                     Math.abs(position[i] - (2.5 - em)) < 1e-6 &&
-                    Math.abs(position[i + 1] - 14) < 1e-6,
+                    Math.abs(position[i + 1] - 17) < 1e-6,
             );
             expect(hit).toBe(true);
             editor.exit();

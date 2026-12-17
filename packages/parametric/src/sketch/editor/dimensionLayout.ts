@@ -58,11 +58,14 @@ import { ConstraintKind, type RadiusDisplay, toDisplayDatum } from "../sketchMod
  * 12px the drafting furniture is sized against: the sketch's arrows and gaps stay at the
  * drafting scale while its text reads bigger.
  */
-export const SKETCH_TEXT_HEIGHT_PX = 23;
+export const SKETCH_TEXT_HEIGHT_PX = 19;
 
 /** The sizes one sketch refresh draws its dimensions at, from its world-units-per-pixel. */
 export function sketchDimensionSize(px: number): DimensionSize {
-    return { scale: px, textHeight: SKETCH_TEXT_HEIGHT_PX * px };
+    // The layout raises a label half this above its line. The glyphs are centred on that point
+    // and fill about 0.8 of their em, so the em alone set them a hair off the line; the extra
+    // six pixels leave three of air, as Shapr3D's labels have.
+    return { scale: px, textHeight: (SKETCH_TEXT_HEIGHT_PX + 6) * px };
 }
 
 /**
