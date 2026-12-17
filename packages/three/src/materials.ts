@@ -82,13 +82,15 @@ VisualConfig.onPropertyChanged((property: keyof VisualItemConfig) => {
     }
 });
 
+// Outlines sit one step nearer than the tinted faces (-4) they border, or a selected part's
+// tint covers its own inner edges.
 export const hilightEdgeMaterial = new LineMaterial({
     linewidth: 3,
     color: ThreeHelper.fromColor(VisualConfig.highlightEdgeColor),
     side: DoubleSide,
     polygonOffset: true,
-    polygonOffsetFactor: -4,
-    polygonOffsetUnits: -4,
+    polygonOffsetFactor: -8,
+    polygonOffsetUnits: -12,
 });
 
 export const hilightDashedEdgeMaterial = new LineMaterial({
@@ -96,8 +98,8 @@ export const hilightDashedEdgeMaterial = new LineMaterial({
     color: ThreeHelper.fromColor(VisualConfig.highlightEdgeColor),
     side: DoubleSide,
     polygonOffset: true,
-    polygonOffsetFactor: -4,
-    polygonOffsetUnits: -4,
+    polygonOffsetFactor: -8,
+    polygonOffsetUnits: -12,
     dashed: true,
     dashScale: 100,
     dashSize: 100,
@@ -109,8 +111,8 @@ export const selectedEdgeMaterial = new LineMaterial({
     color: ThreeHelper.fromColor(VisualConfig.selectedEdgeColor),
     side: DoubleSide,
     polygonOffset: true,
-    polygonOffsetFactor: -4,
-    polygonOffsetUnits: -4,
+    polygonOffsetFactor: -8,
+    polygonOffsetUnits: -12,
 });
 
 export const faceTransparentMaterial = new MeshLambertMaterial({

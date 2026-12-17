@@ -250,6 +250,9 @@ export class GeometryState {
         const edge = existing ?? this.createSubEdge(type, key, index);
         if (edge === undefined) return undefined;
         edge.material = material;
+        // after the fill (999): at the same depth offset the tinted faces of a selected part
+        // would otherwise cover its inner edges, leaving only the outline drawn
+        edge.renderOrder = 1000;
         return edge;
     }
 
