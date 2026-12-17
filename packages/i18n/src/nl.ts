@@ -3,10 +3,12 @@
 
 import type { Locale } from "@chili3d/core";
 import en from "./en";
+import { nlMessages } from "./nl.messages";
 
 export default {
     display: "Nederlands",
     language: "nl",
+    messages: nlMessages,
     translation: {
         ...en.translation,
         "ai.apiKey": "API-sleutel",

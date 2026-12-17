@@ -261,4 +261,39 @@ describe("Localize", () => {
         localize.set(element, "textContent");
         expect(element.textContent).toBe("Confirm");
     });
+
+    describe("translateMessage", () => {
+        const locale: Locale = {
+            display: "Test",
+            language: "xx-msg",
+            translation: {} as any,
+            messages: [
+                ["The radius is too small.", "De straal is te klein."],
+                [/^The corner \((.+)\) does not fit$/, "De hoek ($1) past niet"],
+                [/^(.+) does not fit$/, "Past niet"],
+            ],
+        };
+
+        afterEach(() => I18n.changeLanguage("en"));
+
+        test("an exact sentence, then a pattern with its groups, and anything else as it came", () => {
+            I18n.addLanguage(locale);
+            I18n.changeLanguage("xx-msg");
+            expect(I18n.translateMessage("The radius is too small.")).toBe("De straal is te klein.");
+            expect(I18n.translateMessage("The corner (30) does not fit")).toBe("De hoek (30) past niet");
+            expect(I18n.translateMessage("Something else")).toBe("Something else");
+        });
+
+        test("the first pattern that matches wins", () => {
+            I18n.addLanguage(locale);
+            I18n.changeLanguage("xx-msg");
+            expect(I18n.translateMessage("The edge does not fit")).toBe("Past niet");
+        });
+
+        test("a locale without messages leaves the text alone", () => {
+            I18n.addLanguage(mockLocaleEn);
+            I18n.changeLanguage("en");
+            expect(I18n.translateMessage("The radius is too small.")).toBe("The radius is too small.");
+        });
+    });
 });

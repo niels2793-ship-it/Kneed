@@ -17,6 +17,8 @@ export const I18nMock = {
         String(key).replace(/\{(\d+)\}/g, (match, index) =>
             args[index] === undefined ? match : String(args[index]),
         ),
+    /** Free-text messages pass through untranslated, as with a locale that lists none. */
+    translateMessage: (message: string) => message,
     /** Mirror of `I18n.set`: assigns the translated key to `dom[path]`. */
     set: (dom: Record<string, unknown>, path: string, key: unknown, ...args: unknown[]) => {
         dom[path] = I18nMock.translate(key, ...args);

@@ -6,6 +6,12 @@ import { I18N_KEYS, type I18nKeys } from "./keys";
 const I18nId = "chili18n";
 const I18nArgs = new WeakMap<HTMLElement, any[]>();
 
+/**
+ * A free-text message in this locale: an exact English sentence, or a pattern whose groups
+ * `$1`, `$2`… carry over. See `I18n.translateMessage`.
+ */
+export type LocaleMessage = readonly [string | RegExp, string];
+
 export type Locale = {
     display: string;
     language: string;
@@ -14,6 +20,8 @@ export type Locale = {
     } & {
         [key: string]: string;
     };
+    /** Translations of the English sentences the kernel and features report, if any. */
+    messages?: readonly LocaleMessage[];
 };
 
 export type I18nPath = "textContent" | "title";
@@ -107,6 +115,23 @@ export class I18n {
             text = text.replace(/\{(\d+)\}/g, (_, index) => args[index]);
         }
         return text;
+    }
+
+    /**
+     * A message that is not an i18n key — the English sentence a feature or the kernel failed
+     * with — in the current language when the locale lists it (exact first, then patterns),
+     * otherwise as it came.
+     */
+    static translateMessage(message: string): string {
+        const messages = languages.get(I18n.currentLanguage())?.messages;
+        if (messages === undefined) return message;
+        for (const [from, to] of messages) {
+            if (typeof from === "string" && from === message) return to;
+        }
+        for (const [from, to] of messages) {
+            if (typeof from !== "string" && from.test(message)) return message.replace(from, to);
+        }
+        return message;
     }
 
     static isI18nKey(key: string): key is I18nKeys {

@@ -193,7 +193,7 @@ export class FeatureListProperty extends HTMLElement {
                 ? div(
                       { className: style.errorText },
                       div({ textContent: new Localize("feature.failed") }),
-                      div({ className: style.errorDetail, textContent: item.error }),
+                      div({ className: style.errorDetail, textContent: I18n.translateMessage(item.error) }),
                   )
                 : item.warning !== undefined
                   ? div({ className: style.warningText, textContent: item.warning })

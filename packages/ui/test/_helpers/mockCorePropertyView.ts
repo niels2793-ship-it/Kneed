@@ -18,10 +18,11 @@ export const pubSubRecorder = rs.hoisted(() => {
 
 rs.mock("@chili3d/core", () => {
     const actual = rs.hoisted(() => require("@chili3d/core"));
-    const { LocalizeMock, BindingMock, TransactionMock } = rs.hoisted(() => require("./coreMocks"));
+    const { LocalizeMock, BindingMock, TransactionMock, I18nMock } = rs.hoisted(() => require("./coreMocks"));
 
     return {
         ...actual,
+        I18n: I18nMock,
         Localize: LocalizeMock,
         Binding: BindingMock,
         Transaction: TransactionMock,

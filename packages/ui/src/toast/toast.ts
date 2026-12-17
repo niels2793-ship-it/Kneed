@@ -9,7 +9,9 @@ export class Toast {
     private static _lastToast: [number, HTMLElement] | undefined;
 
     static readonly info = (message: I18nKeys, ...args: any[]) => {
-        Toast.display(style.info, I18n.translate(message, ...args));
+        // a free-text argument (a feature's or the kernel's English reason) in the user's language
+        const localized = args.map((arg) => (typeof arg === "string" ? I18n.translateMessage(arg) : arg));
+        Toast.display(style.info, I18n.translate(message, ...localized));
     };
 
     static readonly error = (message: string) => {

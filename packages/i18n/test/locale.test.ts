@@ -1,7 +1,7 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { en, ptBr, zhCn } from "../src";
+import { en, nl, ptBr, zhCn } from "../src";
 
 describe("i18n locales", () => {
     const locales = [
@@ -132,6 +132,45 @@ describe("i18n locales", () => {
                 }
             }
             expect(mismatches).toEqual([]);
+        });
+    });
+
+    describe("Dutch messages", () => {
+        const translate = (message: string) => {
+            for (const [from, to] of nl.messages ?? []) {
+                if (typeof from === "string" && from === message) return to;
+            }
+            for (const [from, to] of nl.messages ?? []) {
+                if (typeof from !== "string" && from.test(message)) return message.replace(from, to);
+            }
+            return message;
+        };
+
+        test.each([
+            ["The radius is too small.", "De straal is te klein."],
+            [
+                "The corner (30) does not fit beside edge 4: there is only 10.00 of room",
+                "De afronding (30) past niet naast rand 4: er is maar 10.00 mm ruimte",
+            ],
+            [
+                "The corners (16) would overlap: two picked edges of one face are only 30.00 apart",
+                "De afrondingen (16) overlappen elkaar: twee gekozen randen van één vlak liggen maar 30.00 mm uit elkaar",
+            ],
+            [
+                "Extrude join/cut/intersect requires a preceding feature",
+                "Samenvoegen of uitsnijden kan pas als er al een vorm is",
+            ],
+            ["Hole requires a preceding feature", "Hiervoor moet er al een vorm zijn"],
+            ["A pattern makes at most 1000 copies", "Een patroon maakt hoogstens 1000 kopieën"],
+        ])("%s", (message, dutch) => {
+            expect(translate(message)).toBe(dutch);
+        });
+
+        test("every entry is translated into something else", () => {
+            for (const [from, to] of nl.messages ?? []) {
+                expect(to).not.toBe(typeof from === "string" ? from : from.source);
+                expect(to.length).toBeGreaterThan(0);
+            }
         });
     });
 });
