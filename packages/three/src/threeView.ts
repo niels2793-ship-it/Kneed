@@ -69,6 +69,7 @@ import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRe
 import { AnnotationBatch } from "./annotationBatch";
 import { CameraController } from "./cameraController";
 import { Constants, EdgeVertexOffsetKey } from "./constants";
+import { SectionCaps } from "./sectionCaps";
 import { ThreeAnnotation } from "./threeAnnotation";
 import { ThreeGeometry } from "./threeGeometry";
 import { ThreeHelper } from "./threeHelper";
@@ -283,7 +284,7 @@ export class ThreeView extends Observable implements IView {
         this._renderer = this.initRenderer();
         this._cssRenderer = this.initCssRenderer();
         this.initEnvironment();
-        this._scene.add(this.dynamicLight);
+        this._scene.add(this.dynamicLight, this.sectionCaps.group);
         this._gizmo = this.initGizmo();
         this.camera.layers.enableAll();
         this.document.application.views.push(this);
@@ -293,6 +294,7 @@ export class ThreeView extends Observable implements IView {
     override disposeInternal(): void {
         super.disposeInternal();
         this._gizmo.dispose();
+        this.sectionCaps.dispose();
         this._resizeObserver.disconnect();
     }
 
@@ -327,6 +329,8 @@ export class ThreeView extends Observable implements IView {
         const renderer = new WebGLRenderer({
             antialias: true,
             alpha: true,
+            // The section view's cut faces are drawn through the stencil (`SectionCaps`).
+            stencil: true,
         });
         renderer.setPixelRatio(window.devicePixelRatio);
         renderer.shadowMap.enabled = true;
@@ -483,6 +487,7 @@ export class ThreeView extends Observable implements IView {
         const up = new Vector3().setFromMatrixColumn(this.camera.matrixWorld, 1);
         dir.addScaledVector(right, length * HEADLIGHT_RIGHT).addScaledVector(up, length * HEADLIGHT_UP);
         this.dynamicLight.position.copy(dir);
+        this.sectionCaps.sync(this.content.visualShapes, this._section);
     }
 
     private downscaleImage(source: HTMLCanvasElement, maxSize: number, options?: ToImageOptions): string {
@@ -510,6 +515,8 @@ export class ThreeView extends Observable implements IView {
     }
 
     private _section: SectionPlane | undefined;
+    /** Fills the cut faces while a section is on; see `SectionCaps`. */
+    readonly sectionCaps = new SectionCaps();
     get section(): SectionPlane | undefined {
         return this._section;
     }
@@ -517,6 +524,7 @@ export class ThreeView extends Observable implements IView {
     /** Clips the whole scene: three keeps what lies on the plane's positive side, so the normal is flipped. */
     setSection(section: SectionPlane | undefined): void {
         this._section = section;
+        this.content.setShadows(section === undefined);
         if (section === undefined) {
             this._renderer.clippingPlanes = [];
         } else {

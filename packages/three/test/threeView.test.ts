@@ -457,6 +457,29 @@ describe("ThreeView — toImage", () => {
     });
 });
 
+describe("ThreeView — section", () => {
+    test("a section clips the scene, fills the cut and drops the shadows; clearing it undoes all three", () => {
+        const { view, context } = createTestView();
+        const setShadows = rs.fn((_enabled: boolean) => {});
+        context.setShadows = setShadows;
+        const section = { origin: new XYZ({ x: 0, y: 0, z: 5 }), normal: new XYZ({ x: 0, y: 0, z: 1 }) };
+
+        view.setSection(section);
+        view.toImage();
+        expect(view.renderer.clippingPlanes).toHaveLength(1);
+        expect(view.renderer.clippingPlanes[0].normal.z).toBe(-1);
+        expect(view.renderer.clippingPlanes[0].constant).toBe(5);
+        expect(setShadows).toHaveBeenLastCalledWith(false);
+        expect(view.sectionCaps.group.parent).toBe(context.scene);
+
+        view.setSection(undefined);
+        view.toImage();
+        expect(view.renderer.clippingPlanes).toEqual([]);
+        expect(setShadows).toHaveBeenLastCalledWith(true);
+        expect(view.sectionCaps.group.visible).toBe(false);
+    });
+});
+
 // ============================================================================
 // ThreeView — isolate / unisolate
 // ============================================================================

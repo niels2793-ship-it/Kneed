@@ -33,7 +33,7 @@ helpen, en slicen en versturen naar de printer (**Printen**).
    lijn als as, sleep dan de pijl of typ een hoek (bijv. `180`) en druk op `Enter`.
    **Doorsnedeweergave** (tab Ontwerpen, groep Meten): het model wordt in beeld doorgesneden zodat je
    wanden, gaten en holtes van binnen ziet. Kies de as, de positie en eventueel de andere kant (is er een plat vlak geselecteerd, dan snijdt hij evenwijdig aan dat vlak door het midden); ✓ houdt de
-   doorsnede aan terwijl je verder tekent, nog een keer klikken zet hem uit. Er verandert niets aan het model.
+   doorsnede aan terwijl je verder tekent, nog een keer klikken zet hem uit. Het snijvlak wordt blauwgrijs gevuld, zodat je ziet waar materiaal zit. Er verandert niets aan het model.
    **Röntgen**: klik links boven in het werkvlak op de weergave (**Massief en draadmodel ▾**) en kies **Röntgen (doorzichtig)**: alle onderdelen worden doorzichtig, zodat je gaten en binnenkanten ziet.
    **Referentie-afbeelding** (groep Schets): zet een foto of tekening plat op het bed om over te trekken.
    Hij komt 100 mm breed in het midden; met **Schalen** (tot een maat) zet je een bekende lengte goed. De
