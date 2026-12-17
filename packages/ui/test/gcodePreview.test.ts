@@ -1,9 +1,11 @@
 // Part of the Kneed project, under the AGPL-3.0 License.
 
-import { Color } from "three";
+import { Color, type LineSegments, type Mesh } from "three";
 import { FEATURE_KINDS, type GcodeLayer } from "../src/print/gcode";
 import {
+    bedObject,
     FEATURE_COLORS,
+    featureStats,
     kindsIn,
     printedBounds,
     strandInstances,
@@ -17,11 +19,15 @@ const layers: GcodeLayer[] = [
         z: 0.2,
         segments: new Float32Array([0, 0, 0.2, 1, 0, 0.2, 1, 0, 0.2, 1, 1, 0.2]),
         kinds: new Uint8Array([kind("outerWall"), kind("support")]),
+        filament: new Float32Array([kind("outerWall"), kind("support")].length),
+        seconds: new Float32Array([kind("outerWall"), kind("support")].length),
     },
     {
         z: 0.4,
         segments: new Float32Array([0, 0, 0.4, 2, 0, 0.4]),
         kinds: new Uint8Array([kind("infill")]),
+        filament: new Float32Array([kind("infill")].length),
+        seconds: new Float32Array([kind("infill")].length),
     },
 ];
 
@@ -54,6 +60,8 @@ describe("gcodePreview", () => {
                 z: 0.2,
                 segments: new Float32Array([-50, -50, 0.2, 200, -50, 0.2]),
                 kinds: new Uint8Array([kind("other")]),
+                filament: new Float32Array([kind("other")].length),
+                seconds: new Float32Array([kind("other")].length),
             },
         ];
         const { min, max } = printedBounds(withPurge);
@@ -80,5 +88,30 @@ describe("gcodePreview", () => {
     test("leaves hidden kinds out of the strands and the layer counts", () => {
         const { layerEnds } = strandInstances(layers, new Set(["support"]));
         expect(layerEnds).toEqual([1, 2]);
+    });
+
+    test("states each kind's share of the time and its grams", () => {
+        const two: GcodeLayer[] = [
+            {
+                z: 0.2,
+                segments: new Float32Array(12),
+                kinds: new Uint8Array([kind("outerWall"), kind("infill")]),
+                filament: new Float32Array([1000, 0]),
+                seconds: new Float32Array([3, 1]),
+            },
+        ];
+        const stats = featureStats(two);
+        expect(stats.get("outerWall")).toMatch(/^75 % · 3 g$/);
+        expect(stats.get("infill")).toMatch(/^25 % · 0 g$/);
+    });
+
+    test("draws the bed from its corner with a 10 mm grid", () => {
+        const bed = bedObject({ width: 260, depth: 220 });
+        const [plate, grid] = bed.children as [Mesh, LineSegments];
+        plate.geometry.computeBoundingBox();
+        const box = plate.geometry.boundingBox!;
+        expect([box.min.x, box.min.y, box.max.x, box.max.y]).toEqual([0, 0, 260, 220]);
+        // 27 lines across x (0..260) and 23 along y (0..220), two points each
+        expect(grid.geometry.getAttribute("position").count).toBe((27 + 23) * 2);
     });
 });

@@ -61,6 +61,9 @@ export interface GcodeLayer {
     segments: Float32Array;
     /** Per segment, its index in `FEATURE_KINDS`. */
     kinds: Uint8Array;
+    /** Per segment, the filament it pushes, mm, and the time it takes at its feed rate, s. */
+    filament: Float32Array;
+    seconds: Float32Array;
     /** The printer pauses once this layer is done (Kneed's "Pauze op hoogte"). */
     pauseAfter?: boolean;
 }
@@ -78,6 +81,8 @@ interface State {
     /** Z of the last extruding move: the layer a pause follows, whatever a z-hop did since. */
     printedZ: number;
     kind: number;
+    /** Feed rate, mm/min. */
+    feed: number;
 }
 
 function readWord(line: string, letter: string): number | undefined {
@@ -104,6 +109,7 @@ export function parseGcode(text: string): GcodeLayer[] {
         absoluteE: true,
         printedZ: 0,
         kind: FEATURE_KINDS.indexOf("other"),
+        feed: 1500,
     };
     const byZ = new Map<number, LayerPoints>();
     const pausedAt = new Set<number>();
@@ -131,6 +137,8 @@ export function parseGcode(text: string): GcodeLayer[] {
             z,
             segments: new Float32Array(points.segments),
             kinds: new Uint8Array(points.kinds),
+            filament: new Float32Array(points.filament),
+            seconds: new Float32Array(points.seconds),
             ...(pausedAt.has(z) ? { pauseAfter: true } : {}),
         }));
 }
@@ -138,10 +146,29 @@ export function parseGcode(text: string): GcodeLayer[] {
 interface LayerPoints {
     segments: number[];
     kinds: number[];
+    filament: number[];
+    seconds: number[];
 }
 
 function zKey(z: number): number {
     return Math.round(z * 1000) / 1000;
+}
+
+/** Grams of filament in `mm` of 1.75 mm filament of `density` g/cm³ (PLA 1.24). */
+export function filamentGrams(mm: number, density = 1.24): number {
+    return (mm * Math.PI * 0.875 ** 2 * density) / 1000;
+}
+
+/** What each kind takes over the whole print: filament (mm) and time at the feed rates (s). */
+export function featureTotals(layers: GcodeLayer[]) {
+    const totals = FEATURE_KINDS.map(() => ({ filament: 0, seconds: 0 }));
+    for (const layer of layers) {
+        layer.kinds.forEach((kind, i) => {
+            totals[kind].filament += layer.filament[i];
+            totals[kind].seconds += layer.seconds[i];
+        });
+    }
+    return totals;
 }
 
 /** Points along an arc from `start` to `end` round `center`, the last one `end` itself. */
@@ -175,6 +202,8 @@ function moveTo(line: string, code: string, state: State, byZ: Map<number, Layer
     const x = next(readWord(line, "X"), state.x);
     const y = next(readWord(line, "Y"), state.y);
     const z = next(readWord(line, "Z"), state.z);
+    const feed = readWord(line, "F");
+    if (feed !== undefined && feed > 0) state.feed = feed;
     const eWord = readWord(line, "E");
     const extruded = eWord === undefined ? 0 : state.absoluteE ? eWord - state.e : eWord;
     if (eWord !== undefined) state.e = state.absoluteE ? eWord : state.e + eWord;
@@ -187,17 +216,24 @@ function moveTo(line: string, code: string, state: State, byZ: Map<number, Layer
         const key = zKey(z);
         let points = byZ.get(key);
         if (!points) {
-            points = { segments: [], kinds: [] };
+            points = { segments: [], kinds: [], filament: [], seconds: [] };
             byZ.set(key, points);
         }
         const path: [number, number][] = arc
             ? arcPoints([state.x, state.y], [x, y], [state.x + (i ?? 0), state.y + (j ?? 0)], code === "G2")
             : [[x, y]];
         let [fromX, fromY] = [state.x, state.y];
-        for (const [toX, toY] of path) {
-            points.segments.push(fromX, fromY, z, toX, toY, z);
-            points.kinds.push(state.kind);
+        const pieces = path.map(([toX, toY]) => {
+            const piece = { fromX, fromY, toX, toY, length: Math.hypot(toX - fromX, toY - fromY) };
             [fromX, fromY] = [toX, toY];
+            return piece;
+        });
+        const length = pieces.reduce((sum, piece) => sum + piece.length, 0) || 1;
+        for (const piece of pieces) {
+            points.segments.push(piece.fromX, piece.fromY, z, piece.toX, piece.toY, z);
+            points.kinds.push(state.kind);
+            points.filament.push((extruded * piece.length) / length);
+            points.seconds.push(piece.length / (state.feed / 60));
         }
         state.printedZ = z;
     }

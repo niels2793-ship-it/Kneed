@@ -5,7 +5,7 @@
 // infill, support, ...), a legend whose ticks hide a kind, a slider that shows the print up to a
 // chosen layer and a second one that plays the moves within that layer, a nozzle at the last.
 
-import { I18n, type I18nKeys } from "@chili3d/core";
+import { type BedSize, I18n, type I18nKeys } from "@chili3d/core";
 import { div, input, label, span } from "@chili3d/element";
 import {
     BufferGeometry,
@@ -14,21 +14,25 @@ import {
     CylinderGeometry,
     DirectionalLight,
     Float32BufferAttribute,
+    Group,
     HemisphereLight,
     InstancedBufferAttribute,
     InstancedMesh,
     LineBasicMaterial,
     LineSegments,
+    type Material,
     Mesh,
+    MeshBasicMaterial,
     MeshLambertMaterial,
     type Object3D,
     PerspectiveCamera,
+    PlaneGeometry,
     Scene,
     Vector3,
     WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { FEATURE_KINDS, type FeatureKind, type GcodeLayer } from "./gcode";
+import { FEATURE_KINDS, type FeatureKind, featureTotals, filamentGrams, type GcodeLayer } from "./gcode";
 import style from "./gcodePreview.module.css";
 
 /** Colours close to what OrcaSlicer and Creality Print use, so the preview reads the same. */
@@ -42,6 +46,23 @@ export const FEATURE_COLORS: Record<FeatureKind, number> = {
     skirt: 0x1fa391,
     other: 0x9aa3ad,
 };
+
+/**
+ * Per kind its share of the print time and its filament in grams, as the legend shows it:
+ * "38 % · 4.1 g". The time is the moves at their feed rates — without acceleration it runs short
+ * of the slicer's estimate, so only the share is shown, which holds up.
+ */
+export function featureStats(layers: GcodeLayer[]): Map<FeatureKind, string> {
+    const totals = featureTotals(layers);
+    const allSeconds = totals.reduce((sum, t) => sum + t.seconds, 0) || 1;
+    const stats = new Map<FeatureKind, string>();
+    totals.forEach(({ filament, seconds }, i) => {
+        const share = Math.round((seconds / allSeconds) * 100);
+        const grams = filamentGrams(filament).toLocaleString(undefined, { maximumFractionDigits: 1 });
+        stats.set(FEATURE_KINDS[i], `${share} % · ${grams} g`);
+    });
+    return stats;
+}
 
 /** The kinds the layers use, in legend order. */
 export function kindsIn(layers: GcodeLayer[]): FeatureKind[] {
@@ -216,6 +237,22 @@ function lineView(layers: GcodeLayer[], hidden: ReadonlySet<FeatureKind>): Extru
     };
 }
 
+/** The bed under the print, in G-code coordinates (0,0 at a corner): a plate with a 10 mm grid. */
+export function bedObject(bed: BedSize): Object3D {
+    const group = new Group();
+    const plate = new Mesh(
+        new PlaneGeometry(bed.width, bed.depth).translate(bed.width / 2, bed.depth / 2, -0.05),
+        new MeshBasicMaterial({ color: 0x31353b }),
+    );
+    const points: number[] = [];
+    for (let x = 0; x <= bed.width + 1e-6; x += 10) points.push(x, 0, 0, x, bed.depth, 0);
+    for (let y = 0; y <= bed.depth + 1e-6; y += 10) points.push(0, y, 0, bed.width, y, 0);
+    const grid = new BufferGeometry();
+    grid.setAttribute("position", new Float32BufferAttribute(points, 3));
+    group.add(plate, new LineSegments(grid, new LineBasicMaterial({ color: 0x454a52 })));
+    return group;
+}
+
 export class GcodePreview extends HTMLElement {
     private readonly renderer: WebGLRenderer;
     private readonly scene = new Scene();
@@ -223,6 +260,7 @@ export class GcodePreview extends HTMLElement {
     private readonly controls: OrbitControls;
     private view: ExtrusionView;
     private readonly strands: boolean;
+    private readonly bed?: Object3D;
     private readonly hiddenKinds = new Set<FeatureKind>();
     private shown = 0;
     private readonly slider = input({ className: style.slider, type: "range", min: "1" });
@@ -237,7 +275,10 @@ export class GcodePreview extends HTMLElement {
     private readonly resizeObserver: ResizeObserver;
     private frame = 0;
 
-    constructor(private readonly layers: GcodeLayer[]) {
+    constructor(
+        private readonly layers: GcodeLayer[],
+        bed?: BedSize,
+    ) {
         super();
         this.className = style.root;
         const canvasHost = div({ className: style.canvas });
@@ -263,6 +304,8 @@ export class GcodePreview extends HTMLElement {
         this.strands = layers.reduce((sum, layer) => sum + layer.kinds.length, 0) <= MAX_STRANDS;
         this.view = this.buildView();
         this.scene.add(this.view.object);
+        this.bed = bed ? bedObject(bed) : undefined;
+        if (this.bed) this.scene.add(this.bed);
 
         this.slider.max = String(Math.max(1, layers.length));
         this.slider.value = this.slider.max;
@@ -277,6 +320,7 @@ export class GcodePreview extends HTMLElement {
     }
 
     private legend() {
+        const stats = featureStats(this.layers);
         return div(
             { className: style.legend },
             ...kindsIn(this.layers).map((kind) => {
@@ -289,7 +333,8 @@ export class GcodePreview extends HTMLElement {
                 const swatch = span({ className: style.swatch });
                 swatch.style.background = `#${FEATURE_COLORS[kind].toString(16).padStart(6, "0")}`;
                 const name = span({ textContent: I18n.translate(`print.feature.${kind}` as I18nKeys) });
-                return label({ className: style.legendItem }, tick, swatch, name);
+                const numbers = span({ className: style.legendStats, textContent: stats.get(kind) ?? "" });
+                return label({ className: style.legendItem }, tick, swatch, name, numbers);
             }),
         );
     }
@@ -364,6 +409,12 @@ export class GcodePreview extends HTMLElement {
         this.controls.dispose();
         this.view.dispose();
         this.nozzle.geometry.dispose();
+        this.bed?.traverse((part) => {
+            if (part instanceof Mesh || part instanceof LineSegments) {
+                part.geometry.dispose();
+                (part.material as Material).dispose();
+            }
+        });
         (this.nozzle.material as MeshLambertMaterial).dispose();
         this.renderer.dispose();
     }

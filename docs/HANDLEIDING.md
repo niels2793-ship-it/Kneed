@@ -158,7 +158,7 @@ taal, bijvoorbeeld:
 4. **Slicen**. Je ziet de printtijd, het filament, de kosten (prijs per kg instelbaar) en (met **Lagenvoorbeeld**) laag voor laag het
    resultaat als echte slierten plastic (met licht en schaduw), in kleuren per soort zoals in andere slicers: buitenwand oranje, binnenwand geel, vulling
    rood, dichte vulling en bruggen paars, bovenvlak roze, support groen, rand en brim turquoise. Vink
-   in de legenda linksboven een soort uit om hem te verbergen (bijvoorbeeld de vulling, om de support
+   in de legenda linksboven (met per soort het aandeel in de printtijd en het aantal gram) een soort uit om hem te verbergen (bijvoorbeeld de vulling, om de support
    te zien). De bovenste schuif kiest de laag, de onderste speelt de bewegingen binnen die laag af;
    een grijs spuitmondje laat zien waar de printkop dan is. **G-code opslaan** bewaart het bestand.
    Onder **Meer instellingen**:

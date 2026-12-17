@@ -1,6 +1,14 @@
 // Part of the Kneed project, under the AGPL-3.0 License.
 
-import { arcPoints, FEATURE_KINDS, featureOf, PAUSE_MARK, parseGcode } from "../src/print/gcode";
+import {
+    arcPoints,
+    FEATURE_KINDS,
+    featureOf,
+    featureTotals,
+    filamentGrams,
+    PAUSE_MARK,
+    parseGcode,
+} from "../src/print/gcode";
 
 describe("parseGcode", () => {
     test("groups extruding moves per layer and skips travel", () => {
@@ -117,5 +125,40 @@ describe("parseGcode — arcs", () => {
         const points = arcPoints([5, 0], [5, 0], [0, 0], false);
         expect(points.length).toBeGreaterThanOrEqual(36);
         expect(Math.max(...points.map(([x]) => -x))).toBeCloseTo(5, 0);
+    });
+});
+
+describe("parseGcode — filament and time", () => {
+    test("adds up filament and time per kind at the feed rate", () => {
+        const layers = parseGcode(
+            [
+                "G90",
+                "M83",
+                "G1 Z0.2",
+                ";TYPE:Outer wall",
+                "G1 X10 E1 F600",
+                ";TYPE:Sparse infill",
+                "G1 X40 E3 F3600",
+            ].join("\n"),
+        );
+        const totals = featureTotals(layers);
+        const wall = totals[FEATURE_KINDS.indexOf("outerWall")];
+        const infill = totals[FEATURE_KINDS.indexOf("infill")];
+        expect(wall.filament).toBeCloseTo(1, 5);
+        expect(wall.seconds).toBeCloseTo(1, 5); // 10 mm at 10 mm/s
+        expect(infill.filament).toBeCloseTo(3, 5);
+        expect(infill.seconds).toBeCloseTo(0.5, 5); // 30 mm at 60 mm/s
+    });
+
+    test("an arc spreads its filament over its pieces", () => {
+        const [layer] = parseGcode(
+            ["G90", "M83", "G1 Z0.2", "G1 X10 Y0", "G3 X-10 Y0 I-10 J0 E2"].join("\n"),
+        );
+        const sum = Array.from(layer.filament).reduce((a, b) => a + b, 0);
+        expect(sum).toBeCloseTo(2, 4);
+    });
+
+    test("a metre of 1.75 mm PLA weighs about 3 g", () => {
+        expect(filamentGrams(1000)).toBeCloseTo(2.98, 2);
     });
 });

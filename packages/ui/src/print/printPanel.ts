@@ -28,6 +28,7 @@ import {
     SLICE_REQUEST_EVENT,
     type SliceDone,
     type SliceSummary,
+    storedBed,
     storePrintSettings,
     storeSliceSummary,
 } from "@chili3d/core";
@@ -615,7 +616,7 @@ export class PrintPanel extends HTMLElement {
             this.previewWindow?.dispose();
             this.previewWindow = new FloatPanel({
                 title: "print.preview",
-                content: new GcodePreview(layers),
+                content: new GcodePreview(layers, storedBed()),
                 width: 620,
                 height: 520,
                 x: 120,
