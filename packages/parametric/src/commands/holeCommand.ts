@@ -32,7 +32,7 @@ import {
 import type { HoleFeatureData, HoleSketchPoints } from "../features/feature";
 import { findSketchPointAt, holePointUV, type SketchPointSnap } from "../features/hole";
 import { ParametricBodyNode } from "../parametricBodyNode";
-import { pointCrossMesh } from "../sketch/curveMesh";
+import { curveChainMesh, pointCrossMesh } from "../sketch/curveMesh";
 import type { PlaneFaceRef } from "../sketch/planeRef";
 import { HoleCenterPickHandler, type SketchPointGlyphHit } from "./holeCenterPickHandler";
 import { capturePickedHoleFace, deduceHoleFace, type PickedHoleFace } from "./holeFace";
@@ -56,6 +56,16 @@ import { capturePickedHoleFace, deduceHoleFace, type PickedHoleFace } from "./ho
 const STYLE_SIMPLE: I18nKeys = "feature.hole.style.simple";
 const STYLE_COUNTERBORE: I18nKeys = "feature.hole.style.counterbore";
 const STYLE_COUNTERSINK: I18nKeys = "feature.hole.style.countersink";
+
+/** A closed polygon of 64 (u, v) points around (u, v) — the preview ring of one hole. */
+function ringUVs(u: number, v: number, radius: number): [number, number][] {
+    const uvs: [number, number][] = [];
+    for (let i = 0; i <= 64; i++) {
+        const t = (i / 64) * Math.PI * 2;
+        uvs.push([u + radius * Math.cos(t), v + radius * Math.sin(t)]);
+    }
+    return uvs;
+}
 
 @command({ key: "feature.hole", icon: "icon-hole" })
 export class HoleFeatureCommand extends MultistepCommand {
@@ -342,16 +352,42 @@ export class HoleFeatureCommand extends MultistepCommand {
      */
     private readonly previewPoints = (point: XYZ | undefined): ShapeMeshData[] => {
         const points: ShapeMeshData[] = this.stepDatas.map((data) => this.meshPoint(data.point!));
-        for (const bound of this.boundCenters) points.push(this.crossPoint(bound.center));
+        const centers = this.stepDatas.map((data) => data.point!);
+        for (const bound of this.boundCenters) {
+            points.push(this.crossPoint(bound.center));
+            centers.push(bound.center);
+        }
         if (point !== undefined) {
             const snap =
                 this.document.application.activeView === undefined
                     ? undefined
                     : this.snapAt(this.document.application.activeView!, point);
             points.push(snap === undefined ? this.meshPoint(point) : this.crossPoint(snap.center));
+            centers.push(snap?.center ?? point);
         }
+        for (const center of centers) points.push(...this.holeRings(center));
         return points;
     };
+
+    /**
+     * The hole's outline at `center` on the picked face — its diameter, plus the counterbore
+     * or countersink rim — so the user sees how big the hole comes out before committing.
+     * A value that does not resolve (yet) just draws no ring.
+     */
+    private holeRings(center: XYZ): ShapeMeshData[] {
+        const frame = this.picked?.worldFrame;
+        if (frame === undefined) return [];
+        const [u, v] = holePointUV(frame, center);
+        const diameters = [this.resolveParameter(this.diameter, LENGTH_UNITS)];
+        if (this.style === STYLE_COUNTERBORE) {
+            diameters.push(this.resolveParameter(this.counterboreDiameter, LENGTH_UNITS));
+        } else if (this.style === STYLE_COUNTERSINK) {
+            diameters.push(this.resolveParameter(this.countersinkDiameter, LENGTH_UNITS));
+        }
+        return diameters
+            .filter((d) => d.isOk && d.value > 0)
+            .map((d) => curveChainMesh(frame, ringUVs(u, v, d.value / 2), VisualConfig.highlightEdgeColor));
+    }
 
     protected override executeMainTask(): void {
         const picked = this.picked;

@@ -209,9 +209,38 @@ describe("HoleFeatureCommand center preview", () => {
 
         const meshes = (command as any).previewPoints(undefined);
 
-        expect(meshes).toHaveLength(2);
+        expect(meshes).toHaveLength(4);
         expect(meshes[0].position).toHaveLength(3); // a vertex dot
         expect(meshes[1].position).toHaveLength(12); // a four-arm cross
+        expect(meshes[2].position).toHaveLength(64 * 6); // the hole's ring at each center
+        expect(meshes[3].position).toHaveLength(64 * 6);
+    });
+
+    test("each center shows the hole's diameter, plus the counterbore rim", () => {
+        const { command } = setup();
+        (command as any).picked = fakePicked(undefined);
+        (command as any).stepDatas = [pickAt(5, 5)];
+        command.diameter = 4;
+
+        const [, ring] = (command as any).previewPoints(undefined);
+        const xs = Array.from(ring.position as Float32Array).filter((_, i) => i % 3 === 0);
+        expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(4, 3);
+
+        command.style = "feature.hole.style.counterbore";
+        command.counterboreDiameter = 9;
+        const rings = (command as any).previewPoints(undefined).slice(1);
+        expect(rings).toHaveLength(2);
+        const outer = Array.from(rings[1].position as Float32Array).filter((_, i) => i % 3 === 0);
+        expect(Math.max(...outer) - Math.min(...outer)).toBeCloseTo(9, 3);
+    });
+
+    test("a diameter that does not resolve draws no ring", () => {
+        const { command } = setup();
+        (command as any).picked = fakePicked(undefined);
+        (command as any).stepDatas = [pickAt(5, 5)];
+        command.diameter = "nonsense";
+
+        expect((command as any).previewPoints(undefined)).toHaveLength(1);
     });
 
     test("the cursor marker crosses where a pick would bind, dots where it would not", () => {
@@ -221,11 +250,11 @@ describe("HoleFeatureCommand center preview", () => {
         (command as any).picked = fakePicked(undefined);
 
         const binding = (command as any).previewPoints(new XYZ(8.4, 8, 0));
-        expect(binding).toHaveLength(1);
+        expect(binding).toHaveLength(2);
         expect(binding[0].position).toHaveLength(12);
 
         const raw = (command as any).previewPoints(new XYZ(50, 50, 0));
-        expect(raw).toHaveLength(1);
+        expect(raw).toHaveLength(2);
         expect(raw[0].position).toHaveLength(3);
     });
 });
