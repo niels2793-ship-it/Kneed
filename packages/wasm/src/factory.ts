@@ -230,6 +230,52 @@ function seamError(shape: IShape, edges: readonly number[], operation: string): 
     return undefined;
 }
 
+/** The two end points of a straight edge, or undefined for any other edge. */
+function straightEnds(edge: IEdge): [XYZ, XYZ] | undefined {
+    if (edge.curve.basisCurve.curveType !== "line") return undefined;
+    const ends = (edge.findSubShapes(ShapeTypes.vertex) as IVertex[]).map((v) => v.point());
+    if (ends.length !== 2 || ends[0].distanceTo(ends[1]) < Precision.Distance) return undefined;
+    return [ends[0], ends[1]];
+}
+
+/** How far `face` reaches away from the line through `start` along `dir`, measured at its vertices. */
+function reachFromLine(face: IFace, start: XYZ, dir: XYZ): number {
+    let reach = 0;
+    for (const vertex of face.findSubShapes(ShapeTypes.vertex) as IVertex[]) {
+        const w = vertex.point().sub(start);
+        reach = Math.max(reach, w.sub(dir.multiply(w.dot(dir))).length());
+    }
+    return reach;
+}
+
+/**
+ * The error for a corner that does not fit: a round or bevel on a straight edge as wide as a
+ * face beside it would swallow that face whole, and OCCT RAISES on that instead of failing
+ * (`Build` has no try/catch, and this build aborts on a raise — see `seamError`). Measured on
+ * the face's vertices, so it only refuses what cannot fit; anything subtler is the kernel's.
+ */
+function oversizeError(shape: IShape, edges: readonly number[], size: number): string | undefined {
+    const all = shape.findSubShapes(ShapeTypes.edge) as IEdge[];
+    for (const index of edges) {
+        const edge = all[index];
+        if (edge === undefined) continue;
+        try {
+            const ends = straightEnds(edge);
+            if (ends === undefined) continue;
+            const dir = ends[1].sub(ends[0]).normalize()!;
+            for (const face of edge.findAncestor(ShapeTypes.face, shape) as IFace[]) {
+                const reach = reachFromLine(face, ends[0], dir);
+                if (reach > Precision.Distance && size >= reach - Precision.Distance) {
+                    return `The corner (${size}) does not fit beside edge ${index}: a face there is only ${reach.toFixed(2)} wide`;
+                }
+            }
+        } catch {
+            // Unreadable geometry — leave it to the kernel.
+        }
+    }
+    return undefined;
+}
+
 /**
  * Guards the variable-radius fillet call: one (R1, R2) pair per edge, every radius positive.
  * The kernel is compiled with exception catching disabled, so these are refused here rather
@@ -314,6 +360,8 @@ export class ShapeFactory implements IShapeFactory {
         if (shape instanceof OccShape) {
             const seam = seamError(shape, edges, "fillet");
             if (seam !== undefined) return Result.err(seam);
+            const oversize = oversizeError(shape, edges, radius);
+            if (oversize !== undefined) return Result.err(oversize);
             return convertShapeResult(wasm.ShapeFactory.fillet, [shape.shape, edges, radius], "Fillet Error");
         }
         return Result.err("Not OccShape");
@@ -331,6 +379,8 @@ export class ShapeFactory implements IShapeFactory {
         if (shape instanceof OccShape) {
             const seam = seamError(shape, edges, "chamfer");
             if (seam !== undefined) return Result.err(seam);
+            const oversize = oversizeError(shape, edges, distance);
+            if (oversize !== undefined) return Result.err(oversize);
             return convertShapeResult(
                 wasm.ShapeFactory.chamfer,
                 [shape.shape, edges, distance],
@@ -352,6 +402,8 @@ export class ShapeFactory implements IShapeFactory {
         if (shape instanceof OccShape) {
             const seam = seamError(shape, edges, "fillet");
             if (seam !== undefined) return Result.err(seam);
+            const oversize = oversizeError(shape, edges, radius);
+            if (oversize !== undefined) return Result.err(oversize);
             return convertTrackedShapeResult(
                 wasm.ShapeFactory.filletTracked,
                 [shape.shape, edges, radius],
@@ -373,6 +425,8 @@ export class ShapeFactory implements IShapeFactory {
         if (shape instanceof OccShape) {
             const seam = seamError(shape, edges, "chamfer");
             if (seam !== undefined) return Result.err(seam);
+            const oversize = oversizeError(shape, edges, distance);
+            if (oversize !== undefined) return Result.err(oversize);
             return convertTrackedShapeResult(
                 wasm.ShapeFactory.chamferTracked,
                 [shape.shape, edges, distance],
@@ -389,6 +443,8 @@ export class ShapeFactory implements IShapeFactory {
         if (shape instanceof OccShape) {
             const seam = seamError(shape, edges, "fillet");
             if (seam !== undefined) return Result.err(seam);
+            const oversize = oversizeError(shape, edges, Math.max(...radii));
+            if (oversize !== undefined) return Result.err(oversize);
             return convertShapeResult(
                 wasm.ShapeFactory.filletVariable,
                 [shape.shape, edges, radii],
@@ -405,6 +461,8 @@ export class ShapeFactory implements IShapeFactory {
         if (shape instanceof OccShape) {
             const seam = seamError(shape, edges, "fillet");
             if (seam !== undefined) return Result.err(seam);
+            const oversize = oversizeError(shape, edges, Math.max(...radii));
+            if (oversize !== undefined) return Result.err(oversize);
             return convertTrackedShapeResult(
                 wasm.ShapeFactory.filletVariableTracked,
                 [shape.shape, edges, radii],
@@ -421,6 +479,8 @@ export class ShapeFactory implements IShapeFactory {
         if (shape instanceof OccShape) {
             const seam = seamError(shape, edges, "chamfer");
             if (seam !== undefined) return Result.err(seam);
+            const oversize = oversizeError(shape, edges, Math.max(d1, d2));
+            if (oversize !== undefined) return Result.err(oversize);
             return convertShapeResult(
                 wasm.ShapeFactory.chamferTwoDist,
                 [shape.shape, edges, d1, d2, faces],
@@ -443,6 +503,8 @@ export class ShapeFactory implements IShapeFactory {
         if (shape instanceof OccShape) {
             const seam = seamError(shape, edges, "chamfer");
             if (seam !== undefined) return Result.err(seam);
+            const oversize = oversizeError(shape, edges, Math.max(d1, d2));
+            if (oversize !== undefined) return Result.err(oversize);
             return convertTrackedShapeResult(
                 wasm.ShapeFactory.chamferTwoDistTracked,
                 [shape.shape, edges, d1, d2, faces],

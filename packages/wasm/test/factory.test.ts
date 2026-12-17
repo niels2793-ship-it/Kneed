@@ -1070,6 +1070,24 @@ describe("ShapeFactory — feature operations", () => {
             expect(result.isOk).toBe(false);
             expect(result.error).toContain("Fillet Error");
         });
+
+        // A round as wide as the face beside it makes OCCT raise, which aborts the module.
+        test.each([
+            ["fillet", 30],
+            ["filletTracked", 30],
+            ["chamfer", 30],
+            ["chamferTracked", 45],
+        ] as const)("%s refuses a corner wider than a face beside the edge", (op, size) => {
+            const box = factory.box(plane, 40, 30, 20).value;
+            const result = factory[op](box, [0, 1, 2, 3], size);
+            expect(result.isOk).toBe(false);
+            expect(result.error).toContain("does not fit");
+        });
+
+        test("a corner that fits is still built", () => {
+            const box = factory.box(plane, 40, 30, 20).value;
+            expect(factory.filletTracked(box, [0], 15).isOk).toBe(true);
+        });
     });
 
     describe("chamfer", () => {
