@@ -210,8 +210,11 @@ export class SelectionBar extends HTMLElement {
             {
                 className: style.tool,
                 dataset: { command: "color" },
-                onclick: () => {
+                onclick: (e: MouseEvent) => {
                     this.palette.hidden = !this.palette.hidden;
+                    // Over the button that opened it, not the middle of the bar
+                    const tool = e.currentTarget as HTMLElement;
+                    this.palette.style.left = `${tool.offsetLeft + tool.offsetWidth / 2}px`;
                 },
             },
             icon,
