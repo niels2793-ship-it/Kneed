@@ -37,13 +37,15 @@ export class Editor extends HTMLElement {
     private chatPanel?: ChatPanel;
     private floatingChat?: FloatPanel;
     private printWindow?: FloatPanel;
-    private _sidebarWidth: number = 360;
+    /** About a fifth of the window: roomy on a wide screen, not a third of a 1366 laptop. */
+    private _sidebarWidth: number = Math.round(Math.min(360, Math.max(280, window.innerWidth * 0.22)));
     private _chatWidth: number = 320;
     private _isResizingSidebar: boolean = false;
     private _sidebarEl: HTMLDivElement | null = null;
     private _projectView?: ProjectView;
     private _propertyView?: PropertyView;
-    private _sidebarSplit: number = 0.5;
+    /** The parts list is short for most designs; the properties below it get the larger share. */
+    private _sidebarSplit: number = 0.4;
 
     constructor(
         readonly app: IApplication,

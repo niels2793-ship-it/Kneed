@@ -142,11 +142,11 @@ function release() {
 }
 
 describe("Editor sidebar split", () => {
-    test("starts with both panes at half height", () => {
+    test("starts with the larger share for the properties", () => {
         const { project, property } = createEditor();
 
-        expect(project.style.flexGrow).toBe("0.5");
-        expect(property.style.flexGrow).toBe("0.5");
+        expect(project.style.flexGrow).toBe("0.4");
+        expect(property.style.flexGrow).toBe("0.6");
     });
 
     test("the divider between the panes is a horizontal drag handle", () => {
