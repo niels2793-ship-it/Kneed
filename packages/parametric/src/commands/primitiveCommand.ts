@@ -135,7 +135,9 @@ abstract class PrimitiveCommandBase extends MultistepCommand {
     protected override executeMainTask(): void {
         const feature = this.buildFeature();
         if (feature === undefined) return;
-        Transaction.execute(this.document, "excute feature.primitive", () => {
+        // named after the tool ("feature.primitiveBox"), so an undo message can say "Blok"
+        const kind = `${this.primitive[0].toUpperCase()}${this.primitive.slice(1)}`;
+        Transaction.execute(this.document, `excute feature.primitive${kind}`, () => {
             const operation = FORM_FEATURE_OPERATIONS[this.operation];
             if (operation === undefined) {
                 standaloneBody(this.document, feature);
