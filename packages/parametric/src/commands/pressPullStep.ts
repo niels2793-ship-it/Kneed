@@ -264,6 +264,25 @@ export class PressPullHandler extends AxisDragHandler {
     }
 
     /**
+     * Starts from the faces or edges already picked on a part (the drill-down, or the second
+     * click of a double-click), so the arrow stands on them at once, as Shapr3D's does.
+     */
+    adopt(shapes: readonly VisualShapeData[]): void {
+        for (const shape of shapes) {
+            if (!PressPullHandler.pickable(shape) || this.picked.some((x) => PressPullHandler.same(x, shape)))
+                continue;
+            if (this.picked.length > 0 && !this.admit(shape)) continue;
+            this.picked.push(shape);
+        }
+        if (this.picked.length === 0) return;
+        this.grip = gripOf(this.picked.at(-1));
+        this.syncGhost();
+        this.refreshTempShapes(this.document.application.activeView);
+        this.document.selection.setSelectedShapes([...this.picked], SELECTED_FACE_STATE, false);
+        this.document.visual.update();
+    }
+
+    /**
      * Whether `shape` may join the pick. One KIND at a time, however many of them: a face's
      * distance is how far it moves, an edge's same distance means a round or a chamfer, and a set
      * holding both has no one thing to do with it. One body too — the command that will be opened
@@ -381,6 +400,7 @@ export class PressPullStep implements IStep {
     async execute(document: IDocument, controller: AsyncController): Promise<SnapResult | undefined> {
         const handler = new PressPullHandler(document, controller, this.startValue(), this.onValue);
         this.onReady(handler);
+        handler.adopt(document.selection.getSelectedShapes());
         try {
             // The SELECTION cursor, not the drawing one: this gesture is picking shapes off a body
             // (the arrow it also draws is a handle, not a tool), and a crosshair reads as "sketch a

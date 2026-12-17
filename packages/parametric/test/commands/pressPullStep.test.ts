@@ -4,6 +4,7 @@
 import {
     AsyncController,
     BoundingBox,
+    type ISelection,
     Matrix4,
     Plane,
     Result,
@@ -245,6 +246,39 @@ describe("PressPullHandler", () => {
         expect(plane!.normal.dot(XYZ.unitZ)).toBeCloseTo(1, 6);
         // A horizontal axis keeps the frame well-defined when the normal is itself vertical.
         expect(plane!.xvec.dot(XYZ.unitZ)).toBeCloseTo(0, 6);
+    });
+
+    test("a face already picked on the part is taken over, so the arrow stands on it at once", () => {
+        // A double-click picks the part and then the face under the pointer before Press Pull
+        // opens: the gesture starts from that face instead of asking for it again.
+        const previous = doc.visual;
+        const highlighter = { addState: rs.fn(), removeState: rs.fn() };
+        doc.visual = createMockVisualWithDocument(doc, { highlighter: highlighter as any });
+        const previousSelection = doc.selection;
+        const selection = rs.fn((_shapes: unknown[], _state: unknown, _toggle: boolean) => 1);
+        doc.selection = { setSelectedShapes: selection } as unknown as ISelection;
+        try {
+            const { made, target } = handler(2);
+
+            made.adopt([target, target]);
+
+            expect(selection).toHaveBeenCalledWith([target], expect.anything(), false);
+            expect(made.pickedShapes).toHaveLength(1);
+            expect(made.gripPlane!.normal.dot(XYZ.unitZ)).toBeCloseTo(1, 6);
+            expect((made as any).canConfirm()).toBe(true);
+        } finally {
+            doc.selection = previousSelection;
+            doc.visual = previous;
+        }
+    });
+
+    test("nothing picked beforehand leaves the gesture waiting for a pick", () => {
+        const { made } = handler(2);
+
+        made.adopt([]);
+
+        expect(made.pickedShapes).toHaveLength(0);
+        expect(made.gripPlane).toBeUndefined();
     });
 
     test("no pick yet means no plane to hand over", () => {
