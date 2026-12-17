@@ -29,9 +29,17 @@ export const ARROW_HOVER_TOLERANCE = 10; // px, screen-space distance to the arr
 /** Baseline (world units) for the px/mm measurement; long enough to beat worldToScreen rounding. */
 const SCALE_MEASURE_BASELINE = 100;
 
-/** Solid cylinder shaft + cone head, starting at `start` and pointing along `direction`. */
+/**
+ * Solid cylinder shaft + cone head, starting at `start` and pointing along `direction`.
+ *
+ * The head is a share of the length, never a floor in millimetres: the length is pixel-sized
+ * (`pxSizedArrowLength`), so zoomed in on a small part it drops under 15 mm, and a fixed 8 mm
+ * head then left the shaft a negative height — a cylinder OCCT raises on, which aborts the
+ * whole kernel (exception catching is off in the wasm build).
+ */
 export function arrowMeshes(start: XYZ, direction: XYZ, length: number, color: number): ShapeMeshData[] {
-    const headLength = Math.max(length * 0.45, 8);
+    if (!(length > 0) || !Number.isFinite(length)) return [];
+    const headLength = length * 0.45;
     const shaftLength = length - headLength;
     return [
         shapeFactory.cylinder(direction, start, headLength * 0.1, shaftLength),

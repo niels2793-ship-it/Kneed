@@ -1,8 +1,39 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { describe, expect, test } from "@rstest/core";
-import { nearestHandle } from "../src";
+import { afterEach, describe, expect, rs, test } from "@rstest/core";
+import { arrowMeshes, nearestHandle, Result, XYZ } from "../src";
+
+describe("arrowMeshes", () => {
+    afterEach(() => {
+        rs.unstubAllGlobals();
+    });
+
+    const part = () => Result.ok({ mesh: { faces: { position: new Float32Array(3) } }, dispose: () => {} });
+
+    test.each([6, 40])("a %s mm arrow keeps a shaft of positive height", (length) => {
+        // Zoomed in on a small part the pixel-sized arrow is a few mm long; a fixed 8 mm head
+        // once left the shaft a negative height, which aborts the kernel.
+        const cylinder = rs.fn((_dir: XYZ, _start: XYZ, _radius: number, _height: number) => part());
+        const cone = rs.fn((_dir: XYZ, _start: XYZ, _r1: number, _r2: number, _height: number) => part());
+        rs.stubGlobal("shapeFactory", { cylinder, cone });
+
+        expect(arrowMeshes(XYZ.zero, XYZ.unitZ, length, 0)).toHaveLength(2);
+
+        const shaft = cylinder.mock.calls[0][3];
+        const head = cone.mock.calls[0][4];
+        expect(shaft).toBeGreaterThan(0);
+        expect(shaft + head).toBeCloseTo(length);
+    });
+
+    test("no length, no arrow — and no kernel call", () => {
+        const cylinder = rs.fn(() => part());
+        rs.stubGlobal("shapeFactory", { cylinder, cone: cylinder });
+
+        expect(arrowMeshes(XYZ.zero, XYZ.unitZ, 0, 0)).toEqual([]);
+        expect(cylinder).not.toHaveBeenCalled();
+    });
+});
 
 describe("nearestHandle", () => {
     const handles = [{ role: "first" as const }, { role: "second" as const }];
