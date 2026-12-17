@@ -355,7 +355,8 @@ export abstract class SnapEventHandler<D extends SnapData = SnapData> implements
 
     /** Draws the preview at the point `text` would give, when it is a whole input yet. */
     private previewTyped(view: IView, text: string) {
-        if (this._state !== "inputing" || this.inputError(text) !== undefined) return;
+        // an emptied box is no number yet (`Number("")` would read it as nought)
+        if (this._state !== "inputing" || text.trim() === "" || this.inputError(text) !== undefined) return;
         let point: XYZ | undefined;
         try {
             point = this.getPointFromInput(view, text).point;
