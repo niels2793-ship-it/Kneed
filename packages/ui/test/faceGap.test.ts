@@ -3,7 +3,7 @@
 
 import { Matrix4, ShapeTypes, type VisualShapeData, XYZ } from "@chili3d/core";
 import { describe, expect, test } from "@rstest/core";
-import { faceGap, formatPickedMeasure, pairDistance } from "../src/selectionBar/selectionBar";
+import { faceGap, faceOutline, formatPickedMeasure, pairDistance } from "../src/selectionBar/selectionBar";
 
 function face(point: XYZ, normal: XYZ, planar = true, transform = Matrix4.fromTranslation(0, 0, 0)) {
     return {
@@ -86,5 +86,29 @@ describe("formatPickedMeasure", () => {
     test("shows nothing for a mixed pick or a vertex", () => {
         expect(formatPickedMeasure([picked(ShapeTypes.face, 1), picked(ShapeTypes.edge, 1)])).toBe("");
         expect(formatPickedMeasure([picked(ShapeTypes.vertex, 1)])).toBe("");
+    });
+});
+
+describe("faceOutline", () => {
+    const flat = (half: [number, number, number], scale = 1) =>
+        ({
+            shape: { orientedBoundingBox: () => ({ size: { x: half[0], y: half[1], z: half[2] } }) },
+            transform: Matrix4.fromScale(scale, scale, scale),
+        }) as unknown as VisualShapeData;
+
+    test("reads a rectangle as its two sides and a disc as its diameter", () => {
+        expect(faceOutline(flat([20, 15, 0]), 1200)).toBe("40 × 30 mm");
+        expect(faceOutline(flat([5, 5, 0]), Math.PI * 25)).toBe("⌀ 10 mm");
+    });
+
+    test("follows the part's scale", () => {
+        expect(faceOutline(flat([20, 15, 0], 2), 4800)).toBe("80 × 60 mm");
+    });
+
+    test("says nothing for an outline that is neither, like a plate with a hole", () => {
+        expect(faceOutline(flat([20, 15, 0]), 1100)).toBeUndefined();
+        expect(
+            faceOutline({ shape: {}, transform: Matrix4.identity() } as unknown as VisualShapeData, 1),
+        ).toBe(undefined);
     });
 });

@@ -191,7 +191,9 @@ export function formatPickedMeasure(shapes: VisualShapeData[]): string {
             (sum, data) => sum + (data.shape as IFace).area() * stretchOf(data) ** 2,
             0,
         );
-        return area > 0 ? `${trim(area)} mm²` : "";
+        if (!(area > 0)) return "";
+        const outline = shapes.length === 1 ? faceOutline(shapes[0], area) : undefined;
+        return outline === undefined ? `${trim(area)} mm²` : `${outline} · ${trim(area)} mm²`;
     }
     if (type === ShapeTypes.edge) {
         const length = shapes.reduce(
@@ -201,6 +203,27 @@ export function formatPickedMeasure(shapes: VisualShapeData[]): string {
         return length > 0 ? `${trim(length)} mm` : "";
     }
     return "";
+}
+
+/**
+ * A flat face's size as Shapr3D reads it: "40 × 30 mm" for a rectangle, "⌀ 10 mm" for a disc,
+ * nothing for any other outline. Told from the face's tight box: a rectangle fills it, a disc
+ * fills π/4 of a square one.
+ */
+export function faceOutline(data: VisualShapeData, area: number): string | undefined {
+    let box: ReturnType<IFace["orientedBoundingBox"]>;
+    try {
+        box = data.shape.orientedBoundingBox();
+    } catch {
+        return undefined;
+    }
+    const scale = stretchOf(data);
+    const [w, h] = [box.size.x, box.size.y, box.size.z].map((half) => 2 * half * scale).sort((a, b) => b - a);
+    if (!(w > 0 && h > 0)) return undefined;
+    const close = (a: number, b: number) => Math.abs(a - b) <= 0.002 * b;
+    if (close(w * h, area)) return `${trim(w)} × ${trim(h)} mm`;
+    if (close(w, h) && close((Math.PI / 4) * w * h, area)) return `⌀ ${trim(w)} mm`;
+    return undefined;
 }
 
 /** `pairDistance`, or undefined when the kernel throws on the way in. */
