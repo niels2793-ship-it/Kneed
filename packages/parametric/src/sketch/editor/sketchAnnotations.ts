@@ -674,7 +674,7 @@ export class SketchAnnotationManager implements IDisposable {
         this.retireBadges();
 
         const corners = toneBuckets<DimensionGeometry["triangles"]>((tone) => [...graphics[tone].triangles]);
-        for (const text of this.texts) {
+        for (const text of this.texts.map((item) => this.upright(item, px))) {
             const box = this.pushTextTriangles(corners[text.tone ?? "normal"], text, px);
             if (box === undefined || text.constraint === undefined) continue;
             this.labels.push({
@@ -1681,6 +1681,33 @@ export class SketchAnnotationManager implements IDisposable {
             range: [],
             color,
         };
+    }
+
+    /**
+     * A label along a steep dimension turned to read straight, as Shapr3D shows every value:
+     * the block keeps its near edge where it was and grows away from the line by however much
+     * wider than tall it is. Labels along flatter lines are returned as they are.
+     */
+    private upright(item: DimensionText, px: number): DimensionText {
+        const [dx, dy] = item.direction;
+        if (Math.abs(dy) <= Math.abs(dx) || defaultFontService.outline === undefined) return item;
+        const positions = defaultFontService.layout(item.text);
+        if (positions.length < 2) return item;
+        const em = SKETCH_TEXT_HEIGHT_PX * px;
+        const xs = positions.filter((_, i) => i % 2 === 0).map((x) => x * em);
+        const ys = positions.filter((_, i) => i % 2 === 1).map((y) => y * em);
+        const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+        // the frame `pushTextTriangles` would draw it in: turned half a turn when pointing left
+        const angle = Math.atan2(dy, dx);
+        const flip = angle > Math.PI / 2 || angle <= -Math.PI / 2 ? -1 : 1;
+        const dir = [dx * flip, dy * flip];
+        const side = [-dir[1], dir[0]];
+        const midX = (minX + maxX) / 2;
+        const midY = (minY + maxY) / 2;
+        const grow = (maxX - minX - (maxY - minY)) / 2;
+        const centerU = item.u + dir[0] * midX + side[0] * (midY + grow);
+        const centerV = item.v + dir[1] * midX + side[1] * (midY + grow);
+        return { ...item, u: centerU - midX, v: centerV - midY, direction: [1, 0] };
     }
 
     /**
