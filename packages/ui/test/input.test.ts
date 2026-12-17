@@ -20,6 +20,23 @@ describe("Input", () => {
         });
     });
 
+    describe("onEdit", () => {
+        test("hears every edit, before any Enter", () => {
+            const edits: string[] = [];
+            const input = new Input(
+                "1",
+                () => Result.ok("ok"),
+                (text) => edits.push(text),
+            );
+            const textbox = mustQuery<HTMLInputElement>(input, "input");
+            textbox.value = "12";
+            textbox.dispatchEvent(new Event("input"));
+            textbox.value = "12.5";
+            textbox.dispatchEvent(new Event("input"));
+            expect(edits).toEqual(["12", "12.5"]);
+        });
+    });
+
     describe("setText", () => {
         test("should replace text the box wrote itself", () => {
             const input = new Input("10", () => Result.ok("ok"));

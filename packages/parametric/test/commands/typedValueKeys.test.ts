@@ -57,4 +57,80 @@ describe("listenForTypedValue", () => {
             PubSub.default.pub = original;
         }
     });
+
+    test("the typed number is previewed as it is typed, and Escape puts the old value back", () => {
+        let options: { onEdit?: (t: string) => void; onClose?: () => void } = {};
+        const original = PubSub.default.pub;
+        PubSub.default.pub = ((name: string, _text: string, _h: any, o: any) => {
+            if (name === "showInput") options = o;
+        }) as any;
+        let value = 2;
+        const stop = listenForTypedValue(
+            () => undefined,
+            () => {},
+            {
+                save: () => {
+                    const before = value;
+                    return () => {
+                        value = before;
+                    };
+                },
+                preview: (v) => {
+                    value = v;
+                },
+            },
+        );
+        try {
+            window.dispatchEvent(new KeyboardEvent("keydown", { key: "8" }));
+            expect(value).toBe(8); // the opening digit already shows
+            options.onEdit!("8,5");
+            expect(value).toBe(8.5);
+            options.onEdit!("8,"); // half-typed: the last whole number stays
+            expect(value).toBe(8);
+            options.onEdit!("");
+            expect(value).toBe(8);
+            options.onClose!(); // Escape
+            expect(value).toBe(2);
+        } finally {
+            stop();
+            PubSub.default.pub = original;
+        }
+    });
+
+    test("an Enter keeps the typed value when the box closes", () => {
+        let handler: ((text: string) => { isOk: boolean }) | undefined;
+        let options: { onClose?: () => void } = {};
+        const original = PubSub.default.pub;
+        PubSub.default.pub = ((name: string, _text: string, h: any, o: any) => {
+            if (name === "showInput") {
+                handler = h;
+                options = o;
+            }
+        }) as any;
+        let value = 2;
+        const stop = listenForTypedValue(
+            (v) => {
+                value = v;
+                return undefined;
+            },
+            () => {},
+            {
+                save: () => () => {
+                    value = 2;
+                },
+                preview: (v) => {
+                    value = v;
+                },
+            },
+        );
+        try {
+            window.dispatchEvent(new KeyboardEvent("keydown", { key: "5" }));
+            expect(handler!("5").isOk).toBe(true);
+            options.onClose!();
+            expect(value).toBe(5);
+        } finally {
+            stop();
+            PubSub.default.pub = original;
+        }
+    });
 });

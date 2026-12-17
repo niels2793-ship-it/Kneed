@@ -22,6 +22,7 @@ import {
     type ValueArrowData,
     type ValueArrowPickHandler,
     ValueArrowSelectStep,
+    VisualConfig,
     type VisualShapeData,
     VisualStates,
     XYZ,
@@ -31,7 +32,7 @@ import { captureEdgeRef, type EdgeRef } from "../features/edgeRef";
 import type { ChamferFeatureData, FilletFeatureData } from "../features/feature";
 import { reportSilentIdLoss } from "../features/idDiagnostics";
 import { ParametricBodyNode } from "../parametricBodyNode";
-import { listenForTypedValue } from "./typedValueKeys";
+import { listenForTypedValue, previewInto } from "./typedValueKeys";
 
 /** Shared flow for fillet/chamfer: pick edges of a parametric body, enter the value. */
 abstract class EdgeCornerFeatureCommand extends MultistepCommand {
@@ -69,6 +70,13 @@ abstract class EdgeCornerFeatureCommand extends MultistepCommand {
                 return undefined;
             },
             () => this.controller?.success(),
+            previewInto(
+                () => this.value,
+                (value) => {
+                    this.value = value;
+                },
+                (typed) => (typed > 0 ? typed : undefined),
+            ),
         );
         try {
             await super.executeAsync();
@@ -132,6 +140,8 @@ abstract class EdgeCornerFeatureCommand extends MultistepCommand {
         const { faces, edges: outlines } = world.mesh;
         world.dispose();
         if (faces === undefined) return undefined;
+        // drawn in the part's own colour, so the preview reads as the part it will become
+        faces.color = VisualConfig.defaultFaceColor;
         return [faces, outlines].filter((x) => x !== undefined);
     }
 

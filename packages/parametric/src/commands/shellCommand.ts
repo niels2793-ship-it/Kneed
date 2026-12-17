@@ -27,7 +27,7 @@ import { captureProfileRef } from "../features/profileRef";
 import { matchSourceFaceIndexes } from "../features/sourceFaceMatcher";
 import { ParametricBodyNode } from "../parametricBodyNode";
 import { SelectBodyFacesStep } from "./selectBodyFacesStep";
-import { listenForTypedValue } from "./typedValueKeys";
+import { listenForTypedValue, previewInto } from "./typedValueKeys";
 
 const JOIN_ARC = "option.command.joinType.arc";
 const JOIN_INTERSECTION = "option.command.joinType.intersection";
@@ -112,6 +112,13 @@ export class ShellFeatureCommand extends MultistepCommand {
                 return undefined;
             },
             () => this.controller?.success(),
+            previewInto(
+                () => this.thickness,
+                (value) => {
+                    this.thickness = value;
+                },
+                (typed) => (Math.abs(typed) > 0 ? Math.abs(typed) : undefined),
+            ),
         );
         try {
             await super.executeAsync();

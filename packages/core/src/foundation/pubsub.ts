@@ -31,6 +31,12 @@ export interface ShowInputOptions {
     takeFocus?: boolean;
     /** Called when the box comes down, however it came down — Enter, Escape, or replaced. */
     onClose?: () => void;
+    /**
+     * Called with the text on every edit, before Enter — what a live preview follows, so the
+     * part on screen already shows the number being typed. Whoever listens undoes its own
+     * preview on a close that was not an Enter.
+     */
+    onEdit?: (text: string) => void;
 }
 
 export type BridgeStatus = "connected" | "retrying" | "blocked" | "replaced" | "closed";

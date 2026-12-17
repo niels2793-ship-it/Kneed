@@ -16,6 +16,7 @@ export class Input extends HTMLElement implements IDisposable {
     constructor(
         text: string,
         readonly handler: (text: string) => Result<string, I18nKeys>,
+        onEdit?: (text: string) => void,
     ) {
         super();
         this.className = style.panel;
@@ -23,6 +24,7 @@ export class Input extends HTMLElement implements IDisposable {
         this.textbox = input({
             value: text,
             onkeydown: this.handleKeyDown,
+            oninput: () => onEdit?.(this.textbox.value),
         });
         this.append(this.textbox);
     }

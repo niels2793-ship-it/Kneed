@@ -120,6 +120,10 @@ export const faceTransparentMaterial = new MeshLambertMaterial({
     side: DoubleSide,
     color: ThreeHelper.fromColor(VisualConfig.selectedFaceColor),
     opacity: 0.1,
+    // A ghost behind a live preview: both draw in the transparent pass, in either order, and a
+    // ghost drawn first would write its (offset-forward) depth over the preview's own faces
+    // wherever they coincide with the original's, leaving the preview see-through.
+    depthWrite: false,
     polygonOffset: true,
     polygonOffsetFactor: -4,
     polygonOffsetUnits: -4,

@@ -66,7 +66,7 @@ export class Flyout extends HTMLElement {
         // and the old box hears about it through its own onClose
         this.clearInput();
         this.lastFocus = document.activeElement as HTMLElement;
-        this._input = new Input(text, handler);
+        this._input = new Input(text, handler, options?.onEdit);
         this._input.onCancelled(this.clearInput);
         this._input.onCompleted(this.clearInput);
         this._onInputClose = options?.onClose;

@@ -29,7 +29,7 @@ import { matchSourceFaceIndexes } from "../features/sourceFaceMatcher";
 import { ParametricBodyNode } from "../parametricBodyNode";
 import type { PickSettledCommand } from "./pickSettled";
 import { SelectBodyFacesStep } from "./selectBodyFacesStep";
-import { listenForTypedValue } from "./typedValueKeys";
+import { listenForTypedValue, previewInto } from "./typedValueKeys";
 
 /** The faces to move, picked on ONE parametric body — the shared body-face step, nothing extra. */
 export class SelectOffsetFacesStep extends SelectBodyFacesStep {
@@ -122,6 +122,13 @@ export class OffsetFaceFeatureCommand extends MultistepCommand implements PickSe
                 return undefined;
             },
             () => this.controller?.success(),
+            previewInto(
+                () => this.distance,
+                (value) => {
+                    this.distance = value;
+                },
+                (typed) => (Math.abs(typed) > 0 ? typed : undefined),
+            ),
         );
         try {
             await super.executeAsync();

@@ -536,11 +536,15 @@ export class ThreeView extends Observable implements IView {
 
         this.syncCameraDependentState();
         this.content.fitShadow?.();
+        const programs = this._renderer.info?.programs?.length;
         this._renderer.render(this._scene, this.camera);
         this._cssRenderer.render(this._scene, this.camera);
         this._gizmo?.update();
 
-        this._needsUpdate = false;
+        // A frame that compiled a new shader (a preview's first material, say) can come out
+        // without the objects that use it, and nothing else asks for another frame while the
+        // pointer rests — so draw once more when the program list grew.
+        this._needsUpdate = this._renderer.info?.programs?.length !== programs;
     }
 
     resize(width: number, height: number) {
