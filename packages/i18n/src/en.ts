@@ -1220,5 +1220,8 @@ export default {
         "print.progressPaused": "Paused at {0}%",
         "print.progressDone": "The print is done",
         "print.progressIdle": "The printer is free",
+        "print.temp.nozzle": "Nozzle {0}",
+        "print.temp.bed": "Bed {0}",
+        "print.temp.chamber": "Chamber {0}",
     },
 } satisfies Locale;

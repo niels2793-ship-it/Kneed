@@ -1221,5 +1221,8 @@ export default {
         "print.progressPaused": "Gepauzeerd bij {0}%",
         "print.progressDone": "De print is klaar",
         "print.progressIdle": "De printer is vrij",
+        "print.temp.nozzle": "Nozzle {0}",
+        "print.temp.bed": "Bed {0}",
+        "print.temp.chamber": "Kamer {0}",
     },
 } satisfies Locale;

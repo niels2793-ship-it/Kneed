@@ -48,7 +48,19 @@ describe("describeProgress", () => {
     });
 
     test("says nothing when the printer does not say", () => {
-        expect(describeProgress({ state: "unknown" })).toBe("");
+        expect(describeProgress({ state: "unknown", temperatures: { nozzle: 25 } })).toBe("");
+    });
+
+    test("adds the heaters on a second line", () => {
+        const line = describeProgress({
+            state: "paused",
+            percent: 50,
+            temperatures: { nozzle: 214.6, nozzleTarget: 215, bed: 59.8, bedTarget: 0, chamber: null },
+        });
+        expect(line).toBe(
+            `${I18n.translate("print.progressPaused", 50)}\n` +
+                `${I18n.translate("print.temp.nozzle", "215/215 °C")} · ${I18n.translate("print.temp.bed", "60 °C")}`,
+        );
     });
 });
 

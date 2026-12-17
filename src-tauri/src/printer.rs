@@ -123,6 +123,7 @@ pub struct PrintProgress {
     percent: Option<f64>,
     seconds_left: Option<u64>,
     file: Option<String>,
+    temperatures: creality::Temperatures,
 }
 
 /// Creality's numeric state: 1 printing, 2 done, 5 paused, 0 idle (other values: unknown).
@@ -139,6 +140,7 @@ pub fn creality_progress(progress: creality::Progress) -> PrintProgress {
         percent: progress.percent,
         seconds_left: progress.seconds_left,
         file: progress.file,
+        temperatures: progress.temperatures,
     }
 }
 
@@ -164,6 +166,13 @@ pub fn moonraker_progress(body: &serde_json::Value) -> PrintProgress {
         percent: fraction.map(|f| (f * 1000.0).round() / 10.0),
         seconds_left,
         file: stats["filename"].as_str().filter(|f| !f.is_empty()).map(String::from),
+        temperatures: creality::Temperatures {
+            nozzle: status["extruder"]["temperature"].as_f64(),
+            nozzle_target: status["extruder"]["target"].as_f64(),
+            bed: status["heater_bed"]["temperature"].as_f64(),
+            bed_target: status["heater_bed"]["target"].as_f64(),
+            chamber: None,
+        },
     }
 }
 
@@ -174,7 +183,7 @@ fn progress_blocking(host: &str, kind: Kind) -> Result<PrintProgress, String> {
         return creality::query_progress(&address, creality::CONTROL_PORT).map(creality_progress);
     }
     let base = base_url(host, kind)?;
-    let url = format!("{base}/printer/objects/query?print_stats&display_status");
+    let url = format!("{base}/printer/objects/query?print_stats&display_status&extruder&heater_bed");
     let body: serde_json::Value = agent().get(&url).call().map_err(explain)?.into_json().map_err(|e| e.to_string())?;
     Ok(moonraker_progress(&body))
 }
@@ -375,13 +384,18 @@ mod tests {
     fn reads_moonraker_progress() {
         let body = serde_json::json!({"result": {"status": {
             "print_stats": {"state": "printing", "filename": "kast.gcode", "print_duration": 600.0},
-            "display_status": {"progress": 0.25}
+            "display_status": {"progress": 0.25},
+            "extruder": {"temperature": 214.6, "target": 215.0},
+            "heater_bed": {"temperature": 60.1, "target": 60.0}
         }}});
         let progress = moonraker_progress(&body);
         assert_eq!(progress.state, "printing");
         assert_eq!(progress.percent, Some(25.0));
         assert_eq!(progress.seconds_left, Some(1800));
         assert_eq!(progress.file.as_deref(), Some("kast.gcode"));
+        assert_eq!(progress.temperatures.nozzle, Some(214.6));
+        assert_eq!(progress.temperatures.bed_target, Some(60.0));
+        assert_eq!(progress.temperatures.chamber, None);
     }
 
     #[test]

@@ -19,6 +19,7 @@
 
 .hint {
     color: var(--neutral-color, #888);
+    white-space: pre-line;
     font-size: 12px;
     line-height: 1.4;
 }

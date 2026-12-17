@@ -43,6 +43,17 @@ export interface PrintProgress {
     percent?: number;
     secondsLeft?: number;
     file?: string;
+    /** Heater readings in °C, read only; null where the printer does not say. */
+    temperatures?: PrinterTemperatures;
+}
+
+/** src-tauri/src/creality.rs `Temperatures`. */
+export interface PrinterTemperatures {
+    nozzle?: number | null;
+    nozzleTarget?: number | null;
+    bed?: number | null;
+    bedTarget?: number | null;
+    chamber?: number | null;
 }
 
 /** A filament slot of the printer's first CFS (src-tauri/src/printer.rs `CfsSlot`). */

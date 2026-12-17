@@ -2,7 +2,7 @@
 //
 // Sends the sliced G-code to a Klipper printer on the network (Moonraker), from the Printen panel.
 
-import { I18n, Localize, PubSub } from "@chili3d/core";
+import { I18n, type I18nKeys, Localize, PubSub } from "@chili3d/core";
 import { button, div, input, option, select, span } from "@chili3d/element";
 import style from "./printPanel.module.css";
 import {
@@ -10,6 +10,7 @@ import {
     formatDuration,
     type PrintControl,
     type PrinterKind,
+    type PrinterTemperatures,
     type PrintProgress,
     type SliceResult,
     Slicer,
@@ -28,8 +29,36 @@ const SPOOL_HOLDER = "0";
 
 const WATCH_INTERVAL_MS = 10_000;
 
-/** One line for where the print stands; empty when the printer does not say. */
+/** "215/220 °C", or "215 °C" when the heater is off; empty without a reading. */
+function heater(now?: number | null, target?: number | null): string {
+    if (now === undefined || now === null) return "";
+    const wanted = target !== undefined && target !== null && target > 0 ? `/${Math.round(target)}` : "";
+    return `${Math.round(now)}${wanted} °C`;
+}
+
+/** "Nozzle 215/220 °C · Bed 60/60 °C · Chamber 35 °C", with only what the printer reports. */
+export function describeTemperatures(t: PrinterTemperatures | undefined): string {
+    if (!t) return "";
+    const parts: [I18nKeys, string][] = [
+        ["print.temp.nozzle", heater(t.nozzle, t.nozzleTarget)],
+        ["print.temp.bed", heater(t.bed, t.bedTarget)],
+        ["print.temp.chamber", heater(t.chamber)],
+    ];
+    return parts
+        .filter(([, value]) => value !== "")
+        .map(([key, value]) => I18n.translate(key, value))
+        .join(" · ");
+}
+
+/** Where the print stands, with the heaters on a second line when the printer reports them. */
 export function describeProgress(progress: PrintProgress): string {
+    const line = describeState(progress);
+    const heaters = describeTemperatures(progress.temperatures);
+    return line && heaters ? `${line}\n${heaters}` : line;
+}
+
+/** One line for where the print stands; empty when the printer does not say. */
+function describeState(progress: PrintProgress): string {
     const percent = Math.round(progress.percent ?? 0);
     switch (progress.state) {
         case "printing": {

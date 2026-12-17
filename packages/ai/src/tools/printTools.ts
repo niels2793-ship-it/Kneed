@@ -301,7 +301,7 @@ function buildPrintProgressTool(): Tool {
     return {
         name: "get_print_progress",
         description:
-            "Read how far the printer is: state, percent, time left, file name and the CFS slots' filament.",
+            "Read how far the printer is: state, percent, time left, temperatures, file and the CFS slots' filament.",
         parameters: { type: "object", properties: {} },
         handler: async () => {
             const host = localStorage.getItem("kneed.printerHost") ?? "";

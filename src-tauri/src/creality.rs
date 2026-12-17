@@ -211,6 +211,23 @@ pub struct Progress {
     pub percent: Option<f64>,
     pub seconds_left: Option<u64>,
     pub file: Option<String>,
+    pub temperatures: Temperatures,
+}
+
+/// Heater readings in °C. Read only: Kneed never sets a temperature on the printer.
+#[derive(Default, Debug, PartialEq, Clone, Copy, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Temperatures {
+    pub nozzle: Option<f64>,
+    pub nozzle_target: Option<f64>,
+    pub bed: Option<f64>,
+    pub bed_target: Option<f64>,
+    pub chamber: Option<f64>,
+}
+
+/// A number the firmware may send as 220, 220.5 or "220.5".
+fn reading(value: &Value) -> Option<f64> {
+    value.as_f64().or_else(|| value.as_str()?.trim().parse().ok()).filter(|t| t.is_finite())
 }
 
 /// Folds one status frame into `progress`: the firmware sends a few fields per frame.
@@ -227,6 +244,19 @@ pub fn fold_progress(progress: &mut Progress, frame: &str) {
     }
     if let Some(file) = value["printFileName"].as_str().filter(|f| !f.is_empty()) {
         progress.file = Some(file.rsplit('/').next().unwrap_or(file).to_string());
+    }
+    // field names as Creality's K-series firmware sends them (not yet checked on a K2)
+    let t = &mut progress.temperatures;
+    for (field, slot) in [
+        ("nozzleTemp", &mut t.nozzle),
+        ("targetNozzleTemp", &mut t.nozzle_target),
+        ("bedTemp0", &mut t.bed),
+        ("targetBedTemp0", &mut t.bed_target),
+        ("boxTemp", &mut t.chamber),
+    ] {
+        if let Some(value) = reading(&value[field]) {
+            *slot = Some(value);
+        }
     }
 }
 
@@ -246,7 +276,11 @@ pub fn query_progress(host: &str, port: u16) -> Result<Progress, String> {
                 if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => {}
             Err(_) => break,
         }
-        if progress.state.is_some() && progress.percent.is_some() && progress.seconds_left.is_some() {
+        if progress.state.is_some()
+            && progress.percent.is_some()
+            && progress.seconds_left.is_some()
+            && progress.temperatures.nozzle.is_some()
+        {
             break;
         }
     }
@@ -422,10 +456,23 @@ mod tests {
         let mut progress = Progress::default();
         fold_progress(&mut progress, r#"{"state":1,"printFileName":"/mnt/UDISK/printer_data/gcodes/kast.gcode"}"#);
         fold_progress(&mut progress, r#"{"printProgress":37,"printLeftTime":720,"nozzleTemp":"220"}"#);
+        fold_progress(&mut progress, r#"{"targetNozzleTemp":220,"bedTemp0":"59.8","targetBedTemp0":60,"boxTemp":"x"}"#);
         fold_progress(&mut progress, "not json");
         assert_eq!(
             progress,
-            Progress { state: Some(1), percent: Some(37.0), seconds_left: Some(720), file: Some("kast.gcode".into()) }
+            Progress {
+                state: Some(1),
+                percent: Some(37.0),
+                seconds_left: Some(720),
+                file: Some("kast.gcode".into()),
+                temperatures: Temperatures {
+                    nozzle: Some(220.0),
+                    nozzle_target: Some(220.0),
+                    bed: Some(59.8),
+                    bed_target: Some(60.0),
+                    chamber: None,
+                },
+            }
         );
     }
 
