@@ -17,7 +17,15 @@ import {
     ShapeTypeUtils,
     type VisualNode,
 } from "@chili3d/core";
-import { DoubleSide, Group, type Material, Mesh, Object3D, type Points } from "three";
+import {
+    DoubleSide,
+    Group,
+    type Material,
+    Mesh,
+    Object3D,
+    type Points,
+    type Matrix4 as ThreeMatrix4,
+} from "three";
 import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
@@ -58,16 +66,32 @@ function setLocked(obj: Object3D, isLocked: boolean) {
 }
 
 export abstract class ThreeVisualObject extends Object3D implements IVisualObject {
+    private readonly _transformListeners = new Set<(delta: ThreeMatrix4) => void>();
+
     get transform() {
         return ThreeHelper.toMatrix(this.matrix);
     }
     set transform(value: Matrix4) {
+        const before = this.matrixWorld.clone();
         this.matrix.fromArray(value.toArray());
         // matrixWorld is lazy (recomputed on render), but "transform" listeners read it synchronously.
         // Since three 0.187 `updateWorldMatrix` only recomputes when `matrixWorldNeedsUpdate` is
         // set (or forced), so writing `matrix` behind its back has to flag it explicitly.
         this.matrixWorldNeedsUpdate = true;
         this.updateWorldMatrix(true, false);
+        if (this._transformListeners.size === 0) return;
+        const delta = this.matrixWorld.clone().multiply(before.invert());
+        for (const listener of this._transformListeners) listener(delta);
+    }
+
+    /**
+     * Calls `listener` with the world-space change after each transform. The highlighter draws a
+     * picked face or edge as a copy placed at the world position it had then, so a moved part
+     * otherwise left its selection behind. Returns the removal.
+     */
+    onTransformed(listener: (delta: ThreeMatrix4) => void): () => void {
+        this._transformListeners.add(listener);
+        return () => this._transformListeners.delete(listener);
     }
 
     private _node: VisualNode;

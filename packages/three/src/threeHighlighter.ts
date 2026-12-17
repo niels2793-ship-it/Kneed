@@ -14,7 +14,7 @@ import {
     VisualStates,
     VisualStateUtils,
 } from "@chili3d/core";
-import { BufferAttribute, BufferGeometry, Group, Mesh, Points } from "three";
+import { BufferAttribute, BufferGeometry, Group, type Matrix4, Mesh, Points } from "three";
 import type { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
@@ -49,11 +49,31 @@ interface SubGeometryState {
 
 export class GeometryState {
     private readonly _states = new Map<string, SubGeometryState>();
+    private readonly stopFollowing: () => void;
 
     constructor(
         readonly highlighter: ThreeHighlighter,
         readonly visual: ThreeVisualObject,
-    ) {}
+    ) {
+        // Annotations and other highlightables reach here too; only a body's visual moves.
+        this.stopFollowing =
+            typeof visual.onTransformed === "function"
+                ? visual.onTransformed((delta) => this.follow(delta))
+                : () => {};
+    }
+
+    /** The drawn faces, edges and points go where their part went. */
+    private follow(delta: Matrix4) {
+        for (const { face, edge, vertex } of this._states.values()) {
+            face?.applyMatrix4(delta);
+            edge?.applyMatrix4(delta);
+            vertex?.applyMatrix4(delta);
+        }
+    }
+
+    dispose() {
+        this.stopFollowing();
+    }
 
     getState(type: ShapeType, index?: number) {
         const key = this.state_key(type, index);
@@ -406,6 +426,7 @@ export class ThreeHighlighter implements IHighlighter {
         if (!this._stateMap.has(geometry)) return;
         const geometryState = this._stateMap.get(geometry);
         geometryState!.resetState();
+        geometryState!.dispose();
         this._stateMap.delete(geometry);
     }
 

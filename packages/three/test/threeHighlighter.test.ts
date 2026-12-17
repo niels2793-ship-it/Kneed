@@ -2,8 +2,8 @@
 // See LICENSE file in the project root for full license information.
 
 import type { EdgeMeshData, FaceMeshData } from "@chili3d/core";
-import { ShapeTypes, VisualStates, VisualStateUtils } from "@chili3d/core";
-import { type Mesh, Points } from "three";
+import { Matrix4, ShapeTypes, VisualStates, VisualStateUtils } from "@chili3d/core";
+import { Box3, type Mesh, Points } from "three";
 import type { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import type { IHighlightable } from "../src/highlightable";
 import {
@@ -744,5 +744,27 @@ describe("GeometryState with ThreeGeometry", () => {
 
         expect(highlighter.container.children.length).toBe(beforeCount);
         expect(highlighter.getState(geo, ShapeTypes.face, 0)).toBeUndefined();
+    });
+});
+
+describe("ThreeHighlighter — a selected face follows its part", () => {
+    test("moving the part moves the drawn face with it, and a reset stops following", () => {
+        const context = createThreeMockVisualContext();
+        const highlighter = new ThreeHighlighter(context);
+        const geo = new ThreeGeometry(createTestGeometryNode(), context);
+        highlighter.addState(geo, VisualStates.faceSelected, ShapeTypes.face, 0);
+        const drawn = highlighter.container.children.at(-1)!;
+        const before = new Box3().setFromObject(drawn);
+
+        geo.transform = Matrix4.fromTranslation(0, 0, 10);
+
+        const after = new Box3().setFromObject(drawn);
+        expect(after.min.z - before.min.z).toBeCloseTo(10);
+        expect(after.min.x).toBeCloseTo(before.min.x);
+
+        highlighter.resetState(geo);
+        geo.transform = Matrix4.fromTranslation(0, 0, 30);
+        expect(new Box3().setFromObject(drawn).min.z).toBeCloseTo(after.min.z);
+        highlighter.container.parent?.remove(highlighter.container);
     });
 });

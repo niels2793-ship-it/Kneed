@@ -394,8 +394,20 @@ export class MoveArrowsCommand extends CancelableCommand {
                 else if (carrierOf(node, nodes) !== undefined) moveCarriedCopy(node, transform);
                 else moveBy(node, transform);
             }
+            this.reselectMovedParts(nodes);
             this.document.visual.update();
         });
+    }
+
+    /**
+     * A face or edge that only named the part is stale once the part moved — the kernel rebuilt
+     * it, and its highlight is a copy still standing where the part was. The part stays picked.
+     */
+    private reselectMovedParts(nodes: readonly VisualNode[]): void {
+        const selection = this.document.selection;
+        if (this.isClone || selection.getSelectedShapes().length === 0) return;
+        selection.clearSelection();
+        selection.setSelectedNodes([...nodes], false);
     }
 }
 
