@@ -3,7 +3,7 @@
 
 import { Matrix4, ShapeTypes, type VisualShapeData, XYZ } from "@chili3d/core";
 import { describe, expect, test } from "@rstest/core";
-import { faceGap } from "../src/selectionBar/selectionBar";
+import { faceGap, formatPickedMeasure } from "../src/selectionBar/selectionBar";
 
 function face(point: XYZ, normal: XYZ, planar = true, transform = Matrix4.fromTranslation(0, 0, 0)) {
     return {
@@ -31,5 +31,32 @@ describe("faceGap", () => {
     test("has nothing to say for faces that are not parallel or not flat", () => {
         expect(faceGap(face(XYZ.zero, XYZ.unitZ), face(XYZ.zero, XYZ.unitX))).toBeUndefined();
         expect(faceGap(face(XYZ.zero, XYZ.unitZ), face(XYZ.zero, XYZ.unitZ, false))).toBeUndefined();
+    });
+});
+
+describe("formatPickedMeasure", () => {
+    const picked = (shapeType: number, size: number, transform = Matrix4.fromTranslation(0, 0, 0)) =>
+        ({
+            shape: { shapeType, area: () => size, length: () => size },
+            transform,
+        }) as unknown as VisualShapeData;
+
+    test("adds up the area of picked faces and the length of picked edges", () => {
+        expect(formatPickedMeasure([picked(ShapeTypes.face, 800), picked(ShapeTypes.face, 400)])).toBe(
+            "1200 mm²",
+        );
+        expect(formatPickedMeasure([picked(ShapeTypes.edge, 40), picked(ShapeTypes.edge, 2.25)])).toBe(
+            "42.3 mm",
+        );
+    });
+
+    test("follows a scaled part", () => {
+        expect(formatPickedMeasure([picked(ShapeTypes.edge, 10, Matrix4.fromScale(2, 2, 2))])).toBe("20 mm");
+        expect(formatPickedMeasure([picked(ShapeTypes.face, 10, Matrix4.fromScale(2, 2, 2))])).toBe("40 mm²");
+    });
+
+    test("shows nothing for a mixed pick or a vertex", () => {
+        expect(formatPickedMeasure([picked(ShapeTypes.face, 1), picked(ShapeTypes.edge, 1)])).toBe("");
+        expect(formatPickedMeasure([picked(ShapeTypes.vertex, 1)])).toBe("");
     });
 });

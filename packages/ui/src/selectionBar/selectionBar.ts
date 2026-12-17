@@ -8,6 +8,7 @@ import {
     I18n,
     type IApplication,
     type IDocument,
+    type IEdge,
     type IFace,
     type INode,
     type IView,
@@ -19,7 +20,7 @@ import {
     ShapeTypes,
     VisualNode,
     type VisualShapeData,
-    type XYZ,
+    XYZ,
 } from "@chili3d/core";
 import { button, createIcon, div, span } from "@chili3d/element";
 import { applyFilamentColor, FILAMENT_COLORS } from "./filamentColors";
@@ -117,6 +118,45 @@ export function faceGap(a: VisualShapeData, b: VisualShapeData): number | undefi
     const pb = worldPlaneOf(b);
     if (!pa || !pb || !pa.normal.isParallelTo(pb.normal, 1e-4)) return undefined;
     return Math.abs(pb.origin.sub(pa.origin).dot(pa.normal));
+}
+
+/** How much a picked shape's transform stretches lengths (1 unless the part was scaled). */
+function stretchOf(data: VisualShapeData): number {
+    return data.transform.ofVector(XYZ.unitX).length();
+}
+
+/**
+ * What Shapr3D shows for picked faces or edges: their total area ("1200 mm²") or total length
+ * ("40 mm"); "" for a mixed pick or any other kind of shape.
+ */
+export function formatPickedMeasure(shapes: VisualShapeData[]): string {
+    if (shapes.length === 0) return "";
+    const type = shapes[0].shape.shapeType;
+    if (shapes.some((data) => data.shape.shapeType !== type)) return "";
+    if (type === ShapeTypes.face) {
+        const area = shapes.reduce(
+            (sum, data) => sum + (data.shape as IFace).area() * stretchOf(data) ** 2,
+            0,
+        );
+        return area > 0 ? `${trim(area)} mm²` : "";
+    }
+    if (type === ShapeTypes.edge) {
+        const length = shapes.reduce(
+            (sum, data) => sum + (data.shape as IEdge).length() * stretchOf(data),
+            0,
+        );
+        return length > 0 ? `${trim(length)} mm` : "";
+    }
+    return "";
+}
+
+/** `formatPickedMeasure`, or "" when the kernel cannot measure what was picked. */
+function measureOrEmpty(shapes: VisualShapeData[]): string {
+    try {
+        return formatPickedMeasure(shapes);
+    } catch {
+        return "";
+    }
 }
 
 /** The tools for this many picked parts. */
@@ -271,7 +311,7 @@ export class SelectionBar extends HTMLElement {
         if (shapes.length > 0) {
             this.showTools(toolsForShapes(shapes.map((shape) => shape.shape.shapeType)), false);
             const gap = shapes.length === 2 ? faceGap(shapes[0], shapes[1]) : undefined;
-            this.size.textContent = gap === undefined ? "" : `↔ ${trim(gap)} mm`;
+            this.size.textContent = gap === undefined ? measureOrEmpty(shapes) : `↔ ${trim(gap)} mm`;
             return;
         }
         if (parts.length === 1 && isSketchLike(parts[0])) {
