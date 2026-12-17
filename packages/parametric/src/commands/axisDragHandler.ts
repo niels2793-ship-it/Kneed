@@ -477,22 +477,47 @@ export abstract class AxisDragHandler extends PreviewConfirmHandler {
         // (Optional: scripted callers hand over a bare { key } record.)
         event.preventDefault?.();
 
-        PubSub.default.pub("showInput", event.key, (text: string) => {
-            if (Number.isNaN(Number(text))) return Result.err("error.input.invalidNumber" as I18nKeys);
-
+        // The part follows the number while it is typed; any close but Enter puts it back.
+        const before = this.currentValue();
+        const negative = before < -Precision.Float;
+        let entered = false;
+        const preview = (text: string) => {
             const value = Number(text);
+            if (text.trim() === "" || !Number.isFinite(value)) return;
             this.cancelPendingPreview();
-            this.setCurrentValue(this.currentValue() < -Precision.Float ? -value : value);
-            // The command's push-back is guarded against feeding the drag its own value
-            // (see the `onOffset`/`onDist` setters), so neither path redraws for us — a
-            // typed length has to repaint the preview here or it moves on screen never.
+            this.setCurrentValue(negative ? -value : value);
             this.refreshTempShapes(view);
-            this.commitView = view;
-            // Typing a value and pressing Enter finishes the step, as in Shapr3D. Deferred so
-            // the box closes first; a zero length has nothing to build, so the step stays open.
-            if (Math.abs(value) > Precision.Float) setTimeout(() => this.confirm(), 0);
-            return Result.ok(text);
-        });
+        };
+        const restore = () => {
+            if (entered) return;
+            this.cancelPendingPreview();
+            this.setCurrentValue(before);
+            this.refreshTempShapes(view);
+        };
+
+        PubSub.default.pub(
+            "showInput",
+            event.key,
+            (text: string) => {
+                if (Number.isNaN(Number(text))) return Result.err("error.input.invalidNumber" as I18nKeys);
+
+                const value = Number(text);
+                entered = true;
+                this.cancelPendingPreview();
+                this.setCurrentValue(negative ? -value : value);
+                // The command's push-back is guarded against feeding the drag its own value
+                // (see the `onOffset`/`onDist` setters), so neither path redraws for us — a
+                // typed length has to repaint the preview here or it moves on screen never.
+                this.refreshTempShapes(view);
+                this.commitView = view;
+                // Typing a value and pressing Enter finishes the step, as in Shapr3D. Deferred so
+                // the box closes first; a zero length has nothing to build, so the step stays open.
+                if (Math.abs(value) > Precision.Float) setTimeout(() => this.confirm(), 0);
+                return Result.ok(text);
+            },
+            { onEdit: preview, onClose: restore },
+        );
+        preview(event.key);
     }
 
     /** Screen-space hit test against the arrow shaft segment. */

@@ -619,6 +619,29 @@ describe("ExtrudeDragHandler", () => {
         }
     });
 
+    test("the typed number shows while it is typed, and Escape puts the length back", () => {
+        const handler = new ExtrudeDragHandler(doc, controller, dragData());
+        const view = dragView();
+        const before = handler.state.dist;
+        const pub = rs.spyOn(PubSub.default, "pub").mockImplementation(() => {});
+        try {
+            handler.keyDown(view, { key: "3" } as KeyboardEvent);
+            const options = pub.mock.calls.find((x) => x[0] === "showInput")?.[3] as {
+                onEdit: (text: string) => void;
+                onClose: () => void;
+            };
+            expect(handler.state.dist).toBe(3); // the opening digit already shows
+            options.onEdit("35");
+            expect(handler.state.dist).toBe(35);
+            options.onEdit("3x"); // not a number: the last one stays
+            expect(handler.state.dist).toBe(35);
+            options.onClose(); // Escape
+            expect(handler.state.dist).toBe(before);
+        } finally {
+            pub.mockRestore();
+        }
+    });
+
     test("hovering the arrow toggles its highlight", () => {
         const handler = new ExtrudeDragHandler(doc, controller, dragData());
         const view = createHandlerMockView({
