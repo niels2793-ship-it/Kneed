@@ -165,8 +165,10 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
     private _subHighlight?: VisualShapeData;
 
     protected override setHighlight(view: IView, event: PointerEvent) {
-        this.cleanSubHighlight();
         const hit = this.mouse.isDown ? undefined : this.subShapeAt(view, event);
+        // the same edge or face as a move ago keeps its label: no rebuild on every pointer move
+        const key = hit && `${hit.owner.node.id}:${hit.shape.shapeType}:${hit.indexes.join(",")}`;
+        this.cleanSubHighlight(key !== undefined && key === this._edgeLabelKey);
         if (!hit) {
             super.setHighlight(view, event);
             return;
@@ -176,12 +178,16 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
             hit.shape.shapeType === ShapeTypes.face ? VisualStates.faceHighlight : VisualStates.edgeHighlight;
         this.document.visual.highlighter.addState(hit.owner, state, hit.shape.shapeType, ...hit.indexes);
         this._subHighlight = hit;
-        this.showEdgeLabel(view, hit);
+        if (key !== this._edgeLabelKey) {
+            this.showEdgeLabel(view, hit);
+            this._edgeLabelKey = key;
+        }
         view.update();
     }
 
     /** The hovered edge's size, or a round face's diameter, beside it as Shapr3D shows it. */
     private _edgeLabel?: IHtmlText;
+    private _edgeLabelKey?: string;
 
     private showEdgeLabel(view: IView, hit: VisualShapeData) {
         const scale = transformScale(hit.transform);
@@ -203,9 +209,12 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
         super.cleanHighlights();
     }
 
-    private cleanSubHighlight() {
-        this._edgeLabel?.dispose();
-        this._edgeLabel = undefined;
+    private cleanSubHighlight(keepLabel = false) {
+        if (!keepLabel) {
+            this._edgeLabel?.dispose();
+            this._edgeLabel = undefined;
+            this._edgeLabelKey = undefined;
+        }
         const hit = this._subHighlight;
         if (!hit) return;
         const state =
