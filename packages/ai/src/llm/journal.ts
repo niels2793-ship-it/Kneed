@@ -38,6 +38,7 @@ const BUILD_TOOLS = new Set([
     "set_material",
     "set_material_properties",
     "document_variables",
+    "set_support_role",
 ]);
 
 /** Tools whose result is a reading of the scene; a later call can reproduce it. */

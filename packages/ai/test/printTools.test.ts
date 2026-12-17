@@ -2,17 +2,20 @@
 // See LICENSE file in the project root for full license information.
 
 import {
+    type INode,
     loadPrintSettings,
+    Material,
     PRINT_SETTINGS_EVENT,
     PRINT_SETTINGS_KEY,
     SLICE_DONE_EVENT,
     SLICE_REQUEST_EVENT,
     type SliceDone,
     storeSliceSummary,
+    supportRoleOf,
 } from "@chili3d/core";
-import { createMockApplication } from "@chili3d/core/test-utils";
+import { createMockApplication, createMockDocument } from "@chili3d/core/test-utils";
 import { rs } from "@rstest/core";
-import { buildPrintTools, offBed, profileDigest } from "../src/tools/printTools";
+import { applySupportRole, buildPrintTools, offBed, profileDigest } from "../src/tools/printTools";
 
 function checkTool() {
     const tool = buildPrintTools().find((candidate) => candidate.name === "check_printability");
@@ -328,5 +331,25 @@ describe("get_print_settings", () => {
         const result = JSON.parse((await tool().handler({})) as string);
         expect(result.profiles).toMatch(/desktop/);
         expect(result.settings.printer).toBe("Creality K2 0.4 nozzle");
+    });
+});
+
+describe("applySupportRole", () => {
+    test("marks parts, leaves the ones already marked, and turns them back", () => {
+        const document = createMockDocument();
+        const plain = new Material({ document, name: "Default", color: 0xdddddd });
+        document.modelManager.materials.push(plain);
+        const a = { name: "A", materialId: plain.id } as unknown as INode;
+        const b = { name: "B", materialId: plain.id } as unknown as INode;
+
+        expect(applySupportRole(document, [a], "blocker")).toEqual({ changed: ["A"], unchanged: [] });
+        expect(applySupportRole(document, [a, b], "blocker")).toEqual({ changed: ["B"], unchanged: ["A"] });
+        expect(supportRoleOf(document, b)).toBe("blocker");
+
+        applySupportRole(document, [b], "enforcer");
+        expect(supportRoleOf(document, b)).toBe("enforcer");
+        expect(applySupportRole(document, [a, b], "none")).toEqual({ changed: ["A", "B"], unchanged: [] });
+        expect(supportRoleOf(document, a)).toBeUndefined();
+        expect(supportRoleOf(document, b)).toBeUndefined();
     });
 });

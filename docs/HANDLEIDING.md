@@ -166,7 +166,7 @@ taal, bijvoorbeeld:
    juist wél support moet komen: **Supportdwinger** (doorzichtig groen); dat werkt ook als
    **Support** uit staat, dan komt er alleen support binnen de dwinger. Zo'n onderdeel wordt zelf
    niet geprint; de slicer gebruikt het alleen als aanwijzing. Nog een keer kiezen maakt het weer
-   een gewoon onderdeel.
+   een gewoon onderdeel. De AI-assistent kan het ook ("maak van dit blok een supportblokker").
    Onder **Meer instellingen**:
    **Wanden**: meer wanden (bijv. 4) maken een onderdeel sterker; leeg = zoals de gekozen kwaliteit.
    **Boomondersteuning**: support als takken van een boom: minder materiaal en makkelijker te verwijderen (met Ondersteuning aan).

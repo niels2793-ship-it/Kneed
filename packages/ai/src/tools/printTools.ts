@@ -6,7 +6,9 @@ import {
     changePrintSettings,
     checkStl,
     fitsBed,
+    type IDocument,
     INFILL_PATTERNS,
+    type INode,
     loadPrintSettings,
     loadSliceSummary,
     needsSupports,
@@ -15,11 +17,14 @@ import {
     printableNodes,
     requestSlice,
     SEAM_POSITIONS,
+    type SupportRole,
     storedBed,
+    supportRoleOf,
+    toggleSupportRole,
 } from "@chili3d/core";
 import type { Tool } from "../llm/types";
 import { desktopInvoke } from "../settings";
-import { getDocument } from "./documentContext";
+import { findNode, getDocument } from "./documentContext";
 
 const DEFAULT_BED: BedSize = { width: 260, depth: 260, height: 260 };
 
@@ -64,6 +69,7 @@ export function buildPrintTools(): Tool[] {
         buildLastSliceTool(),
         buildSliceTool(),
         buildPrintProgressTool(),
+        buildSupportRoleTool(),
     ];
 }
 
@@ -330,4 +336,55 @@ async function readCfs(host: string) {
     return slots.map(({ slot, kind, color }) =>
         kind === "" ? { slot, empty: true } : { slot, kind, color },
     );
+}
+
+/** What the support-role tool did to each part, by name. */
+export function applySupportRole(
+    document: IDocument,
+    nodes: INode[],
+    role: SupportRole | "none",
+): { changed: string[]; unchanged: string[] } {
+    const solids: INode[] = nodes.filter((n) => "materialId" in n);
+    const wanted = (n: INode) => supportRoleOf(document, n) === (role === "none" ? undefined : role);
+    const todo = solids.filter((n) => !wanted(n));
+    if (role !== "none") {
+        if (todo.length > 0) toggleSupportRole(document, todo, role);
+    } else {
+        for (const r of ["blocker", "enforcer"] as const) {
+            const group = todo.filter((n) => supportRoleOf(document, n) === r);
+            if (group.length > 0) toggleSupportRole(document, group, r);
+        }
+    }
+    return {
+        changed: todo.map((n) => n.name),
+        unchanged: nodes.filter((n) => !todo.includes(n)).map((n) => n.name),
+    };
+}
+
+function buildSupportRoleTool(): Tool {
+    return {
+        name: "set_support_role",
+        description: "Mark solids as support blocker, support enforcer, or normal part again (none).",
+        parameters: {
+            type: "object",
+            properties: {
+                ids: { type: "array", items: { type: "string" }, description: "Node ids" },
+                role: { type: "string", enum: ["blocker", "enforcer", "none"] },
+            },
+            required: ["ids", "role"],
+        },
+        handler: async (args) => {
+            const document = getDocument();
+            if (!document) return JSON.stringify({ error: "No document is open." });
+            const role = args["role"];
+            if (role !== "blocker" && role !== "enforcer" && role !== "none")
+                return JSON.stringify({ error: "role must be blocker, enforcer or none." });
+            const ids = Array.isArray(args["ids"]) ? args["ids"].map(String) : [];
+            const missing = ids.filter((id) => !findNode(document, id));
+            if (ids.length === 0 || missing.length > 0)
+                return JSON.stringify({ error: `Unknown node ids: ${missing.join(", ") || "(none given)"}` });
+            const nodes = ids.map((id) => findNode(document, id)!);
+            return JSON.stringify(applySupportRole(document, nodes, role));
+        },
+    };
 }
