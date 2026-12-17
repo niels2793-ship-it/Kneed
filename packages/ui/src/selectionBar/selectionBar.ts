@@ -75,9 +75,28 @@ export const FACE_TOOLS: CommandKeys[] = [
 /** With edges of one part picked. */
 export const EDGE_TOOLS: CommandKeys[] = ["feature.fillet", "feature.chamfer", "feature.pressPull"];
 
-/** The tools for picked edges and faces: faces only, edges only, or both (what fits both). */
-export function toolsForShapes(types: ShapeType[]): CommandKeys[] {
-    if (types.every((type) => type === ShapeTypes.face)) return FACE_TOOLS;
+/**
+ * With regions of a sketch picked (the second click on a sketch): what a region can become.
+ * A face tool such as a shell or a hole works on a solid's faces, and a sketch has none.
+ */
+export const SKETCH_REGION_TOOLS: CommandKeys[] = [
+    "feature.extrude",
+    "feature.pressPull",
+    "feature.revolve",
+    "sketch.enter",
+];
+
+/** With edges of a sketch picked: nothing to shape on them but the sketch itself. */
+export const SKETCH_EDGE_TOOLS: CommandKeys[] = ["sketch.enter"];
+
+/**
+ * The tools for picked edges and faces: faces only, edges only, or both (what fits both) —
+ * and for picks on a sketch, what a sketch's regions and curves take instead.
+ */
+export function toolsForShapes(types: ShapeType[], onSketch = false): CommandKeys[] {
+    const faces = types.every((type) => type === ShapeTypes.face);
+    if (onSketch) return faces ? SKETCH_REGION_TOOLS : SKETCH_EDGE_TOOLS;
+    if (faces) return FACE_TOOLS;
     if (types.every((type) => type === ShapeTypes.edge)) return EDGE_TOOLS;
     return ["feature.pressPull"];
 }
@@ -309,7 +328,14 @@ export class SelectionBar extends HTMLElement {
         }
         requestAnimationFrame(() => this.fit());
         if (shapes.length > 0) {
-            this.showTools(toolsForShapes(shapes.map((shape) => shape.shape.shapeType)), false);
+            const onSketch = shapes.every((shape) => isSketchLike(shape.owner.node));
+            this.showTools(
+                toolsForShapes(
+                    shapes.map((shape) => shape.shape.shapeType),
+                    onSketch,
+                ),
+                false,
+            );
             const gap = shapes.length === 2 ? faceGap(shapes[0], shapes[1]) : undefined;
             this.size.textContent = gap === undefined ? measureOrEmpty(shapes) : `↔ ${trim(gap)} mm`;
             return;

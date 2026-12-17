@@ -4,7 +4,14 @@
 import { ShapeTypes } from "@chili3d/core";
 import { describe, expect, test } from "@rstest/core";
 import { EMPTY_SPACE_TOOLS, menuFor, PART_MENU_TOOLS, shortcutOf } from "../src/selectionBar/contextMenu";
-import { EDGE_TOOLS, FACE_TOOLS, MULTI_PART_TOOLS, toolsForShapes } from "../src/selectionBar/selectionBar";
+import {
+    EDGE_TOOLS,
+    FACE_TOOLS,
+    MULTI_PART_TOOLS,
+    SKETCH_EDGE_TOOLS,
+    SKETCH_REGION_TOOLS,
+    toolsForShapes,
+} from "../src/selectionBar/selectionBar";
 
 describe("viewport context menu", () => {
     test("empty space offers new things to make", () => {
@@ -37,5 +44,11 @@ describe("edge and face tools", () => {
         expect(toolsForShapes([ShapeTypes.face, ShapeTypes.face])).toBe(FACE_TOOLS);
         expect(toolsForShapes([ShapeTypes.edge])).toBe(EDGE_TOOLS);
         expect(toolsForShapes([ShapeTypes.edge, ShapeTypes.face])).toEqual(["feature.pressPull"]);
+    });
+
+    test("a sketch's regions offer what a region becomes, never a solid's face tools", () => {
+        expect(toolsForShapes([ShapeTypes.face], true)).toBe(SKETCH_REGION_TOOLS);
+        expect(SKETCH_REGION_TOOLS).not.toContain("feature.shell");
+        expect(toolsForShapes([ShapeTypes.edge], true)).toBe(SKETCH_EDGE_TOOLS);
     });
 });
