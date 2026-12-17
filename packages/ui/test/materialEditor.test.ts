@@ -39,7 +39,7 @@ describe("MaterialEditor", () => {
     /** The title-bar icon buttons carry no label: they are found by the icon they render. */
     function iconButton(icon: string): Element {
         const use = [...editor.querySelectorAll("use")].find(
-            (x) => x.getAttribute("xlink:href") === `#${icon}`,
+            (x) => x.getAttribute("xlink:href") === `#kneed-${icon}`,
         );
         expect(use).not.toBeNull();
         return (use as Element).parentElement as Element;
