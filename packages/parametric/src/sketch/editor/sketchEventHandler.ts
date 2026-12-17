@@ -59,8 +59,14 @@ import type { SketchActivePick, SketchEditor, SketchEntityHit, SketchEntityTypeF
 
 const PICK_TOLERANCE_PX = 8;
 const CIRCLE_SEGMENTS = 64;
-const DATUM_X_AXIS_COLOR = 0xcc5555;
-const DATUM_Y_AXIS_COLOR = 0x55aa55;
+/**
+ * The datum axes, drawn as Shapr3D draws its sketch axes: thin solid lines in a pale tint of the
+ * axis colour — there to find the origin by, not to compete with what is drawn on them.
+ */
+const DATUM_X_AXIS_COLOR = 0xe39a9a;
+const DATUM_Y_AXIS_COLOR = 0x96cc96;
+/** The origin marker keeps the full colour: it is the one point the axes are about. */
+const DATUM_ORIGIN_COLOR = 0xcc5555;
 /** External references (edges of another part): SolidWorks-style purple. */
 const EXTERNAL_REF_COLOR = 0x9b59b6;
 /** External references whose source edge no longer resolves. */
@@ -183,7 +189,7 @@ export class SketchEventHandler implements IEventHandler {
         this.controller = controller;
     }
 
-    /** Session-persistent origin marker and dashed X/Y axis lines. */
+    /** Session-persistent origin marker and X/Y axis lines. */
     private showDatum(): void {
         const view = this.editor.document.application.activeView;
         if (view === undefined) return;
@@ -195,18 +201,18 @@ export class SketchEventHandler implements IEventHandler {
                     toWorld(plane, -half, 0),
                     toWorld(plane, half, 0),
                     DATUM_X_AXIS_COLOR,
-                    "dash",
+                    "solid",
                 ),
                 MeshDataUtils.createEdgeMesh(
                     toWorld(plane, 0, -half),
                     toWorld(plane, 0, half),
                     DATUM_Y_AXIS_COLOR,
-                    "dash",
+                    "solid",
                 ),
                 MeshDataUtils.createVertexMesh(
                     toWorld(plane, 0, 0),
                     VisualConfig.editVertexSize,
-                    DATUM_X_AXIS_COLOR,
+                    DATUM_ORIGIN_COLOR,
                 ),
             ],
             { onTop: true },
