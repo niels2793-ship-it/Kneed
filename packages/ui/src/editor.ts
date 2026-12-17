@@ -27,6 +27,14 @@ import { LayoutViewport } from "./viewport";
 
 const CHAT_OPEN_KEY = "kneed.chatOpen";
 const SIDEBAR_HIDDEN_KEY = "kneed.sidebarHidden";
+const SIDEBAR_WIDTH_KEY = "kneed.sidebarWidth";
+const SIDEBAR_SPLIT_KEY = "kneed.sidebarSplit";
+
+/** A stored number within [min, max], or the fallback when there is none (or it is junk). */
+export function storedNumber(key: string, fallback: number, min: number, max: number): number {
+    const value = Number.parseFloat(localStorage.getItem(key) ?? "");
+    return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+}
 
 export class Editor extends HTMLElement {
     private readonly _viewportContainer: HTMLDivElement;
@@ -38,14 +46,23 @@ export class Editor extends HTMLElement {
     private floatingChat?: FloatPanel;
     private printWindow?: FloatPanel;
     /** About a fifth of the window: roomy on a wide screen, not a third of a 1366 laptop. */
-    private _sidebarWidth: number = Math.round(Math.min(360, Math.max(280, window.innerWidth * 0.22)));
+    /** What the user last dragged it to, else about a fifth of the window. */
+    private _sidebarWidth: number = storedNumber(
+        SIDEBAR_WIDTH_KEY,
+        Math.round(Math.min(360, Math.max(280, window.innerWidth * 0.22))),
+        180,
+        Math.max(180, Math.floor(window.innerWidth * 0.6)),
+    );
     private _chatWidth: number = 320;
     private _isResizingSidebar: boolean = false;
     private _sidebarEl: HTMLDivElement | null = null;
     private _projectView?: ProjectView;
     private _propertyView?: PropertyView;
-    /** The parts list is short for most designs; the properties below it get the larger share. */
-    private _sidebarSplit: number = 0.4;
+    /**
+     * The parts list is short for most designs; the properties below it — a part's sizes and
+     * its feature list — get the larger share. The user's own split is kept between runs.
+     */
+    private _sidebarSplit: number = storedNumber(SIDEBAR_SPLIT_KEY, 0.34, 0.1, 0.9);
 
     constructor(
         readonly app: IApplication,
@@ -271,6 +288,7 @@ export class Editor extends HTMLElement {
                 this.applySidebarSplit();
             },
             () => {
+                localStorage.setItem(SIDEBAR_SPLIT_KEY, String(this._sidebarSplit));
                 if (this.app.mainWindow) this.app.mainWindow.style.cursor = "";
             },
         );
@@ -294,6 +312,7 @@ export class Editor extends HTMLElement {
             },
             () => {
                 this._isResizingSidebar = false;
+                localStorage.setItem(SIDEBAR_WIDTH_KEY, String(this._sidebarWidth));
                 if (this.app.mainWindow) this.app.mainWindow.style.cursor = "";
             },
         );

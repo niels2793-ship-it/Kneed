@@ -2,7 +2,7 @@
 // See LICENSE file in the project root for full license information.
 
 import { createMockApplication } from "@chili3d/core/test-utils";
-import { describe, expect, test } from "@rstest/core";
+import { afterEach, beforeEach, describe, expect, test } from "@rstest/core";
 
 rs.mock("../src/editor.module.css", () => ({
     root: "ed-root",
@@ -142,11 +142,31 @@ function release() {
 }
 
 describe("Editor sidebar split", () => {
+    beforeEach(() => localStorage.clear());
+    afterEach(() => localStorage.clear());
+
     test("starts with the larger share for the properties", () => {
         const { project, property } = createEditor();
 
-        expect(project.style.flexGrow).toBe("0.4");
-        expect(property.style.flexGrow).toBe("0.6");
+        expect(Number(project.style.flexGrow)).toBeCloseTo(0.34);
+        expect(Number(property.style.flexGrow)).toBeCloseTo(0.66);
+    });
+
+    test("the split the user dragged to comes back in the next session", () => {
+        const first = createEditor();
+        press(first.resizer, 300);
+        move(250);
+        release();
+
+        const { project } = createEditor();
+        expect(project.style.flexGrow).toBe("0.375");
+    });
+
+    test("a stored split that makes no sense falls back to the default", () => {
+        localStorage.setItem("kneed.sidebarSplit", "junk");
+        expect(Number(createEditor().project.style.flexGrow)).toBeCloseTo(0.34);
+        localStorage.setItem("kneed.sidebarSplit", "7");
+        expect(Number(createEditor().project.style.flexGrow)).toBeCloseTo(0.9);
     });
 
     test("the divider between the panes is a horizontal drag handle", () => {
