@@ -1548,6 +1548,11 @@ export class SketchAnnotationManager implements IDisposable {
         this.refresh();
     }
 
+    /** Whether live sizes are on the canvas: the cursor's tip then need not repeat them. */
+    get showsDimensionPreview(): boolean {
+        return this.dimensionPreviews.length > 0;
+    }
+
     /** Sets (or clears, with undefined or an empty list) the live dimension preview. */
     setDimensionPreview(preview: DimensionPreview | readonly DimensionPreview[] | undefined): void {
         if (this.disposed) return;

@@ -184,7 +184,11 @@ export class SketchPointSnapEventHandler extends PointSnapEventHandler {
         snaped: SnapResult,
     ): HTMLElement | { level: MessageType; msg: string } | undefined {
         const icon = this.sketchSnapIcon();
-        return icon ?? super.formatSnapPrompt(snaped);
+        if (icon) return icon;
+        // the sizes already stand along the shape: the tip keeps only what was snapped to
+        if (SketchEditor.getActive()?.annotations.showsDimensionPreview)
+            return snaped.info ? { level: "info", msg: snaped.info } : undefined;
+        return super.formatSnapPrompt(snaped);
     }
 
     private sketchSnapIcon(): HTMLElement | undefined {

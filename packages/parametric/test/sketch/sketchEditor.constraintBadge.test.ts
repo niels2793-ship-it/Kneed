@@ -979,6 +979,21 @@ describe("SketchEditor dimension reading", () => {
 });
 
 describe("SketchEditor dimension preview", () => {
+    test("tells whether live sizes stand on the canvas, so the cursor tip need not repeat them", () => {
+        const { doc, restoreFactory } = setup();
+        try {
+            const editor = SketchEditor.enter(new SketchNode({ document: doc, plane: Plane.XY }));
+            expect(editor.annotations.showsDimensionPreview).toBe(false);
+            editor.annotations.setDimensionPreview({ kind: "edge", p1: [0, 0], p2: [40, 0] });
+            expect(editor.annotations.showsDimensionPreview).toBe(true);
+            editor.annotations.setDimensionPreview([]);
+            expect(editor.annotations.showsDimensionPreview).toBe(false);
+            editor.exit();
+        } finally {
+            restoreFactory();
+        }
+    });
+
     test("distance preview follows the pointer during position pick and clears after", async () => {
         const { doc, view, badges, displayed, removeMesh, restoreFactory } = setup();
         try {
