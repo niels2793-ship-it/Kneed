@@ -216,14 +216,21 @@ describe("SketchPlaneOffsetHandler", () => {
         const pub = rs.spyOn(PubSub.default, "pub").mockImplementation(() => {});
         const handler = new SketchPlaneOffsetHandler(doc, controller, offsetData(Plane.XY, 3));
         let showInput: ((text: string) => unknown) | undefined;
+        let onClose: (() => void) | undefined;
         pub.mockImplementation((event: string, ...args: any[]) => {
-            if (event === "showInput") showInput = args[1] as (text: string) => unknown;
+            if (event === "showInput") {
+                showInput = args[1] as (text: string) => unknown;
+                onClose = args[2]?.onClose;
+            }
         });
 
         handler.keyDown(dragView(), { key: "5" } as KeyboardEvent);
+        expect(handler.offset).toBe(5); // the opening digit previews at once
         const result = showInput!("abc");
 
         expect((result as any).isOk).toBe(false);
+        expect(handler.offset).toBe(5); // the box stays up on the last number it could read
+        onClose!(); // Escape
         expect(handler.offset).toBe(3);
         pub.mockRestore();
         handler.dispose();

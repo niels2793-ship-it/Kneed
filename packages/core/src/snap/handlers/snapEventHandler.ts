@@ -332,17 +332,40 @@ export abstract class SnapEventHandler<D extends SnapData = SnapData> implements
         event.preventDefault?.();
 
         this._state = "inputing";
-        PubSub.default.pub("showInput", event.key, (text: string) => {
-            const error = this.inputError(text);
-            if (error) return Result.err(error);
+        PubSub.default.pub(
+            "showInput",
+            event.key,
+            (text: string) => {
+                const error = this.inputError(text);
+                if (error) return Result.err(error);
 
-            // Annotated here, the one place the typed text is ever in hand, so that a handler's
-            // own `getPointFromInput` need not carry the record through — and so that what the
-            // result says was typed cannot drift from what this read.
-            this._snaped = { ...this.getPointFromInput(view, text), input: parseDimensionInput(text) };
-            this.handleSuccess();
-            return Result.ok(text);
-        });
+                // Annotated here, the one place the typed text is ever in hand, so that a handler's
+                // own `getPointFromInput` need not carry the record through — and so that what the
+                // result says was typed cannot drift from what this read.
+                this._snaped = { ...this.getPointFromInput(view, text), input: parseDimensionInput(text) };
+                this.handleSuccess();
+                return Result.ok(text);
+            },
+            // the shape follows the numbers while they are typed; any close but Enter draws it
+            // back where the pointer is (and after an Enter the step is over, so nothing draws)
+            { onEdit: (text) => this.previewTyped(view, text), onClose: this.redrawPreview },
+        );
+        this.previewTyped(view, event.key);
+    }
+
+    /** Draws the preview at the point `text` would give, when it is a whole input yet. */
+    private previewTyped(view: IView, text: string) {
+        if (this._state !== "inputing" || this.inputError(text) !== undefined) return;
+        let point: XYZ | undefined;
+        try {
+            point = this.getPointFromInput(view, text).point;
+        } catch {
+            return;
+        }
+        if (point === undefined) return;
+        this.removeTempShapes();
+        this.showTempShape(point);
+        this.document.visual.update();
     }
 
     protected abstract getPointFromInput(view: IView, text: string): SnapResult;
