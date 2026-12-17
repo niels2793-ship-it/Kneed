@@ -64,7 +64,8 @@ helpen, en slicen en versturen naar de printer (**Printen**).
     Met **Paspennen** (standaard aan) krijgt elk snijvlak twee gaatjes van 4,4 mm, 6 mm diep, en komen er
     losse pennen (4 × 11 mm) bij om mee te printen: pen erin, druppel lijm, de stukken vallen precies op elkaar.
 13. **Scharnier** (in het menu onder **Blok**): een scharnier dat in één keer geprint wordt, plat op
-    het bed, met pen en 0,4 mm speling. Kies breedte, bladlengte, dikte en het aantal ogen.
+    het bed, met pen en 0,4 mm speling. Kies breedte, bladlengte, dikte en het aantal ogen. De
+    AI-assistent kan het ook ("maak een scharnier van 60 mm breed").
 14. **Rechtermuisknop** in het werkvlak: op een onderdeel krijg je alles wat je ermee kunt doen
     (ook Olifantsvoet en Opdelen voor bed); op een lege plek wat je kunt maken (schets, blok, doos, bout, ...).
 15. **Doorklikken** (zoals Shapr3D): klik één keer op een onderdeel om het te kiezen, nog een keer om het
@@ -127,10 +128,15 @@ taal, bijvoorbeeld:
 - "Kan dit zo geprint worden?" — de assistent meet de maat, of het op het bed past en hoeveel
   overhang er is.
 - "Print het in PETG met 20 % vulling en support." — de assistent zet de instellingen in het
-  Printen-paneel klaar.
+  Printen-paneel klaar. Ook "print het fijner" of "sneller": hij kiest dan een laaghoogte en het
+  paneel de kwaliteit die daar het dichtst bij zit.
+- "Bekijk mijn model en het filament en stel het printen goed in." — de assistent bekijkt het model,
+  leest de instellingen en het filamentprofiel (temperaturen, ventilator, maximale doorvoer) en
+  past de instellingen daarop aan.
 - "Slice het en zeg hoe lang het duurt." — de assistent slicet met de instellingen van het
   Printen-paneel en noemt printtijd en filament. Versturen naar de printer doe je zelf.
-- "Hoe ver is mijn print?" — de assistent vraagt de printer om status, procent en resttijd.
+- "Hoe ver is mijn print?" — de assistent vraagt de printer om status, procent en resttijd, en
+  welk filament in welk CFS-vak zit.
 - "Maak een naambordje met een hartje erop." — de assistent kan vrije vormen als SVG-pad schetsen
   en optrekken.
 

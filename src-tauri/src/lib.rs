@@ -21,6 +21,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             slicer::slicer_status,
             slicer::slicer_catalog,
+            slicer::slicer_profile,
             slicer::slicer_store_model,
             slicer::slicer_slice,
             slicer::slicer_save_gcode,

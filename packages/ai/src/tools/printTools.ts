@@ -7,6 +7,7 @@ import {
     checkStl,
     fitsBed,
     INFILL_PATTERNS,
+    loadPrintSettings,
     loadSliceSummary,
     needsSupports,
     type PrintSettings,
@@ -58,6 +59,7 @@ export function buildPrintTools(): Tool[] {
                 });
             },
         },
+        buildGetPrintSettingsTool(),
         buildSetPrintSettingsTool(),
         buildLastSliceTool(),
         buildSliceTool(),
@@ -83,6 +85,74 @@ const BOOLEAN_SETTINGS = [
     "treeSupports",
     "supportsOnBedOnly",
 ] as const;
+
+/** What the assistant needs from a filament profile to judge a print, by OrcaSlicer key. */
+const FILAMENT_KEYS = [
+    "filament_type",
+    "nozzle_temperature",
+    "nozzle_temperature_initial_layer",
+    "nozzle_temperature_range_low",
+    "nozzle_temperature_range_high",
+    "hot_plate_temp",
+    "chamber_temperature",
+    "filament_max_volumetric_speed",
+    "fan_min_speed",
+    "fan_max_speed",
+    "overhang_fan_speed",
+    "filament_flow_ratio",
+    "filament_density",
+    "filament_retraction_length",
+];
+
+/** The same for the quality (process) profile. */
+const PROCESS_KEYS = [
+    "layer_height",
+    "wall_loops",
+    "top_shell_layers",
+    "bottom_shell_layers",
+    "sparse_infill_density",
+    "sparse_infill_pattern",
+    "outer_wall_speed",
+    "enable_support",
+    "support_type",
+];
+
+/** The chosen keys of a profile, a one-value list unwrapped and Orca's "nil" left out. */
+export function profileDigest(profile: unknown, keys: readonly string[]): Record<string, unknown> {
+    const digest: Record<string, unknown> = {};
+    if (typeof profile !== "object" || profile === null) return digest;
+    for (const key of keys) {
+        let value = (profile as Record<string, unknown>)[key];
+        if (Array.isArray(value) && value.length === 1) value = value[0];
+        if (value === undefined || value === "nil") continue;
+        digest[key] = value;
+    }
+    return digest;
+}
+
+/** Read-only: the Printen settings, and in the desktop app what the chosen profiles hold. */
+function buildGetPrintSettingsTool(): Tool {
+    return {
+        name: "get_print_settings",
+        description:
+            "Read the print settings and the chosen filament and quality profiles (temperatures, fans, max flow, layer height). Read before advising on settings.",
+        parameters: { type: "object", properties: {} },
+        handler: async () => {
+            const settings = loadPrintSettings();
+            const profile = async (file: string, keys: readonly string[]) =>
+                file ? profileDigest(await desktopInvoke("slicer_profile", { file }), keys) : {};
+            const filament = await profile(settings.filament, FILAMENT_KEYS);
+            const quality = await profile(settings.process, PROCESS_KEYS);
+            const found = Object.keys(filament).length + Object.keys(quality).length > 0;
+            return JSON.stringify({
+                settings,
+                ...(found
+                    ? { filamentProfile: filament, qualityProfile: quality }
+                    : { profiles: "Not readable here: only the Kneed desktop app has them." }),
+            });
+        },
+    };
+}
 
 /** The assistant's hand on the Printen panel: material, infill and the three on/off choices. */
 function buildSetPrintSettingsTool(): Tool {

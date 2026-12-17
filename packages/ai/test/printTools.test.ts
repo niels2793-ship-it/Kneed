@@ -12,7 +12,7 @@ import {
 } from "@chili3d/core";
 import { createMockApplication } from "@chili3d/core/test-utils";
 import { rs } from "@rstest/core";
-import { buildPrintTools, offBed } from "../src/tools/printTools";
+import { buildPrintTools, offBed, profileDigest } from "../src/tools/printTools";
 
 function checkTool() {
     const tool = buildPrintTools().find((candidate) => candidate.name === "check_printability");
@@ -277,5 +277,56 @@ describe("get_print_progress", () => {
         } finally {
             localStorage.removeItem("kneed.printerKind");
         }
+    });
+});
+
+describe("get_print_settings", () => {
+    const tool = () => buildPrintTools().find((t) => t.name === "get_print_settings")!;
+
+    afterEach(() => {
+        localStorage.removeItem(PRINT_SETTINGS_KEY);
+        delete (globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
+    });
+
+    test("digests a profile: one-value lists unwrapped, nil and unknown keys left out", () => {
+        expect(
+            profileDigest({ nozzle_temperature: ["220"], filament_retraction_length: ["nil"], other: 1 }, [
+                "nozzle_temperature",
+                "filament_retraction_length",
+            ]),
+        ).toEqual({ nozzle_temperature: "220" });
+    });
+
+    test("reads the chosen filament and quality profiles in the desktop app", async () => {
+        localStorage.setItem(
+            PRINT_SETTINGS_KEY,
+            JSON.stringify({ filament: "filament/CR-PLA @K2-all.json", process: "process/0.20mm.json" }),
+        );
+        const asked: unknown[] = [];
+        (globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {
+            invoke: async (_command: string, args: { file: string }) => {
+                asked.push(args.file);
+                return args.file.startsWith("filament")
+                    ? { filament_type: ["PLA"], nozzle_temperature: ["220"], hot_plate_temp: ["50"] }
+                    : { layer_height: "0.2", wall_loops: "2" };
+            },
+        };
+
+        const result = JSON.parse((await tool().handler({})) as string);
+
+        expect(asked).toEqual(["filament/CR-PLA @K2-all.json", "process/0.20mm.json"]);
+        expect(result.filamentProfile).toEqual({
+            filament_type: "PLA",
+            nozzle_temperature: "220",
+            hot_plate_temp: "50",
+        });
+        expect(result.qualityProfile).toEqual({ layer_height: "0.2", wall_loops: "2" });
+        expect(result.settings.filament).toBe("filament/CR-PLA @K2-all.json");
+    });
+
+    test("says the profiles are desktop-only in the browser", async () => {
+        const result = JSON.parse((await tool().handler({})) as string);
+        expect(result.profiles).toMatch(/desktop/);
+        expect(result.settings.printer).toBe("Creality K2 0.4 nozzle");
     });
 });

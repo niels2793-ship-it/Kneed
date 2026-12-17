@@ -309,6 +309,18 @@ pub fn slicer_catalog(app: AppHandle) -> Result<Value, String> {
     serde_json::from_str(&text).map_err(|e| e.to_string())
 }
 
+/// One profile of the catalog by its `file` ("filament/CR-PLA @K2-all.json"), for the assistant to
+/// read the temperatures and speeds the slice will use.
+#[tauri::command]
+pub fn slicer_profile(app: AppHandle, file: String) -> Result<Value, String> {
+    let dir = profiles_dir(&app).ok_or("De printerprofielen ontbreken in deze installatie")?;
+    if !file.ends_with(".json") {
+        return Err("Ongeldig profiel".into());
+    }
+    let text = fs::read_to_string(profile_path(&dir, &file)?).map_err(|e| e.to_string())?;
+    serde_json::from_str(&text).map_err(|e| e.to_string())
+}
+
 /// Receives the model as raw bytes (an STL) and returns the path it was written to.
 #[tauri::command]
 pub fn slicer_store_model(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<String, String> {
