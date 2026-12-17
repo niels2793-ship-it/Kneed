@@ -385,6 +385,19 @@ describe("CameraController — fitContent", () => {
         expect(allDistance).toBeGreaterThan(autoDistance * 10);
     });
 
+    test("fitContent comes in by the requested closeness", () => {
+        const view = createFakeView();
+        addBoxMesh(view, 10);
+
+        const whole = new CameraController(view);
+        whole.fitContent({ duration: 0 });
+        const close = new CameraController(view);
+        close.fitContent({ duration: 0, closeness: 0.5 });
+
+        const distanceOf = (c: CameraController) => c.cameraPosition.distanceTo(c.cameraTarget);
+        expect(distanceOf(close)).toBeCloseTo(distanceOf(whole) * 0.5);
+    });
+
     test("fitContent uses the requested aspect to pick the limiting field of view", () => {
         const view = createFakeView();
         addBoxMesh(view, 10);

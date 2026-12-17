@@ -171,6 +171,8 @@ export class Document extends Observable implements IDocument {
 /** The recents card's frame: wide like the card, small enough to keep the store light. */
 const THUMBNAIL_WIDTH = 480;
 const THUMBNAIL_HEIGHT = 300;
+/** The part fills most of the card rather than sitting in the middle of its bounding sphere. */
+const THUMBNAIL_CLOSENESS = 0.72;
 
 /**
  * The picture on a recents card: the model filling the frame from the user's own angle, not
@@ -182,7 +184,12 @@ export function recentThumbnail(view: IView | undefined): string | undefined {
     camera.settle?.();
     const saved = { position: camera.cameraPosition, target: camera.cameraTarget, up: camera.cameraUp };
     try {
-        camera.fitContent({ duration: 0, scope: "all", aspect: THUMBNAIL_WIDTH / THUMBNAIL_HEIGHT });
+        camera.fitContent({
+            duration: 0,
+            scope: "all",
+            aspect: THUMBNAIL_WIDTH / THUMBNAIL_HEIGHT,
+            closeness: THUMBNAIL_CLOSENESS,
+        });
         view.update();
         return view.toImage({ width: THUMBNAIL_WIDTH, height: THUMBNAIL_HEIGHT });
     } finally {

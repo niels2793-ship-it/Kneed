@@ -310,7 +310,7 @@ describe("recentThumbnail", () => {
         expect(recentThumbnail(view)).toBe("data:image/png;base64,AA");
         expect(calls).toEqual([
             "settle",
-            `fit ${JSON.stringify({ duration: 0, scope: "all", aspect: 480 / 300 })}`,
+            `fit ${JSON.stringify({ duration: 0, scope: "all", aspect: 480 / 300, closeness: 0.72 })}`,
             "update",
             `image ${JSON.stringify({ width: 480, height: 300 })}`,
             `lookAt {"x":1,"y":2,"z":3} {"duration":0}`,

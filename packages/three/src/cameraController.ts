@@ -302,7 +302,8 @@ export class CameraController extends Observable implements ICameraController {
         let fieldOfView = CAMERA_FOV / 2.0;
         if (aspect < 1) fieldOfView *= aspect;
 
-        const distance = Math.abs(sphere.radius / Math.sin(fieldOfView * DEG_TO_RAD));
+        const distance =
+            Math.abs(sphere.radius / Math.sin(fieldOfView * DEG_TO_RAD)) * (options?.closeness ?? 1);
         // Framed along the direction the camera is heading, not a mid-flight one, so the lookAt that
         // opens a sketch still decides the orientation when a fitContent follows it immediately.
         const base = this.settledPose();

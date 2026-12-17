@@ -23,6 +23,12 @@ export interface CameraTransitionOptions {
      * shape. Without it, a portrait capture taken from a landscape viewport is cropped.
      */
     aspect?: number;
+    /**
+     * How close to come, as a fraction of the distance that keeps the whole bounding sphere in
+     * frame (1, the default). A box fills well under that sphere, so a picture that wants the
+     * part to fill it — a recents card — comes in closer.
+     */
+    closeness?: number;
 }
 
 export interface ICameraController extends IPropertyChanged, IDisposable {
