@@ -65,7 +65,7 @@ function scalable(node: unknown): node is VisualNode {
 /** Scale: the picked parts grow or shrink by a percentage, together, standing where they stood. */
 @command({
     key: "modify.scale",
-    icon: "icon-zoomin",
+    icon: "icon-scale",
 })
 export class ScaleCommand extends MultistepCommand {
     protected override getSteps(): IStep[] {

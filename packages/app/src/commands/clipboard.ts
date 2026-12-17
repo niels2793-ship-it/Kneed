@@ -63,7 +63,7 @@ export class CopyCommand implements ICommand {
 }
 
 /** Ctrl+V: places a copy of what Ctrl+C took beside the originals, one step further each time. */
-@command({ key: "edit.paste", icon: "icon-copy" })
+@command({ key: "edit.paste", icon: "icon-paste" })
 export class PasteCommand implements ICommand {
     async execute(application: IApplication): Promise<void> {
         const document = application.activeView?.document;

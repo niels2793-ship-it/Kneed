@@ -64,7 +64,7 @@ export function shelfPack(
 }
 
 /** Arrange on bed: the selected parts (or every visible part) side by side on the print bed. */
-@command({ key: "modify.arrangeOnBed", icon: "icon-array" })
+@command({ key: "modify.arrangeOnBed", icon: "icon-arrangeOnBed" })
 export class ArrangeOnBedCommand implements ICommand {
     async execute(application: IApplication): Promise<void> {
         const document = application.activeView?.document;
