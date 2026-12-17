@@ -2,8 +2,9 @@
 // See LICENSE file in the project root for full license information.
 
 import type { IDocument } from "../document";
-import { ShapeNode, type VisualNode } from "../model";
+import { type INode, ShapeNode, type VisualNode } from "../model";
 import { ShapeTypes } from "../shape";
+import { type SupportRole, supportRoleOf } from "./supportRole";
 
 /** Where Kneed keeps the chosen printer's bed size, and the event that announces a change. */
 export const BED_STORAGE_KEY = "kneed.bed";
@@ -30,15 +31,26 @@ export function publishBed(bed: BedSize) {
     window.dispatchEvent(new Event(BED_CHANGED_EVENT));
 }
 
-/** Solids only: a sketch or a loose wire has no volume to print. */
+function isSolidNode(node: INode): node is ShapeNode {
+    if (!(node instanceof ShapeNode) || node.isReferenceGeometry) return false;
+    if (!node.visible || !node.parentVisible) return false;
+    const shape = node.shape;
+    if (!shape.isOk) return false;
+    const type = shape.value.shapeType;
+    if (type === ShapeTypes.solid || type === ShapeTypes.compoundSolid) return true;
+    return type === ShapeTypes.compound && shape.value.findSubShapes(ShapeTypes.solid).length > 0;
+}
+
+/** Solids only: a sketch or a loose wire has no volume to print, a support blocker is no part. */
 export function printableNodes(document: IDocument): VisualNode[] {
-    return document.modelManager.findNodes((node) => {
-        if (!(node instanceof ShapeNode) || node.isReferenceGeometry) return false;
-        if (!node.visible || !node.parentVisible) return false;
-        const shape = node.shape;
-        if (!shape.isOk) return false;
-        const type = shape.value.shapeType;
-        if (type === ShapeTypes.solid || type === ShapeTypes.compoundSolid) return true;
-        return type === ShapeTypes.compound && shape.value.findSubShapes(ShapeTypes.solid).length > 0;
-    }) as VisualNode[];
+    return document.modelManager.findNodes(
+        (node) => isSolidNode(node) && supportRoleOf(document, node) === undefined,
+    ) as VisualNode[];
+}
+
+/** The visible solids that block or force supports instead of being printed. */
+export function supportModifiers(document: IDocument): { node: VisualNode; role: SupportRole }[] {
+    return document.modelManager
+        .findNodes((node) => isSolidNode(node) && supportRoleOf(document, node) !== undefined)
+        .map((node) => ({ node: node as VisualNode, role: supportRoleOf(document, node) as SupportRole }));
 }

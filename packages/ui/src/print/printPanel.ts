@@ -31,6 +31,7 @@ import {
     storedBed,
     storePrintSettings,
     storeSliceSummary,
+    supportModifiers,
 } from "@chili3d/core";
 import { button, div, input, label, option, select, span } from "@chili3d/element";
 import { FloatPanel } from "../floatPanel";
@@ -464,12 +465,29 @@ export class PrintPanel extends HTMLElement {
     /** The STL as it is, or a 3MF when the parts keep their colours or the model prints several times. */
     private async modelToSlice(stl: Uint8Array): Promise<{ bytes: Uint8Array; slots: number }> {
         const copies = this.settings.copies;
-        if (this.settings.multiColor) return this.colorModel(copies);
-        if (copies <= 1) return { bytes: stl, slots: 1 };
+        const modifiers = await this.supportParts();
+        if (this.settings.multiColor) return this.colorModel(copies, modifiers);
+        if (copies <= 1 && modifiers.length === 0) return { bytes: stl, slots: 1 };
         return {
-            bytes: await build3mf([{ name: "Kneed", slot: 1, stl }], this.bedCentre(), copies),
+            bytes: await build3mf([{ name: "Kneed", slot: 1, stl }, ...modifiers], this.bedCentre(), copies),
             slots: 1,
         };
+    }
+
+    /** The support blockers and enforcers, as parts of the same 3MF that Orca does not print. */
+    private async supportParts(): Promise<ColorPart[]> {
+        const app = getCurrentApplication();
+        const document = app.activeView?.document;
+        if (!document) return [];
+        const parts: ColorPart[] = [];
+        for (const { node, role } of supportModifiers(document)) {
+            const data = await app.dataExchange.export(".stl binary", [node]);
+            if (!data) throw new Error(I18n.translate("print.exportFailed"));
+            const stl = new Uint8Array(await new Blob(data).arrayBuffer());
+            const subtype = role === "blocker" ? "support_blocker" : "support_enforcer";
+            parts.push({ name: node.name, slot: 1, stl, subtype });
+        }
+        return parts;
     }
 
     private bedCentre() {
@@ -477,7 +495,10 @@ export class PrintPanel extends HTMLElement {
         return { x: (bed?.width ?? 0) / 2, y: (bed?.depth ?? 0) / 2 };
     }
 
-    private async colorModel(copies: number): Promise<{ bytes: Uint8Array; slots: number }> {
+    private async colorModel(
+        copies: number,
+        modifiers: ColorPart[] = [],
+    ): Promise<{ bytes: Uint8Array; slots: number }> {
         const app = getCurrentApplication();
         const document = app.activeView?.document;
         if (!document) throw new Error(I18n.translate("print.noDocument"));
@@ -491,7 +512,7 @@ export class PrintPanel extends HTMLElement {
             parts.push({ name: node.name, slot: this.colorSlots.slotOf(nodeColor(document, node)), stl });
         }
         const slots = Math.max(...parts.map((p) => p.slot));
-        return { bytes: await build3mf(parts, this.bedCentre(), copies), slots };
+        return { bytes: await build3mf([...parts, ...modifiers], this.bedCentre(), copies), slots };
     }
 
     /** Stops a part too big for the bed; warns, with a one-click fix, about overhangs left without supports. */

@@ -161,6 +161,11 @@ taal, bijvoorbeeld:
    in de legenda linksboven (met per soort het aandeel in de printtijd en het aantal gram) een soort uit om hem te verbergen (bijvoorbeeld de vulling, om de support
    te zien). De bovenste schuif kiest de laag, de onderste speelt de bewegingen binnen die laag af;
    een grijs spuitmondje laat zien waar de printkop dan is. **G-code opslaan** bewaart het bestand.
+   **Supportblokker en supportdwinger** (rechtermuisknop op een onderdeel): teken een blok over de
+   plek waar géén support mag komen en kies **Supportblokker** (het wordt doorzichtig rood), of waar
+   juist wél support moet komen: **Supportdwinger** (doorzichtig groen). Zo'n onderdeel wordt zelf
+   niet geprint; de slicer gebruikt het alleen als aanwijzing. Nog een keer kiezen maakt het weer
+   een gewoon onderdeel.
    Onder **Meer instellingen**:
    **Wanden**: meer wanden (bijv. 4) maken een onderdeel sterker; leeg = zoals de gekozen kwaliteit.
    **Boomondersteuning**: support als takken van een boom: minder materiaal en makkelijker te verwijderen (met Ondersteuning aan).

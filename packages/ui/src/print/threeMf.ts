@@ -13,7 +13,11 @@ export interface ColorPart {
     slot: number;
     /** Binary STL of the part, in world millimetres. */
     stl: Uint8Array;
+    /** What Orca makes of the part; a blocker or enforcer is not printed. Default: a printed part. */
+    subtype?: PartSubtype;
 }
+
+export type PartSubtype = "normal_part" | "support_blocker" | "support_enforcer";
 
 export interface IndexedMesh {
     vertices: number[];
@@ -74,8 +78,12 @@ const ASSEMBLY_ID = 100000;
  * `copies` more than one builds the assembly that many times, all on the same spot: the slicer is
  * then asked to arrange them over the bed.
  */
-export function modelXml(meshes: IndexedMesh[], offset: { x: number; y: number }, copies = 1): string {
-    const minZ = Math.min(...meshes.map((m) => m.minZ));
+export function modelXml(
+    meshes: IndexedMesh[],
+    offset: { x: number; y: number },
+    copies = 1,
+    minZ = Math.min(...meshes.map((m) => m.minZ)),
+): string {
     const objects = meshes.map((m, i) => `<object id="${i + 1}" type="model">${meshXml(m)}</object>`);
     const components = meshes.map((_, i) => `<component objectid="${i + 1}"/>`).join("");
     const item = `<item objectid="${ASSEMBLY_ID}" transform="1 0 0 0 1 0 0 0 1 ${offset.x} ${offset.y} ${-minZ}"/>`;
@@ -89,12 +97,12 @@ export function modelXml(meshes: IndexedMesh[], offset: { x: number; y: number }
 }
 
 /** Metadata/model_settings.config: which slot each part prints from. */
-export function settingsXml(parts: Pick<ColorPart, "name" | "slot">[]): string {
+export function settingsXml(parts: Pick<ColorPart, "name" | "slot" | "subtype">[]): string {
     const meta = (key: string, value: string | number) =>
         `<metadata key="${key}" value="${escapeXml(String(value))}"/>`;
     const partXml = parts.map(
         (p, i) =>
-            `<part id="${i + 1}" subtype="normal_part">${meta("name", p.name)}${meta("extruder", p.slot)}</part>`,
+            `<part id="${i + 1}" subtype="${p.subtype ?? "normal_part"}">${meta("name", p.name)}${meta("extruder", p.slot)}</part>`,
     );
     return [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -117,14 +125,11 @@ export async function build3mf(
     const zip = new JSZip();
     zip.file("[Content_Types].xml", CONTENT_TYPES);
     zip.file("_rels/.rels", RELS);
-    zip.file(
-        "3D/3dmodel.model",
-        modelXml(
-            parts.map((p) => stlToMesh(p.stl)),
-            offset,
-            copies,
-        ),
-    );
+    const meshes = parts.map((p) => stlToMesh(p.stl));
+    // the printed parts stand on the bed; a blocker may reach below it
+    const printed = meshes.filter((_, i) => (parts[i].subtype ?? "normal_part") === "normal_part");
+    const minZ = Math.min(...(printed.length > 0 ? printed : meshes).map((m) => m.minZ));
+    zip.file("3D/3dmodel.model", modelXml(meshes, offset, copies, minZ));
     zip.file("Metadata/model_settings.config", settingsXml(parts));
     return zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
 }

@@ -36,6 +36,8 @@ export const PART_MENU_TOOLS: CommandKeys[] = [
     "feature.thread",
     "feature.elephantFoot",
     "modify.splitForBed",
+    "modify.supportBlocker",
+    "modify.supportEnforcer",
     "edit.rename",
     "modify.deleteNode",
 ];
@@ -65,6 +67,8 @@ const MENU_SECTIONS: readonly (readonly string[])[] = [
         "modify.arrangeOnBed",
         "feature.elephantFoot",
         "modify.splitForBed",
+        "modify.supportBlocker",
+        "modify.supportEnforcer",
     ],
 ];
 

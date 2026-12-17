@@ -4,6 +4,9 @@
     display: flex;
     flex-direction: column;
     min-width: 190px;
+    /* a long part menu on a laptop screen stays inside the viewport and scrolls */
+    max-height: calc(100% - 8px);
+    overflow-y: auto;
     padding: 4px;
     border-radius: 10px;
     background-color: var(--background-color);

@@ -37,6 +37,8 @@ export const LINE_ICONS: Readonly<Record<string, string>> = {
     "icon-rotate": `<path d="M19.5 13A7.5 7.5 0 1 1 17 6.4"/><path d="m17.8 2.6-.6 3.9 3.9.5"/>`,
     "icon-split": `<path ${F} d="M3 5h7v14H3Z"/><path d="M14 5h7v14h-7Z"/><path ${DASH} d="M12 2v20"/>`,
     "icon-elephantFoot": `<path ${F} d="M6 4h12v11.5L15.5 18h-7L6 15.5Z"/><path stroke-width="2.4" d="M6 15.5 8.5 18M18 15.5 15.5 18"/><path d="M3 21h18"/>`,
+    "icon-supportBlocker": `<rect ${F} x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="5"/><path d="M8.5 15.5l7-7"/>`,
+    "icon-supportEnforcer": `<rect ${F} x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2"/><path d="M8 20V11M12 20V8M16 20V11M6 11h4M14 11h4M10 8h4"/>`,
     "icon-printBox": `<rect ${F} x="3.5" y="10" width="17" height="10" rx="1.5"/><path d="M7 10v4M17 10v4"/><rect x="2.5" y="4" width="19" height="3" rx="1"/>`,
     "icon-bolt": `<path ${F} d="M7 3h10l2 3-2 3H7L5 6Z"/><path d="M10 9v12h4V9M10 13.5l4-1.5M10 17.5l4-1.5"/>`,
     "icon-hinge": `<rect ${F} x="2.5" y="5" width="8" height="14" rx="1"/><rect x="13.5" y="5" width="8" height="14" rx="1"/><rect x="10.5" y="3.5" width="3" height="17" rx="1.5"/><circle cx="6.5" cy="9" r="1"/><circle cx="6.5" cy="15" r="1"/><circle cx="17.5" cy="9" r="1"/><circle cx="17.5" cy="15" r="1"/>`,

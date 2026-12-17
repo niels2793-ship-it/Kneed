@@ -27,4 +27,5 @@ export * from "./shell";
 export * from "./simplify";
 export * from "./split";
 export * from "./splitForBed";
+export * from "./supportRole";
 export * from "./trim";

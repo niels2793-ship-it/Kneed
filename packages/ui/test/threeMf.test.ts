@@ -53,6 +53,33 @@ describe("3MF for a multi-colour print", () => {
         expect(xml).toContain('<metadata key="extruder" value="3"/></part>');
     });
 
+    test("marks support blockers and enforcers for Orca", () => {
+        const xml = settingsXml([
+            { name: "a", slot: 1 },
+            { name: "b", slot: 1, subtype: "support_blocker" },
+            { name: "c", slot: 1, subtype: "support_enforcer" },
+        ]);
+        expect(xml).toContain('<part id="1" subtype="normal_part">');
+        expect(xml).toContain('<part id="2" subtype="support_blocker">');
+        expect(xml).toContain('<part id="3" subtype="support_enforcer">');
+    });
+
+    test("a blocker reaching below the part does not lift it off the bed", async () => {
+        const below = stl([
+            [0, 0, -5, 1, 0, -5, 0, 1, -5],
+            [0, 0, 5, 1, 0, 5, 0, 1, 5],
+        ]);
+        const bytes = await build3mf(
+            [
+                { name: "a", slot: 1, stl: square },
+                { name: "b", slot: 1, stl: below, subtype: "support_blocker" },
+            ],
+            { x: 0, y: 0 },
+        );
+        const model = await (await JSZip.loadAsync(bytes)).file("3D/3dmodel.model")!.async("string");
+        expect(model).toContain('transform="1 0 0 0 1 0 0 0 1 0 0 -5"');
+    });
+
     test("packs the files Orca reads", async () => {
         const bytes = await build3mf([{ name: "a", slot: 2, stl: square }], { x: 0, y: 0 });
         expect(String.fromCharCode(bytes[0], bytes[1])).toBe("PK");
