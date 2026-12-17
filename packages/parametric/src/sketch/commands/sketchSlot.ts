@@ -11,6 +11,7 @@ import {
     type XYZ,
 } from "@chili3d/core";
 import { applyPointAutoConstraints } from "../autoConstraints";
+import type { DimensionPreview } from "../editor/sketchAnnotations";
 import { ConstraintKind, type SketchPointRef, toUV, toWorld } from "../sketchModel";
 import type { SketchSolver } from "../solver";
 import { arcStartRef, centerRef, tangentConstraintFor } from "../solverEntities";
@@ -33,6 +34,25 @@ export function slotCorners(c1: UV, c2: UV, r: number): [UV, UV, UV, UV] | undef
         [c2[0] + nx * r, c2[1] + ny * r],
         [c2[0] - nx * r, c2[1] - ny * r],
         [c1[0] - nx * r, c1[1] - ny * r],
+    ];
+}
+
+/**
+ * A slot's live sizes: its length, centre to centre, along the side `slotCorners` puts last,
+ * and its width read across the far end's cap, labelled beyond the other side.
+ */
+export function slotSizes(c1: UV, c2: UV, corners: [UV, UV, UV, UV]): DimensionPreview[] {
+    const [p1, p2, p3, p4] = corners;
+    const middle: UV = [(c1[0] + c2[0]) / 2, (c1[1] + c2[1]) / 2];
+    const reach = 1.6;
+    return [
+        { kind: "edge", p1: p4, p2: p3, away: middle },
+        {
+            kind: "distance",
+            p1: p2,
+            p2: p3,
+            position: [c2[0] + (p2[0] - c2[0]) * reach, c2[1] + (p2[1] - c2[1]) * reach],
+        },
     ];
 }
 
@@ -126,7 +146,13 @@ export class SketchSlotCommand extends SketchMultistepCommand {
         dimension: Dimensions.D1,
         preview: (point) => {
             const first = this.meshPoint(this.stepDatas[0].point!);
-            return point === undefined ? [first] : [first, this.meshLine(this.stepDatas[0].point!, point)];
+            if (point === undefined) {
+                this.showDraftSizes([]);
+                return [first];
+            }
+            const plane = this.editor.node.plane;
+            this.showDraftSizes([{ kind: "edge", p1: this.uvOf(0), p2: toUV(plane, point) }]);
+            return [first, this.meshLine(this.stepDatas[0].point!, point)];
         },
     });
 
@@ -145,6 +171,7 @@ export class SketchSlotCommand extends SketchMultistepCommand {
         const c2 = this.stepDatas[1].point!;
         const meshes: ShapeMeshData[] = [this.meshPoint(c1), this.meshPoint(c2)];
         const corners = point && slotCorners(this.uvOf(0), this.uvOf(1), this.radiusTo(point));
+        this.showDraftSizes(corners ? slotSizes(this.uvOf(0), this.uvOf(1), corners) : []);
         if (!corners) return meshes;
         const [p1, p2, p3, p4] = corners.map(([u, v]) => toWorld(plane, u, v));
         meshes.push(

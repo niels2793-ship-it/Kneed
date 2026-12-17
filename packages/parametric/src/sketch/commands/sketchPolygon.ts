@@ -16,6 +16,7 @@ import { applyPointAutoConstraints } from "../autoConstraints";
 import { ConstraintKind, toUV, toWorld } from "../sketchModel";
 import type { SketchSolver } from "../solver";
 import { centerRef, joinLoop, lineRefs } from "../solverEntities";
+import { radiusSize } from "./sketchCircle";
 import { SketchMultistepCommand } from "./sketchMultistepCommand";
 import { type SketchPointSnapData, SketchPointStep } from "./sketchPointStep";
 
@@ -260,9 +261,12 @@ export class SketchPolygonCommand extends SketchMultistepCommand {
     private readonly polygonPreview = (point: XYZ | undefined) => {
         const center = this.stepDatas[0].point!;
         if (point === undefined) {
+            this.showDraftSizes([]);
             return [this.meshPoint(center)];
         }
         const plane = this.editor.node.plane;
+        // the radius of the circle being drawn — the number a typed value sets
+        this.showDraftSizes([radiusSize(this.uvOf(0), toUV(plane, point))]);
         const layout = regularPolygonLayout(this.uvOf(0), toUV(plane, point), this.sides, this.circumscribed);
         const vertices = regularPolygonVertices(layout).map(([u, v]) => toWorld(plane, u, v));
         return [

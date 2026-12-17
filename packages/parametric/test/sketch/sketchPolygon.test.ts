@@ -264,43 +264,43 @@ describe("circumscribed mode's picked circle", () => {
         solver.dispose();
     });
 
-    test.each([
-        false,
-        true,
-    ])("deleting every edge leaves no ghost the user cannot remove (%s)", (circumscribed) => {
-        const { solver, lineIds } = solverWithPolygon(SIDES, circumscribed);
-        for (const id of lineIds) solver.removeEntity(id);
+    test.each([false, true])(
+        "deleting every edge leaves no ghost the user cannot remove (%s)",
+        (circumscribed) => {
+            const { solver, lineIds } = solverWithPolygon(SIDES, circumscribed);
+            for (const id of lineIds) solver.removeEntity(id);
 
-        // the circles outlive the edges; each must stay a pick target, or the sketch
-        // could never be cleaned back to dofs 0
-        const survivors = solver.entities().map((entity) => entity.id);
-        expect(survivors).toHaveLength(circumscribed ? 2 : 1);
-        const targets = new Set(constraintTargetEntities(solver).map((entity) => entity.id));
-        for (const id of survivors) expect(targets.has(id)).toBe(true);
+            // the circles outlive the edges; each must stay a pick target, or the sketch
+            // could never be cleaned back to dofs 0
+            const survivors = solver.entities().map((entity) => entity.id);
+            expect(survivors).toHaveLength(circumscribed ? 2 : 1);
+            const targets = new Set(constraintTargetEntities(solver).map((entity) => entity.id));
+            for (const id of survivors) expect(targets.has(id)).toBe(true);
 
-        // and each is genuinely removable, leaving nothing eating dofs forever
-        for (const id of survivors) solver.removeEntity(id);
-        expect(solver.entities()).toEqual([]);
-        solver.solve(true);
-        expect(solver.diagnose().dofs).toBe(0);
-        solver.dispose();
-    });
+            // and each is genuinely removable, leaving nothing eating dofs forever
+            for (const id of survivors) solver.removeEntity(id);
+            expect(solver.entities()).toEqual([]);
+            solver.solve(true);
+            expect(solver.diagnose().dofs).toBe(0);
+            solver.dispose();
+        },
+    );
 });
 
 describe("polygon rigidity", () => {
     test.each([
         { sides: 3, circumscribed: false },
         { sides: 6, circumscribed: true },
-    ])("the constraint set carries no redundancy at a regular $sides-gon (circumscribed $circumscribed)", ({
-        sides,
-        circumscribed,
-    }) => {
-        const { solver } = solverWithPolygon(sides, circumscribed);
-        solver.solve(true);
+    ])(
+        "the constraint set carries no redundancy at a regular $sides-gon (circumscribed $circumscribed)",
+        ({ sides, circumscribed }) => {
+            const { solver } = solverWithPolygon(sides, circumscribed);
+            solver.solve(true);
 
-        expect(solver.diagnose().redundant).toEqual([]);
-        solver.dispose();
-    });
+            expect(solver.diagnose().redundant).toEqual([]);
+            solver.dispose();
+        },
+    );
 
     test.each([false, true])("dragging a vertex keeps it regular (circumscribed %s)", (circumscribed) => {
         const sides = 6;
@@ -352,6 +352,7 @@ function fakeEditor() {
         solve: rs.fn((_fine: boolean) => {}),
         commit: rs.fn(() => {}),
         screenTolerance: () => 0,
+        annotations: { setDimensionPreview: rs.fn((_preview: unknown) => {}) },
     };
 }
 
@@ -475,7 +476,12 @@ describe("SketchPolygonCommand", () => {
             expect(data.refPoint()).toEqual(new XYZ({ x: 0, y: 0, z: 0 }));
             // marker + radius line + N edges + the construction circle
             expect(data.preview(new XYZ({ x: 10, y: 0, z: 0 }))).toHaveLength(3 + SIDES);
+            // and the radius it is drawn at, read along the circle
+            expect(editor.annotations.setDimensionPreview).toHaveBeenLastCalledWith([
+                { kind: "radius", center: [0, 0], radius: 10, position: [-12.5, 0] },
+            ]);
             expect(data.preview(undefined)).toHaveLength(1);
+            expect(editor.annotations.setDimensionPreview).toHaveBeenLastCalledWith([]);
         } finally {
             getActive.mockRestore();
             editor.solver.dispose();
