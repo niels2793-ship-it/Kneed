@@ -52,7 +52,7 @@ function outline(size: BedSize): BufferGeometry {
 /** The plate's look per theme: a pale sheet on the light studio, a faint one on the dark backdrop. */
 export const BED_LOOK = {
     light: { plate: 0xffffff, plateOpacity: 0.45, grid: 0x8a96a3, edge: 0x9aa7b4, shadow: 0.1 },
-    dark: { plate: 0x8fa3b8, plateOpacity: 0.12, grid: 0xffffff, edge: 0x6b7785, shadow: 0.35 },
+    dark: { plate: 0x8fa3b8, plateOpacity: 0.12, grid: 0xa3b1c0, edge: 0x6b7785, shadow: 0.35 },
 } as const;
 
 function currentLook() {
