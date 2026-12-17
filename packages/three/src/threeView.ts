@@ -78,6 +78,10 @@ import type { ThreeVisualContext } from "./threeVisualContext";
 import { ThreeComponentObject, ThreeMeshObject, ThreeVisualObject } from "./threeVisualObject";
 import { ViewGizmo } from "./viewGizmo";
 
+/** How far the camera light sits off the line of sight, as a fraction of the eye distance. */
+const HEADLIGHT_RIGHT = 0.45;
+const HEADLIGHT_UP = 0.3;
+
 /** One sub-shape a hit resolved to, and the indexes it occupies in its own node's shape list. */
 interface SubShapeEntry {
     shape: IShape;
@@ -230,7 +234,7 @@ export class ThreeView extends Observable implements IView {
     private readonly _resizeObserver: ResizeObserver;
 
     readonly cameraController: CameraController;
-    readonly dynamicLight = new DirectionalLight(0xffffff, 0.55);
+    readonly dynamicLight = new DirectionalLight(0xffffff, 0.6);
 
     get name(): string {
         return this.getPrivateValue("name");
@@ -470,6 +474,14 @@ export class ThreeView extends Observable implements IView {
     /** Lighting that follows the camera; `animate` used to be the only place that updated it. */
     private syncCameraDependentState() {
         const dir = this.camera.position.clone().sub(this.cameraController.target);
+        // Over the viewer's right shoulder rather than straight from the eye: a light on the line
+        // of sight lights every face turned towards it alike, so a box's two visible sides read as
+        // one grey. A little off-axis, each side gets its own shade and the edges between them show.
+        const length = dir.length();
+        this.camera.updateMatrixWorld();
+        const right = new Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0);
+        const up = new Vector3().setFromMatrixColumn(this.camera.matrixWorld, 1);
+        dir.addScaledVector(right, length * HEADLIGHT_RIGHT).addScaledVector(up, length * HEADLIGHT_UP);
         this.dynamicLight.position.copy(dir);
     }
 

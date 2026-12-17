@@ -120,7 +120,7 @@ export class Material extends HistoryObservable {
     static readonly DefaultRoughness = 0.5;
     static readonly DefaultMetalness = 0;
     /** 1 = the amount of reflection the rest of the viewport gets. */
-    static readonly DefaultEnvMapIntensity = 0.6;
+    static readonly DefaultEnvMapIntensity = 0.45;
 
     @serialize()
     readonly id: string;

@@ -31,6 +31,7 @@ import {
     Raycaster,
     Scene,
     Vector2,
+    Vector3,
 } from "three";
 import { CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import { DEFAULT_CAMERA_OFFSET } from "../src/cameraController";
@@ -108,7 +109,7 @@ describe("ThreeView — construction", () => {
     test("dynamicLight is the headlight, sharing the budget with the studio light and the environment", () => {
         const { view } = createTestView();
         expect(view.dynamicLight).toBeInstanceOf(DirectionalLight);
-        expect(view.dynamicLight.intensity).toBe(0.55);
+        expect(view.dynamicLight.intensity).toBe(0.6);
     });
 
     test("registers itself in document.application.views", () => {
@@ -445,9 +446,14 @@ describe("ThreeView — toImage", () => {
 
         const position = view.cameraController.cameraPosition;
         const target = view.cameraController.cameraTarget;
-        expect(view.dynamicLight.position.x).toBeCloseTo(position.x - target.x);
-        expect(view.dynamicLight.position.y).toBeCloseTo(position.y - target.y);
-        expect(view.dynamicLight.position.z).toBeCloseTo(position.z - target.z);
+        const eye = new Vector3(position.x - target.x, position.y - target.y, position.z - target.z);
+        // the light stands off the line of sight, over the viewer's right shoulder: the offset
+        // is square to the view direction and a fixed fraction of the eye distance
+        const offset = view.dynamicLight.position.clone().sub(eye);
+        expect(offset.dot(eye)).toBeCloseTo(0);
+        expect(offset.length()).toBeCloseTo(eye.length() * Math.hypot(0.45, 0.3));
+        const right = new Vector3().setFromMatrixColumn(view.camera.matrixWorld, 0);
+        expect(offset.dot(right)).toBeCloseTo(eye.length() * 0.45);
     });
 });
 

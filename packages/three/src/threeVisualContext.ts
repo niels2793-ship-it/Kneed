@@ -167,7 +167,7 @@ export class ThreeVisualContext implements IVisualContext {
         // A light from high over the bed, fixed in the world: with the camera's own headlight
         // alone every face facing the camera lit alike, so a box's sides read as one flat grey.
         // It also casts the soft shadow on the bed under each part (Shapr3D's grounding cue).
-        const studio = new DirectionalLight(0xffffff, 0.75);
+        const studio = new DirectionalLight(0xffffff, 0.8);
         studio.position.copy(STUDIO_DIRECTION);
         studio.castShadow = true;
         studio.shadow.mapSize.set(2048, 2048);
@@ -176,7 +176,7 @@ export class ThreeVisualContext implements IVisualContext {
         // the parts draw on their own layer; the shadow camera must see every one
         studio.shadow.camera.layers.enableAll();
         // a soft fill so the sides turned from both lights stay light grey, not slate
-        const fill = new HemisphereLight(0xffffff, 0xb8c0c8, 0.25);
+        const fill = new HemisphereLight(0xffffff, 0xb8c0c8, 0.35);
         fill.position.set(0, 0, 1);
         this.scene.add(studio, studio.target, fill);
         this._studio = studio;
