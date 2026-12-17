@@ -6,6 +6,8 @@ import {
     DimensionAnnotation,
     dimensionLayoutFor,
     type IDocument,
+    type IEdge,
+    type IHtmlText,
     type INode,
     type INodeFilter,
     type IView,
@@ -24,6 +26,7 @@ import {
     VisualStates,
     type XYZ,
 } from "@chili3d/core";
+import { edgeHoverPoint, edgeHoverText, transformScale } from "./edgeHoverLabel";
 
 /** Screen-pixel radius around a grip point that grabs that point instead of the text. */
 const GRIP_HIT_PX = 12;
@@ -172,7 +175,21 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
             hit.shape.shapeType === ShapeTypes.face ? VisualStates.faceHighlight : VisualStates.edgeHighlight;
         this.document.visual.highlighter.addState(hit.owner, state, hit.shape.shapeType, ...hit.indexes);
         this._subHighlight = hit;
+        this.showEdgeLabel(view, hit);
         view.update();
+    }
+
+    /** The hovered edge's size beside it, as Shapr3D shows it; nothing for a face. */
+    private _edgeLabel?: IHtmlText;
+
+    private showEdgeLabel(view: IView, hit: VisualShapeData) {
+        if (hit.shape.shapeType !== ShapeTypes.edge) return;
+        const edge = hit.shape as IEdge;
+        const text = edgeHoverText(edge, transformScale(hit.transform));
+        if (text === undefined) return;
+        this._edgeLabel = view.htmlText(text, edgeHoverPoint(edge, hit.transform), {
+            hideDelete: true,
+        });
     }
 
     protected override cleanHighlights(): void {
@@ -181,6 +198,8 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
     }
 
     private cleanSubHighlight() {
+        this._edgeLabel?.dispose();
+        this._edgeLabel = undefined;
         const hit = this._subHighlight;
         if (!hit) return;
         const state =
