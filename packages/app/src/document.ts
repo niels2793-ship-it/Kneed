@@ -13,6 +13,7 @@ import {
     type IPicker,
     type ISelection,
     type IVariableTable,
+    type IView,
     type IVisual,
     Logger,
     ModelManager,
@@ -99,7 +100,7 @@ export class Document extends Observable implements IDocument {
         // courtesy — a view that cannot be captured, or a store that refuses the write,
         // must not turn a written document into a failed save (and a missing success toast).
         try {
-            const image = this.application.activeView?.toImage();
+            const image = recentThumbnail(this.application.activeView);
             await this.application.storage.put(Constants.DBName, Constants.RecentTable, this.id, {
                 id: this.id,
                 name: this.name,
@@ -164,5 +165,28 @@ export class Document extends Observable implements IDocument {
         await document.modelManager.deserialize(data["models"]);
         document.history.disabled = false;
         return document;
+    }
+}
+
+/** The recents card's frame: wide like the card, small enough to keep the store light. */
+const THUMBNAIL_WIDTH = 480;
+const THUMBNAIL_HEIGHT = 300;
+
+/**
+ * The picture on a recents card: the model filling the frame from the user's own angle, not
+ * the whole print bed with a speck on it. The user's camera is put back afterwards.
+ */
+export function recentThumbnail(view: IView | undefined): string | undefined {
+    if (view === undefined) return undefined;
+    const camera = view.cameraController;
+    camera.settle?.();
+    const saved = { position: camera.cameraPosition, target: camera.cameraTarget, up: camera.cameraUp };
+    try {
+        camera.fitContent({ duration: 0, scope: "all", aspect: THUMBNAIL_WIDTH / THUMBNAIL_HEIGHT });
+        view.update();
+        return view.toImage({ width: THUMBNAIL_WIDTH, height: THUMBNAIL_HEIGHT });
+    } finally {
+        camera.lookAt(saved.position, saved.target, saved.up, { duration: 0 });
+        view.update();
     }
 }

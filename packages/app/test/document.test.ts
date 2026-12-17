@@ -6,12 +6,13 @@ import {
     History,
     type IApplication,
     InternalClassName,
+    type IView,
     ModelManager,
     ObservableCollection,
 } from "@chili3d/core";
 import { createMockApplication } from "@chili3d/core/test-utils";
 import { afterEach, beforeEach, describe, expect, rs, test } from "@rstest/core";
-import { Document } from "../src/document";
+import { Document, recentThumbnail } from "../src/document";
 
 describe("Document", () => {
     let mockApp: IApplication;
@@ -278,5 +279,54 @@ describe("Document", () => {
             expect(actDispose).toHaveBeenCalledTimes(1);
             expect(document.acts.length).toBe(0);
         });
+    });
+});
+
+describe("recentThumbnail", () => {
+    function fakeView(capture: () => string) {
+        const calls: string[] = [];
+        const camera = {
+            cameraPosition: { x: 1, y: 2, z: 3 },
+            cameraTarget: { x: 0, y: 0, z: 0 },
+            cameraUp: { x: 0, y: 0, z: 1 },
+            settle: () => calls.push("settle"),
+            fitContent: (o: unknown) => calls.push(`fit ${JSON.stringify(o)}`),
+            lookAt: (eye: unknown, _t: unknown, _u: unknown, o: unknown) =>
+                calls.push(`lookAt ${JSON.stringify(eye)} ${JSON.stringify(o)}`),
+        };
+        const view = {
+            cameraController: camera,
+            update: () => calls.push("update"),
+            toImage: (o: unknown) => {
+                calls.push(`image ${JSON.stringify(o)}`);
+                return capture();
+            },
+        } as unknown as IView;
+        return { view, calls };
+    }
+
+    test("frames the whole model for the card, then puts the camera back", () => {
+        const { view, calls } = fakeView(() => "data:image/png;base64,AA");
+        expect(recentThumbnail(view)).toBe("data:image/png;base64,AA");
+        expect(calls).toEqual([
+            "settle",
+            `fit ${JSON.stringify({ duration: 0, scope: "all", aspect: 480 / 300 })}`,
+            "update",
+            `image ${JSON.stringify({ width: 480, height: 300 })}`,
+            `lookAt {"x":1,"y":2,"z":3} {"duration":0}`,
+            "update",
+        ]);
+    });
+
+    test("puts the camera back when the capture fails", () => {
+        const { view, calls } = fakeView(() => {
+            throw new Error("tainted");
+        });
+        expect(() => recentThumbnail(view)).toThrow("tainted");
+        expect(calls.at(-2)).toBe(`lookAt {"x":1,"y":2,"z":3} {"duration":0}`);
+    });
+
+    test("is undefined without a view", () => {
+        expect(recentThumbnail(undefined)).toBeUndefined();
     });
 });
