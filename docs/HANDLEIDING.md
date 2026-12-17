@@ -46,7 +46,7 @@ helpen, en slicen en versturen naar de printer (**Printen**).
    gewone schroefmaten (M3–M20) staan er maten voor 3D-prints: `heat insert` (gat voor een
    messing inzetmoer) en `self-tap` (de schroef draait direct in het plastic), M2 tot M6, en `magnet`
    (een uitsparing met vlakke bodem voor een ronde magneet, bijv. 6×3 mm; 0,2 mm ruimer zodat hij erin klemt).
-8. **Doos** (startscherm, of in het menu onder **Blok**): typ lengte, breedte, hoogte, wanddikte
+8. **Opbergdoos** (startscherm, of in het menu onder **Blok**): typ lengte, breedte, hoogte, wanddikte
    ronde hoeken (0 = scherp) en het aantal vakken (sorteerbak); Kneed maakt een
    open doos en (als je dat aanvinkt) een deksel ernaast, ondersteboven, met een rand die met
    0,2 mm speling in de doos past. Beide zijn gewone onderdelen die je daarna nog kunt aanpassen.

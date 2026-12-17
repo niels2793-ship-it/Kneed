@@ -552,7 +552,7 @@ export default {
         "bolt.hint": "Metrische draad; de moer krijgt 0,2 mm speling. Maken duurt een paar seconden.",
         "bolt.invalid": "Typ een lengte van 4 tot 200 mm",
         "bolt.busy": "Schroefdraad maken…",
-        "command.create.printBox": "Doos",
+        "command.create.printBox": "Opbergdoos",
         "box.length": "Lengte (mm)",
         "box.width": "Breedte (mm)",
         "box.height": "Hoogte (mm)",
