@@ -1,7 +1,7 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import type { ModelManager } from "@chili3d/core";
+import type { IApplication, ModelManager } from "@chili3d/core";
 import { createMockDocument } from "@chili3d/core/test-utils";
 import { describe, expect, test } from "@rstest/core";
 import { EmptyHint, isEmptyDocument } from "../src/viewport/emptyHint";
@@ -9,7 +9,18 @@ import { EmptyHint, isEmptyDocument } from "../src/viewport/emptyHint";
 function documentWith(count: number) {
     const observers = new Set<() => void>();
     const root = { count };
+    const appHandlers = new Set<(property: PropertyKey) => void>();
+    const application = {
+        executingCommand: undefined as unknown,
+        onPropertyChanged: (h: (property: PropertyKey) => void) => appHandlers.add(h),
+        removePropertyChanged: (h: (property: PropertyKey) => void) => appHandlers.delete(h),
+    };
+    const run = (command: unknown) => {
+        application.executingCommand = command;
+        for (const h of appHandlers) h("executingCommand");
+    };
     const document = createMockDocument({
+        application: application as unknown as IApplication,
         modelManager: {
             rootNode: root,
             addNodeObserver: (o: () => void) => observers.add(o),
@@ -20,7 +31,7 @@ function documentWith(count: number) {
         root.count = next;
         for (const o of observers) o();
     };
-    return { document, change, observers };
+    return { document, change, observers, run, appHandlers };
 }
 
 describe("isEmptyDocument", () => {
@@ -46,12 +57,22 @@ describe("EmptyHint", () => {
         expect(hint.element.style.display).toBe("");
     });
 
-    test("stops following the document when detached", () => {
-        const { document, observers } = documentWith(0);
+    test("steps aside while a tool runs", () => {
+        const { document, run } = documentWith(0);
         const hint = new EmptyHint(document);
         hint.attach();
-        expect(observers.size).toBe(1);
+        run({});
+        expect(hint.element.style.display).toBe("none");
+        run(undefined);
+        expect(hint.element.style.display).toBe("");
+    });
+
+    test("stops following the document when detached", () => {
+        const { document, observers, appHandlers } = documentWith(0);
+        const hint = new EmptyHint(document);
+        hint.attach();
+        expect([observers.size, appHandlers.size]).toEqual([1, 1]);
         hint.detach();
-        expect(observers.size).toBe(0);
+        expect([observers.size, appHandlers.size]).toEqual([0, 0]);
     });
 });

@@ -21,7 +21,8 @@ export function isEmptyDocument(document: IDocument): boolean {
 
 /**
  * A quiet hint on an empty bed — which key makes what, and that a file can be dropped in —
- * gone as soon as the first part or sketch exists, back when the last is removed.
+ * gone as soon as the first part or sketch exists (and while a tool runs), back when the last
+ * is removed.
  */
 export class EmptyHint {
     readonly element: HTMLElement;
@@ -43,16 +44,24 @@ export class EmptyHint {
         );
     }
 
+    /** Hidden while a tool runs, so it never sits under what is being drawn. */
     readonly refresh = () => {
-        this.element.style.display = isEmptyDocument(this.document) ? "" : "none";
+        const busy = this.document.application?.executingCommand !== undefined;
+        this.element.style.display = isEmptyDocument(this.document) && !busy ? "" : "none";
+    };
+
+    private readonly onApplicationChanged = (property: PropertyKey) => {
+        if (property === "executingCommand") this.refresh();
     };
 
     attach() {
         this.document.modelManager.addNodeObserver(this.refresh);
+        this.document.application?.onPropertyChanged?.(this.onApplicationChanged);
         this.refresh();
     }
 
     detach() {
         this.document.modelManager.removeNodeObserver(this.refresh);
+        this.document.application?.removePropertyChanged?.(this.onApplicationChanged);
     }
 }
