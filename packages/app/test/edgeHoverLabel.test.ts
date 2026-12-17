@@ -1,9 +1,9 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { type IEdge, Matrix4, XYZ } from "@chili3d/core";
+import { type IEdge, type IFace, Matrix4, XYZ } from "@chili3d/core";
 import { describe, expect, test } from "@rstest/core";
-import { edgeHoverPoint, edgeHoverText, transformScale } from "../src/edgeHoverLabel";
+import { edgeHoverPoint, edgeHoverText, faceHoverText, transformScale } from "../src/edgeHoverLabel";
 
 function lineEdge(length: number): IEdge {
     return {
@@ -63,5 +63,19 @@ describe("transformScale", () => {
     test("is the uniform scale a part carries", () => {
         expect(transformScale(Matrix4.fromScale(2, 2, 2))).toBeCloseTo(2);
         expect(transformScale(Matrix4.identity())).toBeCloseTo(1);
+    });
+});
+
+describe("faceHoverText", () => {
+    const face = (surface: object) => ({ surface: () => surface }) as unknown as IFace;
+
+    test.each([
+        ["a cylinder reads its diameter", { radius: 2.5 }, 1, "⌀ 5 mm"],
+        ["a scaled cylinder reads its real diameter", { radius: 2.5 }, 2, "⌀ 10 mm"],
+        ["a cone has none", { radius: 2.5, semiAngle: 0.3 }, 1, undefined],
+        ["a sphere has none", { radius: 2.5, volume: () => 1 }, 1, undefined],
+        ["a plane has none", { plane: {} }, 1, undefined],
+    ])("%s", (_name, surface, scale, text) => {
+        expect(faceHoverText(face(surface), scale)).toBe(text);
     });
 });

@@ -66,7 +66,8 @@ helpen, en slicen en versturen naar de printer (**Printen**).
 15. **Doorklikken** (zoals Shapr3D): klik één keer op een onderdeel om het te kiezen, nog een keer om het
     vlak of de rand eronder te kiezen. De balk onderin toont dan Duwen/trekken, Gat, Schroefdraad (vlak) of
     Afronden en Afschuinen (rand). Shift+klik voegt toe; klik ernaast om terug te gaan.
-    Beweeg over een rand en je ziet meteen zijn maat: lengte, ⌀ bij een cirkel of R bij een boog.
+    Beweeg over een rand en je ziet meteen zijn maat: lengte, ⌀ bij een cirkel of R bij een boog;
+    over de wand van een gat of cilinder zie je de ⌀.
     Met een vlak gekozen haalt `Delete` dat vlak weg en dicht het onderdeel eromheen (bijv. de bodem
     van een kuil: die wordt een doorgaand gat). Twee evenwijdige vlakken gekozen: de balk toont de afstand.
 

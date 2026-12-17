@@ -1,7 +1,7 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { CurveUtils, type IEdge, type Matrix4, XYZ } from "@chili3d/core";
+import { CurveUtils, type IEdge, type IFace, type Matrix4, XYZ } from "@chili3d/core";
 
 const round = (value: number) => String(Math.round(value * 10) / 10);
 
@@ -36,4 +36,24 @@ export function edgeHoverPoint(edge: IEdge, transform: Matrix4): XYZ {
 /** The part's stretch along X — the uniform scale a part transform carries. */
 export function transformScale(transform: Matrix4): number {
     return transform.ofVector(XYZ.unitX).length();
+}
+
+/**
+ * "⌀ 5 mm" for a round face — a hole's wall or a cylinder's side — which is the size a 3D
+ * print is checked by; undefined for any other face.
+ */
+export function faceHoverText(face: IFace, scale = 1): string | undefined {
+    try {
+        const surface = face.surface() as unknown as {
+            radius?: unknown;
+            semiAngle?: unknown;
+            volume?: unknown;
+        };
+        // a cone has a semi-angle and a sphere a volume; only a cylinder is left with a radius
+        if (typeof surface.radius !== "number" || surface.semiAngle !== undefined) return undefined;
+        if (surface.volume !== undefined) return undefined;
+        return `⌀ ${round(2 * surface.radius * scale)} mm`;
+    } catch {
+        return undefined;
+    }
 }

@@ -7,6 +7,7 @@ import {
     dimensionLayoutFor,
     type IDocument,
     type IEdge,
+    type IFace,
     type IHtmlText,
     type INode,
     type INodeFilter,
@@ -26,7 +27,7 @@ import {
     VisualStates,
     type XYZ,
 } from "@chili3d/core";
-import { edgeHoverPoint, edgeHoverText, transformScale } from "./edgeHoverLabel";
+import { edgeHoverPoint, edgeHoverText, faceHoverText, transformScale } from "./edgeHoverLabel";
 
 /** Screen-pixel radius around a grip point that grabs that point instead of the text. */
 const GRIP_HIT_PX = 12;
@@ -179,17 +180,22 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
         view.update();
     }
 
-    /** The hovered edge's size beside it, as Shapr3D shows it; nothing for a face. */
+    /** The hovered edge's size, or a round face's diameter, beside it as Shapr3D shows it. */
     private _edgeLabel?: IHtmlText;
 
     private showEdgeLabel(view: IView, hit: VisualShapeData) {
-        if (hit.shape.shapeType !== ShapeTypes.edge) return;
-        const edge = hit.shape as IEdge;
-        const text = edgeHoverText(edge, transformScale(hit.transform));
-        if (text === undefined) return;
-        this._edgeLabel = view.htmlText(text, edgeHoverPoint(edge, hit.transform), {
-            hideDelete: true,
-        });
+        const scale = transformScale(hit.transform);
+        let text: string | undefined;
+        let point: XYZ | undefined;
+        if (hit.shape.shapeType === ShapeTypes.edge) {
+            text = edgeHoverText(hit.shape as IEdge, scale);
+            point = edgeHoverPoint(hit.shape as IEdge, hit.transform);
+        } else if (hit.shape.shapeType === ShapeTypes.face) {
+            text = faceHoverText(hit.shape as IFace, scale);
+            point = hit.point;
+        }
+        if (text === undefined || point === undefined) return;
+        this._edgeLabel = view.htmlText(text, point, { hideDelete: true });
     }
 
     protected override cleanHighlights(): void {
