@@ -301,6 +301,10 @@ export default {
         "command.edit.copy": "Copy",
         "command.edit.paste": "Paste",
         "toast.copied": "Copied: Ctrl+V places a copy",
+        "toast.undone": "Undone",
+        "toast.undone{0}": "Undone: {0}",
+        "toast.redone": "Redone",
+        "toast.redone{0}": "Redone: {0}",
         "toast.paste.otherDocument": "Paste works within the design you copied from",
         "command.feature.deleteFaces": "Delete face",
         "deleteFaces.failed":

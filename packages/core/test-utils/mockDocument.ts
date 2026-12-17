@@ -114,6 +114,7 @@ export function createMockDocument(overrides: MockDocumentOverrides = {}): IDocu
         // An empty stack's top. A test that gives the mock records has to say what is on top of
         // them too, or the mark and the stack disagree and nothing ever rewinds.
         undoTop: () => undefined,
+        redoTop: () => undefined,
         dispose: () => {},
         ...overrides.history,
     } as unknown as History;

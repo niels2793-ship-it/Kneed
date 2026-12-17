@@ -295,6 +295,10 @@ export default {
         "command.edit.copy": "Kopiëren",
         "command.edit.paste": "Plakken",
         "toast.copied": "Gekopieerd: Ctrl+V plaatst een kopie",
+        "toast.undone": "Ongedaan gemaakt",
+        "toast.undone{0}": "Ongedaan: {0}",
+        "toast.redone": "Opnieuw gedaan",
+        "toast.redone{0}": "Opnieuw: {0}",
         "toast.paste.otherDocument": "Plakken kan alleen in het ontwerp waaruit je kopieerde",
         "command.feature.deleteFaces": "Vlak verwijderen",
         "deleteFaces.failed":

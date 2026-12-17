@@ -66,6 +66,11 @@ export class History implements IDisposable {
         return this._undos[this._undos.length - 1];
     }
 
+    /** The record the next `redo` would replay, if any — what an "Opnieuw: …" message names. */
+    redoTop(): IHistoryRecord | undefined {
+        return this._redos[this._redos.length - 1];
+    }
+
     redoCount() {
         return this._redos.length;
     }

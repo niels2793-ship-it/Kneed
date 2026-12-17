@@ -2,6 +2,7 @@
 // See LICENSE file in the project root for full license information.
 
 import { command, type IApplication, type ICommand } from "@chili3d/core";
+import { announceHistoryStep } from "./historyLabel";
 
 @command({
     key: "edit.undo",
@@ -10,7 +11,9 @@ import { command, type IApplication, type ICommand } from "@chili3d/core";
 export class Undo implements ICommand {
     async execute(application: IApplication): Promise<void> {
         const document = application.activeView?.document;
+        const record = document?.history.undoTop();
         document?.history.undo();
+        announceHistoryStep("undone", record);
         document?.visual.update();
     }
 }
