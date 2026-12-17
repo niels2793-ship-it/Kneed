@@ -14,6 +14,8 @@ helpen, en slicen en versturen naar de printer (**Printen**).
    (duwen/trekken, afronden, afschuinen, uithollen, verplaatsen, ...). Kies je twee of meer
    onderdelen, dan biedt de balk samenvoegen, uitsnijden en doorsnede aan. Wat minder vaak nodig
    is (spiegelen, reeks, verbergen, verwijderen, ...) staat onder **Meer** (`⋯`) rechts in de balk.
+   Kies je twee randen of punten, dan toont de balk hun kortste afstand (`↔ 30 mm`). Bij
+   **Eigenschappen** links staat onder **Maten** ook het geschatte gewicht in PLA.
 4. **Duwen/trekken** (`Q`, of dubbelklik op een onderdeel): klik een vlak aan en sleep de pijl. De maat springt naar ronde
    waarden die passen bij hoe ver je ingezoomd bent; houd `Shift` vast om vrij te slepen.
    Of typ de maat en druk op `Enter`. Dubbelklik je op een **rand**, dan start **Afronden**: typ de straal

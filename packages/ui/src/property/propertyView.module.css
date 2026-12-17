@@ -26,6 +26,11 @@
     box-shadow: 0 1px 3px rgba(20, 40, 70, 0.08);
 }
 
+/* Groups keep their height and the panel scrolls; squeezed, they clip their own rows. */
+.panel > * {
+    flex-shrink: 0;
+}
+
 .properties {
     display: flex;
     flex-direction: column;
@@ -83,4 +88,19 @@
     font-size: 12px;
     line-height: 1.5;
     color: var(--foreground-secondary-color);
+}
+
+/* The read-only size, volume and weight of a picked part. */
+.measureRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 26px;
+}
+
+.measureValue {
+    font-variant-numeric: tabular-nums;
+    color: var(--foreground-color);
+    user-select: text;
 }

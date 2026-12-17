@@ -23,9 +23,11 @@ import { propertyControl } from "./complexPropertyUtils";
 import { FeatureListProperty } from "./featureListProperty";
 import { MatrixProperty } from "./matrixProperty";
 import style from "./propertyView.module.css";
+import { shapeMeasures } from "./shapeMeasures";
 
 export class PropertyView extends HTMLElement {
     private readonly panel = div({ className: style.panel });
+    private disposeMeasures?: () => void;
 
     constructor(props: { className: string }) {
         super();
@@ -57,8 +59,18 @@ export class PropertyView extends HTMLElement {
         }
         this.addModel(document, nodes);
         this.addGeometry(nodes, document);
+        this.addMeasures(nodes);
         this.addFeatureList(document, nodes);
     };
+
+    /** Size, volume and weight of one picked part, like Shapr3D's body readout. */
+    private addMeasures(nodes: INode[]) {
+        if (nodes.length !== 1) return;
+        const measures = shapeMeasures(nodes[0]);
+        if (measures === undefined) return;
+        this.panel.append(measures.element);
+        this.disposeMeasures = measures.dispose;
+    }
 
     /** An empty card reads as broken; say what fills it. */
     private showEmptyHint() {
@@ -66,6 +78,8 @@ export class PropertyView extends HTMLElement {
     }
 
     private removeProperties() {
+        this.disposeMeasures?.();
+        this.disposeMeasures = undefined;
         while (this.panel.lastElementChild) {
             this.panel.removeChild(this.panel.lastElementChild);
         }
