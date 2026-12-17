@@ -222,11 +222,21 @@ export class Viewport extends HTMLElement {
         );
     }
 
+    /** The open view-style menu, if any; a press anywhere else or Escape folds it away. */
+    private _viewModeControl?: HTMLElement;
+
+    private readonly closeViewModeMenu = (e: Event) => {
+        const control = this._viewModeControl;
+        if (!control) return;
+        if (e instanceof KeyboardEvent ? e.key !== "Escape" : control.contains(e.target as Node)) return;
+        control.querySelector(`.${style.viewModeMenu}`)?.classList.remove(style.visible);
+    };
+
     private createViewModeControl() {
         const label = span({
             textContent: new Localize(ViewModeI18nKeys[this.view.mode]),
         });
-        return div(
+        this._viewModeControl = div(
             {
                 className: style.viewModeControl,
             },
@@ -267,6 +277,7 @@ export class Viewport extends HTMLElement {
                 ),
             ),
         );
+        return this._viewModeControl;
     }
 
     connectedCallback() {
@@ -275,6 +286,8 @@ export class Viewport extends HTMLElement {
         this.view.document.acts.onCollectionChanged(this.onActCollectionChanged);
         this.onActCollectionChanged();
         this._emptyHint.attach();
+        window.addEventListener("pointerdown", this.closeViewModeMenu, true);
+        window.addEventListener("keydown", this.closeViewModeMenu);
     }
 
     disconnectedCallback() {
@@ -282,6 +295,8 @@ export class Viewport extends HTMLElement {
         this._flyout.remove();
         this.view.document.acts.removeCollectionChanged(this.onActCollectionChanged);
         this._emptyHint.detach();
+        window.removeEventListener("pointerdown", this.closeViewModeMenu, true);
+        window.removeEventListener("keydown", this.closeViewModeMenu);
     }
 
     dispose() {
