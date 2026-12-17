@@ -34,15 +34,33 @@ export class HingeCommand implements ICommand {
             input({ value, style: { width: "80px" }, onkeydown: (e) => e.stopPropagation() }),
         );
         const content = div(
-            { style: { display: "flex", flexDirection: "column", gap: "10px" } },
+            {
+                style: {
+                    display: "grid",
+                    gridTemplateColumns: "auto auto",
+                    justifyContent: "start",
+                    justifyItems: "start",
+                    alignItems: "center",
+                    gap: "10px 16px",
+                },
+            },
             ...FIELDS.map(([, key], i) =>
                 div(
-                    { style: { display: "flex", alignItems: "center", gap: "8px" } },
-                    label({ textContent: I18n.translate(key), style: { minWidth: "170px" } }),
+                    { style: { display: "contents" } },
+                    label({ textContent: I18n.translate(key) }),
                     inputs[i],
                 ),
             ),
-            label({ textContent: I18n.translate("hinge.hint"), style: { opacity: "0.7", fontSize: "12px" } }),
+            label({
+                textContent: I18n.translate("hinge.hint"),
+                style: {
+                    opacity: "0.7",
+                    fontSize: "12px",
+                    gridColumn: "1 / -1",
+                    contain: "inline-size",
+                    justifySelf: "stretch",
+                },
+            }),
         );
         PubSub.default.pub("showDialog", "command.create.hinge", content, async () => {
             const values = inputs.map((field) => Number(field.value.trim().replace(",", ".")));

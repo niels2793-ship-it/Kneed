@@ -21,11 +21,7 @@ import { div, input, label, option, select } from "@chili3d/element";
 export const BOLT_LENGTH = { min: 4, max: 200 };
 
 function row(text: string, field: HTMLElement) {
-    return div(
-        { style: { display: "flex", alignItems: "center", gap: "8px" } },
-        label({ textContent: text, style: { minWidth: "160px" } }),
-        field,
-    );
+    return div({ style: { display: "contents" } }, label({ textContent: text }), field);
 }
 
 /** Bolt and nut: a printable hex bolt with a real thread, and/or the nut that runs on it. */
@@ -50,12 +46,30 @@ export class BoltNutCommand implements ICommand {
         const withBolt = input({ type: "checkbox", checked: true });
         const withNut = input({ type: "checkbox", checked: true });
         const content = div(
-            { style: { display: "flex", flexDirection: "column", gap: "10px" } },
+            {
+                style: {
+                    display: "grid",
+                    gridTemplateColumns: "auto auto",
+                    justifyContent: "start",
+                    justifyItems: "start",
+                    alignItems: "center",
+                    gap: "10px 16px",
+                },
+            },
             row(I18n.translate("bolt.size"), size),
             row(I18n.translate("bolt.length"), length),
             row(I18n.translate("bolt.bolt"), withBolt),
             row(I18n.translate("bolt.nut"), withNut),
-            label({ textContent: I18n.translate("bolt.hint"), style: { opacity: "0.7", fontSize: "12px" } }),
+            label({
+                textContent: I18n.translate("bolt.hint"),
+                style: {
+                    opacity: "0.7",
+                    fontSize: "12px",
+                    gridColumn: "1 / -1",
+                    contain: "inline-size",
+                    justifySelf: "stretch",
+                },
+            }),
         );
         PubSub.default.pub("showDialog", "command.create.boltNut", content, async () => {
             const metric = METRIC_SIZES.find((m) => m.size === size.value);

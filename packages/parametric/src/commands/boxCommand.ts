@@ -36,10 +36,10 @@ const FIELDS: { key: Exclude<keyof BoxOptions, "lid">; label: I18nKeys }[] = [
 
 function row(text: string, field: HTMLElement): HTMLElement {
     const line = document.createElement("label");
-    line.style.cssText = "display: flex; align-items: center; gap: 8px;";
+    // the rows melt into the dialog's two-column grid, so every field lines up
+    line.style.display = "contents";
     const caption = document.createElement("span");
     caption.textContent = text;
-    caption.style.minWidth = "160px";
     line.append(caption, field);
     return line;
 }
@@ -70,7 +70,8 @@ export class PrintBoxCommand implements ICommand {
         lid.type = "checkbox";
         lid.checked = DEFAULTS.lid;
         const content = window.document.createElement("div");
-        content.style.cssText = "display: flex; flex-direction: column; gap: 10px;";
+        content.style.cssText =
+            "display: grid; grid-template-columns: auto auto; justify-content: start; justify-items: start; align-items: center; gap: 10px 16px;";
         content.append(
             ...FIELDS.map(({ label }, i) => row(I18n.translate(label), fields[i])),
             row(I18n.translate("box.lid"), lid),
