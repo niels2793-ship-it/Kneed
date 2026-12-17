@@ -22,6 +22,12 @@
     height: 14px;
     padding: 0px 4px;
     color: var(--foreground-muted-color);
+    /* the part icons carry their own colours; the list stays as quiet as the ribbon */
+    filter: grayscale(1) brightness(0.6);
+}
+
+:global(:root[theme="dark"]) .typeIcon {
+    filter: grayscale(1) brightness(1.15) opacity(0.8);
 }
 
 .parent-hidden {
