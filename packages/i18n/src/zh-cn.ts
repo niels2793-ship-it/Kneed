@@ -270,6 +270,8 @@ export default {
         "command.sketch.circle3Point": "Circle 3-point",
         "command.help.shortcuts": "Keyboard shortcuts",
         "command.view.toggleSidebar": "显示或隐藏侧边栏",
+        "command.view.fit": "全部显示",
+        "command.view.lookAtFace": "正视面",
         "shortcuts.tab": "Type the next value (e.g. 40 Tab 30)",
         "shortcuts.enter": "Confirm the typed value or finish the tool",
         "shortcuts.escape": "Cancel or put the tool away",
@@ -299,6 +301,7 @@ export default {
         "toast.redone": "已重做",
         "toast.redone{0}": "已重做：{0}",
         "viewport.emptyHint.drop": "或将 STEP、STL 或 3MF 文件拖到这里",
+        "toast.lookAt.pickFace": "请先选择一个面，然后按 V 正视它",
         "toast.paste.otherDocument": "Paste works within the design you copied from",
         "command.feature.deleteFaces": "Delete face",
         "deleteFaces.failed":

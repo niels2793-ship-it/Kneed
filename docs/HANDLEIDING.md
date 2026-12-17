@@ -95,6 +95,8 @@ Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat met
 | `M` | Verplaatsen: sleep een pijl om te schuiven of een boogje tussen twee pijlen om te draaien, of typ een maat |
 | `Shift+M` | Verplaatsen van punt naar punt |
 | `D` | Lengte meten |
+| `Z` | Alles (of wat gekozen is) in beeld |
+| `V` | Recht op het gekozen vlak kijken |
 | `Delete` | Verwijderen |
 | `Ctrl+Z` / `Ctrl+Y` | Ongedaan maken / opnieuw |
 | `Ctrl+S` | Opslaan |

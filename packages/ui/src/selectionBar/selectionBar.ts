@@ -82,6 +82,7 @@ export const FACE_TOOLS: CommandKeys[] = [
     "feature.draft",
     "feature.deleteFaces",
     "view.section",
+    "view.lookAtFace",
 ];
 
 /** With edges of one part picked. */

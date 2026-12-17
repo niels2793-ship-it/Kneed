@@ -21,4 +21,5 @@ export * from "./sectionView";
 export * from "./shortcutsCommand";
 export * from "./toggleSidebarCommand";
 export * from "./undo";
+export * from "./viewCommands";
 export * from "./workingPlane";

@@ -271,6 +271,8 @@ export default {
         "command.sketch.circle3Point": "Cirkel door 3 punten",
         "command.help.shortcuts": "Sneltoetsen",
         "command.view.toggleSidebar": "Zijpaneel tonen of verbergen",
+        "command.view.fit": "Alles in beeld",
+        "command.view.lookAtFace": "Recht op vlak kijken",
         "shortcuts.tab": "Naar de volgende maat bij typen (bijv. 40 Tab 30)",
         "shortcuts.enter": "Getypte maat bevestigen of het gereedschap afronden",
         "shortcuts.escape": "Annuleren of het gereedschap wegleggen",
@@ -300,6 +302,7 @@ export default {
         "toast.redone": "Opnieuw gedaan",
         "toast.redone{0}": "Opnieuw: {0}",
         "viewport.emptyHint.drop": "of sleep een STEP-, STL- of 3MF-bestand hierheen",
+        "toast.lookAt.pickFace": "Kies eerst een vlak, druk dan V om er recht op te kijken",
         "toast.paste.otherDocument": "Plakken kan alleen in het ontwerp waaruit je kopieerde",
         "command.feature.deleteFaces": "Vlak verwijderen",
         "deleteFaces.failed":

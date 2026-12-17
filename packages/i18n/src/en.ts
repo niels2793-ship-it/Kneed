@@ -277,6 +277,8 @@ export default {
         "command.sketch.circle3Point": "Circle 3-point",
         "command.help.shortcuts": "Keyboard shortcuts",
         "command.view.toggleSidebar": "Show or hide the side panel",
+        "command.view.fit": "Everything in view",
+        "command.view.lookAtFace": "Look at face",
         "shortcuts.tab": "Type the next value (e.g. 40 Tab 30)",
         "shortcuts.enter": "Confirm the typed value or finish the tool",
         "shortcuts.escape": "Cancel or put the tool away",
@@ -306,6 +308,7 @@ export default {
         "toast.redone": "Redone",
         "toast.redone{0}": "Redone: {0}",
         "viewport.emptyHint.drop": "or drop a STEP, STL or 3MF file here",
+        "toast.lookAt.pickFace": "Pick a face first, then press V to look straight at it",
         "toast.paste.otherDocument": "Paste works within the design you copied from",
         "command.feature.deleteFaces": "Delete face",
         "deleteFaces.failed":
