@@ -1,14 +1,16 @@
 // Part of the Kneed project, under the AGPL-3.0 License.
 //
 // The layer preview after slicing: every extruding move of the G-code drawn as a shaded strand
-// of plastic (thin lines for a print too big for that), coloured by what it prints (walls, infill, support, ...), a legend whose ticks hide a kind, and a slider
-// that shows the print up to a chosen layer.
+// of plastic (thin lines for a print too big for that), coloured by what it prints (walls,
+// infill, support, ...), a legend whose ticks hide a kind, a slider that shows the print up to a
+// chosen layer and a second one that plays the moves within that layer, a nozzle at the last.
 
 import { I18n, type I18nKeys } from "@chili3d/core";
 import { div, input, label, span } from "@chili3d/element";
 import {
     BufferGeometry,
     Color,
+    ConeGeometry,
     CylinderGeometry,
     DirectionalLight,
     Float32BufferAttribute,
@@ -17,6 +19,7 @@ import {
     InstancedMesh,
     LineBasicMaterial,
     LineSegments,
+    Mesh,
     MeshLambertMaterial,
     type Object3D,
     PerspectiveCamera,
@@ -105,6 +108,7 @@ export function strandInstances(layers: GcodeLayer[], hidden: ReadonlySet<Featur
     const total = layers.reduce((sum, layer) => sum + layer.kinds.length, 0);
     const matrices = new Float32Array(total * 16);
     const colors = new Float32Array(total * 3);
+    const ends = new Float32Array(total * 3);
     const layerEnds: number[] = [];
     let n = 0;
     let below = 0;
@@ -126,22 +130,36 @@ export function strandInstances(layers: GcodeLayer[], hidden: ReadonlySet<Featur
             matrices.set([(x1 + x2) / 2, (y1 + y2) / 2, layer.z - height / 2, 1], n * 16 + 12);
             const { r, g, b } = palette[kind];
             colors.set([r, g, b], n * 3);
+            ends.set([x2, y2, layer.z], n * 3);
             n++;
         });
         layerEnds.push(n);
     }
-    return { matrices: matrices.subarray(0, n * 16), colors: colors.subarray(0, n * 3), layerEnds };
+    return {
+        matrices: matrices.subarray(0, n * 16),
+        colors: colors.subarray(0, n * 3),
+        ends: ends.subarray(0, n * 3),
+        layerEnds,
+    };
+}
+
+/** How much of the top layer shows: `moves` of its `of` visible moves, the last ending at `end`. */
+interface TopLayer {
+    moves: number;
+    of: number;
+    end?: Vector3;
 }
 
 /** What the preview draws: everything built once, a layer count only changing how much shows. */
 interface ExtrusionView {
     readonly object: Object3D;
-    showLayers(count: number): void;
+    /** The layers up to `count`, of the last only its first `moves` (all when undefined). */
+    showLayers(count: number, moves?: number): TopLayer;
     dispose(): void;
 }
 
 function strandView(layers: GcodeLayer[], hidden: ReadonlySet<FeatureKind>): ExtrusionView {
-    const { matrices, colors, layerEnds } = strandInstances(layers, hidden);
+    const { matrices, colors, ends, layerEnds } = strandInstances(layers, hidden);
     const strand = new CylinderGeometry(0.5, 0.5, 1, 6, 1, true).rotateZ(-Math.PI / 2);
     const material = new MeshLambertMaterial();
     const count = layerEnds.at(-1) ?? 0;
@@ -151,8 +169,15 @@ function strandView(layers: GcodeLayer[], hidden: ReadonlySet<FeatureKind>): Ext
     mesh.frustumCulled = false;
     return {
         object: mesh,
-        showLayers: (shown) => {
-            mesh.count = shown > 0 ? (layerEnds[shown - 1] ?? count) : 0;
+        showLayers: (shown, moves) => {
+            const start = shown > 1 ? layerEnds[shown - 2] : 0;
+            const of = shown > 0 ? layerEnds[shown - 1] - start : 0;
+            const played = Math.min(of, Math.max(0, moves ?? of));
+            mesh.count = start + played;
+            const last = mesh.count - 1;
+            const end =
+                played > 0 ? new Vector3(ends[last * 3], ends[last * 3 + 1], ends[last * 3 + 2]) : undefined;
+            return { moves: played, of, end };
         },
         dispose: () => {
             strand.dispose();
@@ -167,12 +192,22 @@ function lineView(layers: GcodeLayer[], hidden: ReadonlySet<FeatureKind>): Extru
     const lines = new LineSegments(new BufferGeometry(), material);
     return {
         object: lines,
-        showLayers: (shown) => {
-            const { positions, colors } = visibleLines(layers.slice(0, shown), hidden);
+        showLayers: (shown, wanted) => {
+            const all = visibleLines(layers.slice(0, shown), hidden);
+            const of = shown > 0 ? visibleLines([layers[shown - 1]], hidden).positions.length / 6 : 0;
+            const moves = Math.min(of, Math.max(0, wanted ?? of));
+            const keep = (all.positions.length / 6 - of + moves) * 6;
+            const positions = all.positions.subarray(0, keep);
+            const colors = all.colors.subarray(0, keep);
+            const end =
+                moves > 0
+                    ? new Vector3(positions[keep - 3], positions[keep - 2], positions[keep - 1])
+                    : undefined;
             lines.geometry.dispose();
             lines.geometry = new BufferGeometry();
             lines.geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
             lines.geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
+            return { moves, of, end };
         },
         dispose: () => {
             lines.geometry.dispose();
@@ -192,6 +227,13 @@ export class GcodePreview extends HTMLElement {
     private shown = 0;
     private readonly slider = input({ className: style.slider, type: "range", min: "1" });
     private readonly label = span({ className: style.label });
+    private readonly moveSlider = input({ className: style.slider, type: "range", min: "0" });
+    private readonly moveLabel = span({ className: style.label });
+    /** Where the nozzle is after the last move shown. */
+    private readonly nozzle = new Mesh(
+        new ConeGeometry(0.7, 2, 16).rotateX(-Math.PI / 2),
+        new MeshLambertMaterial({ color: 0xd8dde3 }),
+    );
     private readonly resizeObserver: ResizeObserver;
     private frame = 0;
 
@@ -200,7 +242,11 @@ export class GcodePreview extends HTMLElement {
         this.className = style.root;
         const canvasHost = div({ className: style.canvas });
         canvasHost.append(this.legend());
-        this.append(canvasHost, div({ className: style.bar }, this.slider, this.label));
+        this.append(
+            canvasHost,
+            div({ className: style.bar }, this.slider, this.label),
+            div({ className: style.bar }, this.moveSlider, this.moveLabel),
+        );
 
         this.renderer = new WebGLRenderer({ antialias: true });
         this.renderer.setPixelRatio(window.devicePixelRatio);
@@ -221,6 +267,8 @@ export class GcodePreview extends HTMLElement {
         this.slider.max = String(Math.max(1, layers.length));
         this.slider.value = this.slider.max;
         this.slider.oninput = () => this.showUpTo(Number(this.slider.value));
+        this.moveSlider.oninput = () => this.showUpTo(this.shown, Number(this.moveSlider.value));
+        this.scene.add(this.nozzle);
         this.resizeObserver = new ResizeObserver(this.resize);
         this.resizeObserver.observe(canvasHost);
 
@@ -271,10 +319,16 @@ export class GcodePreview extends HTMLElement {
         this.controls.update();
     }
 
-    private showUpTo(count: number) {
+    /** The layers up to `count`, of the last its first `moves`; a new layer shows whole. */
+    private showUpTo(count: number, moves?: number) {
         this.shown = count;
         const current = this.layers[count - 1];
-        this.view.showLayers(Math.max(0, count));
+        const top = this.view.showLayers(Math.max(0, count), moves);
+        this.moveSlider.max = String(top.of);
+        this.moveSlider.value = String(top.moves);
+        this.moveLabel.textContent = `${I18n.translate("print.move")} ${top.moves} / ${top.of}`;
+        this.nozzle.visible = top.end !== undefined && top.moves < top.of;
+        if (top.end) this.nozzle.position.copy(top.end).add(new Vector3(0, 0, 1));
         const z = current ? current.z.toFixed(2) : "0";
         const pause = current?.pauseAfter ? ` · ${I18n.translate("print.pauseAfterLayer")}` : "";
         this.label.textContent = `${I18n.translate("print.layer")} ${count} / ${this.layers.length} · Z ${z} mm${pause}`;
@@ -309,6 +363,8 @@ export class GcodePreview extends HTMLElement {
         this.resizeObserver.disconnect();
         this.controls.dispose();
         this.view.dispose();
+        this.nozzle.geometry.dispose();
+        (this.nozzle.material as MeshLambertMaterial).dispose();
         this.renderer.dispose();
     }
 }

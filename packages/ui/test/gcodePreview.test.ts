@@ -73,6 +73,8 @@ describe("gcodePreview", () => {
         expect(matrices[16 + 1]).toBeCloseTo(1.45, 5);
         expect(matrices[16 + 4]).toBeCloseTo(-0.45, 5);
         expect(colors.length).toBe(9);
+        const { ends } = strandInstances(layers, new Set());
+        expect(Array.from(ends.slice(3, 6)).map((v) => Math.round(v * 10) / 10)).toEqual([1, 1, 0.2]);
     });
 
     test("leaves hidden kinds out of the strands and the layer counts", () => {

@@ -1166,6 +1166,7 @@ export default {
         "ribbon.tab.design": "Design",
         "print.preview": "Layer preview",
         "print.layer": "Layer",
+        "print.move": "Move",
         "print.feature.outerWall": "Outer wall",
         "print.feature.innerWall": "Inner wall",
         "print.feature.infill": "Infill",

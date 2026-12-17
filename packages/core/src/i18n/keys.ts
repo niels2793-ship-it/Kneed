@@ -1110,6 +1110,7 @@ export const I18N_KEYS = [
     "ribbon.tab.design",
     "print.preview",
     "print.layer",
+    "print.move",
     "print.feature.outerWall",
     "print.feature.innerWall",
     "print.feature.infill",

@@ -1166,6 +1166,7 @@ export default {
         "ribbon.tab.design": "Ontwerpen",
         "print.preview": "Lagenvoorbeeld",
         "print.layer": "Laag",
+        "print.move": "Beweging",
         "print.feature.outerWall": "Buitenwand",
         "print.feature.innerWall": "Binnenwand",
         "print.feature.infill": "Vulling",

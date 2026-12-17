@@ -1132,6 +1132,7 @@ export default {
         "ribbon.tab.design": "Design",
         "print.preview": "Layer preview",
         "print.layer": "Layer",
+        "print.move": "移动",
         "print.feature.outerWall": "外墙",
         "print.feature.innerWall": "内墙",
         "print.feature.infill": "稀疏填充",

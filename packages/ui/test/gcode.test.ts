@@ -1,6 +1,6 @@
 // Part of the Kneed project, under the AGPL-3.0 License.
 
-import { FEATURE_KINDS, featureOf, PAUSE_MARK, parseGcode } from "../src/print/gcode";
+import { arcPoints, FEATURE_KINDS, featureOf, PAUSE_MARK, parseGcode } from "../src/print/gcode";
 
 describe("parseGcode", () => {
     test("groups extruding moves per layer and skips travel", () => {
@@ -91,5 +91,31 @@ describe("parseGcode — features", () => {
         ["; just a comment", undefined],
     ])("%s is %s", (line, kind) => {
         expect(featureOf(line)).toBe(kind);
+    });
+});
+
+describe("parseGcode — arcs", () => {
+    test("follows a G3 half circle instead of its chord", () => {
+        const [layer] = parseGcode(
+            ["G90", "M83", "G1 Z0.2", "G1 X10 Y0", "G3 X-10 Y0 I-10 J0 E2"].join("\n"),
+        );
+        const ys: number[] = [];
+        for (let i = 4; i < layer.segments.length; i += 6) ys.push(layer.segments[i]);
+        // counter-clockwise from (10,0) to (-10,0) round the origin goes over the top: y up to 10
+        expect(Math.max(...ys)).toBeCloseTo(10, 0);
+        expect(layer.kinds.length).toBe(layer.segments.length / 6);
+        expect(layer.segments.length / 6).toBeGreaterThan(10);
+    });
+
+    test("a G2 goes the other way round", () => {
+        const points = arcPoints([10, 0], [-10, 0], [0, 0], true);
+        expect(Math.min(...points.map(([, y]) => y))).toBeCloseTo(-10, 0);
+        expect(points.at(-1)).toEqual([-10, 0]);
+    });
+
+    test("start equal to end is a full circle", () => {
+        const points = arcPoints([5, 0], [5, 0], [0, 0], false);
+        expect(points.length).toBeGreaterThanOrEqual(36);
+        expect(Math.max(...points.map(([x]) => -x))).toBeCloseTo(5, 0);
     });
 });

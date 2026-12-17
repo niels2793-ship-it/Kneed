@@ -159,7 +159,8 @@ taal, bijvoorbeeld:
    resultaat als echte slierten plastic (met licht en schaduw), in kleuren per soort zoals in andere slicers: buitenwand oranje, binnenwand geel, vulling
    rood, dichte vulling en bruggen paars, bovenvlak roze, support groen, rand en brim turquoise. Vink
    in de legenda linksboven een soort uit om hem te verbergen (bijvoorbeeld de vulling, om de support
-   te zien). **G-code opslaan** bewaart het bestand.
+   te zien). De bovenste schuif kiest de laag, de onderste speelt de bewegingen binnen die laag af;
+   een grijs spuitmondje laat zien waar de printkop dan is. **G-code opslaan** bewaart het bestand.
    Onder **Meer instellingen**:
    **Wanden**: meer wanden (bijv. 4) maken een onderdeel sterker; leeg = zoals de gekozen kwaliteit.
    **Boomondersteuning**: support als takken van een boom: minder materiaal en makkelijker te verwijderen (met Ondersteuning aan).

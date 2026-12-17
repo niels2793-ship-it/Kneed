@@ -2,7 +2,8 @@
 //
 // Reads the extruding moves out of G-code, grouped per layer, for the layer preview.
 // Only what a preview needs: G0/G1 lines, absolute/relative positioning (G90/G91) and
-// extrusion (M82/M83), G92 resets. Arcs (G2/G3) are drawn as their chord.
+// extrusion (M82/M83), G92 resets. Arcs (G2/G3, centre by I/J — OrcaSlicer's arc fitting, on in
+// every K2 profile) are followed in short pieces; an R-form arc is drawn as its chord.
 
 /** What a stretch of G-code prints, grouped the way the preview colours and hides it. */
 export const FEATURE_KINDS = [
@@ -121,7 +122,7 @@ export function parseGcode(text: string): GcodeLayer[] {
             continue;
         }
         if (!/^G[0-3]$/.test(code)) continue;
-        moveTo(line, state, byZ);
+        moveTo(line, code, state, byZ);
     }
 
     return [...byZ.entries()]
@@ -143,7 +144,32 @@ function zKey(z: number): number {
     return Math.round(z * 1000) / 1000;
 }
 
-function moveTo(line: string, state: State, byZ: Map<number, LayerPoints>) {
+/** Points along an arc from `start` to `end` round `center`, the last one `end` itself. */
+export function arcPoints(
+    start: [number, number],
+    end: [number, number],
+    center: [number, number],
+    clockwise: boolean,
+): [number, number][] {
+    const radius = Math.hypot(start[0] - center[0], start[1] - center[1]);
+    const from = Math.atan2(start[1] - center[1], start[0] - center[0]);
+    let sweep = Math.atan2(end[1] - center[1], end[0] - center[0]) - from;
+    if (clockwise && sweep >= 0) sweep -= 2 * Math.PI;
+    if (!clockwise && sweep <= 0) sweep += 2 * Math.PI;
+    const steps = Math.min(
+        360,
+        Math.max(1, Math.ceil(Math.abs(sweep) / (Math.PI / 18)), Math.ceil(Math.abs(sweep) * radius)),
+    );
+    const points: [number, number][] = [];
+    for (let i = 1; i < steps; i++) {
+        const angle = from + (sweep * i) / steps;
+        points.push([center[0] + radius * Math.cos(angle), center[1] + radius * Math.sin(angle)]);
+    }
+    points.push(end);
+    return points;
+}
+
+function moveTo(line: string, code: string, state: State, byZ: Map<number, LayerPoints>) {
     const next = (value: number | undefined, current: number) =>
         value === undefined ? current : state.absolute ? value : current + value;
     const x = next(readWord(line, "X"), state.x);
@@ -153,7 +179,10 @@ function moveTo(line: string, state: State, byZ: Map<number, LayerPoints>) {
     const extruded = eWord === undefined ? 0 : state.absoluteE ? eWord - state.e : eWord;
     if (eWord !== undefined) state.e = state.absoluteE ? eWord : state.e + eWord;
 
-    const moved = x !== state.x || y !== state.y;
+    const i = readWord(line, "I");
+    const j = readWord(line, "J");
+    const arc = (code === "G2" || code === "G3") && (i !== undefined || j !== undefined);
+    const moved = arc || x !== state.x || y !== state.y;
     if (extruded > 0 && moved && z === state.z) {
         const key = zKey(z);
         let points = byZ.get(key);
@@ -161,8 +190,15 @@ function moveTo(line: string, state: State, byZ: Map<number, LayerPoints>) {
             points = { segments: [], kinds: [] };
             byZ.set(key, points);
         }
-        points.segments.push(state.x, state.y, z, x, y, z);
-        points.kinds.push(state.kind);
+        const path: [number, number][] = arc
+            ? arcPoints([state.x, state.y], [x, y], [state.x + (i ?? 0), state.y + (j ?? 0)], code === "G2")
+            : [[x, y]];
+        let [fromX, fromY] = [state.x, state.y];
+        for (const [toX, toY] of path) {
+            points.segments.push(fromX, fromY, z, toX, toY, z);
+            points.kinds.push(state.kind);
+            [fromX, fromY] = [toX, toY];
+        }
         state.printedZ = z;
     }
     state.x = x;
