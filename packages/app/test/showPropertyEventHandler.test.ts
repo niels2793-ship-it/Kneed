@@ -449,3 +449,40 @@ describe("ShowPropertyEventHandler dimension dragging", () => {
         h.dispose();
     });
 });
+
+describe("ShowPropertyEventHandler — drilling into a part", () => {
+    class Drill extends ShowPropertyEventHandler {
+        pick(view: IView, x: number, y: number) {
+            this.mouse = { isDown: false, x, y };
+            return this.select(view, { offsetX: x, offsetY: y, shiftKey: false } as PointerEvent);
+        }
+    }
+
+    test("asks for edges and faces in one pick, so a face in front hides the edges behind it", () => {
+        const part = { name: "part" } as INode;
+        const setSelectedShapes = rs.fn((_shapes: VisualShapeData[], _state: number, _toggle: boolean) => 1);
+        const document = createMockDocument({
+            selection: {
+                getSelectedNodes: () => [part],
+                getSelectedShapes: () => [],
+                getSelectedNodeLength: () => 0,
+                setSelectedShapes,
+            },
+        });
+        const front = { shape: { shapeType: ShapeTypes.face } } as VisualShapeData;
+        const behind = { shape: { shapeType: ShapeTypes.edge } } as VisualShapeData;
+        const masks: ShapeType[] = [];
+        const view = createMockView({
+            detectShapes: (mask: ShapeType) => {
+                masks.push(mask);
+                // nearest first, as the raycast orders them
+                return mask & ShapeTypes.face ? [front, behind] : [behind];
+            },
+        } as Partial<IView>);
+
+        new Drill(document).pick(view, 10, 10);
+
+        expect(masks).toEqual([(ShapeTypes.edge | ShapeTypes.face) as ShapeType]);
+        expect(setSelectedShapes.mock.calls[0][0]).toEqual([front]);
+    });
+});

@@ -98,11 +98,11 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
         if (owners.size !== 1) return undefined;
         const [part] = owners;
         const onPart: INodeFilter = { allow: (node: INode) => node === part };
-        for (const type of [ShapeTypes.edge, ShapeTypes.face]) {
-            const hit = view.detectShapes(type, event.offsetX, event.offsetY, undefined, onPart)[0];
-            if (hit) return hit;
-        }
-        return undefined;
+        // One pick for both, so a face in front hides the edges behind it: an edge-only pick sees
+        // through the part and took a hidden back edge over the face under the pointer.
+        // `detectShapes` still puts an edge first when it lies on that face (one is close).
+        const both = (ShapeTypes.edge | ShapeTypes.face) as ShapeType;
+        return view.detectShapes(both, event.offsetX, event.offsetY, undefined, onPart)[0];
     }
 
     /** What the next click on the drilled-into part would pick, lit while the pointer is over it. */
