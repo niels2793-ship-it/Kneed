@@ -270,6 +270,7 @@ export default {
         "toast.sketch.lineStraight": "Weer rechte lijnen",
         "command.sketch.circle3Point": "Cirkel door 3 punten",
         "command.help.shortcuts": "Sneltoetsen",
+        "command.view.toggleSidebar": "Zijpaneel tonen of verbergen",
         "shortcuts.tab": "Naar de volgende maat bij typen (bijv. 40 Tab 30)",
         "shortcuts.enter": "Getypte maat bevestigen of het gereedschap afronden",
         "shortcuts.escape": "Annuleren of het gereedschap wegleggen",

@@ -94,6 +94,8 @@ export interface PubSubEventMap {
     showToast: (message: I18nKeys, ...args: any[]) => void;
     statusBarTip: (tip: I18nKeys, ...args: any[]) => void;
     toggleChatPanel: () => void;
+    /** Shows or hides the left panel (parts and properties), leaving the view the width. */
+    toggleSidebar: () => void;
     togglePrintPanel: () => void;
     /**
      * Replaces what the floating input holds, for a drag that keeps it up as a readout. A box

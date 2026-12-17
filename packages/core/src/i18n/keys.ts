@@ -261,6 +261,7 @@ export const I18N_KEYS = [
     "toast.sketch.lineStraight",
     "command.sketch.circle3Point",
     "command.help.shortcuts",
+    "command.view.toggleSidebar",
     "shortcuts.tab",
     "shortcuts.enter",
     "shortcuts.escape",

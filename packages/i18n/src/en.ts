@@ -276,6 +276,7 @@ export default {
         "toast.sketch.lineStraight": "Straight lines again",
         "command.sketch.circle3Point": "Circle 3-point",
         "command.help.shortcuts": "Keyboard shortcuts",
+        "command.view.toggleSidebar": "Show or hide the side panel",
         "shortcuts.tab": "Type the next value (e.g. 40 Tab 30)",
         "shortcuts.enter": "Confirm the typed value or finish the tool",
         "shortcuts.escape": "Cancel or put the tool away",

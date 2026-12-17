@@ -90,6 +90,7 @@ export const Chili3dShortcuts: ShortcutMap = {
     "feature.shell": "h",
     "print.toggle": "ctrl+p",
     "ai.toggleChat": "ctrl+k",
+    "view.toggleSidebar": "ctrl+b",
     "modify.duplicate": "ctrl+d",
     "edit.selectAll": "ctrl+a",
     "edit.copy": "ctrl+c",

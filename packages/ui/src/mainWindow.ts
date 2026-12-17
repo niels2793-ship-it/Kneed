@@ -22,7 +22,13 @@ import { Permanent } from "./permanent";
 import { Toast } from "./toast";
 import { installTooltips } from "./tooltip";
 
-const quickCommands: CommandKeys[] = ["doc.save", "doc.saveToFile", "edit.undo", "edit.redo"];
+const quickCommands: CommandKeys[] = [
+    "view.toggleSidebar",
+    "doc.save",
+    "doc.saveToFile",
+    "edit.undo",
+    "edit.redo",
+];
 
 export class MainWindow extends HTMLElement implements IWindow {
     readonly ribbon: Ribbon;

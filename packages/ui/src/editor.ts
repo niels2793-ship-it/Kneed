@@ -26,6 +26,7 @@ import { Statusbar } from "./statusbar";
 import { LayoutViewport } from "./viewport";
 
 const CHAT_OPEN_KEY = "kneed.chatOpen";
+const SIDEBAR_HIDDEN_KEY = "kneed.sidebarHidden";
 
 export class Editor extends HTMLElement {
     private readonly _viewportContainer: HTMLDivElement;
@@ -83,6 +84,7 @@ export class Editor extends HTMLElement {
             }),
         );
         this.applySidebarSplit();
+        this.setSidebarHidden(localStorage.getItem(SIDEBAR_HIDDEN_KEY) === "1");
         this._contentEl = div({ className: style.content }, this._sidebarEl, this._viewportContainer);
         this.append(
             div(
@@ -134,6 +136,17 @@ export class Editor extends HTMLElement {
             this.floatingChat.dispose();
             this.floatingChat = undefined;
         }
+    }
+
+    /** The side panel folds away for the whole width and stays so until shown again. */
+    private readonly toggleSidebar = () => {
+        const hidden = !this._sidebarEl?.hidden;
+        this.setSidebarHidden(hidden);
+        localStorage.setItem(SIDEBAR_HIDDEN_KEY, hidden ? "1" : "0");
+    };
+
+    private setSidebarHidden(hidden: boolean) {
+        if (this._sidebarEl) this._sidebarEl.hidden = hidden;
     }
 
     private readonly toggleChat = () => {
@@ -283,6 +296,7 @@ export class Editor extends HTMLElement {
         PubSub.default.sub("closeCommandContext", this.closeContext);
         PubSub.default.sub("toggleChatPanel", this.toggleChat);
         PubSub.default.sub("togglePrintPanel", this.togglePrint);
+        PubSub.default.sub("toggleSidebar", this.toggleSidebar);
     }
 
     disconnectedCallback(): void {
@@ -292,6 +306,7 @@ export class Editor extends HTMLElement {
         PubSub.default.remove("closeCommandContext", this.closeContext);
         PubSub.default.remove("toggleChatPanel", this.toggleChat);
         PubSub.default.remove("togglePrintPanel", this.togglePrint);
+        PubSub.default.remove("toggleSidebar", this.toggleSidebar);
         this.closePrint();
         this.chatDock?.remove();
         this.chatDock = undefined;
