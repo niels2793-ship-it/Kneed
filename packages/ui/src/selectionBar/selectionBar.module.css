@@ -105,6 +105,63 @@
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
 }
 
+.moreIcon {
+    width: 22px;
+    height: 22px;
+    font-size: 20px;
+    line-height: 20px;
+    text-align: center;
+    color: var(--foreground-color);
+    opacity: 0.7;
+}
+
+/* the rest of the tools: a short list above the "Meer" button, right edges lined up */
+.menu {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    transform: translateX(-100%);
+    display: flex;
+    flex-direction: column;
+    min-width: 180px;
+    padding: 4px;
+    border-radius: 10px;
+    background-color: var(--background-color);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--panel-shadow, 0 4px 16px rgba(0, 0, 0, 0.15));
+}
+
+.menu[hidden] {
+    display: none;
+}
+
+.menuItem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--foreground-color);
+    font-size: 13px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.menuItem:hover {
+    background-color: var(--hover-background-color, rgba(0, 0, 0, 0.06));
+}
+
+.menuItem:hover .icon {
+    filter: none;
+}
+
+:global(:root[theme="dark"]) .menuItem:hover .icon {
+    fill: currentColor;
+    filter: none;
+}
+
 .palette[hidden] {
     display: none;
 }

@@ -31,17 +31,29 @@ export const SINGLE_PART_TOOLS: CommandKeys[] = [
     "feature.pressPull",
     "feature.fillet",
     "feature.chamfer",
-    "feature.shell",
     "modify.moveArrows",
     "modify.duplicate",
-    "modify.layFlat",
     "modify.dropToBed",
+    "feature.shell",
+    "modify.layFlat",
     "modify.scale",
     "modify.mirror",
     "modify.array",
     "edit.hideSelected",
     "modify.deleteNode",
 ];
+
+/**
+ * How many tools the bar shows before the rest goes behind "Meer": Shapr3D keeps its bar short,
+ * and a bar of a dozen two-line labels reads as clutter.
+ */
+export const VISIBLE_TOOLS = 6;
+
+/** The tools in the bar itself and those behind "Meer"; a single leftover stays in the bar. */
+export function splitTools(tools: CommandKeys[]): [CommandKeys[], CommandKeys[]] {
+    if (tools.length <= VISIBLE_TOOLS + 1) return [tools, []];
+    return [tools.slice(0, VISIBLE_TOOLS), tools.slice(VISIBLE_TOOLS)];
+}
 
 /** With several parts picked: combine them, or place them together. */
 export const MULTI_PART_TOOLS: CommandKeys[] = [
@@ -227,6 +239,7 @@ export class SelectionBar extends HTMLElement {
     });
     private readonly palette = div({ className: style.palette, hidden: true });
     private readonly colorTool = this.paletteTool();
+    private readonly menu = div({ className: style.menu, hidden: true });
 
     constructor(readonly app: IApplication) {
         super();
@@ -245,6 +258,42 @@ export class SelectionBar extends HTMLElement {
             },
             icon,
             span({ textContent: new Localize(`command.${key}`) }),
+        );
+    }
+
+    /** A line in the "Meer" list: icon and name, runs its command and closes the list. */
+    private menuItem(key: CommandKeys) {
+        const icon = createIcon(CommandStore.getComandData(key)?.icon ?? "icon-select");
+        icon.classList.add(style.icon);
+        return button(
+            {
+                className: style.menuItem,
+                dataset: { command: key },
+                onclick: () => {
+                    this.menu.hidden = true;
+                    PubSub.default.pub("executeCommand", key);
+                },
+            },
+            icon,
+            span({ textContent: new Localize(`command.${key}`) }),
+        );
+    }
+
+    /** The "Meer" button: opens the rest of the tools as a list above the bar. */
+    private moreTool() {
+        return button(
+            {
+                className: style.tool,
+                dataset: { command: "more" },
+                onclick: (e: MouseEvent) => {
+                    this.palette.hidden = true;
+                    this.menu.hidden = !this.menu.hidden;
+                    const tool = e.currentTarget as HTMLElement;
+                    this.menu.style.left = `${tool.offsetLeft + tool.offsetWidth}px`;
+                },
+            },
+            div({ className: style.moreIcon, textContent: "⋯" }),
+            span({ textContent: new Localize("common.more") }),
         );
     }
 
@@ -270,6 +319,7 @@ export class SelectionBar extends HTMLElement {
                 className: style.tool,
                 dataset: { command: "color" },
                 onclick: (e: MouseEvent) => {
+                    this.menu.hidden = true;
                     this.palette.hidden = !this.palette.hidden;
                     // Over the button that opened it, not the middle of the bar
                     const tool = e.currentTarget as HTMLElement;
@@ -286,6 +336,7 @@ export class SelectionBar extends HTMLElement {
 
     connectedCallback() {
         if (this.parentElement) this.resizeObserver?.observe(this.parentElement);
+        document.addEventListener("pointerdown", this.onPointerDown);
         PubSub.default.sub("activeViewChanged", this.onActiveViewChanged);
         this.app.onPropertyChanged(this.onAppChanged);
         this.onActiveViewChanged(this.app.activeView);
@@ -293,6 +344,7 @@ export class SelectionBar extends HTMLElement {
 
     disconnectedCallback() {
         this.resizeObserver?.disconnect();
+        document.removeEventListener("pointerdown", this.onPointerDown);
         PubSub.default.remove("activeViewChanged", this.onActiveViewChanged);
         this.app.removePropertyChanged(this.onAppChanged);
         this.watch(undefined);
@@ -309,6 +361,13 @@ export class SelectionBar extends HTMLElement {
 
     private readonly onSelection = () => this.update();
 
+    /** A click anywhere but the bar closes its open list or palette. */
+    private readonly onPointerDown = (e: PointerEvent) => {
+        if (e.target instanceof Node && this.contains(e.target)) return;
+        this.menu.hidden = true;
+        this.palette.hidden = true;
+    };
+
     private watch(document: IDocument | undefined) {
         this.document?.selection.onNodeChanged.remove(this.onSelection);
         this.document?.selection.onShapeChanged.remove(this.onSelection);
@@ -324,6 +383,7 @@ export class SelectionBar extends HTMLElement {
         this.hidden = (parts.length === 0 && shapes.length === 0) || this.app.executingCommand !== undefined;
         if (this.hidden) {
             this.palette.hidden = true;
+            this.menu.hidden = true;
             return;
         }
         requestAnimationFrame(() => this.fit());
@@ -356,8 +416,19 @@ export class SelectionBar extends HTMLElement {
         if (tools === this.shown) return;
         this.shown = tools;
         this.palette.hidden = true;
+        this.menu.hidden = true;
         const color = withColor ? [this.colorTool] : [];
-        this.replaceChildren(this.palette, this.size, ...color, ...tools.map((key) => this.tool(key)));
+        const [inBar, rest] = splitTools(tools);
+        this.menu.replaceChildren(...rest.map((key) => this.menuItem(key)));
+        const more = rest.length > 0 ? [this.moreTool()] : [];
+        this.replaceChildren(
+            this.palette,
+            this.menu,
+            this.size,
+            ...color,
+            ...inBar.map((key) => this.tool(key)),
+            ...more,
+        );
         requestAnimationFrame(() => this.fit());
     }
 

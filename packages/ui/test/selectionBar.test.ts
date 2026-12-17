@@ -10,7 +10,9 @@ import {
     MULTI_PART_TOOLS,
     SelectionBar,
     SINGLE_PART_TOOLS,
+    splitTools,
     toolsFor,
+    VISIBLE_TOOLS,
 } from "../src/selectionBar/selectionBar";
 
 describe("SelectionBar", () => {
@@ -89,5 +91,43 @@ describe("formatSize", () => {
 
     test("says nothing without a box", () => {
         expect(formatSize(undefined)).toBe("");
+    });
+});
+
+describe("SelectionBar overflow", () => {
+    test("keeps the bar short: the rest of the tools sit behind Meer", () => {
+        const [inBar, rest] = splitTools(SINGLE_PART_TOOLS);
+        expect(inBar).toHaveLength(VISIBLE_TOOLS);
+        expect([...inBar, ...rest]).toEqual(SINGLE_PART_TOOLS);
+    });
+
+    test("one leftover tool stays in the bar instead of a list of one", () => {
+        const tools = SINGLE_PART_TOOLS.slice(0, VISIBLE_TOOLS + 1);
+        expect(splitTools(tools)).toEqual([tools, []]);
+    });
+
+    test("Meer opens the list, and a tool in it runs its command and closes it", () => {
+        const bar = new SelectionBar(createMockApplication());
+        bar.showTools(SINGLE_PART_TOOLS);
+        const more = bar.querySelector<HTMLButtonElement>('button[data-command="more"]')!;
+        expect(more).not.toBeNull();
+        const item = bar.querySelector<HTMLButtonElement>('button[data-command="modify.deleteNode"]')!;
+        const menu = item.parentElement!;
+        expect(menu.hidden).toBe(true);
+        more.click();
+        expect(menu.hidden).toBe(false);
+
+        const ran: CommandKeys[] = [];
+        const original = PubSub.default.pub;
+        PubSub.default.pub = ((event: string, key: CommandKeys) => {
+            if (event === "executeCommand") ran.push(key);
+        }) as typeof PubSub.default.pub;
+        try {
+            item.click();
+        } finally {
+            PubSub.default.pub = original;
+        }
+        expect(ran).toEqual(["modify.deleteNode"]);
+        expect(menu.hidden).toBe(true);
     });
 });
