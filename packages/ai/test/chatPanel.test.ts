@@ -1,7 +1,7 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { type IDocument, type IHistoryRecord, PubSub } from "@chili3d/core";
+import { I18n, type IDocument, type IHistoryRecord, PubSub } from "@chili3d/core";
 import { createMockDocument, createPlainNode, mockLocalStorage } from "@chili3d/core/test-utils";
 import { rs } from "@rstest/core";
 import { ChatPanel } from "../src/chatPanel";
@@ -56,6 +56,8 @@ rs.mock("../src/chatPanel.module.css", () => ({
     emptyTitle: "emptyTitle",
     emptyHint: "emptyHint",
     emptyAsk: "emptyAsk",
+    suggestions: "suggestions",
+    suggestion: "suggestion",
     attachButton: "attachButton",
     attachIcon: "attachIcon",
     imageThumb: "imageThumb",
@@ -196,6 +198,19 @@ describe("ChatPanel", () => {
         agentMock.pending[0].resolve();
         await first;
         expect(anyPanel.sending).toBe(false);
+    });
+
+    test("an empty chat offers starting questions that go into the box, unsent", () => {
+        const panel = new ChatPanel();
+        const chips = [...panel.querySelectorAll<HTMLButtonElement>(".suggestion")];
+        expect(chips.map((x) => x.textContent)).toEqual(
+            ["ai.suggest.model", "ai.suggest.print", "ai.suggest.howto"].map((x) => I18n.translate(x as any)),
+        );
+
+        chips[1].click();
+        const input = (panel as any).input as HTMLTextAreaElement;
+        expect(input.value).toBe(I18n.translate("ai.suggest.print"));
+        expect(agentMock.runAgent).not.toHaveBeenCalled();
     });
 
     test("shows the dock button only when floating and routes clicks to onDock", () => {

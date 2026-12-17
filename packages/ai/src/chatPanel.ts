@@ -68,6 +68,9 @@ import { findNode, getDocument } from "./tools/documentContext";
  * How much of the model's window the resent history may fill before the oldest turns are dropped.
  * The remainder is slack for the estimate below, which is deliberately rough.
  */
+/** The empty chat's starting points: making a part, checking a print, asking how. */
+const SUGGESTIONS: I18nKeys[] = ["ai.suggest.model", "ai.suggest.print", "ai.suggest.howto"];
+
 const CONTEXT_BUDGET_RATIO = 0.8;
 
 /**
@@ -761,8 +764,18 @@ export class ChatPanel extends HTMLElement {
             svg({ className: style.emptyIcon, icon: "icon-chili" }),
             div({ className: style.emptyTitle, textContent: new Localize("ai.emptyTitle") }),
             div({ className: style.emptyHint, textContent: new Localize("ai.emptyHint") }),
-            div({ className: style.emptyHint, textContent: new Localize("ai.emptyExample") }),
-            div({ className: style.emptyAsk, textContent: new Localize("ai.emptyAsk") }),
+            div({ className: style.emptyAsk, textContent: new Localize("ai.suggest.title") }),
+            div(
+                { className: style.suggestions },
+                ...SUGGESTIONS.map((key) =>
+                    button({
+                        className: style.suggestion,
+                        textContent: new Localize(key),
+                        // into the box, not sent: the user reads it, changes the numbers, sends
+                        onclick: () => this.prefill(I18n.translate(key)),
+                    }),
+                ),
+            ),
         );
     }
 
