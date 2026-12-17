@@ -11,6 +11,7 @@ import {
 } from "@chili3d/core";
 import { applyAutoConstraints } from "../autoConstraints";
 import { curveChainMesh } from "../curveMesh";
+import type { DimensionPreview } from "../editor/sketchAnnotations";
 import { SketchEditor } from "../editor/sketchEditor";
 import { type SketchConstraintData, toUV } from "../sketchModel";
 import { typedDimension } from "../typedDimension";
@@ -54,6 +55,35 @@ export abstract class SketchMultistepCommand extends MultistepCommand {
 
     protected get editor(): SketchEditor {
         return SketchEditor.getActive()!;
+    }
+
+    /**
+     * The picks, with the live sizes a draw tool shows along its shape (`showDraftSizes`)
+     * taken down once they end — committed, cancelled or restarted.
+     */
+    protected override async executeSteps(): Promise<boolean> {
+        try {
+            return await super.executeSteps();
+        } finally {
+            this.clearDraftSizes();
+        }
+    }
+
+    private hasDraftSizes = false;
+
+    /** Takes down the sizes `showDraftSizes` put up; for a tool that runs its own picks. */
+    protected clearDraftSizes(): void {
+        if (!this.hasDraftSizes) return;
+        this.hasDraftSizes = false;
+        SketchEditor.getActive()?.annotations.setDimensionPreview(undefined);
+    }
+
+    /** Shows the sizes of the shape being drawn as dimensions along it, as Shapr3D does. */
+    protected showDraftSizes(previews: readonly DimensionPreview[]): void {
+        const editor = SketchEditor.getActive();
+        if (editor === undefined) return;
+        this.hasDraftSizes = previews.length > 0 || this.hasDraftSizes;
+        editor.annotations.setDimensionPreview(previews);
     }
 
     /**

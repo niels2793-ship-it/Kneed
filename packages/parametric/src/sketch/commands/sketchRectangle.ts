@@ -14,6 +14,7 @@ import {
     type XYZ,
 } from "@chili3d/core";
 import { applyPointAutoConstraints } from "../autoConstraints";
+import type { DimensionPreview } from "../editor/sketchAnnotations";
 import { ConstraintKind, type SketchPointRef, toUV, toWorld } from "../sketchModel";
 import type { SketchSolver } from "../solver";
 import { joinLoop, lineRefs } from "../solverEntities";
@@ -100,10 +101,12 @@ export class SketchRectangleCommand extends SketchMultistepCommand {
         const plane = this.editor.node.plane;
         const first = this.stepDatas[0].point!;
         if (point === undefined) {
+            this.showDraftSizes([]);
             return [this.meshPoint(first)];
         }
         const [u1, v1] = toUV(plane, first);
         const [u2, v2] = toUV(plane, point);
+        this.showDraftSizes(rectangleSizes([u1, v1], [u2, v2]));
         const corners = [
             toWorld(plane, u1, v1),
             toWorld(plane, u2, v1),
@@ -115,6 +118,20 @@ export class SketchRectangleCommand extends SketchMultistepCommand {
             ...corners.map((corner, i) => this.meshLine(corner, corners[(i + 1) % 4])),
         ];
     };
+}
+
+/**
+ * The width and the height of an axis-aligned rectangle being drawn, along the two sides at the
+ * corner opposite the cursor — so the labels never sit under the pointer.
+ */
+export function rectangleSizes(anchor: [number, number], cursor: [number, number]): DimensionPreview[] {
+    const [u1, v1] = anchor;
+    const [u2, v2] = cursor;
+    const middle: [number, number] = [(u1 + u2) / 2, (v1 + v2) / 2];
+    return [
+        { kind: "edge", p1: [u1, v1], p2: [u2, v1], away: middle },
+        { kind: "edge", p1: [u1, v1], p2: [u1, v2], away: middle },
+    ];
 }
 
 export function addRectangle(
@@ -217,10 +234,14 @@ export class SketchCenterRectangleCommand extends SketchMultistepCommand {
     private readonly preview = (point: XYZ | undefined) => {
         const plane = this.editor.node.plane;
         const center = this.stepDatas[0].point!;
-        if (point === undefined) return [this.meshPoint(center)];
+        if (point === undefined) {
+            this.showDraftSizes([]);
+            return [this.meshPoint(center)];
+        }
         const [cu, cv] = toUV(plane, center);
         const [u, v] = toUV(plane, point);
         const [du, dv] = [u - cu, v - cv];
+        this.showDraftSizes(rectangleSizes([cu - du, cv - dv], [u, v]));
         const corners = [
             toWorld(plane, cu - du, cv - dv),
             toWorld(plane, cu + du, cv - dv),

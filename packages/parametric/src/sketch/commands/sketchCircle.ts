@@ -3,6 +3,7 @@
 
 import { command, Dimensions, type IStep, PubSub, type ShapeMeshData, type XYZ } from "@chili3d/core";
 import type { TentativeEntity } from "../autoConstraints";
+import type { DimensionPreview } from "../editor/sketchAnnotations";
 import { toUV, toWorld } from "../sketchModel";
 import { threePointArc } from "./sketchArc3Point";
 import { SketchMultistepCommand } from "./sketchMultistepCommand";
@@ -51,9 +52,11 @@ export class SketchCircleCommand extends SketchMultistepCommand {
     private readonly circlePreview = (point: XYZ | undefined) => {
         const center = this.stepDatas[0].point!;
         if (point === undefined) {
+            this.showDraftSizes([]);
             return [this.meshPoint(center)];
         }
         const plane = this.editor.node.plane;
+        this.showDraftSizes([diameterSize(toUV(plane, center), toUV(plane, point))]);
         return [
             this.meshPoint(center),
             this.meshLine(center, point),
@@ -61,6 +64,24 @@ export class SketchCircleCommand extends SketchMultistepCommand {
         ];
     };
 }
+
+/**
+ * A circle's live diameter, read across it with the label just outside the far side from the
+ * cursor — where the pointer is not.
+ */
+export function diameterSize(center: [number, number], cursor: [number, number]): DimensionPreview {
+    const [cx, cy] = center;
+    const [dx, dy] = [cursor[0] - cx, cursor[1] - cy];
+    return {
+        kind: "diameter",
+        center,
+        radius: Math.hypot(dx, dy),
+        position: [cx - dx * DIAMETER_LABEL_REACH, cy - dy * DIAMETER_LABEL_REACH],
+    };
+}
+
+/** Where the live diameter's label sits, in radii from the centre. */
+const DIAMETER_LABEL_REACH = 1.25;
 
 /** Circle params (centre, radius) through three points; undefined when they are on one line. */
 export function threePointCircle(

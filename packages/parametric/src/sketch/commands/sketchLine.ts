@@ -169,7 +169,11 @@ export class SketchLineCommand extends SketchMultistepCommand {
 
     private async pick(step: IStep): Promise<SnapResult | undefined> {
         this.controller = new AsyncController();
-        return step.execute(this.document, this.controller);
+        try {
+            return await step.execute(this.document, this.controller);
+        } finally {
+            this.clearDraftSizes();
+        }
     }
 
     private readonly getNextPointData = (): SketchPointSnapData => ({
@@ -186,10 +190,13 @@ export class SketchLineCommand extends SketchMultistepCommand {
 
     private readonly linePreview = (point: XYZ | undefined) => {
         const end = this.stepDatas[0].point!;
+        if (point === undefined || this.arcMode) this.showDraftSizes([]);
         if (point === undefined) {
             return [this.meshPoint(end)];
         }
         if (this.arcMode) return this.arcPreview(end, point);
+        const plane = this.editor.node.plane;
+        this.showDraftSizes([{ kind: "edge", p1: toUV(plane, end), p2: toUV(plane, point) }]);
         return [this.meshPoint(end), this.meshLine(end, point)];
     };
 

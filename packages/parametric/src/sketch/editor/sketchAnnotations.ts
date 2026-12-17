@@ -228,6 +228,10 @@ const LABEL_DOUBLE_CLICK_MS = 500;
 
 /** Badge center offset from its geometry, in screen pixels. */
 const BADGE_OFFSET_PX = 18;
+/** How far a drawn side's live size sits off the side, in pixels. */
+const EDGE_PREVIEW_OFFSET_PX = 22;
+/** A drawn side shorter than this on screen shows no live size yet. */
+const EDGE_PREVIEW_MIN_PX = 24;
 /**
  * How far a pattern's numbers stand off the run they read, in screen pixels. Wider than
  * `BADGE_OFFSET_PX` because what they have to clear is not a hairline: a run is also where
@@ -356,6 +360,17 @@ export type DimensionPreview =
           readonly axis: "h" | "v";
           readonly position: [number, number];
       }
+    /**
+     * A side of a shape being drawn, measured along itself: the label sits a fixed number of
+     * pixels off the side, on the side away from `away` (the shape's middle, so the size reads
+     * outside it) or, without one, to the left looking from `p1` to `p2`.
+     */
+    | {
+          readonly kind: "edge";
+          readonly p1: [number, number];
+          readonly p2: [number, number];
+          readonly away?: [number, number];
+      }
     /** A conic's rho: a leader from the shoulder point out to the label. */
     | {
           readonly kind: "rho";
@@ -478,7 +493,7 @@ export class SketchAnnotationManager implements IDisposable {
      * `inertConstraintSymbols`). Unlike `suppressSymbols` the badges stay drawn.
      */
     private symbolsInert = false;
-    private dimensionPreview?: DimensionPreview;
+    private dimensionPreviews: readonly DimensionPreview[] = [];
     /** The labels collected during a refresh, drawn as mesh glyphs into the face channel. */
     private texts: DimensionText[] = [];
     /**
@@ -1291,8 +1306,14 @@ export class SketchAnnotationManager implements IDisposable {
     // ------------------------------------------------------------------ Live dimension previews
 
     private addPreviewGraphics(px: number, graphics: DimensionGraphics): void {
-        const preview = this.dimensionPreview;
-        if (preview === undefined) return;
+        for (const preview of this.dimensionPreviews) this.addPreview(preview, px, graphics);
+    }
+
+    private addPreview(preview: DimensionPreview, px: number, graphics: DimensionGraphics): void {
+        if (preview.kind === "edge") {
+            this.previewEdge(preview, px, graphics);
+            return;
+        }
         if (preview.kind === "segment") {
             graphics.segments.push([preview.p1[0], preview.p1[1], preview.p2[0], preview.p2[1]]);
             return;
@@ -1341,6 +1362,30 @@ export class SketchAnnotationManager implements IDisposable {
         pushDimensionGeometry(graphics, geometry);
         const value = Math.hypot(preview.p2[0] - preview.p1[0], preview.p2[1] - preview.p1[1]);
         this.pushPreviewText(formatMeasurement("length", value), geometry);
+    }
+
+    private previewEdge(
+        preview: Extract<DimensionPreview, { kind: "edge" }>,
+        px: number,
+        graphics: DimensionGraphics,
+    ): void {
+        const [x1, y1] = preview.p1;
+        const [x2, y2] = preview.p2;
+        const length = Math.hypot(x2 - x1, y2 - y1);
+        // too short to carry a readable label — the side is still being pulled open
+        if (length < EDGE_PREVIEW_MIN_PX * px) return;
+        let offset = (EDGE_PREVIEW_OFFSET_PX * px) / length;
+        if (preview.away !== undefined) {
+            const [ax, ay] = preview.away;
+            // the left normal is (-dy, dx): flip it when it points at the shape's middle
+            const towards = -(y2 - y1) * (ax - x1) + (x2 - x1) * (ay - y1);
+            if (towards > 0) offset = -offset;
+        }
+        const position: [number, number] = [
+            (x1 + x2) / 2 - (y2 - y1) * offset,
+            (y1 + y2) / 2 + (x2 - x1) * offset,
+        ];
+        this.previewDistance({ kind: "distance", p1: preview.p1, p2: preview.p2, position }, px, graphics);
     }
 
     private previewRadius(
@@ -1503,10 +1548,11 @@ export class SketchAnnotationManager implements IDisposable {
         this.refresh();
     }
 
-    /** Sets (or clears, with undefined) the live dimension preview. */
-    setDimensionPreview(preview: DimensionPreview | undefined): void {
+    /** Sets (or clears, with undefined or an empty list) the live dimension preview. */
+    setDimensionPreview(preview: DimensionPreview | readonly DimensionPreview[] | undefined): void {
         if (this.disposed) return;
-        this.dimensionPreview = preview;
+        const previews = preview === undefined ? [] : "kind" in preview ? [preview] : preview;
+        this.dimensionPreviews = previews;
         this.refresh();
     }
 
