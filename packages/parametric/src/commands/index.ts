@@ -21,6 +21,7 @@ import "./removeFeatureCommand";
 import "./reselectCommand";
 import "./revolveCommand";
 import "./ribCommand";
+import "./sectionView";
 import "./sewCommand";
 import "./shellCommand";
 import "./splitCommand";

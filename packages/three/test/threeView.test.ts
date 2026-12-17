@@ -20,11 +20,12 @@ import {
 import { TestDocument } from "@chili3d/core/test-utils";
 import { rs } from "@rstest/core";
 import {
+    BoxGeometry,
     BufferGeometry,
     DirectionalLight,
     Group,
     Layers,
-    type Mesh,
+    Mesh,
     MeshBasicMaterial,
     OrthographicCamera,
     PerspectiveCamera,
@@ -458,24 +459,28 @@ describe("ThreeView — toImage", () => {
 });
 
 describe("ThreeView — section", () => {
-    test("a section clips the scene, fills the cut and drops the shadows; clearing it undoes all three", () => {
+    test("a section cuts the parts, not the renderer, and clearing it makes them whole again", () => {
         const { view, context } = createTestView();
-        const setShadows = rs.fn((_enabled: boolean) => {});
-        context.setShadows = setShadows;
+        const part = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
+        const helper = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
+        context.visualShapes.add(part);
+        context.tempShapes.add(helper);
         const section = { origin: new XYZ({ x: 0, y: 0, z: 5 }), normal: new XYZ({ x: 0, y: 0, z: 1 }) };
 
         view.setSection(section);
         view.toImage();
-        expect(view.renderer.clippingPlanes).toHaveLength(1);
-        expect(view.renderer.clippingPlanes[0].normal.z).toBe(-1);
-        expect(view.renderer.clippingPlanes[0].constant).toBe(5);
-        expect(setShadows).toHaveBeenLastCalledWith(false);
+        expect(view.renderer.localClippingEnabled).toBe(true);
+        const [plane] = part.material.clippingPlanes ?? [];
+        expect(plane.normal.z).toBe(-1);
+        expect(plane.constant).toBeCloseTo(5, 1);
+        // a command's handle or preview stays whole: the cut's own drag arrow lives there
+        expect(helper.material.clippingPlanes).toBeNull();
         expect(view.sectionCaps.group.parent).toBe(context.scene);
 
         view.setSection(undefined);
         view.toImage();
-        expect(view.renderer.clippingPlanes).toEqual([]);
-        expect(setShadows).toHaveBeenLastCalledWith(true);
+        expect(part.material.clippingPlanes).toBeNull();
+        expect(view.renderer.localClippingEnabled).toBe(false);
         expect(view.sectionCaps.group.visible).toBe(false);
     });
 });

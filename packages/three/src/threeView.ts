@@ -57,7 +57,6 @@ import {
     PerspectiveCamera,
     Raycaster,
     type Scene,
-    Plane as ThreePlane,
     Vector2,
     Vector3,
     WebGLRenderer,
@@ -521,17 +520,11 @@ export class ThreeView extends Observable implements IView {
         return this._section;
     }
 
-    /** Clips the whole scene: three keeps what lies on the plane's positive side, so the normal is flipped. */
+    /** Cuts the parts (see `SectionCaps`), which fills the cut faces as well. */
     setSection(section: SectionPlane | undefined): void {
         this._section = section;
-        this.content.setShadows(section === undefined);
-        if (section === undefined) {
-            this._renderer.clippingPlanes = [];
-        } else {
-            const { origin, normal } = section;
-            const keep = new Vector3(-normal.x, -normal.y, -normal.z);
-            this._renderer.clippingPlanes = [new ThreePlane(keep, normal.dot(origin))];
-        }
+        this._renderer.localClippingEnabled = section !== undefined;
+        this.sectionCaps.sync(this.content.visualShapes, section);
         this.update();
     }
 

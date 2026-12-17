@@ -55,15 +55,19 @@ describe("SectionCaps", () => {
         expect(hits).toEqual([]);
     });
 
-    test("the cap lies on the cut, facing along its normal, a hair inside the kept side", () => {
+    test("the cap lies on the cut, facing along its normal, a hair inside what is kept", () => {
         const { root } = scene();
         const caps = new SectionCaps();
         caps.sync(root, section);
 
         const facing = new Vector3(0, 0, 1).applyQuaternion(caps.cap.quaternion);
         expect(facing.x).toBeCloseTo(1);
-        expect(caps.cap.position.x).toBeLessThan(0.5);
-        expect(caps.cap.position.x).toBeCloseTo(0.5, 3);
+        // the cut lies a hair past the asked position, so a face lying in it stays whole
+        const cut = -caps.plane.constant / caps.plane.normal.x;
+        expect(cut).toBeGreaterThan(0.5);
+        expect(cut).toBeCloseTo(0.5, 2);
+        expect(caps.cap.position.x).toBeGreaterThan(0.5);
+        expect(caps.cap.position.x).toBeLessThan(cut);
         expect((caps.cap.material as MeshBasicMaterial).color.getHex()).toBe(SECTION_CAP_COLOR);
     });
 
@@ -82,5 +86,23 @@ describe("SectionCaps", () => {
         caps.sync(root, undefined);
         expect(caps.count).toBe(0);
         expect(caps.group.children).toEqual([caps.cap]);
+    });
+});
+
+describe("SectionCaps clipping", () => {
+    test("the parts' materials take the cut; a material that leaves the parts is whole again", () => {
+        const { root, geo } = scene();
+        const caps = new SectionCaps();
+        caps.sync(root, section);
+        const material = geo.faces()!.material as MeshBasicMaterial;
+        expect(material.clippingPlanes).toEqual([caps.plane]);
+        expect(material.clipShadows).toBe(true);
+        // three keeps the side the plane's normal points to: here the half below x = 0.5
+        expect(caps.plane.distanceToPoint(new Vector3(0, 0, 0))).toBeGreaterThan(0);
+        expect(caps.plane.distanceToPoint(new Vector3(1, 0, 0))).toBeLessThan(0);
+
+        caps.sync(root, undefined);
+        expect(material.clippingPlanes).toBeNull();
+        expect(material.clipShadows).toBe(false);
     });
 });

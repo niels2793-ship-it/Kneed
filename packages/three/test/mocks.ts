@@ -50,7 +50,6 @@ export function createThreeMockVisualContext(visualMap?: Map<VisualNode, Mesh>):
         },
         addNode() {},
         removeNode() {},
-        setShadows() {},
         dispose() {},
         getNode() {
             return undefined;

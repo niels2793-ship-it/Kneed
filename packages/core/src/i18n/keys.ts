@@ -251,6 +251,7 @@ export const I18N_KEYS = [
     "section.axis.z",
     "section.position",
     "section.flip",
+    "section.drag",
     "command.sketch.tangentArc",
     "prompt.pickCurveEnd",
     "command.sketch.arc3Point",

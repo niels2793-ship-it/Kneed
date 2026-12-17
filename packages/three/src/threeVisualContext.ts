@@ -156,15 +156,6 @@ export class ThreeVisualContext implements IVisualContext {
         camera.updateProjectionMatrix();
     }
 
-    /**
-     * Turns the studio light's shadow on or off. The section view needs it off: three renders
-     * shadow maps without the renderer's clipping planes, so the parts cut away would still throw
-     * their whole shadow on the bed.
-     */
-    setShadows(enabled: boolean) {
-        if (this._studio) this._studio.castShadow = enabled;
-    }
-
     initEnvironment(renderer: WebGLRenderer) {
         if (this._environmentTarget !== undefined) return;
 

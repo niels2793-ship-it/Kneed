@@ -259,6 +259,7 @@ export default {
         "section.axis.z": "Z axis",
         "section.position": "Position",
         "section.flip": "Other side",
+        "section.drag": "拖动箭头或输入位置",
         "command.sketch.tangentArc": "Tangent arc",
         "prompt.pickCurveEnd": "Pick the end of a line or arc",
         "command.sketch.arc3Point": "3-point arc",

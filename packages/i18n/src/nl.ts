@@ -260,6 +260,7 @@ export default {
         "section.axis.z": "Z-as",
         "section.position": "Positie",
         "section.flip": "Andere kant",
+        "section.drag": "Sleep de pijl of typ een positie",
         "command.sketch.tangentArc": "Raakboog",
         "prompt.pickCurveEnd": "Kies het eind van een lijn of boog",
         "command.sketch.arc3Point": "Boog door 3 punten",
