@@ -90,6 +90,8 @@ export interface SliceOptions {
     seam?: string;
     /** Supports only where they stand on the bed. */
     supportsOnBedOnly?: boolean;
+    /** The model has support enforcers: with supports off they still get support there. */
+    manualSupports?: boolean;
     /** Lay the parts out over the bed (several copies); by default only an STL is. */
     arrange?: boolean;
     /** Let the slicer turn the part to the side that needs the least support. */

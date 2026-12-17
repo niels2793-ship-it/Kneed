@@ -39,6 +39,9 @@ pub struct SliceRequest {
     seam: Option<String>,
     /// Supports only where they stand on the bed, never on the part itself.
     supports_on_bed_only: Option<bool>,
+    /// The model has support enforcers: with supports off, they still get support (Orca's
+    /// "manual" support type: only where an enforcer asks for it).
+    manual_supports: Option<bool>,
     /// Let OrcaSlicer turn the part to the side that needs the least support.
     auto_orient: Option<bool>,
     /// CFS slots in use (multi-colour, from a 3MF whose parts name their slot): the one
@@ -185,6 +188,14 @@ fn write_process(
             obj.insert(
                 "support_type".into(),
                 Value::String(if tree { "tree(auto)" } else { "normal(auto)" }.into()),
+            );
+        }
+        if request.manual_supports == Some(true) && request.supports != Some(true) {
+            let tree = request.tree_supports == Some(true);
+            obj.insert("enable_support".into(), Value::String("1".into()));
+            obj.insert(
+                "support_type".into(),
+                Value::String(if tree { "tree(manual)" } else { "normal(manual)" }.into()),
             );
         }
         if let Some(vase) = request.vase {
@@ -533,6 +544,30 @@ mod tests {
     use super::*;
 
     #[test]
+    fn enforcers_get_manual_supports_when_supports_are_off() {
+        let dir = std::env::temp_dir().join("kneed-manual-supports");
+        fs::create_dir_all(&dir).unwrap();
+        let source = dir.join("source.json");
+        fs::write(&source, r#"{"enable_support":"0"}"#).unwrap();
+        let target = dir.join("process.json");
+        let mut request: SliceRequest = serde_json::from_value(serde_json::json!({
+            "modelPath": "", "printer": "", "process": "", "filament": "",
+            "supports": false, "manualSupports": true
+        }))
+        .unwrap();
+        write_process(&source, &target, &request).unwrap();
+        let json: Value = serde_json::from_str(&fs::read_to_string(&target).unwrap()).unwrap();
+        assert_eq!(json["enable_support"], "1");
+        assert_eq!(json["support_type"], "normal(manual)");
+        // supports on: the enforcers add to the automatic ones, nothing changes here
+        request.supports = Some(true);
+        write_process(&source, &target, &request).unwrap();
+        let json: Value = serde_json::from_str(&fs::read_to_string(&target).unwrap()).unwrap();
+        assert!(json.get("support_type").is_none());
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
     fn pauses_before_the_first_layer_above_the_height() {
         let gcode = ";LAYER_CHANGE\n;Z:0.2\nG1 X1\n;LAYER_CHANGE\n;Z:0.4\nG1 X2\n;LAYER_CHANGE\n;Z:0.6\nG1 X3\n";
         let out = insert_pauses(gcode, &[0.4], "PAUSE");
@@ -571,6 +606,7 @@ mod tests {
             fuzzy_skin: Some(true),
             seam: Some(pattern.into()),
             supports_on_bed_only: Some(true),
+            manual_supports: None,
             auto_orient: None,
             filament_slots: None,
             arrange: None,
@@ -656,6 +692,7 @@ mod tests {
             fuzzy_skin: None,
             seam: Some("back".into()),
             supports_on_bed_only: None,
+            manual_supports: None,
             auto_orient: Some(true),
             filament_slots: None,
             arrange: None,

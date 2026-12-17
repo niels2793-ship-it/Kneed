@@ -434,6 +434,7 @@ export class PrintPanel extends HTMLElement {
             this.lastResult = await Slicer.slice(modelPath, {
                 ...this.settings,
                 filamentSlots: model.slots,
+                manualSupports: this.hasEnforcers(),
                 pauseHeights: parsePauseHeights(this.pauseInput.value),
                 thumbnails: modelThumbnails(getCurrentApplication().activeView),
                 ...(this.settings.copies > 1 ? { arrange: true } : {}),
@@ -472,6 +473,11 @@ export class PrintPanel extends HTMLElement {
             bytes: await build3mf([{ name: "Kneed", slot: 1, stl }, ...modifiers], this.bedCentre(), copies),
             slots: 1,
         };
+    }
+
+    private hasEnforcers() {
+        const document = getCurrentApplication().activeView?.document;
+        return document ? supportModifiers(document).some((m) => m.role === "enforcer") : false;
     }
 
     /** The support blockers and enforcers, as parts of the same 3MF that Orca does not print. */

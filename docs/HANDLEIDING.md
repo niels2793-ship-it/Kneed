@@ -163,7 +163,8 @@ taal, bijvoorbeeld:
    een grijs spuitmondje laat zien waar de printkop dan is. **G-code opslaan** bewaart het bestand.
    **Supportblokker en supportdwinger** (rechtermuisknop op een onderdeel): teken een blok over de
    plek waar géén support mag komen en kies **Supportblokker** (het wordt doorzichtig rood), of waar
-   juist wél support moet komen: **Supportdwinger** (doorzichtig groen). Zo'n onderdeel wordt zelf
+   juist wél support moet komen: **Supportdwinger** (doorzichtig groen); dat werkt ook als
+   **Support** uit staat, dan komt er alleen support binnen de dwinger. Zo'n onderdeel wordt zelf
    niet geprint; de slicer gebruikt het alleen als aanwijzing. Nog een keer kiezen maakt het weer
    een gewoon onderdeel.
    Onder **Meer instellingen**:
