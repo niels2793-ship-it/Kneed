@@ -18,6 +18,7 @@ import {
     ViewModes,
 } from "@chili3d/core";
 import { collection, div, input, label, span, svg } from "@chili3d/element";
+import { EmptyHint } from "./emptyHint";
 import { Flyout } from "./flyout";
 import style from "./viewport.module.css";
 
@@ -47,6 +48,7 @@ export class Viewport extends HTMLElement {
     private readonly _flyout: Flyout;
     private readonly _eventCaches: [keyof HTMLElementEventMap, (e: any) => void][] = [];
     private readonly _acts: HTMLElement;
+    private readonly _emptyHint: EmptyHint;
 
     constructor(
         readonly view: IView,
@@ -56,6 +58,7 @@ export class Viewport extends HTMLElement {
         this.className = style.root;
         this._flyout = new Flyout();
         this._acts = this.createActs();
+        this._emptyHint = new EmptyHint(view.document);
         this.render();
         view.setDom(this);
     }
@@ -70,6 +73,7 @@ export class Viewport extends HTMLElement {
 
     private render() {
         this.append(
+            this._emptyHint.element,
             this._acts,
             this.showViewControls
                 ? div(
@@ -270,12 +274,14 @@ export class Viewport extends HTMLElement {
         this.appendChild(this._flyout);
         this.view.document.acts.onCollectionChanged(this.onActCollectionChanged);
         this.onActCollectionChanged();
+        this._emptyHint.attach();
     }
 
     disconnectedCallback() {
         this.removeEvents();
         this._flyout.remove();
         this.view.document.acts.removeCollectionChanged(this.onActCollectionChanged);
+        this._emptyHint.detach();
     }
 
     dispose() {

@@ -67,6 +67,7 @@ function createMockView(
             removeCollectionChanged: rs.fn(),
         },
         visual: { context: { getNode: rs.fn(() => node) }, eventHandler },
+        modelManager: { rootNode: { count: 0 }, addNodeObserver: rs.fn(), removeNodeObserver: rs.fn() },
         application: { activeView: undefined },
     };
     const view = {

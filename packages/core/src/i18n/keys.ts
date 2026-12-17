@@ -290,6 +290,7 @@ export const I18N_KEYS = [
     "toast.undone{0}",
     "toast.redone",
     "toast.redone{0}",
+    "viewport.emptyHint.drop",
     "toast.paste.otherDocument",
     "command.feature.deleteFaces",
     "deleteFaces.failed",

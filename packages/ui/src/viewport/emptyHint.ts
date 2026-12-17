@@ -1,0 +1,58 @@
+// Part of the Chili3d Project, under the AGPL-3.0 License.
+// See LICENSE file in the project root for full license information.
+
+import { type IDocument, type INode, Localize } from "@chili3d/core";
+import { div, span } from "@chili3d/element";
+import style from "./viewport.module.css";
+
+/** The keys that start something on an empty bed, with what they make. */
+const START_KEYS = [
+    ["B", "command.feature.primitiveBox"],
+    ["R", "command.create.rect"],
+    ["C", "command.create.circle"],
+    ["K", "command.sketch.create"],
+] as const;
+
+/** True while the document holds nothing at all: the moment a first-time hint helps. */
+export function isEmptyDocument(document: IDocument): boolean {
+    const root: INode | undefined = document.modelManager.rootNode;
+    return (root as unknown as { count?: number } | undefined)?.count === 0;
+}
+
+/**
+ * A quiet hint on an empty bed — which key makes what, and that a file can be dropped in —
+ * gone as soon as the first part or sketch exists, back when the last is removed.
+ */
+export class EmptyHint {
+    readonly element: HTMLElement;
+
+    constructor(private readonly document: IDocument) {
+        this.element = div(
+            { className: style.emptyHint },
+            div(
+                { className: style.emptyHintKeys },
+                ...START_KEYS.map(([key, name]) =>
+                    span(
+                        { className: style.emptyHintKey },
+                        span({ className: style.kbd, textContent: key }),
+                        span({ textContent: new Localize(name) }),
+                    ),
+                ),
+            ),
+            div({ className: style.emptyHintDrop, textContent: new Localize("viewport.emptyHint.drop") }),
+        );
+    }
+
+    readonly refresh = () => {
+        this.element.style.display = isEmptyDocument(this.document) ? "" : "none";
+    };
+
+    attach() {
+        this.document.modelManager.addNodeObserver(this.refresh);
+        this.refresh();
+    }
+
+    detach() {
+        this.document.modelManager.removeNodeObserver(this.refresh);
+    }
+}

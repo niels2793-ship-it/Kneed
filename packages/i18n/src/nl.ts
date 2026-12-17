@@ -299,6 +299,7 @@ export default {
         "toast.undone{0}": "Ongedaan: {0}",
         "toast.redone": "Opnieuw gedaan",
         "toast.redone{0}": "Opnieuw: {0}",
+        "viewport.emptyHint.drop": "of sleep een STEP-, STL- of 3MF-bestand hierheen",
         "toast.paste.otherDocument": "Plakken kan alleen in het ontwerp waaruit je kopieerde",
         "command.feature.deleteFaces": "Vlak verwijderen",
         "deleteFaces.failed":

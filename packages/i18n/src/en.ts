@@ -305,6 +305,7 @@ export default {
         "toast.undone{0}": "Undone: {0}",
         "toast.redone": "Redone",
         "toast.redone{0}": "Redone: {0}",
+        "viewport.emptyHint.drop": "or drop a STEP, STL or 3MF file here",
         "toast.paste.otherDocument": "Paste works within the design you copied from",
         "command.feature.deleteFaces": "Delete face",
         "deleteFaces.failed":

@@ -298,6 +298,7 @@ export default {
         "toast.undone{0}": "已撤销：{0}",
         "toast.redone": "已重做",
         "toast.redone{0}": "已重做：{0}",
+        "viewport.emptyHint.drop": "或将 STEP、STL 或 3MF 文件拖到这里",
         "toast.paste.otherDocument": "Paste works within the design you copied from",
         "command.feature.deleteFaces": "Delete face",
         "deleteFaces.failed":
