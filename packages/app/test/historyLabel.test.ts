@@ -10,6 +10,14 @@ describe("historyLabel", () => {
         ["excute edit.paste", I18n.translate("command.edit.paste")],
         ["execute edit.paste", I18n.translate("command.edit.paste")],
         ["edit.paste", I18n.translate("command.edit.paste")],
+        // a fillet's transaction is named by its feature type alone
+        ["excute fillet", I18n.translate("command.feature.fillet")],
+        ["excute chamfer", I18n.translate("command.feature.chamfer")],
+        // plain-named records: the assistant's edits and hand edits in the panels
+        ["AI transform node", I18n.translate("command.ai.toggleChat")],
+        ["AI variables: set", I18n.translate("command.ai.toggleChat")],
+        ["change color", I18n.translate("common.color")],
+        ["create sketch", I18n.translate("command.sketch.create")],
     ])("names the command of %s", (name, label) => {
         expect(historyLabel(name)).toBe(label);
     });
