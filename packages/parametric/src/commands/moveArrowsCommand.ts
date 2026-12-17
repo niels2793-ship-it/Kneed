@@ -83,8 +83,14 @@ function centerOf(nodes: readonly VisualNode[]): XYZ | undefined {
     return new XYZ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2);
 }
 
-/** Ring radius relative to the arrow length: just outside the arrow tips. */
-const RING_SCALE = 1.35;
+/**
+ * A turn handle is a quarter arc between two arrows, as in Shapr3D, inside the arrow tips so
+ * the arrows stay the longest thing on screen; it stops short of the arrows on both ends.
+ */
+const RING_SCALE = 0.62;
+const MOVE_HANDLE_SCALE = 1.5;
+const RING_FROM = (12 * Math.PI) / 180;
+const RING_TO = (78 * Math.PI) / 180;
 const RING_SEGMENTS = 64;
 /** A ring drag turns in steps of this many degrees (Shift for free). */
 const ANGLE_STEP = 5;
@@ -95,11 +101,21 @@ const RING_REFS = [XYZ.unitY, XYZ.unitZ, XYZ.unitX];
 const isRing = (handle: number) => handle >= 3;
 const axisOf = (handle: number) => AXES[handle % 3];
 
-/** Points around a circle in the plane normal to `axis`, as line-segment pairs. */
-export function ringSegments(center: XYZ, axis: XYZ, ref: XYZ, radius: number): number[] {
+/**
+ * Points along a circle in the plane normal to `axis`, as line-segment pairs: the whole circle,
+ * or the arc from `from` to `to` (radians, from `ref` towards `axis × ref`).
+ */
+export function ringSegments(
+    center: XYZ,
+    axis: XYZ,
+    ref: XYZ,
+    radius: number,
+    from = 0,
+    to = 2 * Math.PI,
+): number[] {
     const side = axis.cross(ref);
     const at = (i: number) => {
-        const t = (2 * Math.PI * i) / RING_SEGMENTS;
+        const t = from + ((to - from) * i) / RING_SEGMENTS;
         return center.add(ref.multiply(radius * Math.cos(t))).add(side.multiply(radius * Math.sin(t)));
     };
     const out: number[] = [];
@@ -285,10 +301,10 @@ export class MoveArrowsHandler extends AxisDragHandler {
                 this._triadIds.push(context.displayMesh([mesh], { meshOpacity: 1, onTop: true }));
             }
             const ring: EdgeMeshData = {
-                position: new Float32Array(ringSegments(start, axis, RING_REFS[i], this.ringRadius)),
+                position: new Float32Array(this.ringAt(start, i)),
                 color: lit(i + 3) ? ARROW_HOVER_COLOR : AXIS_COLORS[i],
                 lineType: "solid",
-                lineWidth: lit(i + 3) ? 4 : 2,
+                lineWidth: lit(i + 3) ? 5 : 3,
                 range: [],
             };
             this._triadIds.push(context.displayMesh([ring], { onTop: true }));
@@ -302,8 +318,18 @@ export class MoveArrowsHandler extends AxisDragHandler {
         this._triadIds = [];
     }
 
+    /** Three arrows and three arcs share one spot: drawn half again as large as one arrow. */
+    protected override get handleLength(): number {
+        return super.handleLength * MOVE_HANDLE_SCALE;
+    }
+
     private get ringRadius(): number {
         return this.handleLength * RING_SCALE;
+    }
+
+    /** The turn handle about axis `i`: the quarter arc between the next two arrows. */
+    private ringAt(center: XYZ, i: number): number[] {
+        return ringSegments(center, AXES[i], RING_REFS[i], this.ringRadius, RING_FROM, RING_TO);
     }
 
     /** The handle under the pointer, by screen distance: arrows first, then rings. */
@@ -322,7 +348,7 @@ export class MoveArrowsHandler extends AxisDragHandler {
         AXES.forEach((axis, i) => consider(i, start, start.add(axis.multiply(this.handleLength)), a));
         if (best !== undefined) return best;
         AXES.forEach((axis, i) => {
-            const pts = ringSegments(start, axis, RING_REFS[i], this.ringRadius);
+            const pts = this.ringAt(start, i);
             for (let k = 0; k < pts.length; k += 6) {
                 consider(
                     i + 3,
