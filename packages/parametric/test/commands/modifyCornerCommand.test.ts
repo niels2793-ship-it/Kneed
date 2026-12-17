@@ -400,7 +400,7 @@ describe("ModifyCornerFeatureCommand commit", () => {
             (cmd as any).executeMainTask();
 
             const toast = pub.mock.calls.find((call) => call[0] === "showToast");
-            expect(toast?.[1]).toBe("error.default:{0}");
+            expect(toast?.[1]).toBe("error.msg.cornerSize");
             expect((body.features[0] as FilletFeatureData).radius).toBe(2);
         } finally {
             pub.mockRestore();

@@ -165,7 +165,7 @@ abstract class PrimitiveCommandBase extends MultistepCommand {
             return resolved === undefined || resolved > Precision.Distance;
         });
         if (!valid) {
-            PubSub.default.pub("showToast", "error.default:{0}", "Primitive sizes must be positive");
+            PubSub.default.pub("showToast", "error.msg.primitiveSize");
         }
         return valid;
     }
@@ -587,7 +587,7 @@ export class PrimitiveConeCommand extends RoundPrimitiveCommandBase {
         // unresolvable expression passes, for the feature's rebuild to report.
         const top = this.resolvedSize(this.radius2);
         if (top !== undefined && top < 0) {
-            PubSub.default.pub("showToast", "error.default:{0}", "Cone top radius must be non-negative");
+            PubSub.default.pub("showToast", "error.msg.coneTopRadius");
             return undefined;
         }
         return this.buildRoundFeature(this.radius2);

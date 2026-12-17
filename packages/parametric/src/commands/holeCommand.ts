@@ -203,7 +203,7 @@ export class HoleFeatureCommand extends MultistepCommand {
                     return await this.collectRawPoints();
                 }
                 if (this.centerPicks.length === 0) {
-                    PubSub.default.pub("showToast", "error.default:{0}", "Pick at least one hole center");
+                    PubSub.default.pub("showToast", "error.msg.holeCenter");
                     continue;
                 }
                 const deduced = deduceHoleFace(
@@ -356,7 +356,7 @@ export class HoleFeatureCommand extends MultistepCommand {
     protected override executeMainTask(): void {
         const picked = this.picked;
         if (picked === undefined || (this.stepDatas.length === 0 && this.boundCenters.length === 0)) {
-            PubSub.default.pub("showToast", "error.default:{0}", "Pick at least one hole center");
+            PubSub.default.pub("showToast", "error.msg.holeCenter");
             return;
         }
         if (!this.validateParams()) return;

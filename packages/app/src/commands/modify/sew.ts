@@ -35,7 +35,7 @@ export class Sew extends MultistepCommand {
 
     protected override executeMainTask() {
         if (!(this.tolerance > 0)) {
-            PubSub.default.pub("showToast", "error.default:{0}", "Invalid tolerance");
+            PubSub.default.pub("showToast", "error.msg.invalidTolerance");
             return;
         }
         // One sewed node replaces every input, so there is no successor to retarget.

@@ -330,7 +330,7 @@ export class ThickenFeatureCommand extends MultistepCommand {
         const node = this.stepDatas[0].nodes?.[0];
         const picked = this.pickedFaces();
         if (plan === undefined || picked.length === 0 || !(node instanceof ParametricBodyNode)) {
-            PubSub.default.pub("showToast", "error.default:{0}", "Invalid thickness");
+            PubSub.default.pub("showToast", "error.msg.invalidThickness");
             return;
         }
 

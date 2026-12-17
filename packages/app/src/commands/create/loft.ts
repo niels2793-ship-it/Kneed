@@ -116,7 +116,7 @@ export class LoftCommand extends CancelableCommand {
     private commitLoft(): void {
         if (!this.shape.isOk) {
             if (this.shapes.length < 2) {
-                PubSub.default.pub("showToast", "error.default:{0}", "Loft requires at least 2 sections");
+                PubSub.default.pub("showToast", "error.msg.loftSections");
             }
             return;
         }

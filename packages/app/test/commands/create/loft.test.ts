@@ -246,11 +246,7 @@ describe("LoftCommand", () => {
                 await cmd.executeAsync();
 
                 expect(addedNodes).toHaveLength(0);
-                expect(pub).toHaveBeenCalledWith(
-                    "showToast",
-                    "error.default:{0}",
-                    "Loft requires at least 2 sections",
-                );
+                expect(pub).toHaveBeenCalledWith("showToast", "error.msg.loftSections");
             } finally {
                 pub.mockRestore();
             }

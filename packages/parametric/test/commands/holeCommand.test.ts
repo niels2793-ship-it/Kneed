@@ -368,7 +368,7 @@ describe("HoleFeatureCommand step flow", () => {
             expect(await (command as any).executeSteps()).toBe(true);
 
             expect(calls).toBe(2);
-            expect(toasts.some((t) => t.includes("Pick at least one hole center"))).toBe(true);
+            expect(toasts.some((t) => t.includes("error.msg.holeCenter"))).toBe(true);
             expect((command as any).boundCenters).toHaveLength(1);
         } finally {
             restore();

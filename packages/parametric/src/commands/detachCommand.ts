@@ -54,7 +54,7 @@ export class DetachCommand extends MultistepCommand {
     protected override executeMainTask(): void {
         const picked = this.stepDatas[0].nodes?.[0];
         if (!isInstanceNode(picked) || picked.source === undefined) {
-            PubSub.default.pub("showToast", "error.default:{0}", "Select an instance");
+            PubSub.default.pub("showToast", "error.msg.selectInstance");
             return;
         }
         const instance = picked as INode & IInstanceNode & VisualNode;
@@ -102,7 +102,7 @@ export class DetachCommand extends MultistepCommand {
     private detachParametric(instance: BodyInstanceNode, source: ParametricBodyNode): void {
         const visible = this.visibleFeatures(source);
         if (visible.length === 0) {
-            PubSub.default.pub("showToast", "error.default:{0}", "The source has no visible features");
+            PubSub.default.pub("showToast", "error.msg.sourceEmpty");
             return;
         }
 

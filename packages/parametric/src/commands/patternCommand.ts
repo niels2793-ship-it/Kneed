@@ -239,7 +239,7 @@ abstract class PatternFeatureCommand extends MultistepCommand {
     protected override executeMainTask(): void {
         const body = this.stepDatas[0].nodes?.[0];
         if (!(body instanceof ParametricBodyNode)) {
-            PubSub.default.pub("showToast", "error.default:{0}", "Select a parametric body");
+            PubSub.default.pub("showToast", "error.msg.selectBody");
             return;
         }
         const feature = this.buildFeature(body);
@@ -262,7 +262,7 @@ abstract class PatternFeatureCommand extends MultistepCommand {
     protected lineSourceOrToast(): PatternLineSource | undefined {
         const source = this.lineSource(1);
         if (source === undefined) {
-            PubSub.default.pub("showToast", "error.default:{0}", "Select a line edge");
+            PubSub.default.pub("showToast", "error.msg.selectLineEdge");
         }
         return source;
     }
@@ -651,7 +651,7 @@ export class LinearPatternFeatureCommand extends PatternFeatureCommand {
         if (this.spacing !== "") {
             const spacing = this.resolveParameter(this.spacing, LENGTH_UNITS);
             if (!spacing.isOk || spacing.value === 0) {
-                PubSub.default.pub("showToast", "error.default:{0}", "Invalid pattern spacing");
+                PubSub.default.pub("showToast", "error.msg.invalidPatternSpacing");
                 return false;
             }
         }
@@ -673,7 +673,7 @@ export class LinearPatternFeatureCommand extends PatternFeatureCommand {
         if (this.spacing2 !== "") {
             const spacing2 = this.resolveParameter(this.spacing2, LENGTH_UNITS);
             if (!spacing2.isOk || spacing2.value === 0) {
-                PubSub.default.pub("showToast", "error.default:{0}", "Invalid pattern spacing 2");
+                PubSub.default.pub("showToast", "error.msg.invalidPatternSpacing2");
                 return false;
             }
         }
@@ -816,7 +816,7 @@ export class CircularPatternFeatureCommand extends PatternFeatureCommand {
         if (!super.validateParams()) return false;
         const angle = this.resolveParameter(this.angle, ANGLE_UNITS);
         if (!angle.isOk || angle.value === 0) {
-            PubSub.default.pub("showToast", "error.default:{0}", "Invalid pattern angle");
+            PubSub.default.pub("showToast", "error.msg.invalidPatternAngle");
             return false;
         }
         return true;
@@ -1051,7 +1051,7 @@ export class CurvePatternFeatureCommand extends PatternFeatureCommand {
     private distanceIsValid(frames: Result<PatternPathFrames> | undefined): boolean {
         const spacing = this.resolveParameter(this.spacing, LENGTH_UNITS);
         if (!spacing.isOk || spacing.value <= 0) {
-            PubSub.default.pub("showToast", "error.default:{0}", "Invalid pattern spacing");
+            PubSub.default.pub("showToast", "error.msg.invalidPatternSpacing");
             return false;
         }
         const count = this.resolveParameter(this.count, UNITLESS);
@@ -1081,7 +1081,7 @@ export class CurvePatternFeatureCommand extends PatternFeatureCommand {
     protected buildFeature(_body: ParametricBodyNode): PatternFeatureData | undefined {
         const source = capturePatternPathSource(this.stepDatas[1]?.shapes ?? []);
         if (source === undefined) {
-            PubSub.default.pub("showToast", "error.default:{0}", "Select the path edges on one body");
+            PubSub.default.pub("showToast", "error.msg.selectPathEdges");
             return undefined;
         }
         return {

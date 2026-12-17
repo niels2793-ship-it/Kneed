@@ -242,18 +242,18 @@ export class DraftFeatureCommand extends MultistepCommand {
         // typed, and one that no longer resolves fails the next rebuild rather than silently
         // tapering by nothing.
         if (this.angleNumber === undefined) {
-            PubSub.default.pub("showToast", "error.default:{0}", "Invalid draft angle");
+            PubSub.default.pub("showToast", "error.msg.invalidDraftAngle");
             return;
         }
         const body = this.stepDatas[1].nodes?.[0];
         const picked = this.stepDatas[1].shapes.filter((x) => x.shape.shapeType === ShapeTypes.face);
         if (!(body instanceof ParametricBodyNode) || picked.length === 0) {
-            PubSub.default.pub("showToast", "error.default:{0}", "Select at least one face to draft");
+            PubSub.default.pub("showToast", "error.msg.selectDraftFaces");
             return;
         }
         const neutral = this.neutral;
         if (neutral === undefined) {
-            PubSub.default.pub("showToast", "error.default:{0}", "Select a neutral plane");
+            PubSub.default.pub("showToast", "error.msg.selectNeutralPlane");
             return;
         }
 

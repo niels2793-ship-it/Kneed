@@ -970,7 +970,7 @@ function verifiedPatternPath(picked: readonly VisualShapeData[]): PatternPathSou
     if (picked.length === 0) return undefined;
     const source = capturePatternPathSource(picked);
     if (source === undefined) {
-        PubSub.default.pub("showToast", "error.default:{0}", "Select the path edges on one body");
+        PubSub.default.pub("showToast", "error.msg.selectPathEdges");
         return undefined;
     }
     const chained = orderPathEdges(picked.map((shape) => shape.shape as unknown as IEdge));

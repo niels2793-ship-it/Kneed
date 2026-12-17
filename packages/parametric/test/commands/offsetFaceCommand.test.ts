@@ -248,11 +248,7 @@ describe("OffsetFaceFeatureCommand commit", () => {
             (cmd as any).executeMainTask();
 
             expect(body.features).toHaveLength(0);
-            expect(pub).toHaveBeenCalledWith(
-                "showToast",
-                "error.default:{0}",
-                "Enter a distance other than 0",
-            );
+            expect(pub).toHaveBeenCalledWith("showToast", "error.msg.distanceZero");
         } finally {
             pub.mockRestore();
             restoreFactory();
@@ -268,11 +264,7 @@ describe("OffsetFaceFeatureCommand commit", () => {
             (cmd as any).executeMainTask();
 
             expect(body.features).toHaveLength(0);
-            expect(pub).toHaveBeenCalledWith(
-                "showToast",
-                "error.default:{0}",
-                "Select at least one face to move",
-            );
+            expect(pub).toHaveBeenCalledWith("showToast", "error.msg.selectMoveFaces");
         } finally {
             pub.mockRestore();
             restoreFactory();

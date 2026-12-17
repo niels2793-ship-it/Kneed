@@ -24,7 +24,7 @@ export class RemoveFaceCommand extends MultistepCommand {
     protected override executeMainTask() {
         const faces = this.stepDatas.at(-1)!.shapes.map((x) => x.shape as IFace);
         if (faces.length === 0) {
-            PubSub.default.pub("showToast", "error.default:{0}", "Select at least one face to remove");
+            PubSub.default.pub("showToast", "error.msg.selectRemoveFaces");
             return;
         }
 

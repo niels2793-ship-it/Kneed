@@ -64,7 +64,7 @@ export class Sweep extends CreateFromSelectionCommand {
         this.pathWire = undefined;
         const path = this.stepDatas.at(1)?.shapes ?? [];
         if (path.length === 0) {
-            PubSub.default.pub("showToast", "error.default:{0}", "Sweep requires a path");
+            PubSub.default.pub("showToast", "error.msg.sweepPath");
             return false;
         }
         const wire = this.buildWire(path);

@@ -1584,7 +1584,7 @@ export class ExtrudeFeatureCommand
         // infers its reach from the chain input, an up-to condition from its target.
         const condition = EXTRUDE_END_CONDITIONS[this.endCondition] ?? "blind";
         if (condition === "blind" && Math.abs(depth) < Precision.Float) {
-            PubSub.default.pub("showToast", "error.default:{0}", "Blind extrude needs a non-zero depth");
+            PubSub.default.pub("showToast", "error.msg.extrudeDepthZero");
             return;
         }
         // A negative depth is a direction, not a length: fold its sign into the flip. The

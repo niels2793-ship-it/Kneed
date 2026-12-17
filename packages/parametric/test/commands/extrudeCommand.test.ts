@@ -1424,20 +1424,20 @@ describe("ExtrudeEndTargetStep", () => {
         return { doc, pickShape, step, cmd };
     }
 
-    test.each([
-        "feature.extrude.endCondition.blind",
-        "feature.extrude.endCondition.throughAll",
-    ] as const)("%s needs no target and passes through without picking", async (endCondition) => {
-        const { doc, pickShape, step, cmd } = stepScenario(endCondition);
-        cmd.depth = 5; // the depth the drag step produced (zero would re-offer the drag)
-        const controller = new AsyncController();
+    test.each(["feature.extrude.endCondition.blind", "feature.extrude.endCondition.throughAll"] as const)(
+        "%s needs no target and passes through without picking",
+        async (endCondition) => {
+            const { doc, pickShape, step, cmd } = stepScenario(endCondition);
+            cmd.depth = 5; // the depth the drag step produced (zero would re-offer the drag)
+            const controller = new AsyncController();
 
-        const result = await step.execute(doc, controller);
+            const result = await step.execute(doc, controller);
 
-        expect(controller.result?.status).toBe("success");
-        expect(result?.shapes).toEqual([]);
-        expect(pickShape).not.toHaveBeenCalled();
-    });
+            expect(controller.result?.status).toBe("success");
+            expect(result?.shapes).toEqual([]);
+            expect(pickShape).not.toHaveBeenCalled();
+        },
+    );
 
     test("upToFace picks a single face of any node", async () => {
         const node = { id: "target" };
@@ -2504,11 +2504,7 @@ describe("ExtrudeFeatureCommand end condition commit", () => {
         try {
             (cmd as any).executeMainTask();
 
-            expect(pub).toHaveBeenCalledWith(
-                "showToast",
-                "error.default:{0}",
-                "Blind extrude needs a non-zero depth",
-            );
+            expect(pub).toHaveBeenCalledWith("showToast", "error.msg.extrudeDepthZero");
             expect(doc.modelManager.findNode((node) => node instanceof ParametricBodyNode)).toBeUndefined();
         } finally {
             pub.mockRestore();
@@ -3151,25 +3147,24 @@ describe("ExtrudeFeatureCommand opposite direction", () => {
         { condition: "feature.extrude.endCondition.upToFace" as I18nKeys, checked: true, z: -1 },
         { condition: "feature.extrude.endCondition.upToFace" as I18nKeys, checked: false, z: 1 },
         { condition: "feature.extrude.endCondition.blind" as I18nKeys, checked: true, z: 1 },
-    ])("the skipped drag's placeholder normal flips only for a reversed up-to ($condition, checked: $checked)", ({
-        condition,
-        checked,
-        z,
-    }) => {
-        const doc = new TestDocument({ application: createMockApplication() });
-        const sketch = new SketchNode({
-            document: doc,
-            plane: Plane.XY,
-            data: { entities: [], constraints: [] },
-        });
-        doc.modelManager.addNode(sketch);
-        const cmd = new ExtrudeFeatureCommand();
-        (cmd as any).stepDatas = [{ shapes: [], nodes: [sketch], type: "shape" }];
-        cmd.endCondition = condition;
-        cmd.oppositeDirection = checked;
+    ])(
+        "the skipped drag's placeholder normal flips only for a reversed up-to ($condition, checked: $checked)",
+        ({ condition, checked, z }) => {
+            const doc = new TestDocument({ application: createMockApplication() });
+            const sketch = new SketchNode({
+                document: doc,
+                plane: Plane.XY,
+                data: { entities: [], constraints: [] },
+            });
+            doc.modelManager.addNode(sketch);
+            const cmd = new ExtrudeFeatureCommand();
+            (cmd as any).stepDatas = [{ shapes: [], nodes: [sketch], type: "shape" }];
+            cmd.endCondition = condition;
+            cmd.oppositeDirection = checked;
 
-        expect((cmd as any).getDragData().normal.z).toBe(z);
-    });
+            expect((cmd as any).getDragData().normal.z).toBe(z);
+        },
+    );
 });
 
 describe("ExtrudeFeatureCommand push-pull operation", () => {

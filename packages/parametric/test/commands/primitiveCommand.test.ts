@@ -128,11 +128,7 @@ describe("primitive command option-panel sizes", () => {
             const cmd = roundCmd(PrimitiveConeCommand);
             cmd.radius2 = -1;
             expect((cmd as any).buildFeature()).toBeUndefined();
-            expect(pub).toHaveBeenCalledWith(
-                "showToast",
-                "error.default:{0}",
-                "Cone top radius must be non-negative",
-            );
+            expect(pub).toHaveBeenCalledWith("showToast", "error.msg.coneTopRadius");
         } finally {
             pub.mockRestore();
         }
@@ -156,11 +152,7 @@ describe("primitive command option-panel sizes", () => {
             (cmd as any).getHeightStepData();
             cmd.dy = 0;
             expect((cmd as any).buildFeature()).toBeUndefined();
-            expect(pub).toHaveBeenCalledWith(
-                "showToast",
-                "error.default:{0}",
-                "Primitive sizes must be positive",
-            );
+            expect(pub).toHaveBeenCalledWith("showToast", "error.msg.primitiveSize");
         } finally {
             pub.mockRestore();
         }
