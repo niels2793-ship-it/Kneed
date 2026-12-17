@@ -366,7 +366,7 @@ describe("ThreeView — resize", () => {
 
         const cam = view.camera as OrthographicCamera;
         const halfHeight =
-            Math.sqrt(3 * DEFAULT_CAMERA_OFFSET * DEFAULT_CAMERA_OFFSET) * Math.tan((25 * Math.PI) / 180);
+            Math.sqrt(3 * DEFAULT_CAMERA_OFFSET * DEFAULT_CAMERA_OFFSET) * Math.tan((15 * Math.PI) / 180);
         expect(cam.top).toBeCloseTo(halfHeight);
         expect(cam.bottom).toBeCloseTo(-halfHeight);
         expect(cam.right / cam.top).toBeCloseTo(1024 / 768);

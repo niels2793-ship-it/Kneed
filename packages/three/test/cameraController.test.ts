@@ -179,7 +179,7 @@ describe("CameraController — setSize", () => {
 
         const cam = cc.camera as OrthographicCamera;
         const distance = Math.sqrt(3 * DEFAULT_CAMERA_OFFSET * DEFAULT_CAMERA_OFFSET);
-        const halfHeight = distance * Math.tan((25 * Math.PI) / 180);
+        const halfHeight = distance * Math.tan((15 * Math.PI) / 180);
         expect(cam.top).toBeCloseTo(halfHeight);
         expect(cam.bottom).toBeCloseTo(-halfHeight);
         expect(cam.right / cam.left).toBeCloseTo(-1);
@@ -408,7 +408,7 @@ describe("CameraController — fitContent", () => {
         cc.fitContent();
 
         // Empty scene produces an invalid sphere, so SHAPE_EMPTY_SIZE (180) is used
-        const expectedDistance = 180 / Math.sin((25 * Math.PI) / 180);
+        const expectedDistance = 180 / Math.sin((15 * Math.PI) / 180);
         expect(cc.target.x).toBeCloseTo(0);
         expect(cc.target.y).toBeCloseTo(0);
         expect(cc.target.z).toBeCloseTo(0);
@@ -425,7 +425,7 @@ describe("CameraController — fitContent", () => {
 
         // 1.3: the room `fitContent` leaves around the shape.
         const radius = Math.sqrt(3 * 10 * 10) * 1.3;
-        const expectedDistance = radius / Math.sin((25 * Math.PI) / 180);
+        const expectedDistance = radius / Math.sin((15 * Math.PI) / 180);
         expect(cc.target.x).toBeCloseTo(0);
         expect(cc.target.y).toBeCloseTo(0);
         expect(cc.target.z).toBeCloseTo(0);
@@ -451,7 +451,7 @@ describe("CameraController — fitContent", () => {
         const position = cc.cameraPosition;
         expect([position.x, position.y, position.z].every(Number.isFinite)).toBe(true);
         expect(position.distanceTo(cc.cameraTarget)).toBeCloseTo(
-            (Math.sqrt(3 * 10 * 10) * 1.3) / Math.sin((25 * Math.PI) / 180),
+            (Math.sqrt(3 * 10 * 10) * 1.3) / Math.sin((15 * Math.PI) / 180),
         );
     });
 
@@ -480,7 +480,7 @@ describe("CameraController — fitContent", () => {
 
         // The 500 mm datum square must not decide the framing.
         const radius = Math.sqrt(3 * 10 * 10) * 1.3;
-        const expectedDistance = radius / Math.sin((25 * Math.PI) / 180);
+        const expectedDistance = radius / Math.sin((15 * Math.PI) / 180);
         expect(cc.cameraPosition.distanceTo(cc.cameraTarget)).toBeCloseTo(expectedDistance);
         expect(part.parent).toBe(visualShapes);
     });
@@ -493,9 +493,9 @@ describe("CameraController — fitContent", () => {
         cc.fitContent();
 
         const radius = Math.sqrt(3 * 10 * 10) * 1.3;
-        const expectedDistance = radius / Math.sin((25 * Math.PI) / 180);
+        const expectedDistance = radius / Math.sin((15 * Math.PI) / 180);
         const cam = cc.camera as OrthographicCamera;
-        expect(cam.top).toBeCloseTo(expectedDistance * Math.tan((25 * Math.PI) / 180));
+        expect(cam.top).toBeCloseTo(expectedDistance * Math.tan((15 * Math.PI) / 180));
         expect(cc.cameraPosition.distanceTo(cc.cameraTarget)).toBeCloseTo(expectedDistance);
     });
 });
@@ -700,12 +700,12 @@ describe("CameraController — transitions", () => {
 
         advance(cc);
 
-        expect((cc.camera as OrthographicCamera).top).toBeCloseTo(200 * Math.tan((25 * Math.PI) / 180));
+        expect((cc.camera as OrthographicCamera).top).toBeCloseTo(200 * Math.tan((15 * Math.PI) / 180));
     });
 
     test("fitContent with a duration flies rather than snapping", () => {
         const cc = new CameraController(createFakeView());
-        const distance = 180 / Math.sin((25 * Math.PI) / 180);
+        const distance = 180 / Math.sin((15 * Math.PI) / 180);
 
         cc.fitContent({ duration: 300 });
         expect(cc.cameraPosition.distanceTo(cc.cameraTarget)).toBeCloseTo(
@@ -727,7 +727,7 @@ describe("CameraController — transitions", () => {
         // mid-way from, which would leave it parked off to the side
         expect(cc.cameraPosition.x).toBeCloseTo(0);
         expect(cc.cameraPosition.y).toBeCloseTo(0);
-        expect(cc.cameraPosition.z).toBeCloseTo(180 / Math.sin((25 * Math.PI) / 180));
+        expect(cc.cameraPosition.z).toBeCloseTo(180 / Math.sin((15 * Math.PI) / 180));
     });
 
     test.each([

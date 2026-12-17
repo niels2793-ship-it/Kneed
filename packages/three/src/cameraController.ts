@@ -35,7 +35,8 @@ const DEG_TO_RAD = Math.PI / 180.0;
 const ZOOM_SPEED_FACTOR = 0.1;
 const ROTATE_SPEED_FACTOR = 0.5;
 const PAN_SPEED_FACTOR = 0.002;
-const CAMERA_FOV = 50;
+// Narrow, as Shapr3D frames a part: a wide lens bends a close box into a wedge.
+const CAMERA_FOV = 30;
 const CAMERA_NEAR = 0.1;
 const CAMERA_FAR = 1e6;
 const MIN_CARME_TO_TARGET = 50;
