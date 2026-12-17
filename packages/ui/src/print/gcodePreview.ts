@@ -1,10 +1,11 @@
 // Part of the Kneed project, under the AGPL-3.0 License.
 //
-// The layer preview after slicing: every extruding move of the G-code drawn as lines, with a
-// slider that shows the print up to a chosen layer — the top layer in orange.
+// The layer preview after slicing: every extruding move of the G-code drawn as lines coloured by
+// what it prints (walls, infill, support, ...), a legend whose ticks hide a kind, and a slider
+// that shows the print up to a chosen layer.
 
-import { I18n } from "@chili3d/core";
-import { div, input, span } from "@chili3d/element";
+import { I18n, type I18nKeys } from "@chili3d/core";
+import { div, input, label, span } from "@chili3d/element";
 import {
     BufferGeometry,
     Color,
@@ -17,19 +18,78 @@ import {
     WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import type { GcodeLayer } from "./gcode";
+import { FEATURE_KINDS, type FeatureKind, type GcodeLayer } from "./gcode";
 import style from "./gcodePreview.module.css";
 
-const LOWER_COLOR = 0x6f8fb0;
-const TOP_COLOR = 0xff7a33;
+/** Colours close to what OrcaSlicer and Creality Print use, so the preview reads the same. */
+export const FEATURE_COLORS: Record<FeatureKind, number> = {
+    outerWall: 0xff8a3d,
+    innerWall: 0xffd45e,
+    infill: 0xc0392b,
+    solid: 0x9b59d0,
+    top: 0xff4d4d,
+    support: 0x3fbf6f,
+    skirt: 0x1fa391,
+    other: 0x9aa3ad,
+};
+
+/** The kinds the layers use, in legend order. */
+export function kindsIn(layers: GcodeLayer[]): FeatureKind[] {
+    const seen = new Set<number>();
+    for (const layer of layers) for (const kind of layer.kinds) seen.add(kind);
+    return FEATURE_KINDS.filter((_, i) => seen.has(i));
+}
+
+/**
+ * The box round what is printed, leaving out the "other" moves (the purge line along the bed's
+ * edge, a prime tower) unless there is nothing else, so the camera frames the model itself.
+ */
+export function printedBounds(layers: GcodeLayer[]) {
+    const other = FEATURE_KINDS.indexOf("other");
+    const grow = (skipOther: boolean) => {
+        const min = new Vector3(Infinity, Infinity, Infinity);
+        const max = new Vector3(-Infinity, -Infinity, -Infinity);
+        const point = new Vector3();
+        for (const layer of layers) {
+            layer.kinds.forEach((kind, i) => {
+                if (skipOther && kind === other) return;
+                for (let j = i * 6; j < i * 6 + 6; j += 3) {
+                    point.set(layer.segments[j], layer.segments[j + 1], layer.segments[j + 2]);
+                    min.min(point);
+                    max.max(point);
+                }
+            });
+        }
+        return { min, max };
+    };
+    const model = grow(true);
+    return Number.isFinite(model.min.x) ? model : grow(false);
+}
+
+/** The segments of `layers` whose kind is not hidden, with a colour per vertex. */
+export function visibleLines(layers: GcodeLayer[], hidden: ReadonlySet<FeatureKind>) {
+    const colors = FEATURE_KINDS.map((kind) => new Color(FEATURE_COLORS[kind]));
+    const positions: number[] = [];
+    const rgb: number[] = [];
+    for (const layer of layers) {
+        layer.kinds.forEach((kind, i) => {
+            if (hidden.has(FEATURE_KINDS[kind])) return;
+            for (let j = i * 6; j < i * 6 + 6; j++) positions.push(layer.segments[j]);
+            const { r, g, b } = colors[kind];
+            rgb.push(r, g, b, r, g, b);
+        });
+    }
+    return { positions: new Float32Array(positions), colors: new Float32Array(rgb) };
+}
 
 export class GcodePreview extends HTMLElement {
     private readonly renderer: WebGLRenderer;
     private readonly scene = new Scene();
     private readonly camera = new PerspectiveCamera(40, 1, 0.1, 5000);
     private readonly controls: OrbitControls;
-    private readonly lower: LineSegments;
-    private readonly top: LineSegments;
+    private readonly lines: LineSegments;
+    private readonly hiddenKinds = new Set<FeatureKind>();
+    private shown = 0;
     private readonly slider = input({ className: style.slider, type: "range", min: "1" });
     private readonly label = span({ className: style.label });
     private readonly resizeObserver: ResizeObserver;
@@ -39,6 +99,7 @@ export class GcodePreview extends HTMLElement {
         super();
         this.className = style.root;
         const canvasHost = div({ className: style.canvas });
+        canvasHost.append(this.legend());
         this.append(canvasHost, div({ className: style.bar }, this.slider, this.label));
 
         this.renderer = new WebGLRenderer({ antialias: true });
@@ -49,9 +110,8 @@ export class GcodePreview extends HTMLElement {
         this.controls = new OrbitControls(this.camera, this.renderer.domElement);
         this.controls.addEventListener("change", this.requestRender);
 
-        this.lower = new LineSegments(new BufferGeometry(), new LineBasicMaterial({ color: LOWER_COLOR }));
-        this.top = new LineSegments(new BufferGeometry(), new LineBasicMaterial({ color: TOP_COLOR }));
-        this.scene.add(this.lower, this.top);
+        this.lines = new LineSegments(new BufferGeometry(), new LineBasicMaterial({ vertexColors: true }));
+        this.scene.add(this.lines);
 
         this.slider.max = String(Math.max(1, layers.length));
         this.slider.value = this.slider.max;
@@ -63,16 +123,26 @@ export class GcodePreview extends HTMLElement {
         this.showUpTo(layers.length);
     }
 
+    private legend() {
+        return div(
+            { className: style.legend },
+            ...kindsIn(this.layers).map((kind) => {
+                const tick = input({ type: "checkbox", checked: true });
+                tick.onchange = () => {
+                    if (tick.checked) this.hiddenKinds.delete(kind);
+                    else this.hiddenKinds.add(kind);
+                    this.showUpTo(this.shown);
+                };
+                const swatch = span({ className: style.swatch });
+                swatch.style.background = `#${FEATURE_COLORS[kind].toString(16).padStart(6, "0")}`;
+                const name = span({ textContent: I18n.translate(`print.feature.${kind}` as I18nKeys) });
+                return label({ className: style.legendItem }, tick, swatch, name);
+            }),
+        );
+    }
+
     private frameAll() {
-        const min = new Vector3(Infinity, Infinity, Infinity);
-        const max = new Vector3(-Infinity, -Infinity, -Infinity);
-        for (const layer of this.layers) {
-            const s = layer.segments;
-            for (let i = 0; i < s.length; i += 3) {
-                min.min(new Vector3(s[i], s[i + 1], s[i + 2]));
-                max.max(new Vector3(s[i], s[i + 1], s[i + 2]));
-            }
-        }
+        const { min, max } = printedBounds(this.layers);
         if (!Number.isFinite(min.x)) return;
         const center = min.clone().add(max).multiplyScalar(0.5);
         const size = max.clone().sub(min).length() || 50;
@@ -82,27 +152,20 @@ export class GcodePreview extends HTMLElement {
     }
 
     private showUpTo(count: number) {
-        const below = this.layers.slice(0, Math.max(0, count - 1));
+        this.shown = count;
         const current = this.layers[count - 1];
-        this.setPoints(this.lower, below);
-        this.setPoints(this.top, current ? [current] : []);
+        const { positions, colors } = visibleLines(
+            this.layers.slice(0, Math.max(0, count)),
+            this.hiddenKinds,
+        );
+        this.lines.geometry.dispose();
+        this.lines.geometry = new BufferGeometry();
+        this.lines.geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+        this.lines.geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
         const z = current ? current.z.toFixed(2) : "0";
         const pause = current?.pauseAfter ? ` · ${I18n.translate("print.pauseAfterLayer")}` : "";
         this.label.textContent = `${I18n.translate("print.layer")} ${count} / ${this.layers.length} · Z ${z} mm${pause}`;
         this.requestRender();
-    }
-
-    private setPoints(lines: LineSegments, layers: GcodeLayer[]) {
-        const total = layers.reduce((sum, l) => sum + l.segments.length, 0);
-        const merged = new Float32Array(total);
-        let offset = 0;
-        for (const layer of layers) {
-            merged.set(layer.segments, offset);
-            offset += layer.segments.length;
-        }
-        lines.geometry.dispose();
-        lines.geometry = new BufferGeometry();
-        lines.geometry.setAttribute("position", new Float32BufferAttribute(merged, 3));
     }
 
     private readonly resize = () => {
@@ -132,10 +195,8 @@ export class GcodePreview extends HTMLElement {
         if (this.frame) cancelAnimationFrame(this.frame);
         this.resizeObserver.disconnect();
         this.controls.dispose();
-        this.lower.geometry.dispose();
-        this.top.geometry.dispose();
-        (this.lower.material as LineBasicMaterial).dispose();
-        (this.top.material as LineBasicMaterial).dispose();
+        this.lines.geometry.dispose();
+        (this.lines.material as LineBasicMaterial).dispose();
         this.renderer.dispose();
     }
 }

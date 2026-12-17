@@ -1,6 +1,6 @@
 // Part of the Kneed project, under the AGPL-3.0 License.
 
-import { PAUSE_MARK, parseGcode } from "../src/print/gcode";
+import { FEATURE_KINDS, featureOf, PAUSE_MARK, parseGcode } from "../src/print/gcode";
 
 describe("parseGcode", () => {
     test("groups extruding moves per layer and skips travel", () => {
@@ -56,5 +56,40 @@ describe("parseGcode", () => {
             [0.2, true],
             [0.4, false],
         ]);
+    });
+});
+
+describe("parseGcode — features", () => {
+    test("tags each segment with the feature above it", () => {
+        const text = [
+            "G90",
+            "M83",
+            "G1 Z0.2",
+            ";TYPE:Outer wall",
+            "G1 X10 E1",
+            ";TYPE:Sparse infill",
+            "G1 X20 E1",
+            "; FEATURE: Support interface",
+            "G1 X30 E1",
+            ";TYPE:Prime tower",
+            "G1 X40 E1",
+        ].join("\n");
+        const [layer] = parseGcode(text);
+        expect(Array.from(layer.kinds).map((k) => FEATURE_KINDS[k])).toEqual([
+            "outerWall",
+            "infill",
+            "support",
+            "other",
+        ]);
+    });
+
+    test.each([
+        [";TYPE:Internal Bridge", "solid"],
+        [";TYPE:Top surface", "top"],
+        [";TYPE:Brim", "skirt"],
+        [";TYPE:Inner wall", "innerWall"],
+        ["; just a comment", undefined],
+    ])("%s is %s", (line, kind) => {
+        expect(featureOf(line)).toBe(kind);
     });
 });

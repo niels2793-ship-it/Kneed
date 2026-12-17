@@ -4,10 +4,62 @@
 // Only what a preview needs: G0/G1 lines, absolute/relative positioning (G90/G91) and
 // extrusion (M82/M83), G92 resets. Arcs (G2/G3) are drawn as their chord.
 
+/** What a stretch of G-code prints, grouped the way the preview colours and hides it. */
+export const FEATURE_KINDS = [
+    "outerWall",
+    "innerWall",
+    "infill",
+    "solid",
+    "top",
+    "support",
+    "skirt",
+    "other",
+] as const;
+export type FeatureKind = (typeof FEATURE_KINDS)[number];
+
+/** The slicer's own feature names (OrcaSlicer `; FEATURE:`, PrusaSlicer `;TYPE:`), lower case. */
+const FEATURE_NAMES: Record<string, FeatureKind> = {
+    "outer wall": "outerWall",
+    perimeter: "innerWall",
+    "external perimeter": "outerWall",
+    "inner wall": "innerWall",
+    "overhang wall": "innerWall",
+    "overhang perimeter": "innerWall",
+    "sparse infill": "infill",
+    "internal infill": "infill",
+    "internal solid infill": "solid",
+    "solid infill": "solid",
+    "bottom surface": "solid",
+    bridge: "solid",
+    "bridge infill": "solid",
+    "internal bridge": "solid",
+    "gap infill": "solid",
+    "top surface": "top",
+    "top solid infill": "top",
+    ironing: "top",
+    support: "support",
+    "support material": "support",
+    "support interface": "support",
+    "support material interface": "support",
+    "support transition": "support",
+    skirt: "skirt",
+    brim: "skirt",
+    "skirt/brim": "skirt",
+};
+
+/** The kind a feature comment names, or undefined when the line is no feature comment. */
+export function featureOf(line: string): FeatureKind | undefined {
+    const match = /^;\s*(?:FEATURE|TYPE)\s*:\s*(.+)$/i.exec(line.trim());
+    if (!match) return undefined;
+    return FEATURE_NAMES[match[1].trim().toLowerCase()] ?? "other";
+}
+
 export interface GcodeLayer {
     z: number;
     /** Extruding segments as x1,y1,z1,x2,y2,z2 runs. */
     segments: Float32Array;
+    /** Per segment, its index in `FEATURE_KINDS`. */
+    kinds: Uint8Array;
     /** The printer pauses once this layer is done (Kneed's "Pauze op hoogte"). */
     pauseAfter?: boolean;
 }
@@ -24,6 +76,7 @@ interface State {
     absoluteE: boolean;
     /** Z of the last extruding move: the layer a pause follows, whatever a z-hop did since. */
     printedZ: number;
+    kind: number;
 }
 
 function readWord(line: string, letter: string): number | undefined {
@@ -41,12 +94,23 @@ function applyMode(code: string, state: State): boolean {
 }
 
 export function parseGcode(text: string): GcodeLayer[] {
-    const state: State = { x: 0, y: 0, z: 0, e: 0, absolute: true, absoluteE: true, printedZ: 0 };
-    const byZ = new Map<number, number[]>();
+    const state: State = {
+        x: 0,
+        y: 0,
+        z: 0,
+        e: 0,
+        absolute: true,
+        absoluteE: true,
+        printedZ: 0,
+        kind: FEATURE_KINDS.indexOf("other"),
+    };
+    const byZ = new Map<number, LayerPoints>();
     const pausedAt = new Set<number>();
 
     for (const raw of text.split("\n")) {
         if (raw.startsWith(PAUSE_MARK)) pausedAt.add(zKey(state.printedZ));
+        const feature = raw.startsWith(";") ? featureOf(raw) : undefined;
+        if (feature) state.kind = FEATURE_KINDS.indexOf(feature);
         const line = raw.split(";")[0].trim();
         if (line.length === 0) continue;
         const code = line.split(/\s+/)[0].toUpperCase();
@@ -64,16 +128,22 @@ export function parseGcode(text: string): GcodeLayer[] {
         .sort((a, b) => a[0] - b[0])
         .map(([z, points]) => ({
             z,
-            segments: new Float32Array(points),
+            segments: new Float32Array(points.segments),
+            kinds: new Uint8Array(points.kinds),
             ...(pausedAt.has(z) ? { pauseAfter: true } : {}),
         }));
+}
+
+interface LayerPoints {
+    segments: number[];
+    kinds: number[];
 }
 
 function zKey(z: number): number {
     return Math.round(z * 1000) / 1000;
 }
 
-function moveTo(line: string, state: State, byZ: Map<number, number[]>) {
+function moveTo(line: string, state: State, byZ: Map<number, LayerPoints>) {
     const next = (value: number | undefined, current: number) =>
         value === undefined ? current : state.absolute ? value : current + value;
     const x = next(readWord(line, "X"), state.x);
@@ -88,10 +158,11 @@ function moveTo(line: string, state: State, byZ: Map<number, number[]>) {
         const key = zKey(z);
         let points = byZ.get(key);
         if (!points) {
-            points = [];
+            points = { segments: [], kinds: [] };
             byZ.set(key, points);
         }
-        points.push(state.x, state.y, z, x, y, z);
+        points.segments.push(state.x, state.y, z, x, y, z);
+        points.kinds.push(state.kind);
         state.printedZ = z;
     }
     state.x = x;
