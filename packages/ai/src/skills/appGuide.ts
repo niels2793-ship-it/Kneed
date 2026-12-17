@@ -89,7 +89,7 @@ ${navigationProfiles()}
 - Escape clears the selection, or cancels the command in progress. While picking, Enter or Space accepts the current pick, and Tab cycles to the next overlapping shape under the cursor.`,
 
     `## Reorienting the view
-- The coloured X/Y/Z bubbles in the top-right corner are an axis gizmo — there is no view cube. Click a bubble to snap the camera to look straight along that axis; drag the gizmo to orbit freely.
+- The view cube in the top-right corner has named sides (Top, Front, Right, …): click a side to look straight at it; drag the cube to orbit freely; in a straight view the small arrows around it turn to the neighbouring side.
 - Occluding geometry: either hide the node (the eye icon in the model tree) or move the camera around it.`,
 
     `## Model tree and property panel
