@@ -318,7 +318,7 @@ export default {
         "home.tip9":
             "Druk R, C of L en klik een vlak of zijde: de schets opent daar en je tekent meteen. 40 Tab 30 Enter maakt een rechthoek van 40 × 30.",
         "home.tip10":
-            "M verplaatst onderdelen met pijlen of draait ze met de ringen. Typ een maat en druk Enter om af te ronden.",
+            "M verplaatst onderdelen met pijlen of draait ze met de boogjes tussen de pijlen. Typ een maat en druk Enter om af te ronden.",
         "ai.error.noRefs": "nog niets geregistreerd",
         "ai.error.prefix": "Fout: {0}",
         "annotation.referenceLost{0}":

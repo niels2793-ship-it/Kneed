@@ -323,7 +323,7 @@ export default {
         "home.tip9":
             "Press R, C or L and click a plane or a face: the sketch opens there and you draw at once. 40 Tab 30 Enter makes a 40 × 30 rectangle.",
         "home.tip10":
-            "M moves parts with arrows, or turns them with the rings. Type a number and press Enter to finish.",
+            "M moves parts with arrows, or turns them with the arcs between the arrows. Type a number and press Enter to finish.",
         "corner.failed":
             "That size does not fit here (it is wider than the wall it sits on). Try a smaller one.",
         "feature.failed": "This feature cannot be built with its current sizes or references.",
