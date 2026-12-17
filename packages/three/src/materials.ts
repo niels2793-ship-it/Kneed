@@ -145,6 +145,20 @@ export const highlightFaceMaterial = new MeshLambertMaterial({
     polygonOffsetUnits: -4,
 });
 
+/**
+ * A whole part when it is selected: Shapr3D tints the body a soft blue, so the selection
+ * reads from its faces as well as from its blue outline.
+ */
+export const selectedBodyFaceMaterial = new MeshLambertMaterial({
+    color: ThreeHelper.fromColor(VisualConfig.selectedBodyColor),
+    emissive: ThreeHelper.fromColor(VisualConfig.selectedBodyColor),
+    emissiveIntensity: 0.3,
+    side: DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
+    polygonOffsetUnits: -4,
+});
+
 export const lockFaceMaterial = new MeshLambertMaterial({
     color: 0x6a6a6a,
     transparent: true,

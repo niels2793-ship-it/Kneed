@@ -13,6 +13,7 @@ import {
     highlightVertexMaterial,
     hilightEdgeMaterial,
     partEdgeMaterial,
+    selectedBodyFaceMaterial,
     selectedEdgeMaterial,
     selectedVertexMaterial,
 } from "../src/materials";
@@ -531,6 +532,21 @@ describe("GeometryState with ThreeGeometry", () => {
         highlighter.addState(geo, VisualStates.edgeSelected, ShapeTypes.shape);
         expect(geo.edges()?.material).toBe(selectedEdgeMaterial);
         expect(geo.edges()?.material).not.toBe(originalEdgeMat);
+    });
+
+    test("a selected part is tinted, and gets its own material back when deselected", () => {
+        const originalFaceMat = geo.faces()?.material;
+        highlighter.addState(geo, VisualStates.edgeSelected, ShapeTypes.shape);
+        expect(geo.faces()?.material).toBe(selectedBodyFaceMaterial);
+
+        highlighter.removeState(geo, VisualStates.edgeSelected, ShapeTypes.shape);
+        expect(geo.faces()?.material).toBe(originalFaceMat);
+    });
+
+    test("the pointer's tint wins over the selection's", () => {
+        highlighter.addState(geo, VisualStates.edgeSelected, ShapeTypes.shape);
+        highlighter.addState(geo, VisualStates.faceHighlight, ShapeTypes.shape);
+        expect(geo.faces()?.material).toBe(highlightFaceMaterial);
     });
 
     test("shape rebuilds preserve whole-node selection on every geometry", () => {

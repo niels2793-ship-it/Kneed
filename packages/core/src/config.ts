@@ -46,6 +46,8 @@ export class VisualItemConfig extends Observable {
     highlightFaceColor = 0xc2e0ff;
     selectedEdgeColor = 0x1a73e8;
     selectedFaceColor = 0x5b9cf5;
+    // a whole selected part: lighter than a picked face, deeper than the hover tint
+    selectedBodyColor = 0xcfe1fb;
     editVertexSize = 7;
     editVertexColor = 0x1a73e8;
     hintVertexSize = 5;

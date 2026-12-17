@@ -24,6 +24,7 @@ import {
     highlightFaceMaterial,
     highlightVertexMaterial,
     hilightEdgeMaterial,
+    selectedBodyFaceMaterial,
     selectedEdgeMaterial,
     selectedFaceColoredMaterial,
     selectedVertexMaterial,
@@ -102,6 +103,8 @@ export class GeometryState {
                 this.visual.setFacesMateiralTemperary(faceTransparentMaterial);
             } else if (VisualStateUtils.hasState(newState, VisualStates.faceHighlight)) {
                 this.visual.setFacesMateiralTemperary(highlightFaceMaterial);
+            } else if (VisualStateUtils.hasState(newState, VisualStates.edgeSelected)) {
+                this.visual.setFacesMateiralTemperary(selectedBodyFaceMaterial);
             }
         } else if (isHighlightable(this.visual)) {
             if (newState !== VisualStates.normal) {
