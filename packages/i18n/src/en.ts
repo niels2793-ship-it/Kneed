@@ -310,6 +310,12 @@ export default {
         "viewport.emptyHint.drop": "or drop a STEP, STL or 3MF file here",
         "toast.lookAt.pickFace": "Pick a face first, then press V to look straight at it",
         "prompt.select.modelsOrAll": "Pick parts, or press ✓ for the whole design",
+        "shortcuts.group.sketch": "Sketching",
+        "shortcuts.group.shape": "Shapes",
+        "shortcuts.group.move": "Moving",
+        "shortcuts.group.view": "View",
+        "shortcuts.group.general": "General",
+        "shortcuts.group.tool": "While a tool runs",
         "toast.paste.otherDocument": "Paste works within the design you copied from",
         "command.feature.deleteFaces": "Delete face",
         "deleteFaces.failed":

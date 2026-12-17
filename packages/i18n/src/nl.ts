@@ -304,6 +304,12 @@ export default {
         "viewport.emptyHint.drop": "of sleep een STEP-, STL- of 3MF-bestand hierheen",
         "toast.lookAt.pickFace": "Kies eerst een vlak, druk dan V om er recht op te kijken",
         "prompt.select.modelsOrAll": "Kies onderdelen, of klik ✓ voor het hele ontwerp",
+        "shortcuts.group.sketch": "Schetsen",
+        "shortcuts.group.shape": "Vormen",
+        "shortcuts.group.move": "Verplaatsen",
+        "shortcuts.group.view": "Weergave",
+        "shortcuts.group.general": "Algemeen",
+        "shortcuts.group.tool": "Tijdens een gereedschap",
         "toast.paste.otherDocument": "Plakken kan alleen in het ontwerp waaruit je kopieerde",
         "command.feature.deleteFaces": "Vlak verwijderen",
         "deleteFaces.failed":

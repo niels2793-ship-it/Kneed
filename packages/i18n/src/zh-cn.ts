@@ -303,6 +303,12 @@ export default {
         "viewport.emptyHint.drop": "或将 STEP、STL 或 3MF 文件拖到这里",
         "toast.lookAt.pickFace": "请先选择一个面，然后按 V 正视它",
         "prompt.select.modelsOrAll": "选择零件，或点击 ✓ 导出整个设计",
+        "shortcuts.group.sketch": "草图",
+        "shortcuts.group.shape": "形状",
+        "shortcuts.group.move": "移动",
+        "shortcuts.group.view": "视图",
+        "shortcuts.group.general": "常规",
+        "shortcuts.group.tool": "工具运行时",
         "toast.paste.otherDocument": "Paste works within the design you copied from",
         "command.feature.deleteFaces": "Delete face",
         "deleteFaces.failed":
