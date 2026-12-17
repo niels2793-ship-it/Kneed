@@ -151,6 +151,27 @@ describe("showDialog", () => {
         expect(document.body.querySelector("dialog")).toBeNull();
     });
 
+    test("Enter in a field that keeps its keys from hotkeys still confirms", () => {
+        let clicked = false;
+        const field = document.createElement("input");
+        field.onkeydown = (e) => e.stopPropagation();
+        const buttons: DialogButton[] = [
+            {
+                content: "common.confirm" as I18nKeys,
+                onclick: async () => {
+                    clicked = true;
+                },
+            },
+            { content: "common.cancel" as I18nKeys },
+        ];
+        showDialog("dialog.title" as I18nKeys, field, buttons);
+
+        field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+
+        expect(clicked).toBe(true);
+        expect(document.body.querySelector("dialog")).toBeNull();
+    });
+
     test("should keep dialog open when shouldClose returns false", () => {
         const content = document.createElement("div");
         const buttons: DialogButton[] = [

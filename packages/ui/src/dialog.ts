@@ -29,11 +29,13 @@ function renderDialog(
     combinedButtons: DialogButton[],
 ) {
     const closeDialog = () => {
-        dialog.removeEventListener("keydown", handleKeyDown);
+        dialog.removeEventListener("keydown", handleKeyDown, true);
         dialog.remove();
     };
     const handleKeyDown = (e: KeyboardEvent) => handleDialogKeyDown(e, combinedButtons, closeDialog);
-    dialog.addEventListener("keydown", handleKeyDown);
+    // Capture: a dialog's fields stop their keydowns from bubbling so typing a number does not
+    // fire a hotkey, which also kept Enter (confirm) and Escape (cancel) from the dialog.
+    dialog.addEventListener("keydown", handleKeyDown, true);
     dialog.append(createDialogContent(title, content, combinedButtons, closeDialog));
 }
 

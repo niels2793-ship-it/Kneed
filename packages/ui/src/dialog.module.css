@@ -78,3 +78,22 @@ dialog::backdrop {
 .content :focus-visible:not(input, select, textarea, button) {
     outline: none;
 }
+
+/* Plain fields a command builds for its dialog: the property panel's look, not the browser's */
+.content input:not([type="checkbox"], [type="radio"], [type="color"]),
+.content select {
+    box-sizing: border-box;
+    height: 26px;
+    padding: 2px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: var(--input-background-color, var(--background-color));
+    color: var(--foreground-color);
+    font: inherit;
+    outline: none;
+
+    &:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color) 20%, transparent);
+    }
+}
