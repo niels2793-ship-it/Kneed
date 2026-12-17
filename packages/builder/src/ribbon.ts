@@ -197,6 +197,7 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
                     [
                         { type: "split", items: ["feature.patternLinear", "feature.patternCircular"] },
                         "feature.split",
+                        "modify.moveArrows",
                     ],
                 ],
             },
@@ -206,7 +207,7 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
             },
             {
                 groupName: "ribbon.group.measure",
-                items: [["measure.length", "measure.angle", "modify.moveArrows"], ["view.section"]],
+                items: [["measure.length", "measure.angle", "view.section"]],
             },
             {
                 groupName: "ribbon.group.print",

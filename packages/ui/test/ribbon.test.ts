@@ -155,10 +155,10 @@ describe("RibbonUI", () => {
         expect(appName.textContent).toContain("Kneed - v");
     });
 
-    test("should render github link", () => {
+    test("has no outside link in the title bar: the start screen credits the upstream project", () => {
         const { ui } = createRibbonUI();
-        const link = mustQuery(ui, "a");
-        expect(link.getAttribute("href")).toBe("https://github.com/xiangechen/chili3d");
+        expect(ui.querySelector(".r-title-bar")).not.toBeNull();
+        expect(ui.querySelector(".r-title-bar a")).toBeNull();
     });
 
     test("should render ribbon groups for each tab", () => {
