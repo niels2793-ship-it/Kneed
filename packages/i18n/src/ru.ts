@@ -350,6 +350,7 @@ export default {
         "helix.turns": "Витки",
         "home.recent": "Недавние проекты",
         "home.recent.empty": "Пока нет недавних документов. Создайте или откройте документ, чтобы начать.",
+        "home.starter.blank": "Пустой проект",
         "home.videos": "Видео сообщества",
         "home.videos.recent": "Обновления",
         "home.videos.cases": "Примеры",

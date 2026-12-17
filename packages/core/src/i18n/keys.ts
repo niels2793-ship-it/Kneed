@@ -630,6 +630,7 @@ export const I18N_KEYS = [
     "helix.turns",
     "home.recent",
     "home.recent.empty",
+    "home.starter.blank",
     "home.tips",
     "home.tip1",
     "home.tip2",

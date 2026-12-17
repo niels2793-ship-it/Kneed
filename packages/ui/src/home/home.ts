@@ -3,6 +3,7 @@
 
 import {
     CAMERA_FLY_DURATION,
+    type CommandKeys,
     Constants,
     I18n,
     type I18nKeys,
@@ -66,6 +67,14 @@ const applicationCommands = new ObservableCollection<ApplicationCommand>(
         onclick: () => PubSub.default.pub("executeCommand", "file.import"),
     },
 );
+
+/** What an empty recent list offers instead: a blank design or one of the ready-made parts. */
+const STARTERS: { display: I18nKeys; icon: string; command: CommandKeys }[] = [
+    { display: "home.starter.blank", icon: "icon-plus", command: "doc.new" },
+    { display: "command.create.printBox", icon: "icon-printBox", command: "create.printBox" },
+    { display: "command.create.boltNut", icon: "icon-bolt", command: "create.boltNut" },
+    { display: "command.create.hinge", icon: "icon-hinge", command: "create.hinge" },
+];
 
 const HOME_TIPS: I18nKeys[] = [
     "home.tip1",
@@ -341,16 +350,28 @@ export class Home extends HTMLElement {
 
     private documentCollection(documents: ObservableCollection<RecentDocumentDTO>) {
         if (documents.length === 0) {
-            return div({
-                className: style.empty,
-                textContent: new Localize("home.recent.empty"),
-            });
+            return div(
+                { className: style.empty },
+                span({ textContent: new Localize("home.recent.empty") }),
+                div({ className: style.starters }, ...STARTERS.map((x) => this.starter(x))),
+            );
         }
         return collection({
             className: style.documents,
             sources: documents,
             template: (item) => this.recentDocument(item, documents),
         });
+    }
+
+    private starter(item: (typeof STARTERS)[number]) {
+        return button(
+            {
+                className: style.starter,
+                onclick: () => PubSub.default.pub("executeCommand", item.command),
+            },
+            svg({ icon: item.icon }),
+            span({ textContent: new Localize(item.display) }),
+        );
     }
 
     private recentDocument(item: RecentDocumentDTO, documents: ObservableCollection<RecentDocumentDTO>) {

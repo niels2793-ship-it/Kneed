@@ -645,6 +645,7 @@ export default {
         "helix.turns": "圈数",
         "home.recent": "最近项目",
         "home.recent.empty": "暂无最近文档，新建或打开一个文档即可开始。",
+        "home.starter.blank": "空白设计",
         "home.tips": "Tips",
         "home.tip1": "Draw a sketch with K, then pull it into a solid with E.",
         "home.tip2": "Double-click a part to push or pull its faces straight away.",
