@@ -303,7 +303,7 @@ export class GeometryState {
 
     /**
      * Material of the outline a state draws for a sub-shape, or none. A face draws its
-     * boundary only when the state names it with an edge bit; an edge or wire has no fill
+     * boundary when selected or when the state names it with an edge bit; an edge or wire has no fill
      * to draw, so there a state asking only for a fill — the hover or selection a pick
      * over edges and faces passes down — becomes the matching outline.
      */
@@ -312,7 +312,11 @@ export class GeometryState {
         if (!isEdge && !hasFaces(type)) return undefined;
         if (VisualStateUtils.hasState(state, VisualStates.edgeHighlight)) return hilightEdgeMaterial;
         if (VisualStateUtils.hasState(state, VisualStates.edgeSelected)) return selectedEdgeMaterial;
-        if (!isEdge) return undefined;
+        // a selected face is outlined as well as filled, as Shapr3D draws it; a hovered one only tinted
+        if (!isEdge)
+            return VisualStateUtils.hasState(state, VisualStates.faceSelected)
+                ? selectedEdgeMaterial
+                : undefined;
         if (VisualStateUtils.hasState(state, VisualStates.faceHighlight)) return hilightEdgeMaterial;
         if (VisualStateUtils.hasState(state, VisualStates.faceSelected)) return selectedEdgeMaterial;
         return undefined;
