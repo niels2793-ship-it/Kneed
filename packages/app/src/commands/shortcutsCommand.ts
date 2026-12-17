@@ -164,16 +164,29 @@ function shortcutSection(title: string, rows: ShortcutRow[]): HTMLElement {
     table.style.cssText = "display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 14px";
     section.append(heading, table);
     for (const row of rows) {
-        const keys = document.createElement("kbd");
-        keys.textContent = row.keys;
-        // a key cap, so the keys read apart from their names
-        keys.style.cssText =
-            "justify-self:start;font-family:inherit;font-size:12px;font-weight:600;white-space:nowrap;" +
-            "padding:2px 7px;border-radius:5px;border:1px solid var(--border-color);" +
-            "border-bottom-width:2px;background:var(--background-color)";
         const label = document.createElement("span");
         label.textContent = row.label;
-        table.append(keys, label);
+        table.append(keyCaps(row.keys), label);
     }
     return section;
+}
+
+/**
+ * The keys of one row, each on a cap of its own: "/" and "Ctrl+F" joined into one string
+ * read as "/ / Ctrl+F". The alternatives sit side by side, a thin gap apart.
+ */
+export function keyCaps(keys: string): HTMLElement {
+    const caps = document.createElement("span");
+    caps.style.cssText = "justify-self:start;display:flex;gap:4px;flex-wrap:nowrap";
+    for (const key of keys.split(" / ")) {
+        const cap = document.createElement("kbd");
+        cap.textContent = key;
+        // a key cap, so the keys read apart from their names
+        cap.style.cssText =
+            "font-family:inherit;font-size:12px;font-weight:600;white-space:nowrap;" +
+            "padding:2px 7px;border-radius:5px;border:1px solid var(--border-color);" +
+            "border-bottom-width:2px;background:var(--background-color)";
+        caps.append(cap);
+    }
+    return caps;
 }

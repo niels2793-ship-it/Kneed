@@ -5,6 +5,7 @@ import { Chili3dShortcuts, type I18nKeys } from "@chili3d/core";
 import {
     balanceColumns,
     groupShortcutRows,
+    keyCaps,
     shortcutGroup,
     shortcutRows,
 } from "../../src/commands/shortcutsCommand";
@@ -81,5 +82,16 @@ describe("balanceColumns", () => {
 
     test("leaves no empty column when there are fewer sections", () => {
         expect(balanceColumns([3], ["a"], 3)).toEqual([["a"]]);
+    });
+});
+
+describe("keyCaps", () => {
+    test("puts each alternative on a cap of its own", () => {
+        const caps = keyCaps("/ / Ctrl+F");
+        expect([...caps.querySelectorAll("kbd")].map((x) => x.textContent)).toEqual(["/", "Ctrl+F"]);
+    });
+
+    test("a single key is one cap", () => {
+        expect(keyCaps("Shift+C").querySelectorAll("kbd")).toHaveLength(1);
     });
 });
