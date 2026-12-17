@@ -59,6 +59,17 @@
     margin-top: 4px;
 }
 
+/* Slicen stays in reach while the settings above it scroll */
+.actions {
+    position: sticky;
+    bottom: -12px;
+    z-index: 1;
+    margin: 4px -12px -12px;
+    padding: 10px 12px 12px;
+    background-color: var(--background-color);
+    border-top: 1px solid var(--border-color);
+}
+
 .primary,
 .secondary {
     flex: 1;

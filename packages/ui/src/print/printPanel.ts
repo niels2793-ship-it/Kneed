@@ -171,7 +171,7 @@ export class PrintPanel extends HTMLElement {
             this.checkbox("print.showOverhang", this.overhangInput),
             this.checkbox("print.multiColor", this.multiColorInput),
             this.colorSlots,
-            div({ className: style.buttons }, this.sliceButton, this.saveButton),
+            div({ className: `${style.buttons} ${style.actions}` }, this.sliceButton, this.saveButton),
             div({ className: style.buttons }, this.previewButton),
         );
     }

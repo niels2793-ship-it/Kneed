@@ -309,9 +309,11 @@ export class Editor extends HTMLElement {
             title: "print.title",
             content: new PrintPanel(),
             width,
-            height: 720,
-            x: Math.max(0, window.innerWidth - width - this._chatWidth - 24),
-            y: 140,
+            // below the view cube; a 768 px laptop screen keeps the panel's buttons in view
+            height: Math.min(720, window.innerHeight - 290),
+            // Beside the view's own button column (72 px), and left of the chat when it is docked
+            x: Math.max(0, window.innerWidth - width - (this.chatDock ? this._chatWidth : 0) - 72),
+            y: 256,
             onClose: () => {
                 this.printWindow = undefined;
             },
