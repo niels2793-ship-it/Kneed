@@ -17,7 +17,8 @@ helpen, en slicen en versturen naar de printer (**Printen**).
    Kies je twee randen of punten, dan toont de balk hun kortste afstand (`↔ 30 mm`). Bij
    **Eigenschappen** links staat onder **Maten** ook het geschatte gewicht in PLA.
 4. **Duwen/trekken** (`Q`, of dubbelklik op een onderdeel): klik een vlak aan en sleep de pijl. De maat springt naar ronde
-   waarden die passen bij hoe ver je ingezoomd bent; houd `Shift` vast om vrij te slepen.
+   waarden die passen bij hoe ver je ingezoomd bent; houd `Shift` vast om vrij te slepen. Naast de pijl
+   rijdt een vakje mee met de maat; typ daar een ander getal in om het precies te maken.
    Of typ de maat en druk op `Enter`. Dubbelklik je op een **rand**, dan start **Afronden**: typ de straal
    en druk op `Enter`. Bij **Uithollen** (`H`), **Verdikken** en **Vlak verschuiven**
    klik je de vlakken aan, typ je de dikte of afstand en druk je op `Enter`: klaar.
@@ -103,7 +104,7 @@ Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat met
 | `V` | Recht op het gekozen vlak kijken |
 | `F2` | Naam van het gekozen onderdeel wijzigen (in de lijst Onderdelen) |
 | `Delete` | Verwijderen |
-| `Ctrl+Z` / `Ctrl+Y` | Ongedaan maken / opnieuw |
+| `Ctrl+Z` / `Ctrl+Y` | Ongedaan maken / opnieuw (een melding zegt wat er teruggedraaid is, bijv. "Ongedaan: Afronden") |
 | `Ctrl+S` | Opslaan |
 | `Ctrl+P` | Printen-paneel |
 | `Ctrl+K` | AI-assistent |
