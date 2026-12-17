@@ -18,6 +18,7 @@ import {
     type IView,
     type IViewGizmo,
     type IVisualObject,
+    isReferenceGeometryNode,
     type Matrix4,
     MultiShapeNode,
     Observable,
@@ -48,6 +49,7 @@ import {
     type Intersection,
     Line,
     LineSegments,
+    type Material,
     Mesh,
     Object3D,
     OrthographicCamera,
@@ -116,6 +118,16 @@ function dropFarVertices(view: IView, mx: number, my: number, shapes: VisualShap
         const position = x.transform.ofPoint((x.shape as IVertex).point());
         return screenDistance(view, mx, my, position) < Config.instance.SnapDistance;
     });
+}
+
+/** A face mesh's hit — `LineSegments2` (and `Line2`) extend `Mesh`, so the class alone does not tell. */
+function isFaceHit(hit: Intersection): boolean {
+    return hit.object instanceof Mesh && !(hit.object instanceof LineSegments2);
+}
+
+function isOpaque(material: Material | Material[]): boolean {
+    const first = Array.isArray(material) ? material[0] : material;
+    return first !== undefined && first.visible && (!first.transparent || first.opacity >= 0.99);
 }
 
 /** Whether the sub-shape itself is what a pick with no applicable container asked for. */
@@ -1063,11 +1075,12 @@ export class ThreeView extends Observable implements IView {
         if (ShapeTypeUtils.isWhole(shapeType) && shapeType !== ShapeTypes.vertex) {
             return this.detectThreeShapes(intersections, shapeFilter, nodeFilter);
         }
+        const reachable = this.dropOccluded(shapeType, mx, my, intersections);
         const subs = dropFarVertices(
             this,
             mx,
             my,
-            this.detectSubShapes(shapeType, intersections, shapeFilter, nodeFilter),
+            this.detectSubShapes(shapeType, reachable, shapeFilter, nodeFilter),
         );
         // When an edge is on a face, the face will be snapped first,
         // so the nearest edge needs to be placed at the beginning of the array.
@@ -1082,6 +1095,47 @@ export class ThreeView extends Observable implements IView {
             }
         }
         return subs;
+    }
+
+    /**
+     * An edge or a corner behind a solid face is out of reach, as in Shapr3D: a line pick sees
+     * through every body, so an edge-only pick over the middle of a face took a hidden back edge.
+     * What bounds the face in front stays, since its hit lies on that face rather than in front
+     * of it. Wireframe and X-ray show the hidden edges, so there they can still be picked.
+     */
+    private dropOccluded(shapeType: ShapeType, mx: number, my: number, hits: Intersection[]): Intersection[] {
+        if (ShapeTypeUtils.hasFace(shapeType) || this.mode === "wireframe" || this.mode === "xray")
+            return hits;
+        if (hits.every(isFaceHit)) return hits;
+        const front = this.frontSolidFace(mx, my);
+        if (!front) return hits;
+        const reach = front.distance * (1 + 1e-4) + 1e-6;
+        return hits.filter((x) => isFaceHit(x) || x.distance <= reach || this.bounds(front, x));
+    }
+
+    /** The nearest opaque face under the pointer — reference planes and see-through faces hide nothing. */
+    private frontSolidFace(mx: number, my: number): Intersection | undefined {
+        const faces: Object3D[] = [];
+        for (const x of this.document.visual.context.visuals()) {
+            if (!(x instanceof ThreeVisualObject) || !x.visible || !x.node.visible || !x.node.parentVisible)
+                continue;
+            if (isReferenceGeometryNode(x.node)) continue;
+            for (const mesh of x.subShapeVisual(ShapeTypes.face)) {
+                if (mesh instanceof Mesh && !(mesh instanceof LineSegments2) && isOpaque(mesh.material))
+                    faces.push(mesh);
+            }
+        }
+        return this.initRaycaster(mx, my).intersectObjects(faces, false)[0];
+    }
+
+    /** Whether the edge or vertex `hit` lies on the boundary of the face `front` hit. */
+    private bounds(front: Intersection, hit: Intersection): boolean {
+        const owner = front.object.parent;
+        if (!(owner instanceof ThreeVisualObject) || hit.object.parent !== owner) return false;
+        const face = this.findShapeAndIndex(owner, front).subShape;
+        const sub = this.findShapeAndIndex(owner, hit).subShape;
+        if (!face || !sub) return false;
+        return face.findSubShapes(sub.shapeType).some((x) => x.isSame(sub));
     }
 
     private detectThreeShapes(

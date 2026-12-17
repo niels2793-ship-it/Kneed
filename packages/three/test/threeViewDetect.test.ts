@@ -90,8 +90,9 @@ class TestPanelFace implements ISubShape {
     findAncestor(ancestorType: ShapeType, fromShape: IShape): IShape[] {
         throw new Error("Method not implemented.");
     }
-    findSubShapes(subshapeType: ShapeType): IShape[] {
-        throw new Error("Method not implemented.");
+    findSubShapes(_subshapeType: ShapeType): IShape[] {
+        // A lone triangle with no corners of its own: nothing bounds it.
+        return [];
     }
     directSubShapes(): IShape[] {
         throw new Error("Method not implemented.");
@@ -474,6 +475,23 @@ describe("ThreeView detect — positive hits with real geometry", () => {
 
         // The corner is right there, but an edge pick may not keep it.
         expect(view.detectShapes(ShapeTypes.edge, corner.x, corner.y).length).toBe(0);
+    });
+
+    test("a corner behind a solid face is out of reach, unless the view shows hidden edges", () => {
+        const { doc, visual, view, center } = createSceneWithPanels();
+        // A corner right under the pointer, but behind the near panel's face.
+        const hidden = new TestPanelNode(doc, "behind", [
+            { x: 0, y: 0, z: -12 },
+            { x: 12, y: 0, z: -12 },
+            { x: 0, y: 12, z: -12 },
+        ]);
+        visual.context.addNode([hidden]);
+
+        expect(view.detectShapes(ShapeTypes.vertex, center.x, center.y)).toEqual([]);
+
+        view.mode = "wireframe";
+        const seen = view.detectShapes(ShapeTypes.vertex, center.x, center.y);
+        expect(seen.map((x) => x.shape)).toContain(hidden.panel.vertices[0]);
     });
 
     test("a pick that also allows vertices still lands on the face away from its corners", () => {
