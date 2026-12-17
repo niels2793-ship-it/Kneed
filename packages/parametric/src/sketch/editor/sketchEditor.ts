@@ -57,6 +57,7 @@ import { fusedTextContours, scaledTextContours, textContoursOf } from "../sketch
 import { type SketchDiagnostics, SketchSolver, type SolveOutcome } from "../solver";
 import * as datumPrompt from "./datumPrompt";
 import { type DimensionAnchor, datumReading } from "./dimensionLayout";
+import { RegionTint } from "./regionTint";
 import { SketchAnnotationManager } from "./sketchAnnotations";
 import { SketchConstraintsPanel } from "./sketchConstraintsPanel";
 import { SketchEventHandler } from "./sketchEventHandler";
@@ -185,6 +186,8 @@ type RollbackMap = ReturnType<typeof computeSketchRollback>;
 export class SketchEditor implements IDisposable {
     readonly solver: SketchSolver;
     readonly annotations: SketchAnnotationManager;
+    /** The faint fill of the closed regions — see `RegionTint`. */
+    private readonly regionTint: RegionTint;
     /** Label anchors (relative to the referenced geometry) for datum constraints. */
     readonly dimensionAnchors = new Map<number, DimensionAnchor>();
 
@@ -288,6 +291,9 @@ export class SketchEditor implements IDisposable {
             this.annotations = this.createAnnotations();
             teardown.push(() => this.annotations.dispose());
 
+            this.regionTint = new RegionTint(node);
+            teardown.push(() => this.regionTint.dispose());
+
             node.onPropertyChanged(this.onNodeDataChanged);
             teardown.push(() => this.node.removePropertyChanged(this.onNodeDataChanged));
 
@@ -297,6 +303,7 @@ export class SketchEditor implements IDisposable {
             teardown.push(() => this.document.variables.removePropertyChanged(this.handleVariablesChanged));
 
             this.solve(true);
+            this.regionTint.schedule();
             PubSub.default.sub("activeViewChanged", this.onActiveViewChanged);
             teardown.push(() => PubSub.default.remove("activeViewChanged", this.onActiveViewChanged));
         } catch (error) {
@@ -658,6 +665,7 @@ export class SketchEditor implements IDisposable {
     /** Undo/redo rewrites the node data behind the solver's back — resync from it. */
     private readonly onNodeDataChanged = (property: string) => {
         if (property !== "dataJson" || this.disposed) return;
+        this.regionTint.schedule();
         const history = this.document.history;
         if (history.isUndoing || history.isRedoing) {
             const data = this.node.data;
@@ -1362,6 +1370,7 @@ export class SketchEditor implements IDisposable {
     }
 
     private teardownSession(): void {
+        this.regionTint.dispose();
         this.closeConstraintsPanel();
         this.document.variables.removePropertyChanged(this.handleVariablesChanged);
         this.eventHandler.dispose();
