@@ -1237,14 +1237,13 @@ export class SketchAnnotationManager implements IDisposable {
                     label,
                     size,
                 );
-            case ConstraintKind.P2LDistance:
-                return pointLineDistanceDimension(
-                    this.solver.pointOf(constraint.refs[0]),
-                    this.solver.pointOf(constraint.refs[1]),
-                    this.solver.pointOf(constraint.refs[2]),
-                    label,
-                    size,
-                );
+            case ConstraintKind.P2LDistance: {
+                const p = this.solver.pointOf(constraint.refs[0]);
+                const l1 = this.solver.pointOf(constraint.refs[1]);
+                const l2 = this.solver.pointOf(constraint.refs[2]);
+                const placed = anchor?.kind === "offset" ? label : outsideLabel(p, l1, l2);
+                return pointLineDistanceDimension(p, l1, l2, placed, size);
+            }
             case ConstraintKind.Angle:
                 return this.angleGeometry(constraint, size);
             case ConstraintKind.ConicRho:
@@ -2670,4 +2669,24 @@ function distanceToSegment(uv: [number, number], [x1, y1, x2, y2]: [number, numb
     if (lengthSquared === 0) return Math.hypot(uv[0] - x1, uv[1] - y1);
     const t = Math.max(0, Math.min(1, ((uv[0] - x1) * dx + (uv[1] - y1) * dy) / lengthSquared));
     return Math.hypot(uv[0] - (x1 + t * dx), uv[1] - (y1 + t * dy));
+}
+
+/**
+ * Where a point-to-line dimension goes when nobody placed it: on the side of the point away
+ * from the line's middle. Across a rectangle (width from a corner to the far edge) that is
+ * outside the shape, as Shapr3D draws it, instead of over the shape's own other dimension.
+ */
+export function outsideLabel(
+    p: readonly [number, number],
+    l1: readonly [number, number],
+    l2: readonly [number, number],
+): DimensionLabel {
+    const foot = pointLineFoot(p as [number, number], l1 as [number, number], l2 as [number, number]);
+    if (foot === undefined) return { offset: 0 };
+    const dir = [foot[0] - p[0], foot[1] - p[1]];
+    const normal = [-dir[1], dir[0]];
+    const middle = [(l1[0] + l2[0]) / 2, (l1[1] + l2[1]) / 2];
+    const towardMiddle = (middle[0] - p[0]) * normal[0] + (middle[1] - p[1]) * normal[1];
+    // the smallest standoff the layout allows, on the far side from the line's middle
+    return { offset: towardMiddle > 1e-9 ? -Number.MIN_VALUE : 0 };
 }
