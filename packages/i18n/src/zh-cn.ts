@@ -270,6 +270,7 @@ export default {
         "command.sketch.circle3Point": "Circle 3-point",
         "command.help.shortcuts": "Keyboard shortcuts",
         "command.view.toggleSidebar": "显示或隐藏侧边栏",
+        "command.edit.rename": "重命名",
         "command.view.commandSearch": "搜索命令",
         "commandSearch.placeholder": "搜索命令，例如圆角…",
         "commandSearch.none": "未找到命令",

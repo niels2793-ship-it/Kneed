@@ -15,6 +15,7 @@ rs.mock("../src/project/tree/treeItem.module.css", () => ({
     hidden: "ti-hidden",
     warning: "ti-warning",
     typeIcon: "ti-type-icon",
+    rename: "ti-rename",
 }));
 
 rs.mock("../src/project/tree/treeModel.module.css", () => ({
@@ -125,13 +126,13 @@ describe("TreeModel (TreeItem)", () => {
             { parentVisible: true, hasClass: false },
             { parentVisible: false, hasClass: true },
             { parentVisible: undefined, hasClass: true },
-        ])("should set parent-hidden class when parentVisible=$parentVisible", ({
-            parentVisible,
-            hasClass,
-        }) => {
-            const item = createItem({ parentVisible });
-            expect(item.visibleIcon.classList.contains("ti-parent-hidden")).toBe(hasClass);
-        });
+        ])(
+            "should set parent-hidden class when parentVisible=$parentVisible",
+            ({ parentVisible, hasClass }) => {
+                const item = createItem({ parentVisible });
+                expect(item.visibleIcon.classList.contains("ti-parent-hidden")).toBe(hasClass);
+            },
+        );
 
         test("mainElement should return itself", () => {
             const item = createItem();
@@ -270,6 +271,44 @@ describe("TreeModel (TreeItem)", () => {
             node.warningCount = 0;
             node.emit("warningCount");
             expect(item.warningBadge.classList.contains("ti-hidden")).toBe(true);
+        });
+    });
+
+    describe("rename (F2)", () => {
+        function boxOf(item: HTMLElement) {
+            const box = item.querySelector("input") as HTMLInputElement | null;
+            expect(box).not.toBeNull();
+            return box as HTMLInputElement;
+        }
+
+        test("Enter keeps the new name and puts the label back", () => {
+            const item = createItem();
+            document.body.append(item);
+            item.startRename();
+            const box = boxOf(item);
+            expect(item.name.hidden).toBe(true);
+            expect(box.value).toBe("mock-node");
+            box.value = "  Deksel ";
+            box.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+            expect(node.name).toBe("Deksel");
+            expect(item.name.hidden).toBe(false);
+            expect(item.querySelector("input")).toBeNull();
+        });
+
+        test("Escape and an empty name keep the old one", () => {
+            const item = createItem();
+            document.body.append(item);
+            item.startRename();
+            const box = boxOf(item);
+            box.value = "Anders";
+            box.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+            expect(node.name).toBe("mock-node");
+
+            item.startRename();
+            const second = boxOf(item);
+            second.value = "   ";
+            second.dispatchEvent(new Event("blur"));
+            expect(node.name).toBe("mock-node");
         });
     });
 });

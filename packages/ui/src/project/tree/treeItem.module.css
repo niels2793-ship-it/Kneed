@@ -47,3 +47,18 @@
 .hidden {
     display: none;
 }
+
+/* the name while it is being renamed (F2) */
+.rename {
+    flex: 1 1 auto;
+    min-width: 0;
+    font: inherit;
+    font-size: 12px;
+    padding: 1px 4px;
+    margin: -2px 0;
+    border: 1px solid var(--primary-color);
+    border-radius: 4px;
+    outline: none;
+    background: var(--background-color);
+    color: var(--foreground-color);
+}

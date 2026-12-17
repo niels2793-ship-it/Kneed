@@ -59,13 +59,23 @@ export class Tree extends HTMLElement {
         this.document.modelManager.addNodeObserver(this.handleNodeChanged);
         this.document.modelManager.onPropertyChanged(this.handleCurrentNodeChanged);
         this.document.selection.onNodeChanged.sub(this.handleSelectionChanged);
+        PubSub.default.sub("renameNode", this.handleRename);
     }
 
     disconnectedCallback() {
         this.document.modelManager.removeNodeObserver(this.handleNodeChanged);
         this.document.modelManager.removePropertyChanged(this.handleCurrentNodeChanged);
         this.document.selection.onNodeChanged.remove(this.handleSelectionChanged);
+        PubSub.default.remove("renameNode", this.handleRename);
     }
+
+    /** Only the tree of the node's own document has a row for it; the others ignore the call. */
+    private readonly handleRename = (node: INode) => {
+        const item = this.treeItem(node);
+        if (item === undefined) return;
+        item.scrollIntoView({ block: "nearest" });
+        item.startRename();
+    };
 
     private readonly handleCurrentNodeChanged = (
         prop: keyof ModelManager,

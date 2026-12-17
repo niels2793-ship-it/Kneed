@@ -277,6 +277,7 @@ export default {
         "command.sketch.circle3Point": "Circle 3-point",
         "command.help.shortcuts": "Keyboard shortcuts",
         "command.view.toggleSidebar": "Show or hide the side panel",
+        "command.edit.rename": "Rename",
         "command.view.commandSearch": "Search commands",
         "commandSearch.placeholder": "Search for a command, e.g. fillet…",
         "commandSearch.none": "No command found",

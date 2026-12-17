@@ -36,6 +36,7 @@ export const PART_MENU_TOOLS: CommandKeys[] = [
     "feature.thread",
     "feature.elephantFoot",
     "modify.splitForBed",
+    "edit.rename",
     "modify.deleteNode",
 ];
 

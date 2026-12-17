@@ -271,6 +271,7 @@ export default {
         "command.sketch.circle3Point": "Cirkel door 3 punten",
         "command.help.shortcuts": "Sneltoetsen",
         "command.view.toggleSidebar": "Zijpaneel tonen of verbergen",
+        "command.edit.rename": "Naam wijzigen",
         "command.view.commandSearch": "Opdracht zoeken",
         "commandSearch.placeholder": "Zoek een opdracht, bijv. afronden…",
         "commandSearch.none": "Geen opdracht gevonden",

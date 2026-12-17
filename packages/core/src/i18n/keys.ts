@@ -262,6 +262,7 @@ export const I18N_KEYS = [
     "command.sketch.circle3Point",
     "command.help.shortcuts",
     "command.view.toggleSidebar",
+    "command.edit.rename",
     "command.view.commandSearch",
     "commandSearch.placeholder",
     "commandSearch.none",

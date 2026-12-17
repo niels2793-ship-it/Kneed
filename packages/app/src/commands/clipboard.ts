@@ -157,3 +157,12 @@ function containsAny(node: INode, parts: ReadonlySet<INode>): boolean {
     }
     return false;
 }
+
+/** F2: renames the picked part right in the parts list, as the file explorer does. */
+@command({ key: "edit.rename", icon: "icon-tag" })
+export class RenameCommand implements ICommand {
+    async execute(application: IApplication): Promise<void> {
+        const nodes = application.activeView?.document.selection.getSelectedNodes() ?? [];
+        if (nodes.length === 1) PubSub.default.pub("renameNode", nodes[0]);
+    }
+}

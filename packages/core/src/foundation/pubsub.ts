@@ -98,6 +98,8 @@ export interface PubSubEventMap {
     askAssistant: (text: string) => void;
     /** Shows or hides the left panel (parts and properties), leaving the view the width. */
     toggleSidebar: () => void;
+    /** Opens `node`'s name for editing in the parts list (F2). */
+    renameNode: (node: INode) => void;
     /** Opens or closes the command search (Fusion's "S"). */
     toggleCommandSearch: () => void;
     togglePrintPanel: () => void;

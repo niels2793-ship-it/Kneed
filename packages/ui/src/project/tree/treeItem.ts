@@ -11,7 +11,7 @@ import {
     isNodeWarning,
     Transaction,
 } from "@chili3d/core";
-import { label, setSVGIcon, span, svg } from "@chili3d/element";
+import { input, label, setSVGIcon, span, svg } from "@chili3d/element";
 import style from "./treeItem.module.css";
 
 export abstract class TreeItem extends HTMLElement {
@@ -100,6 +100,40 @@ export abstract class TreeItem extends HTMLElement {
         } else {
             this.visibleIcon.classList.add(style["parent-hidden"]);
         }
+    }
+
+    /**
+     * Swaps the name for a text box holding it, all selected: Enter or leaving the box keeps
+     * the new name (one undo step), Escape keeps the old one. An empty name is not taken.
+     */
+    startRename() {
+        if (this.name.hidden) return;
+        const box = input({ className: style.rename, value: this.node.name, spellcheck: false });
+        let done = false;
+        const finish = (keep: boolean) => {
+            if (done) return;
+            done = true;
+            const value = box.value.trim();
+            box.remove();
+            this.name.hidden = false;
+            if (!keep || value === "" || value === this.node.name) return;
+            Transaction.execute(this.document, "excute edit.rename", () => {
+                this.node.name = value;
+            });
+        };
+        box.addEventListener("keydown", (e) => {
+            e.stopPropagation();
+            if (e.key === "Enter") finish(true);
+            else if (e.key === "Escape") finish(false);
+        });
+        box.addEventListener("blur", () => finish(true));
+        // a click in the box must not reach the row: it would reselect, or start a drag
+        box.addEventListener("click", (e) => e.stopPropagation());
+        box.addEventListener("pointerdown", (e) => e.stopPropagation());
+        this.name.hidden = true;
+        this.name.after(box);
+        box.focus();
+        box.select();
     }
 
     addStyle(style: string) {

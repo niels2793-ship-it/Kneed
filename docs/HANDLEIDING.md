@@ -101,6 +101,7 @@ Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat met
 | `D` | Lengte meten |
 | `Z` | Alles (of wat gekozen is) in beeld |
 | `V` | Recht op het gekozen vlak kijken |
+| `F2` | Naam van het gekozen onderdeel wijzigen (in de lijst Onderdelen) |
 | `Delete` | Verwijderen |
 | `Ctrl+Z` / `Ctrl+Y` | Ongedaan maken / opnieuw |
 | `Ctrl+S` | Opslaan |
