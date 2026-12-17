@@ -6,6 +6,7 @@ import {
     changePrintSettings,
     checkStl,
     fitsBed,
+    hasPartPrintSettings,
     type IDocument,
     INFILL_PATTERNS,
     type INode,
@@ -14,10 +15,12 @@ import {
     needsSupports,
     type PrintSettings,
     PubSub,
+    partPrintSettings,
     printableNodes,
     requestSlice,
     SEAM_POSITIONS,
     type SupportRole,
+    setPartPrintSettings,
     storedBed,
     supportRoleOf,
     toggleSupportRole,
@@ -150,8 +153,15 @@ function buildGetPrintSettingsTool(): Tool {
             const filament = await profile(settings.filament, FILAMENT_KEYS);
             const quality = await profile(settings.process, PROCESS_KEYS);
             const found = Object.keys(filament).length + Object.keys(quality).length > 0;
+            const document = getDocument();
+            const own = document
+                ? printableNodes(document)
+                      .filter(hasPartPrintSettings)
+                      .map((n) => ({ id: n.id, name: n.name, ...partPrintSettings(n) }))
+                : [];
             return JSON.stringify({
                 settings,
+                ...(own.length > 0 ? { partSettings: own } : {}),
                 ...(found
                     ? { filamentProfile: filament, qualityProfile: quality }
                     : { profiles: "Not readable here: only the Kneed desktop app has them." }),
@@ -204,9 +214,16 @@ function buildSetPrintSettingsTool(): Tool {
                     type: "number",
                     description: "Wall loops 1-10 (more is stronger); 0: the quality's own.",
                 },
+                partIds: {
+                    type: "array",
+                    items: { type: "string" },
+                    description:
+                        "Node ids: give only these parts their own infillPercent and/or walls (other fields are ignored). infillPercent -1 or walls 0 returns a part to the panel's value.",
+                },
             },
         },
         handler: async (args: Record<string, unknown>) => {
+            if (Array.isArray(args["partIds"])) return setPartSettings(args["partIds"].map(String), args);
             const changes: Partial<PrintSettings> = {};
             const { material, infillPercent, copies, walls, infillPattern } = args;
             if (infillPattern === "profile") changes.infillPattern = undefined;
@@ -336,6 +353,26 @@ async function readCfs(host: string) {
     return slots.map(({ slot, kind, color }) =>
         kind === "" ? { slot, empty: true } : { slot, kind, color },
     );
+}
+
+/** set_print_settings for some parts alone: their own infill and walls. */
+function setPartSettings(ids: string[], args: Record<string, unknown>): string {
+    const document = getDocument();
+    if (!document) return JSON.stringify({ error: "No document is open." });
+    const missing = ids.filter((id) => !findNode(document, id));
+    if (ids.length === 0 || missing.length > 0)
+        return JSON.stringify({ error: `Unknown node ids: ${missing.join(", ") || "(none given)"}` });
+    const { infillPercent, walls } = args;
+    const change: { infill?: number | null; walls?: number | null } = {};
+    if (typeof infillPercent === "number" && Number.isFinite(infillPercent))
+        change.infill = infillPercent < 0 ? null : Math.min(100, Math.round(infillPercent));
+    if (typeof walls === "number" && Number.isFinite(walls))
+        change.walls = walls < 1 ? null : Math.min(20, Math.round(walls));
+    if (Object.keys(change).length === 0)
+        return JSON.stringify({ error: "With partIds, give infillPercent and/or walls." });
+    const nodes = ids.map((id) => findNode(document, id)!);
+    setPartPrintSettings(document, nodes, change);
+    return JSON.stringify({ parts: nodes.map((n) => ({ name: n.name, ...partPrintSettings(n) })) });
 }
 
 /** What the support-role tool did to each part, by name. */

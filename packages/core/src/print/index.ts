@@ -2,6 +2,7 @@
 // See LICENSE file in the project root for full license information.
 
 export * from "./hingeGeometry";
+export * from "./partSettings";
 export * from "./printableNodes";
 export * from "./printCheck";
 export * from "./printSettings";

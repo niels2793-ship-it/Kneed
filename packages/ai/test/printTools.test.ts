@@ -2,6 +2,7 @@
 // See LICENSE file in the project root for full license information.
 
 import {
+    FolderNode,
     type INode,
     loadPrintSettings,
     Material,
@@ -13,7 +14,7 @@ import {
     storeSliceSummary,
     supportRoleOf,
 } from "@chili3d/core";
-import { createMockApplication, createMockDocument } from "@chili3d/core/test-utils";
+import { createMockApplication, createMockDocument, TestDocument } from "@chili3d/core/test-utils";
 import { rs } from "@rstest/core";
 import { applySupportRole, buildPrintTools, offBed, profileDigest } from "../src/tools/printTools";
 
@@ -351,5 +352,32 @@ describe("applySupportRole", () => {
         expect(applySupportRole(document, [a, b], "none")).toEqual({ changed: ["A", "B"], unchanged: [] });
         expect(supportRoleOf(document, a)).toBeUndefined();
         expect(supportRoleOf(document, b)).toBeUndefined();
+    });
+});
+
+describe("set_print_settings with partIds", () => {
+    afterEach(() => {
+        rs.unstubAllGlobals();
+    });
+
+    test("gives only those parts their own infill and walls", async () => {
+        const app = createMockApplication();
+        const document = new TestDocument();
+        const part = new FolderNode({ document, name: "Deksel" });
+        document.modelManager.addNode(part);
+        (app as unknown as { activeView: unknown }).activeView = { document };
+        rs.stubGlobal("app", app);
+        const tool = buildPrintTools().find((t) => t.name === "set_print_settings")!;
+        const before = loadPrintSettings();
+        const call = async (args: Record<string, unknown>) =>
+            JSON.parse((await tool.handler(args)) as string);
+
+        const reply = await call({ partIds: [part.id], infillPercent: 80, walls: 5 });
+        expect(reply).toEqual({ parts: [{ name: "Deksel", infill: 80, walls: 5 }] });
+        expect(loadPrintSettings()).toEqual(before);
+
+        const reset = await call({ partIds: [part.id], walls: 0 });
+        expect(reset.parts[0]).toEqual({ name: "Deksel", infill: 80 });
+        expect((await call({ partIds: ["nope"], walls: 2 })).error).toContain("nope");
     });
 });

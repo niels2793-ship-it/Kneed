@@ -64,6 +64,17 @@ describe("3MF for a multi-colour print", () => {
         expect(xml).toContain('<part id="3" subtype="support_enforcer">');
     });
 
+    test("writes a part's own settings after its slot", () => {
+        const xml = settingsXml([
+            { name: "a", slot: 1, settings: { sparse_infill_density: "80%", wall_loops: "5" } },
+            { name: "b", slot: 1 },
+        ]);
+        expect(xml).toContain(
+            '<metadata key="extruder" value="1"/><metadata key="sparse_infill_density" value="80%"/><metadata key="wall_loops" value="5"/></part>',
+        );
+        expect(xml).toContain('<metadata key="name" value="b"/><metadata key="extruder" value="1"/></part>');
+    });
+
     test("a blocker reaching below the part does not lift it off the bed", async () => {
         const below = stl([
             [0, 0, -5, 1, 0, -5, 0, 1, -5],

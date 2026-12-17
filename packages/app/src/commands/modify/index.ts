@@ -17,6 +17,7 @@ export * from "./layFlat";
 export * from "./mirror";
 export * from "./move";
 export * from "./paintBucket";
+export * from "./partPrintSettings";
 export * from "./removeFeature";
 export * from "./removeSubShapes";
 export * from "./repair";

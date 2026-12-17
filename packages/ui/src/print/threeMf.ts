@@ -15,6 +15,8 @@ export interface ColorPart {
     stl: Uint8Array;
     /** What Orca makes of the part; a blocker or enforcer is not printed. Default: a printed part. */
     subtype?: PartSubtype;
+    /** OrcaSlicer settings of this part alone, e.g. `{ sparse_infill_density: "80%" }`. */
+    settings?: Record<string, string>;
 }
 
 export type PartSubtype = "normal_part" | "support_blocker" | "support_enforcer";
@@ -96,13 +98,17 @@ export function modelXml(
     ].join("\n");
 }
 
-/** Metadata/model_settings.config: which slot each part prints from. */
-export function settingsXml(parts: Pick<ColorPart, "name" | "slot" | "subtype">[]): string {
+/** Metadata/model_settings.config: which slot each part prints from, and its own settings. */
+export function settingsXml(parts: Pick<ColorPart, "name" | "slot" | "subtype" | "settings">[]): string {
     const meta = (key: string, value: string | number) =>
         `<metadata key="${key}" value="${escapeXml(String(value))}"/>`;
     const partXml = parts.map(
         (p, i) =>
-            `<part id="${i + 1}" subtype="${p.subtype ?? "normal_part"}">${meta("name", p.name)}${meta("extruder", p.slot)}</part>`,
+            `<part id="${i + 1}" subtype="${p.subtype ?? "normal_part"}">${meta("name", p.name)}${meta("extruder", p.slot)}${Object.entries(
+                p.settings ?? {},
+            )
+                .map(([key, value]) => meta(key, value))
+                .join("")}</part>`,
     );
     return [
         '<?xml version="1.0" encoding="UTF-8"?>',

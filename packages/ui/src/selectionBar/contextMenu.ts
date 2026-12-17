@@ -38,6 +38,7 @@ export const PART_MENU_TOOLS: CommandKeys[] = [
     "modify.splitForBed",
     "modify.supportBlocker",
     "modify.supportEnforcer",
+    "modify.partPrintSettings",
     "edit.rename",
     "modify.deleteNode",
 ];
@@ -69,6 +70,7 @@ const MENU_SECTIONS: readonly (readonly string[])[] = [
         "modify.splitForBed",
         "modify.supportBlocker",
         "modify.supportEnforcer",
+        "modify.partPrintSettings",
     ],
 ];
 

@@ -167,6 +167,10 @@ taal, bijvoorbeeld:
    **Support** uit staat, dan komt er alleen support binnen de dwinger. Zo'n onderdeel wordt zelf
    niet geprint; de slicer gebruikt het alleen als aanwijzing. Nog een keer kiezen maakt het weer
    een gewoon onderdeel. De AI-assistent kan het ook ("maak van dit blok een supportblokker").
+   **Printinstellingen onderdeel** (rechtermuisknop op een onderdeel): geef één onderdeel een eigen
+   vulling of aantal wanden, bijvoorbeeld een stevig deksel op een lichte bak. Een leeg vak volgt het
+   Printen-paneel. Na het slicen staat onder het resultaat welke onderdelen eigen instellingen hadden.
+   De AI kan het ook ("geef het deksel 80 % vulling").
    Onder **Meer instellingen**:
    **Wanden**: meer wanden (bijv. 4) maken een onderdeel sterker; leeg = zoals de gekozen kwaliteit.
    **Boomondersteuning**: support als takken van een boom: minder materiaal en makkelijker te verwijderen (met Ondersteuning aan).

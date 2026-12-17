@@ -9,6 +9,7 @@ import {
     filamentCost,
     fitsBed,
     getCurrentApplication,
+    hasPartPrintSettings,
     I18n,
     type I18nKeys,
     INFILL_PATTERNS,
@@ -17,9 +18,11 @@ import {
     matchLayerHeight,
     matchMaterial,
     needsSupports,
+    orcaPartSettings,
     overhangTriangles,
     PRINT_SETTINGS_EVENT,
     PubSub,
+    partPrintSettings,
     printableNodes,
     publishBed,
     publishOverhang,
@@ -440,6 +443,7 @@ export class PrintPanel extends HTMLElement {
                 ...(this.settings.copies > 1 ? { arrange: true } : {}),
             });
             this.showResult(this.lastResult);
+            this.noteOwnSettings();
             storeSliceSummary(this.summaryOf(this.lastResult));
             this.saveButton.disabled = false;
             this.previewButton.disabled = false;
@@ -462,17 +466,32 @@ export class PrintPanel extends HTMLElement {
         if (document && this.settings.multiColor) this.colorSlots.show(document, printableNodes(document));
     }
 
-    /** Every part on its own, in one 3MF that names each part's slot, centred on the bed. */
-    /** The STL as it is, or a 3MF when the parts keep their colours or the model prints several times. */
+    /** The STL as it is, or a 3MF when parts keep their colours or own settings, or the model prints several times. */
     private async modelToSlice(stl: Uint8Array): Promise<{ bytes: Uint8Array; slots: number }> {
         const copies = this.settings.copies;
         const modifiers = await this.supportParts();
-        if (this.settings.multiColor) return this.colorModel(copies, modifiers);
+        if (this.settings.multiColor || this.hasOwnSettings()) return this.partsModel(copies, modifiers);
         if (copies <= 1 && modifiers.length === 0) return { bytes: stl, slots: 1 };
         return {
             bytes: await build3mf([{ name: "Kneed", slot: 1, stl }, ...modifiers], this.bedCentre(), copies),
             slots: 1,
         };
+    }
+
+    /** Names the parts that printed with their own infill or walls, under the result. */
+    private noteOwnSettings() {
+        const document = getCurrentApplication().activeView?.document;
+        const own = document ? printableNodes(document).filter(hasPartPrintSettings) : [];
+        if (own.length === 0) return;
+        const names = own.map((n) => n.name).join(", ");
+        this.result.append(
+            div({ className: style.hint, textContent: I18n.translate("partSettings.used", names) }),
+        );
+    }
+
+    private hasOwnSettings() {
+        const document = getCurrentApplication().activeView?.document;
+        return document ? printableNodes(document).some(hasPartPrintSettings) : false;
     }
 
     private hasEnforcers() {
@@ -501,7 +520,8 @@ export class PrintPanel extends HTMLElement {
         return { x: (bed?.width ?? 0) / 2, y: (bed?.depth ?? 0) / 2 };
     }
 
-    private async colorModel(
+    /** Every part on its own, in one 3MF that names each part's slot and own settings, centred on the bed. */
+    private async partsModel(
         copies: number,
         modifiers: ColorPart[] = [],
     ): Promise<{ bytes: Uint8Array; slots: number }> {
@@ -509,13 +529,16 @@ export class PrintPanel extends HTMLElement {
         const document = app.activeView?.document;
         if (!document) throw new Error(I18n.translate("print.noDocument"));
         const nodes = printableNodes(document);
-        this.colorSlots.show(document, nodes);
+        const multiColor = this.settings.multiColor;
+        if (multiColor) this.colorSlots.show(document, nodes);
         const parts: ColorPart[] = [];
         for (const node of nodes) {
             const data = await app.dataExchange.export(".stl binary", [node]);
             if (!data) throw new Error(I18n.translate("print.exportFailed"));
             const stl = new Uint8Array(await new Blob(data).arrayBuffer());
-            parts.push({ name: node.name, slot: this.colorSlots.slotOf(nodeColor(document, node)), stl });
+            const slot = multiColor ? this.colorSlots.slotOf(nodeColor(document, node)) : 1;
+            const settings = orcaPartSettings(partPrintSettings(node));
+            parts.push({ name: node.name, slot, stl, settings });
         }
         const slots = Math.max(...parts.map((p) => p.slot));
         return { bytes: await build3mf([...parts, ...modifiers], this.bedCentre(), copies), slots };
