@@ -3,7 +3,7 @@
 
 import { I18n } from "@chili3d/core";
 import { describe, expect, rs, test } from "@rstest/core";
-import { describeProgress, NetworkSend, printerLabel } from "../src/print/networkSend";
+import { describeProgress, justFinished, NetworkSend, printerLabel } from "../src/print/networkSend";
 import { type SliceResult, Slicer } from "../src/print/slicer";
 
 const result = (slotGrams?: number[]): SliceResult => ({ gcodePath: "/c/a.gcode", slotGrams }) as SliceResult;
@@ -61,6 +61,16 @@ describe("describeProgress", () => {
             `${I18n.translate("print.progressPaused", 50)}\n` +
                 `${I18n.translate("print.temp.nozzle", "215/215 °C")} · ${I18n.translate("print.temp.bed", "60 °C")}`,
         );
+    });
+});
+
+describe("justFinished", () => {
+    test("only a print seen running counts as just finished", () => {
+        expect(justFinished("printing", "done")).toBe(true);
+        expect(justFinished("paused", "done")).toBe(true);
+        expect(justFinished(undefined, "done")).toBe(false);
+        expect(justFinished("done", "done")).toBe(false);
+        expect(justFinished("printing", "printing")).toBe(false);
     });
 });
 

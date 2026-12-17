@@ -29,6 +29,14 @@ const SPOOL_HOLDER = "0";
 
 const WATCH_INTERVAL_MS = 10_000;
 
+/** True when a print the panel saw running has just finished. */
+export function justFinished(
+    before: PrintProgress["state"] | undefined,
+    now: PrintProgress["state"],
+): boolean {
+    return now === "done" && (before === "printing" || before === "paused");
+}
+
 /** "215/220 °C", or "215 °C" when the heater is off; empty without a reading. */
 function heater(now?: number | null, target?: number | null): string {
     if (now === undefined || now === null) return "";
@@ -83,6 +91,7 @@ export function printerLabel(printer: FoundPrinter): string {
 
 export class NetworkSend extends HTMLElement {
     private watching?: ReturnType<typeof setInterval>;
+    private lastState?: PrintProgress["state"];
     private result?: SliceResult;
     private name = "kneed";
     private readonly hostInput = input({
@@ -285,6 +294,9 @@ export class NetworkSend extends HTMLElement {
         try {
             const progress = await Slicer.printerProgress(this.host(), this.kind());
             this.showControls(progress.state);
+            if (justFinished(this.lastState, progress.state))
+                PubSub.default.pub("showToast", "print.finished");
+            this.lastState = progress.state;
             if (progress.state === "done") this.stopWatching();
             if (quietIdle && progress.state === "idle") return;
             const line = describeProgress(progress);

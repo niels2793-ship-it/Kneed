@@ -1186,6 +1186,7 @@ export default {
         "print.progressPaused": "Paused at {0}%",
         "print.progressDone": "The print is done",
         "print.progressIdle": "The printer is free",
+        "print.finished": "打印已完成",
         "print.temp.nozzle": "喷嘴 {0}",
         "print.temp.bed": "热床 {0}",
         "print.temp.chamber": "腔体 {0}",

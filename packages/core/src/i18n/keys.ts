@@ -1162,6 +1162,7 @@ export const I18N_KEYS = [
     "print.progressPaused",
     "print.progressDone",
     "print.progressIdle",
+    "print.finished",
     "print.temp.nozzle",
     "print.temp.bed",
     "print.temp.chamber",

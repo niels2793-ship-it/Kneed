@@ -48,7 +48,7 @@ Gebruik: zie [HANDLEIDING.md](HANDLEIDING.md).
   van en naar de printer. Ideeën: temperaturen van kop, bed en kamer live zien (✅ alleen aflezen, K2-veldnamen nog niet
   getest) en instellen, camerabeeld,
   CFS-vakken met resterend filament, foutmeldingen van de printer in Kneed, bestanden op de printer
-  bekijken en opnieuw starten, printgeschiedenis, licht en ventilatoren, melding als een print klaar is.
+  bekijken en opnieuw starten, printgeschiedenis, licht en ventilatoren, melding als een print klaar is (✅ zolang het printpaneel de print volgt).
 - AI-standaardmodel naar `claude-opus-5-5` (goedkoper, nieuwer). Eerst testen met een echte sleutel:
   dat model controleert dat de geschiedenis alleen aangevuld wordt (preserved thinking), en Kneed
   kort de geschiedenis soms in (`trimMessages`, compaction bij een vol contextvenster).
