@@ -59,7 +59,7 @@ export class PointSnapEventHandler extends SnapEventHandler<PointSnapData> {
         } else if (values.length === 1 && this._snaped?.point) {
             result.point = this.calculatePointFromDistance(refPoint, values[0]);
         } else if (values.length > 1) {
-            result.point = this.calculatePointFromCoordinates(refPoint, values);
+            result.point = this.calculatePointFromCoordinates(view, refPoint, values);
         }
 
         return result;
@@ -75,8 +75,10 @@ export class PointSnapEventHandler extends SnapEventHandler<PointSnapData> {
         return (this.data.plane?.() ?? this._snaped?.view?.workplane)?.xvec ?? XYZ.unitX;
     }
 
-    private calculatePointFromCoordinates(refPoint: XYZ, dims: number[]): XYZ {
-        const plane = this.data.plane?.() ?? this.snaped!.view.workplane;
+    private calculatePointFromCoordinates(view: IView, refPoint: XYZ, dims: number[]): XYZ {
+        // typed before the pointer moved after the last click there is no snap yet: the view
+        // the numbers were typed into still knows its workplane
+        const plane = this.data.plane?.() ?? this._snaped?.view?.workplane ?? view.workplane;
         // one offset per axis there is: the plane has three, and a number with no axis to go on
         // is dropped rather than thrown on, as it was before the offsets began carrying a side
         const axes = [plane.xvec, plane.yvec, plane.normal].slice(0, dims.length);

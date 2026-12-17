@@ -79,6 +79,41 @@ describe("DefaultFontService", () => {
         expect(load).not.toHaveBeenCalled();
     });
 
+    test("the font that ships with the app is used first, with no download", async () => {
+        const load = rs.fn(() => Promise.resolve(Result.err("should not be asked")));
+        const bundled = rs.fn(() => Promise.resolve(Result.ok({ ...fakeOutline(), familyName: "bundled" })));
+        const font = new DefaultFontService(load, bundled);
+        const listener = rs.fn();
+        font.onLoaded(listener);
+
+        font.ensureLoaded();
+        await flush();
+        await flush();
+
+        expect(font.outline?.familyName).toBe("bundled");
+        expect(listener).toHaveBeenCalledTimes(1);
+        expect(load).not.toHaveBeenCalled();
+    });
+
+    test("without the shipped font, the download takes over", async () => {
+        const warn = rs.spyOn(console, "warn").mockImplementation(() => {});
+        try {
+            const load = rs.fn(() => Promise.resolve(Result.ok(fakeOutline())));
+            const font = new DefaultFontService(load, () => Promise.resolve(Result.err("missing")));
+            const listener = rs.fn();
+            font.onLoaded(listener);
+
+            font.ensureLoaded();
+            for (let i = 0; i < 4; i++) await flush();
+
+            expect(load).toHaveBeenCalledTimes(1);
+            expect(font.outline?.familyName).toBe("fake");
+            expect(listener).toHaveBeenCalledTimes(1);
+        } finally {
+            warn.mockRestore();
+        }
+    });
+
     test("retries a failed load while listeners wait", async () => {
         rs.useFakeTimers();
         try {

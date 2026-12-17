@@ -459,6 +459,20 @@ describe("PointSnapEventHandler — getPointFromInput", () => {
         },
     );
 
+    test("a pair typed before the pointer moved goes on the view's workplane", () => {
+        // a click, then "40 Tab 30 Enter" at once: no snap has happened since the click
+        const handler = new PointSnapEventHandler(document, controller, {
+            dimension: 0b011,
+            refPoint: () => new XYZ({ x: 1, y: 2, z: 0 }),
+        });
+        const view = createHandlerMockView({ workplane: Plane.XY });
+
+        const result = handler["getPointFromInput"](view, "40,30");
+
+        expect(result.point!.x).toBeCloseTo(41, 5);
+        expect(result.point!.y).toBeCloseTo(32, 5);
+    });
+
     test("should calculate point from single distance along snapped direction", () => {
         // Set up handler with a snapped point
         const handler = new PointSnapEventHandler(document, controller, {

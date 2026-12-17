@@ -41,19 +41,34 @@ function mirrorUrl(url: string, attempt: number): string {
     return url.replace(/^https:\/\/[^/]+/, `https://${host}`);
 }
 
+/**
+ * Kneed ships one small Latin font (Roboto, SIL OFL) next to the app, so annotation text —
+ * a sketch's dimensions, a measurement — draws offline and without fetching the 17 MB default.
+ * Kept apart from the font cache: a text part set in the default font must not be drawn in it.
+ */
+export const BUNDLED_FONT_URL = "fonts/Roboto-Regular.ttf";
+
+export function loadBundledFont(): Promise<Result<FontOutline>> {
+    return outlineFor("Roboto (Kneed)", BUNDLED_FONT_URL);
+}
+
 export class DefaultFontService {
     private _loading?: Promise<void>;
     private _failures = 0;
+    private _bundled?: FontOutline;
+    private _bundledTried = false;
     private readonly _listeners = new Set<() => void>();
 
     constructor(
         private readonly load: (url: string) => Promise<Result<FontOutline>> = (url) =>
             outlineFor(DefaultFont.family, url),
+        /** The font that ships with the app, tried before any download; none in tests. */
+        private readonly loadBundled?: () => Promise<Result<FontOutline>>,
     ) {}
 
     /** The outline, once fetched and parsed; undefined before that, when text draws nothing. */
     get outline(): FontOutline | undefined {
-        return cachedOutline(DefaultFont.family, DefaultFont.url);
+        return this._bundled ?? cachedOutline(DefaultFont.family, DefaultFont.url);
     }
 
     /** Rebuild when the font arrives — check `outline` first; this is for the wait. */
@@ -68,6 +83,20 @@ export class DefaultFontService {
     /** Starts the fetch, once: a no-op while one is in flight or the font is already cached. */
     ensureLoaded(): void {
         if (this.outline !== undefined || this._loading !== undefined) return;
+        if (this.loadBundled !== undefined && !this._bundledTried) {
+            this._bundledTried = true;
+            this._loading = this.loadBundled().then((result) => {
+                this._loading = undefined;
+                if (result.isOk) {
+                    this._bundled = result.value;
+                    for (const listener of this._listeners) listener();
+                    return;
+                }
+                Logger.warn(`The bundled font is unavailable: ${result.error}`);
+                this.ensureLoaded();
+            });
+            return;
+        }
         this._loading = this.load(mirrorUrl(DefaultFont.url, this._failures)).then((result) => {
             this._loading = undefined;
             if (result.isOk) {
@@ -120,4 +149,4 @@ export class DefaultFontService {
 }
 
 /** The default font of the session — every annotation's text comes from it. */
-export const defaultFontService = new DefaultFontService();
+export const defaultFontService = new DefaultFontService(undefined, loadBundledFont);
