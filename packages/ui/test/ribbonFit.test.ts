@@ -1,7 +1,7 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { fitRibbon, markScrollEdges } from "../src/ribbon/ribbon";
+import { fitRibbon, markScrollEdges, wheelScroll } from "../src/ribbon/ribbon";
 
 /**
  * A 1000 px window with one tab of groups `[full, iconOnly]` px wide; spacing tightens all by
@@ -119,5 +119,32 @@ describe("markScrollEdges", () => {
         const { panel } = ribbon([[400, 200]]);
         fitRibbon(panel);
         expect(panel.classList.contains("ribbon-more-right")).toBe(false);
+    });
+});
+
+describe("wheelScroll", () => {
+    function panel(scrollWidth: number) {
+        const el = document.createElement("div");
+        Object.defineProperty(el, "clientWidth", { value: 1000 });
+        Object.defineProperty(el, "scrollWidth", { value: scrollWidth });
+        let left = 0;
+        Object.defineProperty(el, "scrollLeft", { get: () => left, set: (v: number) => (left = v) });
+        return el;
+    }
+
+    test("the wheel scrolls an overflowing ribbon sideways", () => {
+        const el = panel(1300);
+        const event = new WheelEvent("wheel", { deltaY: 120, cancelable: true });
+        wheelScroll(el, event);
+        expect(el.scrollLeft).toBe(120);
+        expect(event.defaultPrevented).toBe(true);
+    });
+
+    test("a ribbon that fits leaves the wheel alone", () => {
+        const el = panel(900);
+        const event = new WheelEvent("wheel", { deltaY: 120, cancelable: true });
+        wheelScroll(el, event);
+        expect(el.scrollLeft).toBe(0);
+        expect(event.defaultPrevented).toBe(false);
     });
 });

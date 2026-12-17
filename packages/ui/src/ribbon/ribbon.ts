@@ -193,6 +193,7 @@ export class RibbonUI extends HTMLElement {
         const fit = () => requestAnimationFrame(() => fitRibbon(panel));
         if (typeof ResizeObserver !== "undefined") new ResizeObserver(fit).observe(panel);
         panel.addEventListener("scroll", () => markScrollEdges(panel), { passive: true });
+        panel.addEventListener("wheel", (e) => wheelScroll(panel, e), { passive: false });
         // test doubles of the ribbon may not be observable
         this.dataContent.onPropertyChanged?.((property) => {
             if (property === "activeTab") fit();
@@ -248,6 +249,13 @@ const fits = (panel: HTMLElement) => panel.scrollWidth <= panel.clientWidth;
 export function fitRibbon(panel: HTMLElement) {
     shrinkRibbon(panel);
     markScrollEdges(panel);
+}
+
+/** A plain mouse wheel over an overflowing ribbon scrolls it sideways — a mouse has no other way. */
+export function wheelScroll(panel: HTMLElement, event: WheelEvent) {
+    if (panel.scrollWidth <= panel.clientWidth || event.deltaX !== 0 || event.deltaY === 0) return;
+    event.preventDefault();
+    panel.scrollLeft += event.deltaY;
 }
 
 const MORE_LEFT = "ribbon-more-left";
