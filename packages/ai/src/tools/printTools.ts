@@ -222,7 +222,8 @@ function buildSliceTool(): Tool {
 function buildPrintProgressTool(): Tool {
     return {
         name: "get_print_progress",
-        description: "Read how far the printer is: state, percent, time left and file name.",
+        description:
+            "Read how far the printer is: state, percent, time left, file name and the CFS slots' filament.",
         parameters: { type: "object", properties: {} },
         handler: async () => {
             const host = localStorage.getItem("kneed.printerHost") ?? "";
@@ -236,7 +237,19 @@ function buildPrintProgressTool(): Tool {
                 return JSON.stringify({
                     error: "The printer did not answer (or this is not the Kneed desktop app).",
                 });
-            return JSON.stringify(progress);
+            if (kind === "moonraker") return JSON.stringify(progress);
+            return JSON.stringify({ ...(progress as object), cfs: await readCfs(host) });
         },
     };
+}
+
+/** The CFS slots as the printer reports them, an empty slot named so; undefined when it gives none. */
+async function readCfs(host: string) {
+    const slots = (await desktopInvoke("printer_slots", { host })) as
+        | { slot: number; kind: string; color: string }[]
+        | undefined;
+    if (!Array.isArray(slots) || slots.length === 0) return undefined;
+    return slots.map(({ slot, kind, color }) =>
+        kind === "" ? { slot, empty: true } : { slot, kind, color },
+    );
 }

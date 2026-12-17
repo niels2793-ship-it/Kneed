@@ -227,13 +227,48 @@ describe("get_print_progress", () => {
         (globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {
             invoke: async (command: string, args: unknown) => {
                 calls.push([command, args]);
+                if (command === "printer_slots")
+                    return [
+                        { slot: 1, kind: "PLA", color: "#ffffff" },
+                        { slot: 2, kind: "", color: "#000000" },
+                    ];
                 return { state: "printing", percent: 40, secondsLeft: 600 };
             },
         };
 
         const result = JSON.parse((await tool().handler({})) as string);
 
-        expect(calls).toEqual([["printer_progress", { host: "192.168.1.50", kind: "creality" }]]);
-        expect(result).toEqual({ state: "printing", percent: 40, secondsLeft: 600 });
+        expect(calls).toEqual([
+            ["printer_progress", { host: "192.168.1.50", kind: "creality" }],
+            ["printer_slots", { host: "192.168.1.50" }],
+        ]);
+        expect(result).toEqual({
+            state: "printing",
+            percent: 40,
+            secondsLeft: 600,
+            cfs: [
+                { slot: 1, kind: "PLA", color: "#ffffff" },
+                { slot: 2, empty: true },
+            ],
+        });
+    });
+
+    test("leaves the CFS out for a Klipper printer", async () => {
+        localStorage.setItem("kneed.printerHost", "192.168.1.60");
+        localStorage.setItem("kneed.printerKind", "moonraker");
+        const calls: string[] = [];
+        (globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {
+            invoke: async (command: string) => {
+                calls.push(command);
+                return { state: "standby" };
+            },
+        };
+        try {
+            const result = JSON.parse((await tool().handler({})) as string);
+            expect(calls).toEqual(["printer_progress"]);
+            expect(result).toEqual({ state: "standby" });
+        } finally {
+            localStorage.removeItem("kneed.printerKind");
+        }
     });
 });
