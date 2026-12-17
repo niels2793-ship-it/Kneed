@@ -1,7 +1,7 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { BoundingBox, type CommandKeys, PubSub } from "@chili3d/core";
+import { BoundingBox, type CommandKeys, I18n, PubSub } from "@chili3d/core";
 import { createMockApplication } from "@chili3d/core/test-utils";
 import { describe, expect, test } from "@rstest/core";
 import {
@@ -27,6 +27,19 @@ describe("SelectionBar", () => {
         expect(toolsFor(1)).toContain("feature.pressPull");
         expect(toolsFor(2)).toBe(MULTI_PART_TOOLS);
         expect(toolsFor(3)).toContain("feature.fuse");
+    });
+
+    test("the colour row names each filament in the user's language and ends in a free picker", () => {
+        const bar = new SelectionBar(createMockApplication());
+        bar.showTools(SINGLE_PART_TOOLS);
+        const swatches = [...bar.querySelectorAll<HTMLButtonElement>("button")].filter(
+            (x) => x.style.backgroundColor !== "",
+        );
+        expect(swatches).toHaveLength(8);
+        expect(swatches[3].title).toBe(I18n.translate("filament.red"));
+        const picker = bar.querySelector<HTMLInputElement>('input[type="color"]');
+        expect(picker).not.toBeNull();
+        expect(picker!.title).toBe(I18n.translate("filament.custom"));
     });
 
     test("a button runs its command", () => {

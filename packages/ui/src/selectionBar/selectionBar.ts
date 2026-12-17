@@ -22,7 +22,7 @@ import {
     type VisualShapeData,
     XYZ,
 } from "@chili3d/core";
-import { button, createIcon, div, span } from "@chili3d/element";
+import { button, createIcon, div, input, span } from "@chili3d/element";
 import { applyFilamentColor, FILAMENT_COLORS } from "./filamentColors";
 import style from "./selectionBar.module.css";
 
@@ -351,21 +351,32 @@ export class SelectionBar extends HTMLElement {
         );
     }
 
-    /** The "Kleur" button: opens a row of filament colours above the bar. */
+    /** The "Kleur" button: opens a row of filament colours above the bar, and a picker for any other. */
     private paletteTool() {
-        const swatches = FILAMENT_COLORS.map(({ name, color }) =>
+        const colour = (name: string, color: number) => {
+            const document = this.document;
+            if (document) applyFilamentColor(document, document.selection.getSelectedNodes(), name, color);
+            this.palette.hidden = true;
+        };
+        const swatches: HTMLElement[] = FILAMENT_COLORS.map(({ name, color }) =>
             button({
                 className: style.swatch,
-                title: name,
+                title: new Localize(name),
                 style: { backgroundColor: `#${color.toString(16).padStart(6, "0")}` },
-                onclick: () => {
-                    const document = this.document;
-                    if (document)
-                        applyFilamentColor(document, document.selection.getSelectedNodes(), name, color);
-                    this.palette.hidden = true;
-                },
+                onclick: () => colour(I18n.translate(name), color),
             }),
         );
+        // The browser's own colour picker, behind a rainbow swatch; the hex code names the material.
+        const picker = input({
+            type: "color",
+            className: style.customColor,
+            title: new Localize("filament.custom"),
+            onchange: (e: Event) => {
+                const value = (e.target as HTMLInputElement).value;
+                colour(value.toUpperCase(), Number.parseInt(value.slice(1), 16));
+            },
+        });
+        swatches.push(picker);
         this.palette.append(...swatches);
         const icon = div({ className: style.colorIcon });
         return button(

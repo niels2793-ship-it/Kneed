@@ -174,6 +174,27 @@
     cursor: pointer;
 }
 
+/* Any other colour: the native picker, drawn as a rainbow swatch */
+.customColor {
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    border-radius: 50%;
+    background: conic-gradient(#e53935, #fdd835, #43a047, #1e88e5, #8e24aa, #e53935);
+    cursor: pointer;
+}
+
+.customColor::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.customColor::-webkit-color-swatch {
+    border: none;
+    opacity: 0;
+}
+
 /* Too wide for the view: icons only, the name moves to the tooltip */
 .compact .tool {
     min-width: 40px;
