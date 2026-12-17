@@ -280,6 +280,7 @@ export default {
         "command.view.commandSearch": "Search commands",
         "commandSearch.placeholder": "Search for a command, e.g. fillet…",
         "commandSearch.none": "No command found",
+        "commandSearch.ask": "Ask the AI assistant: “{0}”",
         "command.view.fit": "Everything in view",
         "command.view.lookAtFace": "Look at face",
         "shortcuts.tab": "Type the next value (e.g. 40 Tab 30)",

@@ -178,7 +178,9 @@ export class CommandSearch {
         } else if (e.key === "Enter") {
             e.preventDefault();
             const chosen = this.results[this.active];
+            const query = this.field.value.trim();
             if (chosen) this.run(chosen);
+            else if (query !== "") this.ask(query);
         }
     };
 
@@ -190,12 +192,37 @@ export class CommandSearch {
 
     private render() {
         if (this.results.length === 0) {
-            this.list.replaceChildren(
-                div({ className: style.none, textContent: new Localize("commandSearch.none") }),
-            );
+            this.list.replaceChildren(this.emptyRow());
             return;
         }
         this.list.replaceChildren(...this.results.map((entry, i) => this.row(entry, i === this.active)));
+    }
+
+    /** Nothing matches: a typed question goes to the assistant, as Fusion's search falls back to help. */
+    private emptyRow() {
+        const query = this.field.value.trim();
+        if (query === "") {
+            return div({ className: style.none, textContent: new Localize("commandSearch.none") });
+        }
+        const icon = createIcon("icon-chili");
+        icon.classList.add(style.icon);
+        return div(
+            {
+                className: `${style.row} ${style.active}`,
+                onpointerdown: (e) => {
+                    e.preventDefault();
+                    this.ask(query);
+                },
+            },
+            icon,
+            span({ className: style.label, textContent: I18n.translate("commandSearch.ask", query) }),
+            span({ className: style.key, textContent: "Enter" }),
+        );
+    }
+
+    private ask(query: string) {
+        this.close();
+        PubSub.default.pub("askAssistant", query);
     }
 
     private row(entry: CommandEntry, active: boolean) {

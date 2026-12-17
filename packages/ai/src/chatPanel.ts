@@ -1243,6 +1243,14 @@ export class ChatPanel extends HTMLElement {
         this.conversation.updatedAt = message.time;
     }
 
+    /** Puts a question in the box for the user to read, change and send themselves. */
+    prefill(text: string) {
+        this.input.value = text;
+        this.autosizeInput();
+        this.input.focus();
+        this.input.setSelectionRange(text.length, text.length);
+    }
+
     private autosizeInput() {
         this.input.style.height = "auto";
         const height = Math.min(this.input.scrollHeight, 140);

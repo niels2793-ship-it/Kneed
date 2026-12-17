@@ -161,6 +161,14 @@ export class Editor extends HTMLElement {
         }
     };
 
+    private readonly askAssistant = (text: string) => {
+        if (!this.chatDock && !this.floatingChat) {
+            this.showChat();
+            localStorage.setItem(CHAT_OPEN_KEY, "1");
+        }
+        this.chatPanel?.prefill(text);
+    };
+
     private attachDragToDetach(header: HTMLElement) {
         header.addEventListener("pointerdown", (e: PointerEvent) => {
             if ((e.target as HTMLElement).closest("button")) return;
@@ -297,6 +305,7 @@ export class Editor extends HTMLElement {
         PubSub.default.sub("openCommandContext", this.openContext);
         PubSub.default.sub("closeCommandContext", this.closeContext);
         PubSub.default.sub("toggleChatPanel", this.toggleChat);
+        PubSub.default.sub("askAssistant", this.askAssistant);
         PubSub.default.sub("togglePrintPanel", this.togglePrint);
         PubSub.default.sub("toggleSidebar", this.toggleSidebar);
     }
@@ -307,6 +316,7 @@ export class Editor extends HTMLElement {
         PubSub.default.remove("openCommandContext", this.openContext);
         PubSub.default.remove("closeCommandContext", this.closeContext);
         PubSub.default.remove("toggleChatPanel", this.toggleChat);
+        PubSub.default.remove("askAssistant", this.askAssistant);
         PubSub.default.remove("togglePrintPanel", this.togglePrint);
         PubSub.default.remove("toggleSidebar", this.toggleSidebar);
         this.closePrint();

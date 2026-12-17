@@ -273,6 +273,7 @@ export default {
         "command.view.commandSearch": "搜索命令",
         "commandSearch.placeholder": "搜索命令，例如圆角…",
         "commandSearch.none": "未找到命令",
+        "commandSearch.ask": "询问 AI 助手：“{0}”",
         "command.view.fit": "全部显示",
         "command.view.lookAtFace": "正视面",
         "shortcuts.tab": "Type the next value (e.g. 40 Tab 30)",

@@ -1,9 +1,10 @@
 // Part of the Kneed project, under the AGPL-3.0 License.
 
-import { ObservableCollection } from "@chili3d/core";
+import { ObservableCollection, PubSub } from "@chili3d/core";
 import { describe, expect, test } from "@rstest/core";
 import {
     type CommandEntry,
+    CommandSearch,
     fold,
     rankCommands,
     recentCommands,
@@ -75,5 +76,25 @@ describe("recent commands", () => {
         }
         expect(recentCommands()).toEqual(["f", "e", "d", "a", "c"]);
         localStorage.removeItem("kneed.recentCommands");
+    });
+});
+
+describe("CommandSearch", () => {
+    test("hands a question nothing matches to the assistant on Enter", () => {
+        const asked: string[] = [];
+        const handler = (text: string) => asked.push(text);
+        PubSub.default.sub("askAssistant", handler);
+        try {
+            CommandSearch.toggle({ tabs: [] } as never, document.body);
+            const field = document.body.querySelector("input") as HTMLInputElement;
+            expect(field).not.toBeNull();
+            field.value = "maak een doosje";
+            field.dispatchEvent(new Event("input"));
+            field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+            expect(asked).toEqual(["maak een doosje"]);
+            expect(document.body.querySelector("input")).toBeNull();
+        } finally {
+            PubSub.default.remove("askAssistant", handler);
+        }
     });
 });

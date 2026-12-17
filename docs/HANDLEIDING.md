@@ -86,7 +86,7 @@ Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat met
 | Toets | Doet |
 |---|---|
 | `F1` of `?` | Overzicht van alle sneltoetsen |
-| `/` of `Ctrl+F` | Opdracht zoeken: typ een paar letters ("afr") en kies met de pijltjes en Enter; ook het vergrootglas bovenin |
+| `/` of `Ctrl+F` | Opdracht zoeken: typ een paar letters ("afr") en kies met de pijltjes en Enter; ook het vergrootglas bovenin. Vindt het niets, dan zet Enter je tekst als vraag klaar in de AI-assistent |
 | `K` | Nieuwe schets |
 | `L` / `R` / `C` / `A` | Lijn / rechthoek / cirkel / boog tekenen (ook buiten een schets) |
 | In een schets: `F` / `Shift+C` / `O` / `T` | Hoek afronden / afschuinen / verschuiven (offset) / inkorten |

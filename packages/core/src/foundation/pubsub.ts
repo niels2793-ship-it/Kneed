@@ -94,6 +94,8 @@ export interface PubSubEventMap {
     showToast: (message: I18nKeys, ...args: any[]) => void;
     statusBarTip: (tip: I18nKeys, ...args: any[]) => void;
     toggleChatPanel: () => void;
+    /** Opens the assistant with `text` in its box, unsent: the user reads it and presses Enter. */
+    askAssistant: (text: string) => void;
     /** Shows or hides the left panel (parts and properties), leaving the view the width. */
     toggleSidebar: () => void;
     /** Opens or closes the command search (Fusion's "S"). */

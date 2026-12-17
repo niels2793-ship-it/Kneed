@@ -265,6 +265,7 @@ export const I18N_KEYS = [
     "command.view.commandSearch",
     "commandSearch.placeholder",
     "commandSearch.none",
+    "commandSearch.ask",
     "command.view.fit",
     "command.view.lookAtFace",
     "shortcuts.tab",

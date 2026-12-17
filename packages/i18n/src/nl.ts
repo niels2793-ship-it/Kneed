@@ -274,6 +274,7 @@ export default {
         "command.view.commandSearch": "Opdracht zoeken",
         "commandSearch.placeholder": "Zoek een opdracht, bijv. afronden…",
         "commandSearch.none": "Geen opdracht gevonden",
+        "commandSearch.ask": "Vraag de AI-assistent: “{0}”",
         "command.view.fit": "Alles in beeld",
         "command.view.lookAtFace": "Recht op vlak kijken",
         "shortcuts.tab": "Naar de volgende maat bij typen (bijv. 40 Tab 30)",
