@@ -7,12 +7,16 @@ import {
     gridStep,
     type IDocument,
     type IView,
+    MeshDataUtils,
     type MessageType,
     PointSnapEventHandler,
     roundToGrid,
     type ShapeType,
     type SnapResult,
+    VisualConfig,
+    type XYZ,
 } from "@chili3d/core";
+import { type AlignmentLock, alignmentGuide, alignmentPoints } from "../alignmentGuides";
 import { type DragSnap, snapConstraintKind, snapPosition } from "../autoConstraints";
 import { applyConstraintIcon, badgeSymbol } from "../editor/sketchAnnotations";
 import style from "../editor/sketchAnnotations.module.css";
@@ -20,8 +24,16 @@ import { SketchEditor } from "../editor/sketchEditor";
 import { type ConstraintKind, toUV, toWorld } from "../sketchModel";
 import type { SketchPointSnapData } from "./sketchPointStep";
 
-/** The sketch's snap reach is 8 px; the grid's finest step is `GRID_PIXELS` of those. */
-const GRID_PIXELS_PER_SNAP_PIXELS = GRID_PIXELS / 8;
+/** The sketch's snap reach in px (`screenTolerance`). */
+const SNAP_PIXELS = 8;
+/** The grid's finest step is `GRID_PIXELS` px. */
+const GRID_PIXELS_PER_SNAP_PIXELS = GRID_PIXELS / SNAP_PIXELS;
+/**
+ * An alignment guide's dashes, in px: the edge mesh's own dash is 30 mm, a single stroke at
+ * sketch scale.
+ */
+const GUIDE_DASH_PX = 5;
+const GUIDE_GAP_PX = 4;
 
 /**
  * Point-snap handler for sketch drawing: snaps the cursor onto sketch targets
@@ -35,6 +47,9 @@ export class SketchPointSnapEventHandler extends PointSnapEventHandler {
     private sketchSnap?: DragSnap;
     /** Tangency the probe's entity would get: shown in place of the snap's own icon. */
     private sketchTangentKind?: ConstraintKind;
+    /** The dashed guides on screen, and the document they are shown in. */
+    private guideIds: number[] = [];
+    private guideDocument?: IDocument;
 
     constructor(
         document: IDocument,
@@ -45,6 +60,7 @@ export class SketchPointSnapEventHandler extends PointSnapEventHandler {
     }
 
     protected override findSnapPoint(shapeType: ShapeType, view: IView, event: PointerEvent): void {
+        this.removeGuides();
         const editor = SketchEditor.getActive();
         const hit = editor?.node.plane.intersectRay(view.rayAt(event.offsetX, event.offsetY));
         if (editor === undefined || hit === undefined) {
@@ -66,7 +82,10 @@ export class SketchPointSnapEventHandler extends PointSnapEventHandler {
         if (snap === undefined) {
             this.sketchTangentKind = tangentKind;
             this.fallbackToCoreSnap(shapeType, view, event);
-            if (!event.altKey) this.snapToGrid(editor, tolerance);
+            if (!event.altKey) {
+                this.snapToGrid(editor, tolerance);
+                this.alignToSketchPoints(editor, tolerance, view);
+            }
             return;
         }
 
@@ -105,6 +124,62 @@ export class SketchPointSnapEventHandler extends PointSnapEventHandler {
         this._snaped = { ...snapped, point, distance };
     }
 
+    /**
+     * A probe in line with an existing point moves onto that line, with a dashed guide from the
+     * point — on top of the grid, and along a tracking axis only in the direction it leaves free.
+     */
+    private alignToSketchPoints(editor: SketchEditor, tolerance: number, view: IView): void {
+        const snapped = this._snaped;
+        if (snapped?.point === undefined || (snapped.type !== "onSurface" && snapped.type !== "trace"))
+            return;
+        const plane = editor.node.plane;
+        if (Math.abs(snapped.point.sub(plane.origin).dot(plane.normal)) > 1e-6) return;
+        const probe = toUV(plane, snapped.point);
+        const lock = snapped.type === "trace" ? traceLock(probe, snapped.refPoint, plane) : undefined;
+        if (lock === null) return;
+        const guide = alignmentGuide(alignmentPoints(editor.solver), probe, tolerance, lock);
+        if (guide === undefined) return;
+        const point = toWorld(plane, guide.position[0], guide.position[1]);
+        if (this.data.validator !== undefined && !this.data.validator(point)) return;
+        const distance = this.data.refPoint?.().distanceTo(point) ?? snapped.distance;
+        this._snaped = { ...snapped, point, distance };
+        const pixel = tolerance / SNAP_PIXELS;
+        this.showGuides(
+            view,
+            guide.sources.map((uv) => toWorld(plane, uv[0], uv[1])),
+            point,
+            pixel,
+        );
+    }
+
+    private showGuides(view: IView, sources: XYZ[], point: XYZ, pixel: number): void {
+        const context = view.document.visual.context;
+        this.guideDocument = view.document;
+        for (const source of sources) {
+            const position = dashes(source, point, GUIDE_DASH_PX * pixel, GUIDE_GAP_PX * pixel);
+            if (position.length === 0) continue;
+            const mesh = MeshDataUtils.createEdgeMesh(
+                source,
+                point,
+                VisualConfig.temporaryEdgeColor,
+                "solid",
+            );
+            this.guideIds.push(context.displayMesh([{ ...mesh, position }]));
+        }
+    }
+
+    private removeGuides(): void {
+        if (this.guideIds.length === 0) return;
+        const context = this.guideDocument?.visual.context;
+        for (const id of this.guideIds) context?.removeMesh(id);
+        this.guideIds = [];
+    }
+
+    override dispose(): void {
+        this.removeGuides();
+        super.dispose();
+    }
+
     protected override formatSnapPrompt(
         snaped: SnapResult,
     ): HTMLElement | { level: MessageType; msg: string } | undefined {
@@ -124,4 +199,36 @@ export class SketchPointSnapEventHandler extends PointSnapEventHandler {
         applyConstraintIcon(element, symbol);
         return element;
     }
+}
+
+/**
+ * The coordinate a tracking axis holds: "v" along a horizontal one, "u" along a vertical one,
+ * undefined with nothing to tell, and null along a slanted axis, which no guide may move off.
+ */
+function traceLock(
+    probe: [number, number],
+    refPoint: XYZ | undefined,
+    plane: Parameters<typeof toUV>[0],
+): AlignmentLock | undefined | null {
+    if (refPoint === undefined) return undefined;
+    const [u, v] = toUV(plane, refPoint);
+    if (Math.abs(v - probe[1]) < 1e-6) return "v";
+    if (Math.abs(u - probe[0]) < 1e-6) return "u";
+    return null;
+}
+
+/** Segment pairs (x, y, z, x, y, z, …) for a line from `start` to `end` in dashes. */
+export function dashes(start: XYZ, end: XYZ, dash: number, gap: number): Float32Array {
+    const length = start.distanceTo(end);
+    if (!(dash > 0) || !(length > 0)) return new Float32Array();
+    const direction = end.sub(start).multiply(1 / length);
+    const out: number[] = [];
+    // never more than a thousand dashes, whatever the zoom
+    const step = Math.max(dash + gap, length / 1000);
+    for (let at = 0; at < length; at += step) {
+        const a = start.add(direction.multiply(at));
+        const b = start.add(direction.multiply(Math.min(at + dash, length)));
+        out.push(a.x, a.y, a.z, b.x, b.y, b.z);
+    }
+    return new Float32Array(out);
 }
