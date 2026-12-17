@@ -9,6 +9,7 @@ import {
     command,
     Dimensions,
     type EdgeMeshData,
+    I18n,
     type I18nKeys,
     Id,
     type IFace,
@@ -35,7 +36,7 @@ import { ParametricBodyNode } from "../parametricBodyNode";
 import { curveChainMesh, pointCrossMesh } from "../sketch/curveMesh";
 import type { PlaneFaceRef } from "../sketch/planeRef";
 import { HoleCenterPickHandler, type SketchPointGlyphHit } from "./holeCenterPickHandler";
-import { capturePickedHoleFace, deduceHoleFace, type PickedHoleFace } from "./holeFace";
+import { capturePickedHoleFace, deduceHoleFace, meshCentroid, type PickedHoleFace } from "./holeFace";
 
 /**
  * Hole: pick hole centers straight off the sketches' point glyphs (click toggles, Enter or the
@@ -290,11 +291,20 @@ export class HoleFeatureCommand extends MultistepCommand {
         dimension: Dimensions.D1D2D3,
         plane: () => this.picked!.worldFrame,
         validator: this.pointOnFace,
+        featurePoints: this.faceCenterFeature(),
         preview: this.previewPoints,
         onKeyDown: (e) => {
             this.isConfirm = e.code === "Space" || e.code === "Enter";
         },
     });
+
+    /** The picked face's middle as a snap point, when it lies on the face (not in a ring's hole). */
+    private faceCenterFeature(): PointSnapData["featurePoints"] {
+        const face = this.picked?.worldFace;
+        const center = face === undefined ? undefined : meshCentroid(face.mesh?.faces);
+        if (center === undefined || !this.pointOnFace(center)) return [];
+        return [{ point: this.picked!.worldFrame.project(center), prompt: I18n.translate("snap.center") }];
+    }
 
     /** A center counts only where it lands on the face itself (a boundary tolerance included). */
     private readonly pointOnFace = (point: XYZ): boolean => {

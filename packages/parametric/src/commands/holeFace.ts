@@ -1,7 +1,15 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { type IDocument, type IFace, type Matrix4, type Plane, ShapeTypes, type XYZ } from "@chili3d/core";
+import {
+    type IDocument,
+    type IFace,
+    type Matrix4,
+    type MeshLike,
+    type Plane,
+    ShapeTypes,
+    XYZ,
+} from "@chili3d/core";
 import { reportSilentIdLoss } from "../features/idDiagnostics";
 import { directionsParallel, MATCH_TOLERANCE } from "../features/refGeometry";
 import { ParametricBodyNode } from "../parametricBodyNode";
@@ -134,4 +142,28 @@ function coplanarFaceContaining(
 function faceContains(face: IFace, facePoint: XYZ, normal: XYZ, point: XYZ): boolean {
     const onPlane = point.sub(normal.multiply(normal.dot(point.sub(facePoint))));
     return face.intersectLine(onPlane, normal, 1e-6) !== undefined;
+}
+
+/**
+ * The area-weighted centre of a triangle mesh — for a picked face, the point a hole snaps to
+ * when the click lands near the middle. Undefined for an empty or zero-area mesh.
+ */
+export function meshCentroid(mesh: Pick<MeshLike, "position" | "index"> | undefined): XYZ | undefined {
+    if (mesh === undefined || mesh.index.length < 3) return undefined;
+    const p = mesh.position;
+    let area = 0;
+    let x = 0;
+    let y = 0;
+    let z = 0;
+    for (let i = 0; i + 2 < mesh.index.length; i += 3) {
+        const [a, b, c] = [mesh.index[i] * 3, mesh.index[i + 1] * 3, mesh.index[i + 2] * 3];
+        const ab = new XYZ(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]);
+        const ac = new XYZ(p[c] - p[a], p[c + 1] - p[a + 1], p[c + 2] - p[a + 2]);
+        const w = ab.cross(ac).length() / 2;
+        area += w;
+        x += (w * (p[a] + p[b] + p[c])) / 3;
+        y += (w * (p[a + 1] + p[b + 1] + p[c + 1])) / 3;
+        z += (w * (p[a + 2] + p[b + 2] + p[c + 2])) / 3;
+    }
+    return area > 1e-12 ? new XYZ(x / area, y / area, z / area) : undefined;
 }
