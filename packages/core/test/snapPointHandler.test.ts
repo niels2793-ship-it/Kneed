@@ -408,6 +408,27 @@ describe("PointSnapEventHandler — getPointFromInput", () => {
         expect(result.type).toBe("input");
     });
 
+    test.each([
+        ["before the cursor has moved", undefined],
+        ["with the cursor still on the reference point", XYZ.zero],
+    ])("a single length typed %s runs along the plane's x, scaled", (_label, snapped) => {
+        const handler = new PointSnapEventHandler(document, controller, {
+            dimension: 0b001,
+            refPoint: () => XYZ.zero,
+            plane: () => Plane.XY,
+            distanceScale: 0.5,
+        });
+        if (snapped !== undefined) {
+            (handler as unknown as { _snaped: { refPoint: XYZ; point: XYZ } })._snaped = {
+                refPoint: XYZ.zero,
+                point: snapped,
+            };
+        }
+        const result = handler["getPointFromInput"](createHandlerMockView({ workplane: Plane.XY }), "20");
+        expect(result.point!.x).toBeCloseTo(10);
+        expect(result.point!.y).toBeCloseTo(0);
+    });
+
     test("should parse relative 2D coordinates from plane", () => {
         const handler = new PointSnapEventHandler(document, controller, {
             dimension: 0b011,
@@ -544,7 +565,7 @@ describe("PointSnapEventHandler — inputError", () => {
         expect(handler["inputError"]("10")).toBe("error.input.threeNumberCanBeInput");
     });
 
-    test("should return error for single number when snapped equals refPoint", () => {
+    test("a single number typed with the cursor still on the reference point is accepted", () => {
         const handler = new PointSnapEventHandler(document, controller, {
             dimension: 0b001,
             refPoint: () => XYZ.zero,
@@ -553,7 +574,9 @@ describe("PointSnapEventHandler — inputError", () => {
             refPoint: XYZ.zero,
             point: XYZ.zero,
         };
-        expect(handler["inputError"]("10")).toBe("error.input.cannotInputANumber");
+        // there is no direction to go on, so the length runs along the plane's x (see
+        // `calculatePointFromDistance`) — a circle's diameter typed right after its centre
+        expect(handler["inputError"]("10")).toBeUndefined();
     });
 
     test("should return no error for valid single number with snapped different from refPoint", () => {

@@ -56,7 +56,7 @@ export class PointSnapEventHandler extends SnapEventHandler<PointSnapData> {
 
         if (absolute) {
             result.point = new XYZ({ x: values[0], y: values[1], z: values[2] });
-        } else if (values.length === 1 && this._snaped?.point) {
+        } else if (values.length === 1) {
             result.point = this.calculatePointFromDistance(refPoint, values[0]);
         } else if (values.length > 1) {
             result.point = this.calculatePointFromCoordinates(view, refPoint, values);
@@ -96,7 +96,6 @@ export class PointSnapEventHandler extends SnapEventHandler<PointSnapData> {
         if (!this.isValidDimension(dimension)) return "error.input.unsupportedInputs";
         if (this.hasInvalidNumbers(values)) return "error.input.invalidNumber";
         if (this.requiresThreeNumbers(values)) return "error.input.threeNumberCanBeInput";
-        if (this.isInvalidSingleNumber(values)) return "error.input.cannotInputANumber";
 
         return undefined;
     }
@@ -112,11 +111,6 @@ export class PointSnapEventHandler extends SnapEventHandler<PointSnapData> {
     private requiresThreeNumbers(dims: number[]): boolean {
         const refPoint = this.getRefPoint();
         return refPoint === undefined && dims.length !== 3;
-    }
-
-    private isInvalidSingleNumber(dims: number[]): boolean {
-        const refPoint = this.getRefPoint();
-        return dims.length === 1 && refPoint! && (!this._snaped || this._snaped.point!.isEqualTo(refPoint));
     }
 
     private getRefPoint(): XYZ | undefined {

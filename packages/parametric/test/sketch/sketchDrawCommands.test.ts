@@ -413,7 +413,7 @@ describe("typed dimensions", () => {
         editor.solver.dispose();
     });
 
-    test("a circle is dimensioned by the radius that was typed", () => {
+    test("a circle is dimensioned by what was typed, read back as the diameter it was typed as", () => {
         const editor = fakeEditor();
         runCommand(
             new SketchCircleCommand(),
@@ -430,6 +430,7 @@ describe("typed dimensions", () => {
             kind: ConstraintKind.Radius,
             refs: [{ entityId: 1, pointIndex: 0 }],
             datum: 6,
+            display: "diameter",
         });
         editor.solver.dispose();
     });

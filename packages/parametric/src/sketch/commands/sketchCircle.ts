@@ -3,11 +3,16 @@
 
 import { command, Dimensions, type IStep, PubSub, type ShapeMeshData, type XYZ } from "@chili3d/core";
 import type { TentativeEntity } from "../autoConstraints";
-import { toUV, toWorld } from "../sketchModel";
+import { ConstraintKind, type SketchConstraintData, toUV, toWorld } from "../sketchModel";
 import { diameterSize } from "./draftSizes";
 import { threePointArc } from "./sketchArc3Point";
 import { SketchMultistepCommand } from "./sketchMultistepCommand";
 import { type SketchPointSnapData, SketchPointStep } from "./sketchPointStep";
+
+/** A circle's radius dimension, shown as the diameter it was typed as. */
+function asDiameters(dimensions: Omit<SketchConstraintData, "id">[]): Omit<SketchConstraintData, "id">[] {
+    return dimensions.map((x) => (x.kind === ConstraintKind.Radius ? { ...x, display: "diameter" } : x));
+}
 
 /** Circle params in sketch uv: `center` and the radius out to a rim point `rim`. */
 function circleParams(center: [number, number], rim: [number, number]): [number, number, number] {
@@ -32,6 +37,11 @@ export class SketchCircleCommand extends SketchMultistepCommand {
     protected executeMainTask(): void {
         const [cx, cy, radius] = circleParams(this.uvOf(0), this.uvOf(1));
         this.commitNewEntity(this.editor.solver.addCircle(cx, cy, radius));
+    }
+
+    /** The number was typed as a diameter, so the dimension it leaves reads as one: Ø20, not R10. */
+    protected override typedDimensions(entityId: number): Omit<SketchConstraintData, "id">[] {
+        return asDiameters(super.typedDimensions(entityId));
     }
 
     private readonly getRadiusData = (): SketchPointSnapData => ({
@@ -160,6 +170,11 @@ export class SketchCircle2PointCommand extends SketchMultistepCommand {
         const params = twoPointCircle(this.uvOf(0), this.uvOf(1));
         if (params[2] <= 0) return;
         this.commitNewEntity(this.editor.solver.addCircle(...params));
+    }
+
+    /** The number was typed as a diameter, so the dimension it leaves reads as one: Ø20, not R10. */
+    protected override typedDimensions(entityId: number): Omit<SketchConstraintData, "id">[] {
+        return asDiameters(super.typedDimensions(entityId));
     }
 
     private readonly getSecondData = (): SketchPointSnapData => ({
