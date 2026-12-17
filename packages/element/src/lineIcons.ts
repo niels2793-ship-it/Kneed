@@ -36,6 +36,7 @@ export const LINE_ICONS: Readonly<Record<string, string>> = {
     "icon-array": `<rect ${F} x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/>`,
     "icon-rotate": `<path d="M19.5 13A7.5 7.5 0 1 1 17 6.4"/><path d="m17.8 2.6-.6 3.9 3.9.5"/>`,
     "icon-split": `<path ${F} d="M3 5h7v14H3Z"/><path d="M14 5h7v14h-7Z"/><path ${DASH} d="M12 2v20"/>`,
+    "icon-dropToBed": `<rect ${F} x="8" y="11" width="8" height="6" rx="1"/><path d="M3 20h18M12 2.5v6M9.5 6.5 12 9l2.5-2.5"/>`,
     "icon-move": `<path d="M12 3v18M3 12h18M9.5 5.5 12 3l2.5 2.5M9.5 18.5 12 21l2.5-2.5M5.5 9.5 3 12l2.5 2.5M18.5 9.5 21 12l-2.5 2.5"/>`,
     "icon-booleanFuse": `<path ${F} d="M3 3h12v6h6v12H9v-6H3Z"/>`,
     "icon-booleanCut": `<path ${F} d="M3 3h12v6H9v6H3Z"/><path ${DASH} d="M15 9h6v12H9v-6"/>`,

@@ -13,7 +13,7 @@ import {
     ShortcutProfiles,
     VisualNode,
 } from "@chili3d/core";
-import { button, createIcon, span } from "@chili3d/element";
+import { button, createIcon, div, span } from "@chili3d/element";
 import style from "./contextMenu.module.css";
 import { isSketchLike, MULTI_PART_TOOLS, SINGLE_PART_TOOLS, SKETCH_TOOLS } from "./selectionBar";
 
@@ -38,6 +38,46 @@ export const PART_MENU_TOOLS: CommandKeys[] = [
     "modify.splitForBed",
     "modify.deleteNode",
 ];
+
+/** The menu's sections, in this order: change the shape, place it, make it printable, the rest. */
+const MENU_SECTIONS: readonly (readonly string[])[] = [
+    [
+        "feature.pressPull",
+        "feature.fillet",
+        "feature.chamfer",
+        "feature.shell",
+        "feature.hole",
+        "feature.thread",
+    ],
+    ["feature.fuse", "feature.cut", "feature.common"],
+    [
+        "modify.moveArrows",
+        "modify.duplicate",
+        "modify.align",
+        "modify.mirror",
+        "modify.array",
+        "modify.scale",
+    ],
+    [
+        "modify.dropToBed",
+        "modify.layFlat",
+        "modify.arrangeOnBed",
+        "feature.elephantFoot",
+        "modify.splitForBed",
+    ],
+];
+
+/**
+ * A long menu in sections, as Shapr3D separates its own: each tool goes in the first section
+ * that lists it, the tools no section lists (hide, delete, anything new) close the menu in their
+ * own order, and an empty section is left out.
+ */
+export function menuSections(tools: CommandKeys[]): CommandKeys[][] {
+    const sections: CommandKeys[][] = MENU_SECTIONS.map((keys) => tools.filter((key) => keys.includes(key)));
+    const listed = new Set(MENU_SECTIONS.flat());
+    sections.push(tools.filter((key) => !listed.has(key)));
+    return sections.filter((section) => section.length > 0);
+}
 
 /** The menu for this many picked parts (0 = clicked on empty space). */
 export function menuFor(count: number): CommandKeys[] {
@@ -117,7 +157,14 @@ export class ViewportContextMenu extends HTMLElement {
     };
 
     show(tools: CommandKeys[], x: number, y: number) {
-        this.replaceChildren(...tools.map((key) => this.item(key)));
+        // a short menu (empty space, a sketch) reads fine as one list
+        const sections = tools.length > 8 ? menuSections(tools) : [tools];
+        this.replaceChildren(
+            ...sections.flatMap((section, i) => [
+                ...(i > 0 ? [div({ className: style.separator })] : []),
+                ...section.map((key) => this.item(key)),
+            ]),
+        );
         this.hidden = false;
         const host = this.parentElement;
         const maxX = (host?.clientWidth ?? Number.POSITIVE_INFINITY) - this.offsetWidth - 4;

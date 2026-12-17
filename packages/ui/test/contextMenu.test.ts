@@ -3,7 +3,13 @@
 
 import { ShapeTypes } from "@chili3d/core";
 import { describe, expect, test } from "@rstest/core";
-import { EMPTY_SPACE_TOOLS, menuFor, PART_MENU_TOOLS, shortcutOf } from "../src/selectionBar/contextMenu";
+import {
+    EMPTY_SPACE_TOOLS,
+    menuFor,
+    menuSections,
+    PART_MENU_TOOLS,
+    shortcutOf,
+} from "../src/selectionBar/contextMenu";
 import {
     EDGE_TOOLS,
     FACE_TOOLS,
@@ -50,5 +56,28 @@ describe("edge and face tools", () => {
         expect(toolsForShapes([ShapeTypes.face], true)).toBe(SKETCH_REGION_TOOLS);
         expect(SKETCH_REGION_TOOLS).not.toContain("feature.shell");
         expect(toolsForShapes([ShapeTypes.edge], true)).toBe(SKETCH_EDGE_TOOLS);
+    });
+});
+
+describe("menuSections", () => {
+    test("splits a part's menu into shape, placing, printing and the rest, keeping every tool once", () => {
+        const sections = menuSections(PART_MENU_TOOLS);
+        expect(sections[0]).toEqual([
+            "feature.pressPull",
+            "feature.fillet",
+            "feature.chamfer",
+            "feature.shell",
+            "feature.hole",
+            "feature.thread",
+        ]);
+        expect(sections.at(-1)).toEqual(["edit.hideSelected", "modify.deleteNode"]);
+        expect(sections.flat().sort()).toEqual([...PART_MENU_TOOLS].sort());
+    });
+
+    test("leaves out a section none of the tools belong to", () => {
+        expect(menuSections(["modify.deleteNode", "feature.fillet"])).toEqual([
+            ["feature.fillet"],
+            ["modify.deleteNode"],
+        ]);
     });
 });

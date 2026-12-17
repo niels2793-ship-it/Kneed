@@ -36,7 +36,7 @@ function movable(node: INode): node is VisualNode {
 /** Drop to bed: every picked part moves straight up or down until its lowest point is at z = 0. */
 @command({
     key: "modify.dropToBed",
-    icon: "icon-move",
+    icon: "icon-dropToBed",
 })
 export class DropToBedCommand extends MultistepCommand {
     protected override getSteps(): IStep[] {
