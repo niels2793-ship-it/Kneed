@@ -14,7 +14,7 @@
  */
 
 import { type Polygon, triangulatePolygon } from "../math";
-import { flattenContour, groupContours } from "./contourRegions";
+import { flattenContour, groupContours, untangleContour } from "./contourRegions";
 import type { Contour2D, FontOutline, GlyphOutline } from "./fontOutline";
 
 /** Curve subdivisions when a contour is flattened for triangulation. */
@@ -35,12 +35,13 @@ export interface GlyphTriangles {
  */
 export function triangulateGlyph(glyph: GlyphOutline, unitsPerEm: number): GlyphTriangles {
     const triangles: number[] = [];
-    for (const solid of groupContours(glyph.contours)) {
+    const contours = glyph.contours.flatMap(untangleContour);
+    for (const solid of groupContours(contours)) {
         for (const { outer, holes } of solid) {
-            const outerPolygon = contourPolygon(glyph.contours[outer]);
+            const outerPolygon = contourPolygon(contours[outer]);
             if (outerPolygon.length < 3) continue;
             const holePolygons = holes
-                .map((hole) => contourPolygon(glyph.contours[hole]))
+                .map((hole) => contourPolygon(contours[hole]))
                 .filter((hole) => hole.length >= 3);
             for (const [x, y] of triangulatePolygon(outerPolygon, holePolygons)) {
                 triangles.push(x / unitsPerEm, y / unitsPerEm);

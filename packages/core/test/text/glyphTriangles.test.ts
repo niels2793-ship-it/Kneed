@@ -186,3 +186,81 @@ describe("glyphTrianglesOf / layoutTextTriangles", () => {
         expect(Math.max(...xs)).toBeCloseTo(0.825, 5);
     });
 });
+
+describe("self-crossing contours", () => {
+    /** The area the triangles cover. */
+    function triangleArea(triangles: Float32Array): number {
+        let area = 0;
+        for (let i = 0; i < triangles.length; i += 6) {
+            const [ax, ay, bx, by, cx, cy] = triangles.slice(i, i + 6);
+            area += Math.abs((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)) / 2;
+        }
+        return area;
+    }
+
+    /** The area a polygon fills by the nonzero rule, sampled on a grid of `cells`² points. */
+    function nonzeroArea(points: readonly [number, number][], cells = 300): number {
+        const xs = points.map(([x]) => x);
+        const ys = points.map(([, y]) => y);
+        const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+        const [dx, dy] = [(maxX - minX) / cells, (maxY - minY) / cells];
+        let inked = 0;
+        for (let i = 0; i < cells; i++) {
+            for (let j = 0; j < cells; j++) {
+                const [px, py] = [minX + (i + 0.5) * dx, minY + (j + 0.5) * dy];
+                let turns = 0;
+                for (let k = 0, l = points.length - 1; k < points.length; l = k++) {
+                    const [a, b] = [points[l], points[k]];
+                    if (a[1] > py === b[1] > py) continue;
+                    if (px < a[0] + ((py - a[1]) * (b[0] - a[0])) / (b[1] - a[1]))
+                        turns += b[1] > a[1] ? 1 : -1;
+                }
+                if (turns !== 0) inked++;
+            }
+        }
+        return inked * dx * dy;
+    }
+
+    test("a counter drawn by crossing the stem is a hole, not ink twice over", () => {
+        // a square whose last run dives in, rings a counter the other way round and climbs out
+        const points: [number, number][] = [
+            [5, 10],
+            [0, 10],
+            [0, 0],
+            [10, 0],
+            [10, 10],
+            [6, 10],
+            [6, 3],
+            [7, 3],
+            [7, 7],
+            [3, 7],
+            [3, 3],
+            [5, 3],
+        ];
+        const glyph = { advance: 10, contours: [contourOf([...points, points[0]])] };
+        const area = triangleArea(triangulateGlyph(glyph, 1).triangles);
+        expect(area).toBeCloseTo(nonzeroArea(points), 0);
+        expect(area).toBeLessThan(100);
+    });
+
+    test("Roboto's digits fill as the font draws them", async () => {
+        const { readFileSync } = await import("node:fs");
+        const { parseFont } = await import("../../src/text/fontOutline");
+        const { flattenContour } = await import("../../src/text/contourRegions");
+        const bytes = readFileSync("public/fonts/Roboto-Regular.ttf");
+        const font = await parseFont(
+            bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length) as ArrayBuffer,
+            "Roboto",
+        );
+        expect(font.isOk).toBe(true);
+        for (const character of "0123456789e") {
+            const glyph = font.value!.glyph(character.codePointAt(0)!)!;
+            const area = triangleArea(triangulateGlyph(glyph, 1).triangles);
+            // only the one-contour digits are measured: Roboto's `6` and `9` draw their
+            // counters by crossing themselves, which is the case at stake here
+            if (glyph.contours.length > 1) continue;
+            const points = flattenContour(glyph.contours[0], 16).map((p): [number, number] => [p.x, p.y]);
+            expect(Math.abs(area - nonzeroArea(points)) / area).toBeLessThan(0.02);
+        }
+    });
+});

@@ -3,7 +3,12 @@
 
 import type { Contour2D, Vec2 } from "@chili3d/core";
 import { describe, expect, test } from "@rstest/core";
-import { flattenContour, groupContours } from "../../src/text/contourRegions";
+import {
+    flattenContour,
+    groupContours,
+    splitAtCrossings,
+    untangleContour,
+} from "../../src/text/contourRegions";
 
 /** A contour through the given points, closed back to the first as a font states it. */
 function loop(points: Vec2[]): Contour2D {
@@ -179,5 +184,53 @@ describe("groupContours", () => {
                 { outer: 2, holes: [] },
             ],
         ]);
+    });
+});
+
+describe("splitAtCrossings / untangleContour", () => {
+    test("a bow tie comes apart into its two triangles at the crossing", () => {
+        const loops = splitAtCrossings([
+            [0, 0],
+            [10, 10],
+            [10, 0],
+            [0, 10],
+        ]);
+        expect(loops).toEqual([
+            [
+                [5, 5],
+                [10, 10],
+                [10, 0],
+            ],
+            [
+                [0, 0],
+                [5, 5],
+                [0, 10],
+            ],
+        ]);
+    });
+
+    test("a contour that crosses nothing stays the contour it was", () => {
+        const square = rect(0, 0, 10);
+        expect(untangleContour(square)).toEqual([square]);
+    });
+
+    test("a loop the contour doubles back over is dropped, not made a hole", () => {
+        // a square whose last run makes a small loop the same way round, inside itself
+        const contour = loop([
+            { x: 0, y: 0 },
+            { x: 10, y: 0 },
+            { x: 10, y: 10 },
+            { x: 4, y: 10 },
+            { x: 4, y: 4 },
+            { x: 6, y: 4 },
+            { x: 6, y: 6 },
+            { x: 2, y: 6 },
+            { x: 2, y: 10 },
+            { x: 0, y: 10 },
+        ]);
+        const loops = untangleContour(contour);
+        // the small square runs over ink on both sides of it: only the outline is left
+        expect(loops).toHaveLength(1);
+        expect(groupContours(loops)).toEqual([[{ outer: 0, holes: [] }]]);
     });
 });

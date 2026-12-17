@@ -121,6 +121,87 @@ function crossing(point: readonly [number, number], polygon: Polygon): boolean {
     return inside;
 }
 
+/**
+ * A contour that crosses itself, as the simple loops it is made of; any other contour as is.
+ *
+ * Fonts are drawn by the nonzero rule, and some draw a counter by running one contour over
+ * itself rather than by a loop of its own — Roboto's `6` is one contour whose bowl crosses
+ * its stem. Nothing downstream reads a self-crossing loop right (ear clipping fills it twice
+ * over, the kernel refuses the wire), so it is cut at each crossing into the loops either side
+ * of it, which then nest like any glyph's: the bowl comes out as the hole it is.
+ */
+export function untangleContour(contour: Contour2D): Contour2D[] {
+    const polygon = flattenContour(contour).map((point): [number, number] => [point.x, point.y]);
+    const loops = splitAtCrossings(polygon);
+    if (loops.length === 1) return [contour];
+    // A loop bounds ink only where the ink stops at it. One that runs over ink on both sides —
+    // where the contour doubled back over itself, winding twice — is no edge of anything, and
+    // kept, the even-odd nesting would read it as a hole.
+    return loops
+        .filter((loop) => boundsInk(loop, polygon))
+        .map(([first, ...rest]) => ({
+            start: { x: first[0], y: first[1] },
+            segments: [...rest, first].map(([x, y]) => ({ kind: "line" as const, to: { x, y } })),
+        }));
+}
+
+/** How far off a loop's edge its two sides are sampled, in font units. */
+const SIDE_STEP = 0.05;
+
+/** Whether `polygon`, filled by the nonzero rule, is ink on one side of `loop`'s edge only. */
+function boundsInk(loop: Polygon, polygon: Polygon): boolean {
+    const clockwise = signedArea(loop) < 0;
+    const inside = winding(justInside(loop, clockwise, SIDE_STEP), polygon) !== 0;
+    const outside = winding(justInside(loop, !clockwise, SIDE_STEP), polygon) !== 0;
+    return inside !== outside;
+}
+
+/** How many times `polygon` winds round a point, counted with its direction. */
+function winding(point: readonly [number, number], polygon: Polygon): number {
+    let turns = 0;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+        const a = polygon[j];
+        const b = polygon[i];
+        if (a[1] > point[1] === b[1] > point[1]) continue;
+        const x = a[0] + ((point[1] - a[1]) * (b[0] - a[0])) / (b[1] - a[1]);
+        if (point[0] < x) turns += b[1] > a[1] ? 1 : -1;
+    }
+    return turns;
+}
+
+/** A closed polygon cut at its self-crossings into loops that cross nothing of their own. */
+export function splitAtCrossings(polygon: Polygon): Polygon[] {
+    const crossing = firstSelfCrossing(polygon);
+    if (crossing === undefined) return [polygon];
+    const { i, j, point } = crossing;
+    // the run between the two crossing edges closes on the crossing point, and so does the rest
+    const inner = [point, ...polygon.slice(i + 1, j + 1)];
+    const outer = [...polygon.slice(0, i + 1), point, ...polygon.slice(j + 1)];
+    return [...splitAtCrossings(inner), ...splitAtCrossings(outer)].filter((loop) => loop.length >= 3);
+}
+
+function firstSelfCrossing(
+    polygon: Polygon,
+): { i: number; j: number; point: readonly [number, number] } | undefined {
+    const edges = segmentsOf(polygon);
+    for (let i = 0; i < edges.length; i++) {
+        for (let j = i + 2; j < edges.length; j++) {
+            // the last edge and the first share the closing point
+            if (i === 0 && j === edges.length - 1) continue;
+            if (cross(edges[i], edges[j])) return { i, j, point: intersection(edges[i], edges[j]) };
+        }
+    }
+    return undefined;
+}
+
+function intersection(a: Segment, b: Segment): readonly [number, number] {
+    const [[x1, y1], [x2, y2]] = a;
+    const [[x3, y3], [x4, y4]] = b;
+    const denominator = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+    const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / denominator;
+    return [x1 + t * (x2 - x1), y1 + t * (y2 - y1)];
+}
+
 type Segment = readonly [readonly [number, number], readonly [number, number]];
 
 function segmentsOf(polygon: Polygon): Segment[] {

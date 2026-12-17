@@ -4,7 +4,7 @@
 import { Logger, Result } from "../foundation";
 import type { XYZ } from "../math";
 import type { IEdge, IFace, IWire } from "../shape";
-import { type ContourGroup, flattenContour, groupContours } from "./contourRegions";
+import { type ContourGroup, flattenContour, groupContours, untangleContour } from "./contourRegions";
 import type { Contour2D, Vec2 } from "./fontOutline";
 
 /** Where a contour's points land in the world. Takes points in font units. */
@@ -125,7 +125,10 @@ export function usableContours(
     toWorld: ToWorld,
     minContourSize: number,
 ): Contour2D[] {
-    return distinctContours(contours).filter((contour) => contourSize(contour, toWorld) >= minContourSize);
+    // a self-crossing contour is no wire the kernel can face: it goes in as the loops it makes
+    return distinctContours(contours)
+        .flatMap(untangleContour)
+        .filter((contour) => contourSize(contour, toWorld) >= minContourSize);
 }
 
 /** The diagonal of a contour's bounding box, measured where it will be drawn. */
