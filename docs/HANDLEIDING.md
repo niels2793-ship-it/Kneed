@@ -5,7 +5,8 @@ helpen, en slicen en versturen naar de printer (**Printen**).
 
 ## Tekenen
 
-1. **Nieuw document** op het startscherm.
+1. **Nieuw document** op het startscherm. Een leeg werkvlak (en een lege schets) laat onderin zien
+   welke toets wat maakt.
 2. Kies **Blok** (of druk op `B`) en klik op het printbed. Typ de maten: lengte `Tab`
    breedte `Enter`, dan hoogte `Enter` (bijv. `40` `Tab` `30` `Enter` `20` `Enter`). Eén getal
    voor het grondvlak geeft een vierkant. Bij cilinder, kegel en bol typ je de diameter.
@@ -178,7 +179,8 @@ maat die de SVG opgeeft. Duw/trek de vlakken daarna omhoog tot een vorm.
 
 **Exporteren** → kies `.3mf` om het model in een andere slicer te openen (Creality Print,
 OrcaSlicer, Bambu Studio). Elk onderdeel blijft apart, met het CFS-vak van zijn kleur.
-`.stl` en `.step` kunnen ook. In de Windows-versie kies je zelf map en naam in het
+`.stl` en `.step` kunnen ook. Kies je niets en klik je ✓, dan gaat het hele ontwerp mee
+(genoemd naar het document). In de Windows-versie kies je zelf map en naam in het
 vertrouwde **Opslaan als**-venster; **Opslaan als bestand** bewaart zo ook het ontwerp zelf (`.cd`).
 
 ## Nieuwe versie
