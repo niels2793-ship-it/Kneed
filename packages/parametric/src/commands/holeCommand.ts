@@ -86,7 +86,7 @@ export class HoleFeatureCommand extends MultistepCommand {
         this.setProperty("depth", value);
     }
 
-    @property("feature.hole.drillAngle", { unit: ANGLE_UNITS })
+    @property("feature.hole.drillAngle", { unit: ANGLE_UNITS, advanced: true })
     get drillAngle(): ParameterValue {
         return this.getPrivateValue("drillAngle", 118);
     }

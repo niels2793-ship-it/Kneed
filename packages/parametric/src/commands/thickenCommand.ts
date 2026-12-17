@@ -146,7 +146,7 @@ export class ThickenFeatureCommand extends MultistepCommand {
     }
 
     /** Onshape's Midplane: the thickness straddles the faces instead of standing off them. */
-    @property("option.command.symmetric")
+    @property("option.command.symmetric", { advanced: true })
     get midplane(): boolean {
         return this.getPrivateValue("midplane", false);
     }
@@ -156,7 +156,7 @@ export class ThickenFeatureCommand extends MultistepCommand {
     }
 
     /** Onshape's Opposite Direction: which side of the faces the material goes. */
-    @property("option.command.oppositeDirection")
+    @property("option.command.oppositeDirection", { advanced: true })
     get oppositeDirection(): boolean {
         return this.getPrivateValue("oppositeDirection", false);
     }
@@ -185,6 +185,7 @@ export class ThickenFeatureCommand extends MultistepCommand {
      */
     @property("option.command.thickness2", {
         unit: LENGTH_UNITS,
+        advanced: true,
         dependencies: [{ property: "midplane", value: false }],
     })
     get thickness2(): ParameterValue {

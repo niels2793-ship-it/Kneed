@@ -104,6 +104,7 @@ export class RibFeatureCommand extends MultistepCommand {
     }
 
     @property("option.command.extrusionDirection", {
+        advanced: true,
         combobox: Combobox.from([EXTRUSION_PARALLEL, EXTRUSION_NORMAL]),
     })
     get extrusion(): string {
@@ -115,7 +116,7 @@ export class RibFeatureCommand extends MultistepCommand {
     }
 
     /** The normal extrusion's arrow flip: grow along −normal instead of +normal. */
-    @property("option.command.flip")
+    @property("option.command.flip", { advanced: true })
     get reverse(): boolean {
         return this.getPrivateValue("reverse", false);
     }
@@ -158,7 +159,7 @@ export class RibFeatureCommand extends MultistepCommand {
         this.targets = selection;
     }
 
-    @property("option.command.extend")
+    @property("option.command.extend", { advanced: true })
     get extend(): boolean {
         return this.getPrivateValue("extend", false);
     }

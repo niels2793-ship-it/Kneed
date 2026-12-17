@@ -171,7 +171,7 @@ export class LoftFeatureCommand extends CancelableCommand {
         this.showTargets = this.isSolid && value !== OPERATION_NEW;
     }
 
-    @property("option.command.isRuled")
+    @property("option.command.isRuled", { advanced: true })
     get isRuled() {
         return this.getPrivateValue("isRuled", false);
     }
@@ -180,6 +180,7 @@ export class LoftFeatureCommand extends CancelableCommand {
     }
 
     @property("option.command.continuity", {
+        advanced: true,
         dependencies: [
             {
                 property: "isRuled",

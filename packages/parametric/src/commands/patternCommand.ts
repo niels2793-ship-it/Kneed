@@ -419,7 +419,7 @@ export class LinearPatternFeatureCommand extends PatternFeatureCommand {
      * as soon as the preview opens when it was ticked during the earlier picks — and the
      * pattern becomes a grid. Unticking it drops the direction again, ghosts and all.
      */
-    @property("feature.pattern.direction2")
+    @property("feature.pattern.direction2", { advanced: true })
     get direction2Enabled(): boolean {
         return this.getPrivateValue("direction2Enabled", false);
     }
@@ -891,6 +891,7 @@ export class CurvePatternFeatureCommand extends PatternFeatureCommand {
 
     /** Follow the path's tangent (the default) or keep the seed's orientation. */
     @property("feature.pattern.orientation", {
+        advanced: true,
         combobox: Combobox.from([ORIENTATION_TANGENT, ORIENTATION_LOCKED]),
     })
     get orientation(): I18nKeys {

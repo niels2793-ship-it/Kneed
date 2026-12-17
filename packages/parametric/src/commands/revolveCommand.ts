@@ -150,7 +150,7 @@ export class RevolveFeatureCommand extends MultistepCommand {
      * Sweeps half the angle to each side of the profile plane. Mutually exclusive with
      * `angle2` (the feature refuses a payload carrying both): setting one clears the other.
      */
-    @property("option.command.symmetric")
+    @property("option.command.symmetric", { advanced: true })
     get symmetric(): boolean {
         return this.getPrivateValue("symmetric", false);
     }
@@ -163,7 +163,7 @@ export class RevolveFeatureCommand extends MultistepCommand {
      * A second, independent angle for the direction opposite the axis's sense; empty leaves
      * the revolve single-sided. Mutually exclusive with `symmetric` — see there.
      */
-    @property("feature.revolve.angle2", { unit: ANGLE_UNITS })
+    @property("feature.revolve.angle2", { unit: ANGLE_UNITS, advanced: true })
     get angle2(): ParameterValue {
         return this.getPrivateValue("angle2", "");
     }
