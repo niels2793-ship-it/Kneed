@@ -413,6 +413,34 @@ describe("SketchAnnotationManager mesh text", () => {
         return last.find((mesh): mesh is FaceMeshData => "index" in mesh);
     }
 
+    test("a live diameter's text continues its leader past the end instead of covering it", () => {
+        const { doc, restoreFactory } = setup();
+        try {
+            const calls = captureMesh(doc);
+            const node = new SketchNode({ document: doc, plane: Plane.XY });
+            const editor = SketchEditor.enter(node);
+            // label to the left: the leader runs from the right rim out to u = -40
+            editor.annotations.setDimensionPreview({
+                kind: "diameter",
+                center: [0, 0],
+                radius: 10,
+                position: [-40, 0],
+            });
+            const position = Array.from(faceMeshOf(calls)?.position ?? []);
+            const us = position.filter((_, i) => i % 3 === 0);
+            const vs = position.filter((_, i) => i % 3 === 1);
+            // the text's glyphs are the corners left of the far rim's arrowhead
+            const text = us.map((u, i) => [u, vs[i]]).filter(([u]) => u < -11);
+            expect(text.length).toBeGreaterThan(0);
+            expect(Math.max(...text.map(([u]) => u))).toBeLessThan(-40);
+            // on the leader's line, not raised off it
+            expect(Math.max(...text.map(([, v]) => Math.abs(v)))).toBeLessThan(SKETCH_TEXT_HEIGHT_PX);
+            editor.exit();
+        } finally {
+            restoreFactory();
+        }
+    });
+
     test("datum text draws as mesh glyphs parallel to the dimension line", () => {
         const { doc, view, restoreFactory } = setup();
         try {

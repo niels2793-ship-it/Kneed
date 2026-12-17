@@ -130,6 +130,9 @@ export function badgeSymbol(kind: ConstraintKind): BadgeSymbol | undefined {
     return { label: entry.label, icon: typeof icon === "string" ? icon : undefined };
 }
 
+/** Air between a live radius's or diameter's leader end and its text, in screen pixels. */
+const LEADER_TEXT_GAP_PX = 4;
+
 /** A dimension label drawn as mesh glyphs: the text, its uv anchor and its baseline direction. */
 interface DimensionText {
     readonly text: string;
@@ -143,6 +146,11 @@ interface DimensionText {
      * has none, and is never the pointer's business.
      */
     readonly constraint?: SketchConstraintData;
+    /**
+     * A live radius or diameter: the text continues its leader past the rim instead of sitting
+     * centred on the leader's end, where half of it would cover the line and the circle.
+     */
+    readonly outward?: boolean;
 }
 
 /**
@@ -689,7 +697,7 @@ export class SketchAnnotationManager implements IDisposable {
         this.retireBadges();
 
         const corners = toneBuckets<DimensionGeometry["triangles"]>((tone) => [...graphics[tone].triangles]);
-        for (const text of this.texts.map((item) => this.upright(item, px))) {
+        for (const text of this.texts.map((item) => this.upright(this.beyondLeader(item, px), px))) {
             const box = this.pushTextTriangles(corners[text.tone ?? "normal"], text, px);
             if (box === undefined || text.constraint === undefined) continue;
             this.labels.push({
@@ -1401,7 +1409,7 @@ export class SketchAnnotationManager implements IDisposable {
             sketchDimensionSize(px),
         );
         pushDimensionGeometry(graphics, geometry);
-        this.pushPreviewText(formatMeasurement("radius", preview.radius), geometry);
+        this.pushPreviewText(formatMeasurement("radius", preview.radius), geometry, true);
     }
 
     private previewDiameter(
@@ -1417,7 +1425,7 @@ export class SketchAnnotationManager implements IDisposable {
             sketchDimensionSize(px),
         );
         pushDimensionGeometry(graphics, geometry);
-        this.pushPreviewText(formatMeasurement("diameter", preview.radius * 2), geometry);
+        this.pushPreviewText(formatMeasurement("diameter", preview.radius * 2), geometry, true);
     }
 
     private previewPointLine(
@@ -1491,12 +1499,13 @@ export class SketchAnnotationManager implements IDisposable {
     }
 
     /** Preview labels join the mesh text — there is no interactive badge while placing. */
-    private pushPreviewText(text: string, geometry: DimensionGeometry): void {
+    private pushPreviewText(text: string, geometry: DimensionGeometry, outward = false): void {
         this.texts.push({
             text,
             u: geometry.textPosition[0],
             v: geometry.textPosition[1],
             direction: geometry.textDirection,
+            outward,
         });
     }
 
@@ -1759,6 +1768,36 @@ export class SketchAnnotationManager implements IDisposable {
         const centerU = item.u + dir[0] * midX + side[0] * (midY + grow);
         const centerV = item.v + dir[1] * midX + side[1] * (midY + grow);
         return { ...item, u: centerU - midX, v: centerV - midY, direction: [1, 0] };
+    }
+
+    /**
+     * An `outward` label moved onto its leader's line and past its end by half its own length
+     * and a small gap, so it reads as the leader's continuation. The layout raised it half a
+     * text height off the line (`sketchDimensionSize`); that is taken back first.
+     */
+    private beyondLeader(item: DimensionText, px: number): DimensionText {
+        if (!item.outward || defaultFontService.outline === undefined) return item;
+        const positions = defaultFontService.layout(item.text);
+        if (positions.length < 2) return item;
+        const em = SKETCH_TEXT_HEIGHT_PX * px;
+        const xs = positions.filter((_, i) => i % 2 === 0).map((x) => x * em);
+        const ys = positions.filter((_, i) => i % 2 === 1).map((y) => y * em);
+        const [dx, dy] = item.direction;
+        const length = Math.hypot(dx, dy);
+        if (length < 1e-12) return item;
+        const [ux, uy] = [dx / length, dy / length];
+        const raise = sketchDimensionSize(px).textHeight / 2;
+        // the raise went along the left normal (-uy, ux): back on the leader's end
+        const [endU, endV] = [item.u + uy * raise, item.v - ux * raise];
+        const halfWidth = (Math.max(...xs) - Math.min(...xs)) / 2;
+        const halfHeight = (Math.max(...ys) - Math.min(...ys)) / 2;
+        const gap = LEADER_TEXT_GAP_PX * px;
+        // a steep leader reads its value level (as `upright` turns the others): the box's
+        // centre goes as far out as its half-extent along the leader, so its near edge meets it
+        const steep = Math.abs(uy) > Math.abs(ux);
+        const reach = steep ? halfWidth * Math.abs(ux) + halfHeight * Math.abs(uy) + gap : halfWidth + gap;
+        const direction: [number, number] = steep ? [1, 0] : item.direction;
+        return { ...item, u: endU + ux * reach, v: endV + uy * reach, direction };
     }
 
     /**
