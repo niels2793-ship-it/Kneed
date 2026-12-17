@@ -147,9 +147,13 @@ abstract class PatternFeatureCommand extends MultistepCommand {
      */
     protected sessionSteps(): IStep[] {
         return [
-            new PatternSessionStep(this.sessionTip, (document, controller) =>
-                this.createSession(document, controller),
-            ),
+            new PatternSessionStep(this.sessionTip, (document, controller) => {
+                const session = this.createSession(document, controller);
+                // The edge is picked: the tint that made it stand out has done its job, and the
+                // original stands solid beside its half-opacity copies.
+                if (session !== undefined) this.untintTargetBody();
+                return session;
+            }),
         ];
     }
 
@@ -331,9 +335,17 @@ abstract class PatternFeatureCommand extends MultistepCommand {
 
     /** Takes the run's tint away — the node selection's own state is cleared with the run. */
     protected override afterExecute(): void {
-        this._untintTarget?.();
-        this._untintTarget = undefined;
+        this.untintTargetBody();
         super.afterExecute();
+    }
+
+    private untintTargetBody(): void {
+        if (this._untintTarget === undefined) return;
+        this._untintTarget();
+        this._untintTarget = undefined;
+        // a state change alone asks for no frame: without this the body stays ghosted on
+        // screen until something else repaints
+        this.document.visual.update();
     }
 }
 
