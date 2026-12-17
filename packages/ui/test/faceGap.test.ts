@@ -3,7 +3,7 @@
 
 import { Matrix4, ShapeTypes, type VisualShapeData, XYZ } from "@chili3d/core";
 import { describe, expect, test } from "@rstest/core";
-import { faceGap, formatPickedMeasure } from "../src/selectionBar/selectionBar";
+import { faceGap, formatPickedMeasure, pairDistance } from "../src/selectionBar/selectionBar";
 
 function face(point: XYZ, normal: XYZ, planar = true, transform = Matrix4.fromTranslation(0, 0, 0)) {
     return {
@@ -31,6 +31,34 @@ describe("faceGap", () => {
     test("has nothing to say for faces that are not parallel or not flat", () => {
         expect(faceGap(face(XYZ.zero, XYZ.unitZ), face(XYZ.zero, XYZ.unitX))).toBeUndefined();
         expect(faceGap(face(XYZ.zero, XYZ.unitZ), face(XYZ.zero, XYZ.unitZ, false))).toBeUndefined();
+    });
+});
+
+describe("pairDistance", () => {
+    function edge(distance: number | (() => number), disposed: string[], name: string) {
+        const self = {
+            shapeType: ShapeTypes.edge,
+            transformedMul: () => self,
+            extremaDistance: () => (typeof distance === "function" ? distance() : distance),
+            dispose: () => disposed.push(name),
+        };
+        return { shape: self, transform: Matrix4.fromTranslation(0, 0, 0) } as unknown as VisualShapeData;
+    }
+
+    test("falls back to the shortest distance and frees the world copies", () => {
+        const disposed: string[] = [];
+        expect(pairDistance(edge(12.5, disposed, "a"), edge(12.5, disposed, "b"))).toBe(12.5);
+        expect(disposed.sort()).toEqual(["a", "b"]);
+    });
+
+    test("has nothing to say when the picks touch or the kernel fails", () => {
+        const disposed: string[] = [];
+        expect(pairDistance(edge(0, disposed, "a"), edge(0, disposed, "b"))).toBeUndefined();
+        const boom = () => {
+            throw new Error("occt");
+        };
+        expect(pairDistance(edge(boom, disposed, "c"), edge(1, disposed, "d"))).toBeUndefined();
+        expect(disposed).toContain("c");
     });
 });
 

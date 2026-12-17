@@ -152,6 +152,27 @@ export function faceGap(a: VisualShapeData, b: VisualShapeData): number | undefi
     return Math.abs(pb.origin.sub(pa.origin).dot(pa.normal));
 }
 
+/**
+ * The distance Shapr3D shows for two picks: the gap between two parallel flat faces, otherwise
+ * the shortest distance between them. Undefined when they touch (two edges of one corner),
+ * where their summed size says more, or when the kernel cannot measure them.
+ */
+export function pairDistance(a: VisualShapeData, b: VisualShapeData): number | undefined {
+    const gap = faceGap(a, b);
+    if (gap !== undefined) return gap;
+    const wa = a.shape.transformedMul(a.transform);
+    const wb = b.shape.transformedMul(b.transform);
+    try {
+        const d = wa.extremaDistance(wb);
+        return Number.isFinite(d) && d > 1e-6 ? d : undefined;
+    } catch {
+        return undefined;
+    } finally {
+        wa.dispose();
+        wb.dispose();
+    }
+}
+
 /** How much a picked shape's transform stretches lengths (1 unless the part was scaled). */
 function stretchOf(data: VisualShapeData): number {
     return data.transform.ofVector(XYZ.unitX).length();
@@ -180,6 +201,15 @@ export function formatPickedMeasure(shapes: VisualShapeData[]): string {
         return length > 0 ? `${trim(length)} mm` : "";
     }
     return "";
+}
+
+/** `pairDistance`, or undefined when the kernel throws on the way in. */
+function pairDistanceOrNone(a: VisualShapeData, b: VisualShapeData): number | undefined {
+    try {
+        return pairDistance(a, b);
+    } catch {
+        return undefined;
+    }
 }
 
 /** `formatPickedMeasure`, or "" when the kernel cannot measure what was picked. */
@@ -397,7 +427,7 @@ export class SelectionBar extends HTMLElement {
                 ),
                 false,
             );
-            const gap = shapes.length === 2 ? faceGap(shapes[0], shapes[1]) : undefined;
+            const gap = shapes.length === 2 ? pairDistanceOrNone(shapes[0], shapes[1]) : undefined;
             this.size.textContent = gap === undefined ? measureOrEmpty(shapes) : `↔ ${trim(gap)} mm`;
             return;
         }
