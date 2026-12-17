@@ -29,7 +29,7 @@ export class SketchPointCommand extends SketchMultistepCommand {
     }
 
     protected override async executeAsync(): Promise<void> {
-        if (!(await this.canExcute())) return;
+        if (!(await this.canStart())) return;
         const [step] = this.getSteps();
         while (true) {
             this.controller = new AsyncController();

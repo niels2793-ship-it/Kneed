@@ -378,5 +378,17 @@ describe("MultistepCommand", () => {
             expect(cmd.getStepDatas().length).toBe(0);
             expect(cmd.executeMainTaskCallCount).toBe(0);
         });
+
+        test("a repeating command that cannot start runs once, not in an endless loop", async () => {
+            const cmd = new TestMultistepCommand();
+            cmd.repeatOperation = true;
+            cmd.canExcuteResult = false;
+            cmd.setSteps([mockStep(mockSnapResult())]);
+
+            await cmd.execute(mockApplication(mockDocument()));
+
+            expect(cmd.canExcuteCallCount).toBe(1);
+            expect(cmd.executeMainTaskCallCount).toBe(0);
+        });
     });
 });

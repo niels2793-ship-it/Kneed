@@ -51,7 +51,7 @@ export class SketchLineCommand extends SketchMultistepCommand {
     }
 
     protected override async executeAsync(): Promise<void> {
-        if (!(await this.canExcute())) return;
+        if (!(await this.canStart())) return;
 
         const steps = this.getSteps();
         while (true) {

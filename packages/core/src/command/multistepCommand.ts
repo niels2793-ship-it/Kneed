@@ -23,8 +23,15 @@ export abstract class MultistepCommand extends CancelableCommand {
         this.resetStepDatas();
     }
 
+    /** `canExcute`, and when it says no, no repeat either: the next run would only fail again. */
+    protected async canStart(): Promise<boolean> {
+        if (await this.canExcute()) return true;
+        this._cannotRun = true;
+        return false;
+    }
+
     protected async executeAsync(): Promise<void> {
-        if (!(await this.canExcute()) || !(await this.executeSteps())) {
+        if (!(await this.canStart()) || !(await this.executeSteps())) {
             return;
         }
 

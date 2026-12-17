@@ -103,6 +103,13 @@ export abstract class CancelableCommand extends Observable implements ICancelabl
         this.setProperty("repeatOperation", value);
     }
 
+    /**
+     * Set by a run that could not start (`MultistepCommand.canStart` said no): repeating it
+     * would only fail the same way again, at once and forever — a loop that never yields to
+     * the page, which froze the whole program when a sketch tool came up with no sketch open.
+     */
+    protected _cannotRun: boolean = false;
+
     protected _isRestarting: boolean = false;
     protected async restart() {
         this._isRestarting = true;
@@ -120,7 +127,10 @@ export abstract class CancelableCommand extends Observable implements ICancelabl
 
             await this.executeAsync();
 
-            while (this._isRestarting || (!this.checkCanceled() && this.repeatOperation)) {
+            while (
+                !this._cannotRun &&
+                (this._isRestarting || (!this.checkCanceled() && this.repeatOperation))
+            ) {
                 this._isRestarting = false;
 
                 this.onRestarting();
