@@ -4,6 +4,7 @@
 import {
     type Continuity,
     GeometryUtils,
+    type ICircle,
     type ICompound,
     type ICurve,
     type IEdge,
@@ -248,11 +249,126 @@ function reachFromLine(face: IFace, start: XYZ, dir: XYZ): number {
     return reach;
 }
 
+/** How far `face` reaches off the plane through `center` square to `axis`, measured at its vertices. */
+function reachFromPlane(face: IFace, center: XYZ, axis: XYZ): number {
+    let reach = 0;
+    for (const vertex of face.findSubShapes(ShapeTypes.vertex) as IVertex[]) {
+        reach = Math.max(reach, Math.abs(vertex.point().sub(center).dot(axis)));
+    }
+    return reach;
+}
+
+/** The widest a corner on a circular edge can be: the disc it bounds, and the faces off its plane. */
+function circleRoom(shape: IShape, edge: IEdge, circle: ICircle): number {
+    let room = Number.POSITIVE_INFINITY;
+    const axis = circle.axis.normalize()!;
+    for (const face of edge.findAncestor(ShapeTypes.face, shape) as IFace[]) {
+        const reach = reachFromPlane(face, circle.center, axis);
+        // a face on the circle's plane that covers its centre is a disc: a round eats it at r
+        if (reach <= Precision.Distance) {
+            if (face.intersectLine(circle.center, axis) !== undefined) room = Math.min(room, circle.radius);
+            continue;
+        }
+        room = Math.min(room, reach);
+    }
+    return room;
+}
+
+/** The widest a corner on a straight edge can be: how far the faces beside it reach away from it. */
+function lineRoom(shape: IShape, edge: IEdge, ends: [XYZ, XYZ]): number {
+    let room = Number.POSITIVE_INFINITY;
+    const dir = ends[1].sub(ends[0]).normalize()!;
+    for (const face of edge.findAncestor(ShapeTypes.face, shape) as IFace[]) {
+        const reach = reachFromLine(face, ends[0], dir);
+        if (reach > Precision.Distance) room = Math.min(room, reach);
+    }
+    return room;
+}
+
+/** The widest corner `edge` can take, or infinity when that cannot be told up front. */
+function cornerRoom(shape: IShape, edge: IEdge): number {
+    const ends = straightEnds(edge);
+    if (ends !== undefined) return lineRoom(shape, edge, ends);
+    const basis = edge.curve.basisCurve;
+    if (basis.curveType === "circle") return circleRoom(shape, edge, basis as ICircle);
+    return Number.POSITIVE_INFINITY;
+}
+
+/** Points along `edge`, its ends included. */
+function samplesOf(edge: IEdge, count: number): XYZ[] {
+    const curve = edge.curve;
+    const first = curve.firstParameter();
+    const last = curve.lastParameter();
+    return Array.from({ length: count + 1 }, (_, i) => curve.value(first + ((last - first) * i) / count));
+}
+
+/** The closest two points of segments ab and cd come. */
+function segmentGap(a: XYZ, b: XYZ, c: XYZ, d: XYZ): number {
+    const u = b.sub(a);
+    const v = d.sub(c);
+    const w = a.sub(c);
+    const uu = u.dot(u);
+    const uv = u.dot(v);
+    const vv = v.dot(v);
+    const uw = u.dot(w);
+    const vw = v.dot(w);
+    const den = uu * vv - uv * uv;
+    let s = den > 1e-12 ? Math.min(1, Math.max(0, (uv * vw - vv * uw) / den)) : 0;
+    let t = Math.min(1, Math.max(0, (uv * s + vw) / vv));
+    s = Math.min(1, Math.max(0, (uv * t - uw) / uu));
+    t = Math.min(1, Math.max(0, (uv * s + vw) / vv));
+    return a.add(u.multiply(s)).distanceTo(c.add(v.multiply(t)));
+}
+
+/** How close two edges come: exact for straight ones, sampled otherwise. */
+function edgeGap(e1: IEdge, e2: IEdge): number {
+    const l1 = straightEnds(e1);
+    const l2 = straightEnds(e2);
+    if (l1 !== undefined && l2 !== undefined) return segmentGap(l1[0], l1[1], l2[0], l2[1]);
+    const p1 = samplesOf(e1, 48);
+    const p2 = samplesOf(e2, 48);
+    let gap = Number.POSITIVE_INFINITY;
+    for (const a of p1) for (const b of p2) gap = Math.min(gap, a.distanceTo(b));
+    return gap;
+}
+
+const touches = (e1: IEdge, e2: IEdge) => {
+    const v1 = e1.findSubShapes(ShapeTypes.vertex) as IVertex[];
+    const v2 = e2.findSubShapes(ShapeTypes.vertex) as IVertex[];
+    return v1.some((a) => v2.some((b) => a.point().distanceTo(b.point()) < Precision.Distance));
+};
+
 /**
- * The error for a corner that does not fit: a round or bevel on a straight edge as wide as a
- * face beside it would swallow that face whole, and OCCT RAISES on that instead of failing
- * (`Build` has no try/catch, and this build aborts on a raise — see `seamError`). Measured on
- * the face's vertices, so it only refuses what cannot fit; anything subtler is the kernel's.
+ * The error for two corners on one face that would overlap: rounds or bevels on two edges of a
+ * face that do not meet each take `size` of it, and OCCT raises (and so aborts) once those two
+ * bites cross instead of failing.
+ */
+function crowdedError(shape: IShape, edges: readonly number[], size: number): string | undefined {
+    const all = shape.findSubShapes(ShapeTypes.edge) as IEdge[];
+    const picked = [...new Set(edges)].map((index) => all[index]).filter((edge) => edge !== undefined);
+    if (picked.length < 2) return undefined;
+    for (const face of shape.findSubShapes(ShapeTypes.face) as IFace[]) {
+        const own = face.findSubShapes(ShapeTypes.edge) as IEdge[];
+        const onFace = picked.filter((edge) => own.some((other) => other.isSame(edge)));
+        for (let i = 0; i < onFace.length; i++) {
+            for (let j = i + 1; j < onFace.length; j++) {
+                if (touches(onFace[i], onFace[j])) continue;
+                const gap = edgeGap(onFace[i], onFace[j]);
+                if (2 * size >= gap - Precision.Distance) {
+                    return `The corners (${size}) would overlap: two picked edges of one face are only ${gap.toFixed(2)} apart`;
+                }
+            }
+        }
+    }
+    return undefined;
+}
+
+/**
+ * The error for a corner that does not fit: a round or bevel as wide as a face beside it
+ * would swallow that face whole (a side wall, or the disc inside a circular edge), and OCCT
+ * RAISES on that instead of failing (`Build` has no try/catch, and this build aborts on a
+ * raise — see `seamError`). Measured on the faces' vertices, so it only refuses what cannot
+ * fit; anything subtler is the kernel's.
  */
 function oversizeError(shape: IShape, edges: readonly number[], size: number): string | undefined {
     const all = shape.findSubShapes(ShapeTypes.edge) as IEdge[];
@@ -260,20 +376,19 @@ function oversizeError(shape: IShape, edges: readonly number[], size: number): s
         const edge = all[index];
         if (edge === undefined) continue;
         try {
-            const ends = straightEnds(edge);
-            if (ends === undefined) continue;
-            const dir = ends[1].sub(ends[0]).normalize()!;
-            for (const face of edge.findAncestor(ShapeTypes.face, shape) as IFace[]) {
-                const reach = reachFromLine(face, ends[0], dir);
-                if (reach > Precision.Distance && size >= reach - Precision.Distance) {
-                    return `The corner (${size}) does not fit beside edge ${index}: a face there is only ${reach.toFixed(2)} wide`;
-                }
+            const room = cornerRoom(shape, edge);
+            if (size >= room - Precision.Distance) {
+                return `The corner (${size}) does not fit beside edge ${index}: there is only ${room.toFixed(2)} of room`;
             }
         } catch {
             // Unreadable geometry — leave it to the kernel.
         }
     }
-    return undefined;
+    try {
+        return crowdedError(shape, edges, size);
+    } catch {
+        return undefined;
+    }
 }
 
 /**

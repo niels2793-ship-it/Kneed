@@ -1088,6 +1088,29 @@ describe("ShapeFactory — feature operations", () => {
             const box = factory.box(plane, 40, 30, 20).value;
             expect(factory.filletTracked(box, [0], 15).isOk).toBe(true);
         });
+
+        test("refuses a round wider than the disc inside a circular edge", () => {
+            const cylinder = factory.cylinder(XYZ.unitZ, XYZ.zero, 10, 20).value;
+            const circle = (cylinder.findSubShapes(ShapeTypes.edge) as OccEdge[]).findIndex(
+                (edge) => edge.curve.basisCurve.curveType === "circle",
+            );
+            expect(factory.filletTracked(cylinder, [circle], 9.9).isOk).toBe(true);
+            const tooWide = factory.filletTracked(cylinder, [circle], 15);
+            expect(tooWide.isOk).toBe(false);
+            expect(tooWide.error).toContain("does not fit");
+        });
+
+        test("refuses two rounds on one face that would overlap", () => {
+            const box = factory.box(plane, 40, 30, 20).value;
+            const vertical = (box.findSubShapes(ShapeTypes.edge) as OccEdge[])
+                .map((edge, index) => ({ index, ends: edge.findSubShapes(ShapeTypes.vertex) as IVertex[] }))
+                .filter(({ ends }) => Math.abs(ends[0].point().z - ends[1].point().z) > 1)
+                .map(({ index }) => index);
+            expect(factory.filletTracked(box, vertical, 14).isOk).toBe(true);
+            const overlapping = factory.filletTracked(box, vertical, 16);
+            expect(overlapping.isOk).toBe(false);
+            expect(overlapping.error).toContain("would overlap");
+        });
     });
 
     describe("chamfer", () => {
