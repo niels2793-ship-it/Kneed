@@ -31,10 +31,12 @@ export const DefaultDarkDrivenColor = 0x898989;
 /**
  * A sketch entity that is not fully constrained, in the sketch editor — the SolidWorks
  * convention: an under-defined line reads blue until every one of its parameters is
- * pinned, at which point it falls back to `defaultEdgeColor`. One value for both themes,
- * unlike `drivenColor`: this blue stays legible on either backdrop (#888888 and #242424).
+ * pinned, at which point it falls back to `defaultEdgeColor`. The light theme's; the dark
+ * theme lifts it (`DefaultDarkSketchFreeColor`).
  */
 export const DefaultSketchFreeColor = 0x1c4eff;
+/** The dark theme's: the same blue lifted, since the deep one sinks into a dark viewport. */
+export const DefaultDarkSketchFreeColor = 0x6f9bff;
 
 /** Shapr3D's part colour: a light blue-grey that keeps its faces apart under the studio light. */
 export const DefaultPartColor = 0xc4d0d8;
@@ -85,7 +87,7 @@ export class VisualItemConfig extends Observable {
      * The colour an under-constrained sketch entity draws in while the sketch editor is
      * open. Baked into the mesh's vertex colours rather than read per frame, so a node
      * that is currently colouring listens for changes here and rebuilds (see
-     * `SketchNode.syncConstraintColorWatch`). Not re-picked per theme — see the constant.
+     * `SketchNode.syncConstraintColorWatch`). Re-picked per theme (`applyTheme`).
      */
     get sketchFreeColor() {
         return this.getPrivateValue("sketchFreeColor", DefaultSketchFreeColor);
@@ -97,6 +99,7 @@ export class VisualItemConfig extends Observable {
     applyTheme(theme: "light" | "dark") {
         this.defaultEdgeColor = theme === "light" ? DefaultLightEdgeColor : DefaultDarkEdgeColor;
         this.drivenColor = theme === "light" ? DefaultLightDrivenColor : DefaultDarkDrivenColor;
+        this.sketchFreeColor = theme === "light" ? DefaultSketchFreeColor : DefaultDarkSketchFreeColor;
     }
 }
 

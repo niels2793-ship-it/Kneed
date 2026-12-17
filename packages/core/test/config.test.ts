@@ -6,8 +6,10 @@ import {
     Config,
     DefaultDarkDrivenColor,
     DefaultDarkEdgeColor,
+    DefaultDarkSketchFreeColor,
     DefaultLightDrivenColor,
     DefaultLightEdgeColor,
+    DefaultSketchFreeColor,
     VisualConfig,
     VisualItemConfig,
 } from "../src/config";
@@ -51,6 +53,14 @@ describe("VisualItemConfig", () => {
 
         config.applyTheme("dark");
         expect(config.drivenColor).toBe(DefaultDarkDrivenColor);
+    });
+
+    test("an under-constrained sketch line is lifted in the dark theme", () => {
+        config.applyTheme("light");
+        expect(config.sketchFreeColor).toBe(DefaultSketchFreeColor);
+
+        config.applyTheme("dark");
+        expect(config.sketchFreeColor).toBe(DefaultDarkSketchFreeColor);
     });
 });
 
