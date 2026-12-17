@@ -310,7 +310,7 @@ export default {
         "command.sketch.drawCircle": "Cirkel tekenen",
         "command.modify.moveArrows": "Verplaatsen",
         "prompt.moveArrows":
-            "Sleep een pijl (schuiven) of ring (draaien), of typ een maat; Enter om af te ronden",
+            "Sleep een pijl (schuiven) of boogje (draaien), of typ een maat; Enter om af te ronden",
         "home.tip7":
             "Klik een onderdeel, en nog een keer voor een vlak of rand: de balk onderin toont wat erbij past.",
         "home.tip8":

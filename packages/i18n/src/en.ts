@@ -315,7 +315,7 @@ export default {
         "command.sketch.drawRect": "Draw rectangle",
         "command.sketch.drawCircle": "Draw circle",
         "command.modify.moveArrows": "Move (arrows)",
-        "prompt.moveArrows": "Drag an arrow (slide) or ring (turn), or type a value; Enter to finish",
+        "prompt.moveArrows": "Drag an arrow (slide) or arc (turn), or type a value; Enter to finish",
         "home.tip7":
             "Click a part, then click it again to pick a face or edge: the bar below shows what fits.",
         "home.tip8":
