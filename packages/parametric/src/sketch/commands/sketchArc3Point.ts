@@ -12,6 +12,7 @@ import {
 } from "@chili3d/core";
 import type { TentativeEntity } from "../autoConstraints";
 import { arcAngles, toUV, toWorld } from "../sketchModel";
+import { arcRadiusSize } from "./draftSizes";
 import { SketchMultistepCommand } from "./sketchMultistepCommand";
 import { type SketchPointSnapData, SketchPointStep } from "./sketchPointStep";
 
@@ -70,9 +71,13 @@ export class SketchArc3PointCommand extends SketchMultistepCommand {
         dimension: Dimensions.D1,
         preview: (point) => {
             const start = this.stepDatas[0].point!;
-            return point === undefined
-                ? [this.meshPoint(start)]
-                : [this.meshPoint(start), this.meshLine(start, point)];
+            if (point === undefined) {
+                this.showDraftSizes([]);
+                return [this.meshPoint(start)];
+            }
+            const plane = this.editor.node.plane;
+            this.showDraftSizes([{ kind: "edge", p1: this.uvOf(0), p2: toUV(plane, point) }]);
+            return [this.meshPoint(start), this.meshLine(start, point)];
         },
     });
 
@@ -90,8 +95,12 @@ export class SketchArc3PointCommand extends SketchMultistepCommand {
         const start = this.stepDatas[0].point!;
         const end = this.stepDatas[1].point!;
         const meshes: ShapeMeshData[] = [this.meshPoint(start), this.meshPoint(end)];
+        const params = point && threePointArc(this.uvOf(0), this.uvOf(1), toUV(plane, point));
+        // the radius the arc through the cursor would have, read out through the cursor
+        this.showDraftSizes(
+            params && point ? [arcRadiusSize([params[0], params[1]], toUV(plane, point))] : [],
+        );
         if (point === undefined) return meshes;
-        const params = threePointArc(this.uvOf(0), this.uvOf(1), toUV(plane, point));
         if (params === undefined) return [...meshes, this.meshLine(start, end)];
         const [cx, cy, sx, sy] = params;
         const [, sweep] = arcAngles(params);

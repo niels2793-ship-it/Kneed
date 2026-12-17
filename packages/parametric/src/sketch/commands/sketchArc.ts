@@ -4,6 +4,7 @@
 import { command, Dimensions, type IStep, Precision, PubSub, type XYZ } from "@chili3d/core";
 import type { TentativeEntity } from "../autoConstraints";
 import { arcAngles, rawArcSweep, toUV } from "../sketchModel";
+import { radiusSize } from "./draftSizes";
 import { SketchMultistepCommand } from "./sketchMultistepCommand";
 import { type SketchPointSnapData, SketchPointStep } from "./sketchPointStep";
 
@@ -35,6 +36,12 @@ function tentativeArc(
 /** Three-point arc: center → start (radius + start angle) → end (counter-clockwise sweep). */
 @command({ key: "sketch.arc", icon: "icon-arc" })
 export class SketchArcCommand extends SketchMultistepCommand {
+    constructor() {
+        super();
+        // like the other draw tools: it stays up for the next one, Escape puts it away
+        this.repeatOperation = true;
+    }
+
     getSteps(): IStep[] {
         return [
             new SketchPointStep("prompt.pickCircleCenter"),
@@ -70,9 +77,11 @@ export class SketchArcCommand extends SketchMultistepCommand {
     private readonly startPreview = (point: XYZ | undefined) => {
         const center = this.stepDatas[0].point!;
         if (point === undefined) {
+            this.showDraftSizes([]);
             return [this.meshPoint(center)];
         }
         const plane = this.editor.node.plane;
+        this.showDraftSizes([radiusSize(this.uvOf(0), toUV(plane, point))]);
         return [
             this.meshPoint(center),
             this.meshLine(center, point),

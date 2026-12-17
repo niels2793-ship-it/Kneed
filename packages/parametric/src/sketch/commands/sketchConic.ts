@@ -47,6 +47,12 @@ function tentativeConic(
  */
 @command({ key: "sketch.conic", icon: "icon-conic" })
 export class SketchConicCommand extends SketchMultistepCommand {
+    constructor() {
+        super();
+        // like the other draw tools: it stays up for the next one, Escape puts it away
+        this.repeatOperation = true;
+    }
+
     getSteps(): IStep[] {
         return [
             new SketchPointStep("prompt.pickStartPoint"),

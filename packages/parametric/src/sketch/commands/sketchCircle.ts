@@ -3,8 +3,8 @@
 
 import { command, Dimensions, type IStep, PubSub, type ShapeMeshData, type XYZ } from "@chili3d/core";
 import type { TentativeEntity } from "../autoConstraints";
-import type { DimensionPreview } from "../editor/sketchAnnotations";
 import { toUV, toWorld } from "../sketchModel";
+import { diameterSize } from "./draftSizes";
 import { threePointArc } from "./sketchArc3Point";
 import { SketchMultistepCommand } from "./sketchMultistepCommand";
 import { type SketchPointSnapData, SketchPointStep } from "./sketchPointStep";
@@ -64,35 +64,6 @@ export class SketchCircleCommand extends SketchMultistepCommand {
         ];
     };
 }
-
-/**
- * A circle's live diameter, read across it with the label just outside the far side from the
- * cursor — where the pointer is not.
- */
-export function diameterSize(center: [number, number], cursor: [number, number]): DimensionPreview {
-    return { kind: "diameter", center, ...beyondFarSide(center, cursor) };
-}
-
-/** A circle's live radius, drawn out from the centre away from the cursor. */
-export function radiusSize(center: [number, number], cursor: [number, number]): DimensionPreview {
-    return { kind: "radius", center, ...beyondFarSide(center, cursor) };
-}
-
-/** The circle's radius, and a label spot just outside it on the far side from the cursor. */
-function beyondFarSide(
-    center: [number, number],
-    cursor: [number, number],
-): { radius: number; position: [number, number] } {
-    const [cx, cy] = center;
-    const [dx, dy] = [cursor[0] - cx, cursor[1] - cy];
-    return {
-        radius: Math.hypot(dx, dy),
-        position: [cx - dx * DIAMETER_LABEL_REACH, cy - dy * DIAMETER_LABEL_REACH],
-    };
-}
-
-/** Where a live diameter's or radius's label sits, in radii from the centre. */
-const DIAMETER_LABEL_REACH = 1.25;
 
 /** Circle params (centre, radius) through three points; undefined when they are on one line. */
 export function threePointCircle(

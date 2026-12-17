@@ -16,7 +16,7 @@ import { applyPointAutoConstraints } from "../autoConstraints";
 import { ConstraintKind, toUV, toWorld } from "../sketchModel";
 import type { SketchSolver } from "../solver";
 import { centerRef, joinLoop, lineRefs } from "../solverEntities";
-import { radiusSize } from "./sketchCircle";
+import { radiusSize } from "./draftSizes";
 import { SketchMultistepCommand } from "./sketchMultistepCommand";
 import { type SketchPointSnapData, SketchPointStep } from "./sketchPointStep";
 
@@ -169,6 +169,12 @@ function addIncircle(
 
 @command({ key: "sketch.polygon", icon: "icon-polygon" })
 export class SketchPolygonCommand extends SketchMultistepCommand {
+    constructor() {
+        super();
+        // like the other draw tools: it stays up for the next one, Escape puts it away
+        this.repeatOperation = true;
+    }
+
     /** Sides of the polygon; garlic's angular step needs at least a triangle. */
     @property("regularPolygon.sides")
     get sides(): number {

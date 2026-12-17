@@ -1,7 +1,7 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { diameterSize, radiusSize } from "../../src/sketch/commands/sketchCircle";
+import { arcRadiusSize, diameterSize, radiusSize } from "../../src/sketch/commands/draftSizes";
 import { rectangleSizes } from "../../src/sketch/commands/sketchRectangle";
 import { slotCorners, slotSizes } from "../../src/sketch/commands/sketchSlot";
 
@@ -33,5 +33,14 @@ describe("live sizes while drawing", () => {
             { kind: "edge", p1: [0, -5], p2: [20, -5], away: [10, 0] },
             { kind: "distance", p1: [20, 5], p2: [20, -5], position: [20, 8] },
         ]);
+    });
+
+    test("an arc reads its radius out through the cursor, on the arc's side", () => {
+        expect(arcRadiusSize([0, 0], [10, 0])).toEqual({
+            kind: "radius",
+            center: [0, 0],
+            radius: 10,
+            position: [13.5, 0],
+        });
     });
 });

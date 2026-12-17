@@ -51,6 +51,12 @@ function tentativeEllipse(
 /** Center → major-axis point → minor-axis point (the minor axis is always perpendicular). */
 @command({ key: "sketch.ellipse", icon: "icon-ellipse" })
 export class SketchEllipseCommand extends SketchMultistepCommand {
+    constructor() {
+        super();
+        // like the other draw tools: it stays up for the next one, Escape puts it away
+        this.repeatOperation = true;
+    }
+
     getSteps(): IStep[] {
         return [
             new SketchPointStep("prompt.pickEllipseCenter"),

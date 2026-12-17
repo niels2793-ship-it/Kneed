@@ -55,6 +55,12 @@ function tentativeEllipseArc(
 /** Center → major → minor → start → end, the rim points projected onto the ellipse. */
 @command({ key: "sketch.ellipseArc", icon: "icon-ellipseArc" })
 export class SketchEllipseArcCommand extends SketchMultistepCommand {
+    constructor() {
+        super();
+        // like the other draw tools: it stays up for the next one, Escape puts it away
+        this.repeatOperation = true;
+    }
+
     getSteps(): IStep[] {
         return [
             new SketchPointStep("prompt.pickEllipseCenter"),
