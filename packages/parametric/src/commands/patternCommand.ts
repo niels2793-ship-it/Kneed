@@ -250,10 +250,14 @@ abstract class PatternFeatureCommand extends MultistepCommand {
         if (feature === undefined) return;
         if (!this.validateParams()) return;
 
-        Transaction.execute(this.document, "excute feature.pattern", () => {
-            body.setFeaturesEmitShapeChanged([...body.features, feature]);
-            this.document.visual.update();
-        });
+        Transaction.execute(
+            this.document,
+            `excute ${Object.getPrototypeOf(this).data?.name ?? "feature.pattern"}`,
+            () => {
+                body.setFeaturesEmitShapeChanged([...body.features, feature]);
+                this.document.visual.update();
+            },
+        );
     }
 
     /**
