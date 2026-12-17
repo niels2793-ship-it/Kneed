@@ -156,7 +156,7 @@ taal, bijvoorbeeld:
 3. Rood in beeld = overhang die support nodig heeft. Het paneel biedt aan om support aan te
    zetten of het onderdeel automatisch te laten draaien.
 4. **Slicen**. Je ziet de printtijd, het filament, de kosten (prijs per kg instelbaar) en (met **Lagenvoorbeeld**) laag voor laag het
-   resultaat, in kleuren per soort zoals in andere slicers: buitenwand oranje, binnenwand geel, vulling
+   resultaat als echte slierten plastic (met licht en schaduw), in kleuren per soort zoals in andere slicers: buitenwand oranje, binnenwand geel, vulling
    rood, dichte vulling en bruggen paars, bovenvlak roze, support groen, rand en brim turquoise. Vink
    in de legenda linksboven een soort uit om hem te verbergen (bijvoorbeeld de vulling, om de support
    te zien). **G-code opslaan** bewaart het bestand.

@@ -2,7 +2,13 @@
 
 import { Color } from "three";
 import { FEATURE_KINDS, type GcodeLayer } from "../src/print/gcode";
-import { FEATURE_COLORS, kindsIn, printedBounds, visibleLines } from "../src/print/gcodePreview";
+import {
+    FEATURE_COLORS,
+    kindsIn,
+    printedBounds,
+    strandInstances,
+    visibleLines,
+} from "../src/print/gcodePreview";
 
 const kind = (name: (typeof FEATURE_KINDS)[number]) => FEATURE_KINDS.indexOf(name);
 
@@ -54,5 +60,23 @@ describe("gcodePreview", () => {
         expect([min.x, max.x]).toEqual([0, 2]);
         const onlyPurge = printedBounds(withPurge.slice(2));
         expect(onlyPurge.max.x).toBe(200);
+    });
+
+    test("turns each visible move into a strand on its layer", () => {
+        const { matrices, colors, layerEnds } = strandInstances(layers, new Set());
+        expect(layerEnds).toEqual([2, 3]);
+        // first move: (0,0)→(1,0) at z 0.2, a 0.2 high strand along x, its middle at x 0.5
+        expect(Array.from(matrices.slice(0, 16)).map((v) => Math.round(v * 1000) / 1000)).toEqual([
+            1.45, 0, 0, 0, -0, 0.45, 0, 0, 0, 0, 0.2, 0, 0.5, 0, 0.1, 1,
+        ]);
+        // second move runs along y: the long axis turns with it
+        expect(matrices[16 + 1]).toBeCloseTo(1.45, 5);
+        expect(matrices[16 + 4]).toBeCloseTo(-0.45, 5);
+        expect(colors.length).toBe(9);
+    });
+
+    test("leaves hidden kinds out of the strands and the layer counts", () => {
+        const { layerEnds } = strandInstances(layers, new Set(["support"]));
+        expect(layerEnds).toEqual([1, 2]);
     });
 });

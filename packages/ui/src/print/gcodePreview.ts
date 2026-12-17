@@ -1,7 +1,7 @@
 // Part of the Kneed project, under the AGPL-3.0 License.
 //
-// The layer preview after slicing: every extruding move of the G-code drawn as lines coloured by
-// what it prints (walls, infill, support, ...), a legend whose ticks hide a kind, and a slider
+// The layer preview after slicing: every extruding move of the G-code drawn as a shaded strand
+// of plastic (thin lines for a print too big for that), coloured by what it prints (walls, infill, support, ...), a legend whose ticks hide a kind, and a slider
 // that shows the print up to a chosen layer.
 
 import { I18n, type I18nKeys } from "@chili3d/core";
@@ -9,9 +9,16 @@ import { div, input, label, span } from "@chili3d/element";
 import {
     BufferGeometry,
     Color,
+    CylinderGeometry,
+    DirectionalLight,
     Float32BufferAttribute,
+    HemisphereLight,
+    InstancedBufferAttribute,
+    InstancedMesh,
     LineBasicMaterial,
     LineSegments,
+    MeshLambertMaterial,
+    type Object3D,
     PerspectiveCamera,
     Scene,
     Vector3,
@@ -27,7 +34,7 @@ export const FEATURE_COLORS: Record<FeatureKind, number> = {
     innerWall: 0xffd45e,
     infill: 0xc0392b,
     solid: 0x9b59d0,
-    top: 0xff4d4d,
+    top: 0xf06292,
     support: 0x3fbf6f,
     skirt: 0x1fa391,
     other: 0x9aa3ad,
@@ -82,12 +89,105 @@ export function visibleLines(layers: GcodeLayer[], hidden: ReadonlySet<FeatureKi
     return { positions: new Float32Array(positions), colors: new Float32Array(rgb) };
 }
 
+/** Line width the strands are drawn with: a 0.4 mm nozzle lays a little wider than itself. */
+const STRAND_WIDTH = 0.45;
+/** Above this many moves the strands would take too much memory; the preview draws lines. */
+export const MAX_STRANDS = 1_500_000;
+
+/**
+ * Per visible move, an instance matrix that turns a unit strand (a six-sided prism along x,
+ * centred on the origin) into the move: as long as the move plus one width so neighbours join,
+ * the width across, the layer's own height up, its top at the layer's z. `layerEnds[i]` counts
+ * the instances up to and including layer i, so showing fewer layers is just a smaller count.
+ */
+export function strandInstances(layers: GcodeLayer[], hidden: ReadonlySet<FeatureKind>) {
+    const palette = FEATURE_KINDS.map((kind) => new Color(FEATURE_COLORS[kind]));
+    const total = layers.reduce((sum, layer) => sum + layer.kinds.length, 0);
+    const matrices = new Float32Array(total * 16);
+    const colors = new Float32Array(total * 3);
+    const layerEnds: number[] = [];
+    let n = 0;
+    let below = 0;
+    for (const layer of layers) {
+        const height = Math.min(1, Math.max(0.05, layer.z - below));
+        below = layer.z;
+        const s = layer.segments;
+        layer.kinds.forEach((kind, i) => {
+            if (hidden.has(FEATURE_KINDS[kind])) return;
+            const [x1, y1, x2, y2] = [s[i * 6], s[i * 6 + 1], s[i * 6 + 3], s[i * 6 + 4]];
+            const length = Math.hypot(x2 - x1, y2 - y1);
+            const c = length > 0 ? (x2 - x1) / length : 1;
+            const t = length > 0 ? (y2 - y1) / length : 0;
+            const along = length + STRAND_WIDTH;
+            matrices.set(
+                [c * along, t * along, 0, 0, -t * STRAND_WIDTH, c * STRAND_WIDTH, 0, 0, 0, 0, height, 0],
+                n * 16,
+            );
+            matrices.set([(x1 + x2) / 2, (y1 + y2) / 2, layer.z - height / 2, 1], n * 16 + 12);
+            const { r, g, b } = palette[kind];
+            colors.set([r, g, b], n * 3);
+            n++;
+        });
+        layerEnds.push(n);
+    }
+    return { matrices: matrices.subarray(0, n * 16), colors: colors.subarray(0, n * 3), layerEnds };
+}
+
+/** What the preview draws: everything built once, a layer count only changing how much shows. */
+interface ExtrusionView {
+    readonly object: Object3D;
+    showLayers(count: number): void;
+    dispose(): void;
+}
+
+function strandView(layers: GcodeLayer[], hidden: ReadonlySet<FeatureKind>): ExtrusionView {
+    const { matrices, colors, layerEnds } = strandInstances(layers, hidden);
+    const strand = new CylinderGeometry(0.5, 0.5, 1, 6, 1, true).rotateZ(-Math.PI / 2);
+    const material = new MeshLambertMaterial();
+    const count = layerEnds.at(-1) ?? 0;
+    const mesh = new InstancedMesh(strand, material, Math.max(1, count));
+    mesh.instanceMatrix = new InstancedBufferAttribute(count > 0 ? matrices : new Float32Array(16), 16);
+    mesh.instanceColor = new InstancedBufferAttribute(count > 0 ? colors : new Float32Array(3), 3);
+    mesh.frustumCulled = false;
+    return {
+        object: mesh,
+        showLayers: (shown) => {
+            mesh.count = shown > 0 ? (layerEnds[shown - 1] ?? count) : 0;
+        },
+        dispose: () => {
+            strand.dispose();
+            material.dispose();
+            mesh.dispose();
+        },
+    };
+}
+
+function lineView(layers: GcodeLayer[], hidden: ReadonlySet<FeatureKind>): ExtrusionView {
+    const material = new LineBasicMaterial({ vertexColors: true });
+    const lines = new LineSegments(new BufferGeometry(), material);
+    return {
+        object: lines,
+        showLayers: (shown) => {
+            const { positions, colors } = visibleLines(layers.slice(0, shown), hidden);
+            lines.geometry.dispose();
+            lines.geometry = new BufferGeometry();
+            lines.geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+            lines.geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
+        },
+        dispose: () => {
+            lines.geometry.dispose();
+            material.dispose();
+        },
+    };
+}
+
 export class GcodePreview extends HTMLElement {
     private readonly renderer: WebGLRenderer;
     private readonly scene = new Scene();
     private readonly camera = new PerspectiveCamera(40, 1, 0.1, 5000);
     private readonly controls: OrbitControls;
-    private readonly lines: LineSegments;
+    private view: ExtrusionView;
+    private readonly strands: boolean;
     private readonly hiddenKinds = new Set<FeatureKind>();
     private shown = 0;
     private readonly slider = input({ className: style.slider, type: "range", min: "1" });
@@ -110,8 +210,13 @@ export class GcodePreview extends HTMLElement {
         this.controls = new OrbitControls(this.camera, this.renderer.domElement);
         this.controls.addEventListener("change", this.requestRender);
 
-        this.lines = new LineSegments(new BufferGeometry(), new LineBasicMaterial({ vertexColors: true }));
-        this.scene.add(this.lines);
+        const headLight = new DirectionalLight(0xffffff, 1.6);
+        headLight.position.set(0.5, 0.3, 1);
+        this.camera.add(headLight);
+        this.scene.add(this.camera, new HemisphereLight(0xffffff, 0x3a3f47, 1.4));
+        this.strands = layers.reduce((sum, layer) => sum + layer.kinds.length, 0) <= MAX_STRANDS;
+        this.view = this.buildView();
+        this.scene.add(this.view.object);
 
         this.slider.max = String(Math.max(1, layers.length));
         this.slider.value = this.slider.max;
@@ -131,7 +236,7 @@ export class GcodePreview extends HTMLElement {
                 tick.onchange = () => {
                     if (tick.checked) this.hiddenKinds.delete(kind);
                     else this.hiddenKinds.add(kind);
-                    this.showUpTo(this.shown);
+                    this.rebuild();
                 };
                 const swatch = span({ className: style.swatch });
                 swatch.style.background = `#${FEATURE_COLORS[kind].toString(16).padStart(6, "0")}`;
@@ -139,6 +244,21 @@ export class GcodePreview extends HTMLElement {
                 return label({ className: style.legendItem }, tick, swatch, name);
             }),
         );
+    }
+
+    private buildView() {
+        return this.strands
+            ? strandView(this.layers, this.hiddenKinds)
+            : lineView(this.layers, this.hiddenKinds);
+    }
+
+    /** A kind was hidden or shown: the instances change, so the view is built again. */
+    private rebuild() {
+        this.scene.remove(this.view.object);
+        this.view.dispose();
+        this.view = this.buildView();
+        this.scene.add(this.view.object);
+        this.showUpTo(this.shown);
     }
 
     private frameAll() {
@@ -154,14 +274,7 @@ export class GcodePreview extends HTMLElement {
     private showUpTo(count: number) {
         this.shown = count;
         const current = this.layers[count - 1];
-        const { positions, colors } = visibleLines(
-            this.layers.slice(0, Math.max(0, count)),
-            this.hiddenKinds,
-        );
-        this.lines.geometry.dispose();
-        this.lines.geometry = new BufferGeometry();
-        this.lines.geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
-        this.lines.geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
+        this.view.showLayers(Math.max(0, count));
         const z = current ? current.z.toFixed(2) : "0";
         const pause = current?.pauseAfter ? ` · ${I18n.translate("print.pauseAfterLayer")}` : "";
         this.label.textContent = `${I18n.translate("print.layer")} ${count} / ${this.layers.length} · Z ${z} mm${pause}`;
@@ -195,8 +308,7 @@ export class GcodePreview extends HTMLElement {
         if (this.frame) cancelAnimationFrame(this.frame);
         this.resizeObserver.disconnect();
         this.controls.dispose();
-        this.lines.geometry.dispose();
-        (this.lines.material as LineBasicMaterial).dispose();
+        this.view.dispose();
         this.renderer.dispose();
     }
 }
