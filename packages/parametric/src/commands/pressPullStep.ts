@@ -23,6 +23,7 @@ import {
     ShapeTypes,
     ShapeTypeUtils,
     type SnapResult,
+    VisualConfig,
     type VisualShapeData,
     VisualStates,
     XYZ,
@@ -345,6 +346,8 @@ export class PressPullHandler extends AxisDragHandler {
         const { faces, edges } = world.mesh;
         world.dispose();
         if (faces === undefined) return undefined;
+        // drawn in the part's own colour, so the preview reads as the part it will become
+        faces.color = VisualConfig.defaultFaceColor;
         return [faces, edges].filter((x) => x !== undefined);
     }
 

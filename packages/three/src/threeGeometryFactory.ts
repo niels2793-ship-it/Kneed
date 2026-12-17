@@ -85,6 +85,12 @@ export class ThreeGeometryFactory {
         const buff = ThreeGeometryFactory.createFaceBufferGeometry(data);
         const material = ThreeGeometryFactory.createMeshMaterial(meshOption);
         ThreeGeometryFactory.setColor(buff, data, material);
+        // A preview lit like this alone reads dull grey beside the parts' own (physical) material;
+        // a little glow of its own colour brings it level, as the selection tint does.
+        if (material instanceof MeshLambertMaterial && typeof data.color === "number") {
+            material.emissive.set(data.color);
+            material.emissiveIntensity = 0.35;
+        }
 
         const mesh = new Mesh(buff, material);
         if (meshOption?.onTop) {
