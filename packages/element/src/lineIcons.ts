@@ -52,6 +52,13 @@ export const LINE_ICONS: Readonly<Record<string, string>> = {
     "icon-eye-slash": `<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path d="m4 4 16 16"/>`,
     "icon-draft": `<path ${F} d="M6 20 9.5 4H20v16Z"/><path ${DASH} d="M6 20V4"/>`,
     "icon-offsetFace": `<path ${F} d="M3 6h10v12H3Z"/><path ${DASH} d="M13 6h6v12h-6"/><path d="M13 12h8M18.5 9.5 21 12l-2.5 2.5"/>`,
+    "icon-fillet2D": `<path ${DASH} d="M4 11V4h7"/><path d="M4 21V11M11 4h10"/><path stroke-width="2.4" d="M4 11a7 7 0 0 1 7-7"/>`,
+    "icon-chamfer2D": `<path ${DASH} d="M4 10V4h6"/><path d="M4 21V10M10 4h11"/><path stroke-width="2.4" d="m4 10 6-6"/>`,
+    "icon-offset": `<path d="M4 21C4 11 11 4 21 4"/><path ${DASH} d="M10 21c0-6.5 4.5-11 11-11"/>`,
+    "icon-dimension": `<path d="M4 8v12M20 8v12M4 14h16M7 11.5 4 14l3 2.5M17 11.5l3 2.5-3 2.5"/>`,
+    "icon-layer-group": `<path ${F} d="M12 3.5 21 8 12 12.5 3 8Z"/><path d="m3 12 9 4.5 9-4.5M3 16l9 4.5 9-4.5"/>`,
+    "icon-lock": `<rect ${F} x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>`,
+    "icon-unlock": `<rect ${F} x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 7.7-1.6"/>`,
 };
 
 const SYMBOL_PREFIX = "kneed-";
