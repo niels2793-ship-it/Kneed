@@ -227,6 +227,11 @@ export class DraftDragHandler extends AxisDragHandler {
         return this.state.angle;
     }
 
+    /** The angle rides the arrow in the floating box, in degrees like the command's own field. */
+    protected override dragText(): string {
+        return String(Number(this.currentValue().toFixed(2)));
+    }
+
     protected override setCurrentValue(value: number): void {
         this.state.angle = value;
         this.data.onAngle?.(value);

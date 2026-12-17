@@ -205,6 +205,11 @@ export class SketchPlaneOffsetHandler extends AxisDragHandler {
         return this._offset;
     }
 
+    /** The offset rides the arrow in the floating box, so the hand never has to look away. */
+    protected override dragText(): string {
+        return String(Number(this.currentValue().toFixed(2)));
+    }
+
     protected override setCurrentValue(value: number): void {
         this._offset = value;
         this.data.onOffset?.(value);
