@@ -104,6 +104,8 @@ export const LINE_ICONS: Readonly<Record<string, string>> = {
     "icon-orthographic": `<path ${F} d="M4 8h12v12H4Z"/><path d="M4 8l4-4h12v12l-4 4M16 8l4-4"/>`,
     "icon-perspective": `<path ${F} d="M3 7h12v13H3Z"/><path d="M3 7l6-3h11v10l-5 6M15 7l5-3"/>`,
     "icon-plus": `<path d="M12 5v14M5 12h14"/>`,
+    "icon-confirm": `<path stroke-width="2" d="m5.5 12.5 4.5 4.5 8.5-9.5"/>`,
+    "icon-cancel": `<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>`,
     "icon-times": `<path d="m6 6 12 12M18 6 6 18"/>`,
     "icon-back": `<path d="M15 5 8 12l7 7"/>`,
     "icon-folder": `<path ${F} d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/>`,

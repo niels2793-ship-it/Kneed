@@ -94,7 +94,7 @@ export class CommandContext extends HTMLElement implements IDisposable {
                 { className: style.cancelButton },
                 div(
                     {
-                        className: style.selectionButton,
+                        className: `${style.selectionButton} ${style.dismissButton}`,
                         onclick: () => (this.command as CancelableCommand).cancel(),
                     },
                     svg({ icon: "icon-cancel" }),
@@ -126,11 +126,17 @@ export class CommandContext extends HTMLElement implements IDisposable {
             { className: style.selectionControl },
             ...(showCount ? [this.selectionInfoDom()] : []),
             div(
-                { className: style.selectionButton, onclick: () => controller.success() },
+                {
+                    className: `${style.selectionButton} ${style.confirmButton}`,
+                    onclick: () => controller.success(),
+                },
                 svg({ icon: "icon-confirm" }),
             ),
             div(
-                { className: style.selectionButton, onclick: () => controller.cancel() },
+                {
+                    className: `${style.selectionButton} ${style.dismissButton}`,
+                    onclick: () => controller.cancel(),
+                },
                 svg({ icon: "icon-cancel" }),
             ),
         );

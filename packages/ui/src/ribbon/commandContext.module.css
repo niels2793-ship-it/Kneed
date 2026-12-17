@@ -265,14 +265,30 @@
     border-left: 1px solid var(--border-color);
 }
 
-/* the way out stays grey until the pointer is on it, then shows its red */
-.cancelButton svg {
-    filter: grayscale(1) brightness(0.8);
-    transition: filter 0.15s;
+/* Done is the one blue round button, as in Shapr3D; the way out is a quiet cross that
+   turns red under the pointer. */
+.selectionButton.confirmButton {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    color: #fff;
+
+    &:hover {
+        background-color: var(--primary-color);
+        filter: brightness(1.1);
+    }
+
+    & > svg:global(.kneed-line-icon),
+    &:hover > svg:global(.kneed-line-icon) {
+        color: #fff;
+        opacity: 1;
+    }
 }
 
-.cancelButton :hover > svg {
-    filter: none;
+.selectionButton.dismissButton:hover > svg:global(.kneed-line-icon) {
+    color: #e5484d;
 }
 
 .selectionInfo {
