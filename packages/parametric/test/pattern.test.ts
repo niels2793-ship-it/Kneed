@@ -435,12 +435,29 @@ describe("pattern feature", () => {
         [{ count: 2.5 }, "Pattern count must be a whole number"],
         [{ count: "nope +" }, "Unknown identifier: nope"],
         [{ spacing: 0 }, "Pattern spacing must be non-zero"],
+        [{ count: 10000 }, "A pattern makes at most 1000 copies"],
     ])("linear rejects %o with '%s'", (patch, message) => {
         const source = sourceBody();
         const body = patternedBody({ mode: "linear", ...patch }, source.id);
 
         expect(body.shape.isOk).toBe(false);
         expect(body.featureItems()[1].error).toBe(message);
+    });
+
+    test("a grid past the copy limit is refused before any copy is placed", () => {
+        const source = sourceBody();
+        const upRef = { kind: "line", start: { x: 0, y: 0, z: 0 }, end: { x: 0, y: 10, z: 0 } } as const;
+        const upEdge = edge(new XYZ({ x: 0, y: 0, z: 0 }), new XYZ({ x: 0, y: 10, z: 0 }));
+        source.shape.unchecked()!.findSubShapes = ((type: ShapeType) =>
+            type === ShapeTypes.edge ? [DIRECTION_EDGE(), upEdge] : []) as any;
+        const body = patternedBody(
+            { mode: "linear", count: 100, direction2: { nodeId: source.id, edge: upRef }, count2: 100 },
+            source.id,
+        );
+
+        expect(body.shape.isOk).toBe(false);
+        expect(body.featureItems()[1].error).toBe("A pattern makes at most 1000 copies");
+        expect(mocks.booleanFuse).not.toHaveBeenCalled();
     });
 
     test("circular rejects a zero angle", () => {

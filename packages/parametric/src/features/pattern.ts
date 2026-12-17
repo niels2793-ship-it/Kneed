@@ -343,12 +343,21 @@ function resolveInstances(feature: PatternFeatureData, context: FeatureContext):
     return Result.ok({ instances: instances.filter((x) => !skipped.has(x.flat)), anchors, lostKey });
 }
 
+/**
+ * The most copies one pattern makes. Each copy is a kernel transform plus a boolean, so a
+ * typo like 10000 would freeze the program for minutes; past this a pattern is refused.
+ */
+export const MAX_PATTERN_COPIES = 1000;
+
+const tooManyCopies = <T>(): Result<T> => Result.err(`A pattern makes at most ${MAX_PATTERN_COPIES} copies`);
+
 /** A whole number of at least 2 — the original plus at least one copy. */
 function resolveCount(count: ParameterValue, scope: Scope): Result<number> {
     const resolved = resolveUnitSpec(count, scope, UNITLESS);
     if (!resolved.isOk) return Result.err(resolved.error);
     if (!Number.isInteger(resolved.value)) return Result.err("Pattern count must be a whole number");
     if (resolved.value < 2) return Result.err("Pattern count must be at least 2");
+    if (resolved.value > MAX_PATTERN_COPIES + 1) return tooManyCopies();
     return Result.ok(resolved.value);
 }
 
@@ -384,6 +393,7 @@ function planLinear(
         const count2Resolved = resolveCount(feature.count2 ?? 2, context.scope);
         if (!count2Resolved.isOk) return Result.err(count2Resolved.error);
         count2 = count2Resolved.value;
+        if (count * count2 - 1 > MAX_PATTERN_COPIES) return tooManyCopies();
         const spacing2 = resolveSpacing(feature.spacing2 ?? feature.spacing, context.scope);
         if (!spacing2.isOk) return Result.err(spacing2.error);
         step2 = second.value.line.direction.multiply(spacing2.value);
