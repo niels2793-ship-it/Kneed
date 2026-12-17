@@ -31,6 +31,7 @@ import { captureEdgeRef, type EdgeRef } from "../features/edgeRef";
 import type { ChamferFeatureData, FilletFeatureData } from "../features/feature";
 import { reportSilentIdLoss } from "../features/idDiagnostics";
 import { ParametricBodyNode } from "../parametricBodyNode";
+import { listenForTypedValue } from "./typedValueKeys";
 
 /** Shared flow for fillet/chamfer: pick edges of a parametric body, enter the value. */
 abstract class EdgeCornerFeatureCommand extends MultistepCommand {
@@ -60,9 +61,19 @@ abstract class EdgeCornerFeatureCommand extends MultistepCommand {
     protected override async executeAsync(): Promise<void> {
         const selection = this.document.selection;
         selection.onShapeChanged.sub(this.updatePreview);
+        // Shapr3D: pick the edges, type 3, Enter — the radius is set and the corner made.
+        const stopTyping = listenForTypedValue(
+            (value) => {
+                if (!(value > 0)) return "error.input.invalidNumber";
+                this.value = value;
+                return undefined;
+            },
+            () => this.controller?.success(),
+        );
         try {
             await super.executeAsync();
         } finally {
+            stopTyping();
             selection.onShapeChanged.remove(this.updatePreview);
             this.removePreview();
         }
