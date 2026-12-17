@@ -345,18 +345,18 @@ const touches = (e1: IEdge, e2: IEdge) => {
  */
 function crowdedError(shape: IShape, edges: readonly number[], size: number): string | undefined {
     const all = shape.findSubShapes(ShapeTypes.edge) as IEdge[];
-    const picked = [...new Set(edges)].map((index) => all[index]).filter((edge) => edge !== undefined);
-    if (picked.length < 2) return undefined;
-    for (const face of shape.findSubShapes(ShapeTypes.face) as IFace[]) {
-        const own = face.findSubShapes(ShapeTypes.edge) as IEdge[];
-        const onFace = picked.filter((edge) => own.some((other) => other.isSame(edge)));
-        for (let i = 0; i < onFace.length; i++) {
-            for (let j = i + 1; j < onFace.length; j++) {
-                if (touches(onFace[i], onFace[j])) continue;
-                const gap = edgeGap(onFace[i], onFace[j]);
-                if (2 * size >= gap - Precision.Distance) {
-                    return `The corners (${size}) would overlap: two picked edges of one face are only ${gap.toFixed(2)} apart`;
-                }
+    const picked = [...new Set(edges)]
+        .map((index) => all[index])
+        .filter((edge) => edge !== undefined)
+        .map((edge) => ({ edge, faces: edge.findAncestor(ShapeTypes.face, shape) as IFace[] }));
+    for (let i = 0; i < picked.length; i++) {
+        for (let j = i + 1; j < picked.length; j++) {
+            const [a, b] = [picked[i], picked[j]];
+            if (!a.faces.some((face) => b.faces.some((other) => other.isSame(face)))) continue;
+            if (touches(a.edge, b.edge)) continue;
+            const gap = edgeGap(a.edge, b.edge);
+            if (2 * size >= gap - Precision.Distance) {
+                return `The corners (${size}) would overlap: two picked edges of one face are only ${gap.toFixed(2)} apart`;
             }
         }
     }
