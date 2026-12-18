@@ -29,6 +29,7 @@ import {
     XYZ,
 } from "@chili3d/core";
 import { AxisDragHandler, type DragPreview } from "./axisDragHandler";
+import { type ContactBox, contactOffsets, nearestContact } from "./partContact";
 
 const AXES = [XYZ.unitX, XYZ.unitY, XYZ.unitZ];
 /**
@@ -71,6 +72,25 @@ function worldMeshes(nodes: readonly VisualNode[]): ShapeMeshData[] {
         }
     }
     return meshes;
+}
+
+/** The boxes of the visible parts that are not being moved (nor inside one that is). */
+function otherPartBoxes(document: IDocument, moving: readonly VisualNode[]): ContactBox[] {
+    const isMoving = (node: INode) => {
+        for (let n: INode | undefined = node; n !== undefined; n = n.parent) {
+            if (moving.includes(n as VisualNode)) return true;
+        }
+        return false;
+    };
+    const boxes: ContactBox[] = [];
+    const parts = document.modelManager.findNodes(
+        (node) => node instanceof GeometryNode && node.visible && node.parentVisible && !isMoving(node),
+    );
+    for (const node of parts) {
+        const box = (node as GeometryNode).boundingBox();
+        if (box !== undefined) boxes.push(box);
+    }
+    return boxes;
 }
 
 function centerOf(nodes: readonly VisualNode[]): XYZ | undefined {
@@ -158,6 +178,8 @@ export class MoveArrowsHandler extends AxisDragHandler {
     /** The last angle a ring drag read, to unwrap the jump at ±180°. */
     private _lastAngle = 0;
     private readonly _ghost: ShapeMeshData[];
+    /** The other visible parts, which a dragged arrow slides up against. */
+    private readonly _others: ContactBox[];
 
     constructor(
         document: IDocument,
@@ -167,6 +189,7 @@ export class MoveArrowsHandler extends AxisDragHandler {
     ) {
         super(document, controller);
         this._ghost = worldMeshes(nodes);
+        this._others = otherPartBoxes(document, nodes);
         this.start();
     }
 
@@ -212,6 +235,37 @@ export class MoveArrowsHandler extends AxisDragHandler {
         while (angle - this._lastAngle < -180) angle += 360;
         this._lastAngle = angle;
         return angle;
+    }
+
+    /** An arrow drag sticks where the parts touch or line up with another part, or the bed. */
+    protected override magnet(value: number, tolerance: number): number | undefined {
+        if (isRing(this._active)) return undefined;
+        const box = this.movingBox();
+        if (box === undefined) return undefined;
+        return nearestContact(value, contactOffsets(box, this._others, this._active), tolerance);
+    }
+
+    /**
+     * Where the parts' box stands with the turns and the slide so far, except the slide along
+     * the active arrow: the contact values are slides along it, measured from nought.
+     */
+    private movingBox(): ContactBox | undefined {
+        const axis = AXES[this._active];
+        const across = this.offset.sub(axis.multiply(this.offset.dot(axis)));
+        const m = moveTransform(this.center, across, this.angles);
+        const lo = [Infinity, Infinity, Infinity];
+        const hi = [-Infinity, -Infinity, -Infinity];
+        for (const mesh of this._ghost) {
+            const p = m.ofPoints(mesh.position);
+            for (let i = 0; i < p.length; i += 3) {
+                for (let k = 0; k < 3; k++) {
+                    lo[k] = Math.min(lo[k], p[i + k]);
+                    hi[k] = Math.max(hi[k], p[i + k]);
+                }
+            }
+        }
+        if (!Number.isFinite(lo[0])) return undefined;
+        return { min: { x: lo[0], y: lo[1], z: lo[2] }, max: { x: hi[0], y: hi[1], z: hi[2] } };
     }
 
     /** Arrow drags land on round steps (Shift for free), like the extrude's arrow. */

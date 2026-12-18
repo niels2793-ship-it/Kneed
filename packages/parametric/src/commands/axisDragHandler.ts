@@ -36,6 +36,8 @@ const DRAG_THRESHOLD_SQ = 9; // px², below this a press-release is a click, not
  * this class owns everything about the gesture itself.
  */
 const DRAG_PROBE = 10;
+/** How close, on screen, a drag must come to a magnet value before it sticks. */
+const MAGNET_PIXELS = 8;
 /** About this many pixels of pointer travel per step of a rounded drag. */
 const PIXELS_PER_STEP = 6;
 
@@ -287,11 +289,21 @@ export abstract class AxisDragHandler extends PreviewConfirmHandler {
         return false;
     }
 
+    /**
+     * A value the drag sticks to once the pointer is within `tolerance` of it — another part to
+     * slide up against, say. Wins over the round step; Shift drags free of both. None by default.
+     */
+    protected magnet(_value: number, _tolerance: number): number | undefined {
+        return undefined;
+    }
+
     private roundedDrag(view: IView, event: PointerEvent, value: number): number {
         if (!this.roundsLength || event.shiftKey) return value;
         const at = (dx: number, dy: number) => this.projectAt(view, event.offsetX + dx, event.offsetY + dy);
         const here = at(0, 0);
         const perPixel = Math.max(Math.abs(at(DRAG_PROBE, 0) - here), Math.abs(at(0, DRAG_PROBE) - here));
+        const magnet = this.magnet(value, (perPixel / DRAG_PROBE) * MAGNET_PIXELS);
+        if (magnet !== undefined) return magnet;
         return roundToStep(value, dragStep(perPixel / DRAG_PROBE));
     }
 
