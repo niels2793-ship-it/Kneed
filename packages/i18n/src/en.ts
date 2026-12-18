@@ -1051,6 +1051,7 @@ export default {
         "sketch.breakRemovedConstraints{0}": "The break removed {0} constraints",
         "sketch.extendRemovedConstraints{0}": "The extend removed {0} constraints",
         "snap.center": "Center",
+        "snap.faceCenter": "Face centre",
         "snap.end": "End",
         "snap.intersection": "Intersection",
         "snap.mid": "Middle",

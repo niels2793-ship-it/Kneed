@@ -52,11 +52,11 @@ export class VisualItemConfig extends Observable {
     selectedBodyColor = 0xcfe1fb;
     editVertexSize = 7;
     editVertexColor = 0x1a73e8;
-    hintVertexSize = 5;
+    hintVertexSize = 8;
     hintVertexColor = 0x1a73e8;
     trackingVertexSize = 7;
     trackingVertexColor = 0x1a73e8;
-    temporaryVertexSize = 5;
+    temporaryVertexSize = 6;
     temporaryVertexColor = 0x1a73e8;
     temporaryEdgeColor = 0x1a73e8;
 

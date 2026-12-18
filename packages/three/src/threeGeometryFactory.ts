@@ -5,6 +5,7 @@ import type { EdgeMeshData, FaceMeshData, MeshLike, MeshOption, VertexMeshData }
 import {
     BufferAttribute,
     BufferGeometry,
+    CanvasTexture,
     DoubleSide,
     Float32BufferAttribute,
     LineBasicMaterial,
@@ -14,12 +15,37 @@ import {
     MeshLambertMaterial,
     Points,
     PointsMaterial,
+    type Texture,
 } from "three";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
 
 export const TopRenderOrder = 999;
+
+let roundDot: Texture | null | undefined;
+
+/**
+ * A soft round dot every point is drawn with, so a snap mark or a sketch point reads as a dot
+ * rather than a hard square; null where there is no canvas to draw it on (tests).
+ */
+function roundDotTexture(): Texture | null {
+    if (roundDot !== undefined) return roundDot;
+    const canvas = globalThis.document?.createElement("canvas");
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) {
+        roundDot = null;
+        return roundDot;
+    }
+    canvas.width = 64;
+    canvas.height = 64;
+    context.fillStyle = "#ffffff";
+    context.beginPath();
+    context.arc(32, 32, 30, 0, Math.PI * 2);
+    context.fill();
+    roundDot = new CanvasTexture(canvas);
+    return roundDot;
+}
 
 export class ThreeGeometryFactory {
     static createVertexGeometry(data: VertexMeshData, meshOption?: MeshOption) {
@@ -28,16 +54,19 @@ export class ThreeGeometryFactory {
         ThreeGeometryFactory.setColor(buff, data, material);
 
         const points = new Points(buff, material);
-        if (meshOption?.onTop) {
-            points.renderOrder = TopRenderOrder;
-        }
+        // a point marks a spot ON something (a snap, a sketch point): a dot cut in half by the
+        // face it lies on reads as a glitch, so points always draw over the model
+        material.depthTest = false;
+        points.renderOrder = TopRenderOrder;
         return points;
     }
 
     static createVertexMaterial(data: VertexMeshData, meshOption?: MeshOption) {
+        const dot = roundDotTexture();
         const material = new PointsMaterial({
             size: data.size,
             sizeAttenuation: false,
+            ...(dot ? { map: dot, transparent: true, alphaTest: 0.4 } : {}),
         });
         ThreeGeometryFactory.setMaterialParameter(material, meshOption);
         return material;

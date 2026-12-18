@@ -5,7 +5,7 @@ import { Config, VisualConfig } from "../../config";
 import type { IDocument } from "../../document";
 import { Precision } from "../../foundation";
 import { I18n, type I18nKeys } from "../../i18n";
-import { Line, type Ray, type XYZ } from "../../math";
+import { BoundingBox, Line, type Ray, type XYZ } from "../../math";
 import {
     CurveUtils,
     type ICircle,
@@ -88,6 +88,8 @@ export class ObjectSnap extends BaseSnap {
             this.showInvisibleSnaps(data.view, shapes[0]);
             snap = this.snapOnShape(data.view, data.mx, data.my, shapes);
         } else {
+            const face = shapes.find((x) => x.shape.shapeType === ShapeTypes.face);
+            if (face !== undefined) this.showFaceCenter(data.view, face);
             snap = this.snapeInvisible(data.view, data.mx, data.my);
         }
         if (this.referencePoint && snap?.point) {
@@ -275,6 +277,31 @@ export class ObjectSnap extends BaseSnap {
         }
     }
 
+    /**
+     * A flat face under the cursor shows its middle as a snap point, as Shapr3D does: the spot a
+     * hole or a boss usually goes. The middle of its bounding box, laid back onto the face's
+     * plane — the true centre of a rectangle, a circle or a slot, the obvious middle of the rest.
+     */
+    private showFaceCenter(view: IView, shape: VisualShapeData) {
+        if (!ObjectSnapTypeUtils.hasType(this._snapType, ObjectSnapTypes.center)) return;
+        for (const known of this._invisibleInfos.keys()) if (known.shape === shape.shape) return;
+        const center = planarFaceCenter(shape.shape as IFace);
+        if (center === undefined) return;
+        const point = shape.transform.ofPoint(center);
+        const temporary = MeshDataUtils.createVertexMesh(
+            point,
+            VisualConfig.hintVertexSize,
+            VisualConfig.hintVertexColor,
+        );
+        this._invisibleInfos.set(shape, {
+            view,
+            snaps: [
+                { view, point, info: I18n.translate("snap.faceCenter"), shapes: [shape], type: "center" },
+            ],
+            displays: [view.document.visual.context.displayMesh([temporary])],
+        });
+    }
+
     private showCircleCenter(curve: ICircle, view: IView, shape: VisualShapeData) {
         const center = shape.transform.ofPoint(curve.center);
         const temporary = MeshDataUtils.createVertexMesh(
@@ -404,4 +431,16 @@ export class ObjectSnap extends BaseSnap {
 
         return undefined;
     }
+}
+
+/** The middle of a flat face in its own coordinates, or undefined for a curved one. */
+export function planarFaceCenter(face: IFace): XYZ | undefined {
+    if (typeof face.surface !== "function") return undefined;
+    const surface = face.surface();
+    if (!surface.isPlanar()) return undefined;
+    const middle = BoundingBox.center(face.boundingBox());
+    const [onFace, normal] = face.normal(0, 0);
+    const unit = normal.normalize();
+    if (unit === undefined) return undefined;
+    return middle.sub(unit.multiply(middle.sub(onFace).dot(unit)));
 }

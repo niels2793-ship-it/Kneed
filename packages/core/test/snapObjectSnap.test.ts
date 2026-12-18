@@ -1601,3 +1601,50 @@ describe("ObjectSnap", () => {
         });
     });
 });
+
+describe("face centre snap", () => {
+    /** A flat 40 × 30 face at height 20, its bounding box offset from the origin. */
+    function topFace(planar = true) {
+        const vertex = createVertexShapeData();
+        return {
+            ...vertex,
+            shape: {
+                id: "top",
+                shapeType: ShapeTypes.face,
+                surface: () => ({ isPlanar: () => planar }),
+                boundingBox: () => ({
+                    min: new XYZ({ x: 10, y: 0, z: 20 }),
+                    max: new XYZ({ x: 50, y: 30, z: 20 }),
+                }),
+                normal: () => [new XYZ({ x: 10, y: 0, z: 20 }), XYZ.unitZ],
+                dispose: () => {},
+            } as never,
+            point: new XYZ({ x: 12, y: 3, z: 20 }),
+        } as VisualShapeData;
+    }
+
+    test("a flat face offers its middle, once, and the pointer snaps to it nearby", () => {
+        Config.instance.snapType = ObjectSnapTypes.center as ObjectSnapType;
+        const face = topFace();
+        const view = createMockView({ detectShapes: () => [face] });
+        const snap = new ObjectSnap(ObjectSnapTypes.center);
+
+        // the mock view puts world (x, y) at screen (x + 400, y + 300)
+        const far = snap.snap(createMouseAndDetected(view, { shapes: [face], mx: 412, my: 303 }));
+        expect(far).toBeUndefined();
+        snap.snap(createMouseAndDetected(view, { shapes: [face], mx: 412, my: 303 }));
+        expect(internalsOf(snap)._invisibleInfos.size).toBe(1);
+
+        const near = snap.snap(createMouseAndDetected(view, { shapes: [face], mx: 431, my: 316 }));
+        expect(near?.type).toBe("center");
+        expect([near?.point?.x, near?.point?.y, near?.point?.z]).toEqual([30, 15, 20]);
+    });
+
+    test("a curved face offers none", () => {
+        const face = topFace(false);
+        const view = createMockView({ detectShapes: () => [face] });
+        const snap = new ObjectSnap(ObjectSnapTypes.center);
+        snap.snap(createMouseAndDetected(view, { shapes: [face], mx: 430, my: 315 }));
+        expect(internalsOf(snap)._invisibleInfos.size).toBe(0);
+    });
+});

@@ -1070,6 +1070,7 @@ export default {
         "sketch.noConstraints": "Geen beperkingen",
         "sketch.redundant": "Overbodige beperkingen",
         "snap.center": "Middelpunt",
+        "snap.faceCenter": "Midden van het vlak",
         "snap.end": "Eindpunt",
         "snap.intersection": "Snijpunt",
         "snap.mid": "Midden",
