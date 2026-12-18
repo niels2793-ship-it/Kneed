@@ -201,3 +201,25 @@
     flex-direction: column;
     gap: 10px;
 }
+
+/* the bed's own tools — arrange, lay flat, drop — small, above the settings */
+.bedTools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.bedTool {
+    flex: 1 1 auto;
+    padding: 5px 8px;
+    font-size: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: var(--background-color);
+    color: var(--foreground-color);
+    cursor: pointer;
+}
+
+.bedTool:hover {
+    border-color: var(--primary-color);
+}

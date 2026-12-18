@@ -4,6 +4,7 @@
 // active document with the bundled OrcaSlicer and save the G-code.
 
 import {
+    type CommandKeys,
     checkStl,
     copiesPerBed,
     filamentCost,
@@ -159,6 +160,25 @@ export class PrintPanel extends HTMLElement {
         if (this.catalog) this.fillPrinters();
     };
 
+    /**
+     * What a slicer offers above its settings: lay the parts out, lay one on a flat side, set
+     * them down — the same commands as under Ontwerpen's "Meer", within reach while printing.
+     */
+    private bedTools() {
+        const tool = (key: CommandKeys) =>
+            button({
+                className: style.bedTool,
+                textContent: new Localize(`command.${key}` as I18nKeys),
+                onclick: () => PubSub.default.pub("executeCommand", key),
+            });
+        return div(
+            { className: style.bedTools },
+            tool("modify.arrangeOnBed"),
+            tool("modify.layFlat"),
+            tool("modify.dropToBed"),
+        );
+    }
+
     private field(title: I18nKeys, control: HTMLElement) {
         return label({ className: style.field }, span({ textContent: new Localize(title) }), control);
     }
@@ -171,6 +191,7 @@ export class PrintPanel extends HTMLElement {
         return div(
             { className: style.form },
             div({ className: style.hint, textContent: new Localize("print.hint") }),
+            this.bedTools(),
             this.field("print.printer", this.printerSelect),
             this.field("print.quality", this.processSelect),
             this.field("print.filament", this.filamentSelect),
