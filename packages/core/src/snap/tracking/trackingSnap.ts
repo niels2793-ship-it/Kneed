@@ -7,11 +7,12 @@ import { Precision } from "../../foundation";
 import { I18n } from "../../i18n";
 import { type Line, MathUtils, XY, type XYZ } from "../../math";
 import { type ISubEdgeShape, MeshDataUtils, ShapeTypes } from "../../shape";
-import { type IView, screenDistance } from "../../visual";
+import { type IView, screenDistance, ViewUtils } from "../../visual";
 import type { ISnap, MouseAndDetected, SnapResult, SnapType } from "../";
 import type { Axis } from "./axis";
 import { AxisTracking } from "./axisTracking";
 import { ObjectTracking } from "./objectTracking";
+import { type PartAlignmentAxes, partAlignmentAxes } from "./partAlignment";
 
 export interface TrackingData {
     axis: Axis;
@@ -26,6 +27,8 @@ export class TrackingSnap implements ISnap {
     private readonly _axisTracking: AxisTracking;
     private readonly _objectTracking: ObjectTracking;
     private readonly _tempLines: Map<IView, number[]> = new Map();
+    /** The parts' guides, read once per pick: nothing moves while a point is being placed. */
+    private readonly _partAxes: Map<IView, PartAlignmentAxes[]> = new Map();
 
     constructor(
         readonly referencePoint: (() => XYZ) | undefined,
@@ -83,7 +86,9 @@ export class TrackingSnap implements ISnap {
         if (MathUtils.almostEqual(distance, 0)) return undefined;
 
         if (trackingDatas.length === 1) {
-            info = trackingDatas[0].axis.name;
+            // a part's guide says which part it lines up with; an axis says which axis
+            const first = trackingDatas[0];
+            info = first.snapType === "trace" && first.isObjectTracking ? first.info : first.axis.name;
         } else if (trackingDatas.length === 2) {
             if (MathUtils.almostEqual(point.distanceTo(trackingDatas[1].axis.point), 0)) {
                 return undefined;
@@ -152,7 +157,19 @@ export class TrackingSnap implements ISnap {
         objectTrackingRays.forEach((a) => {
             data.push(...this.getSnapedFromAxes(a.axes, view, x, y, a.snapType, a.objectName));
         });
+        for (const part of this.partAxes(view)) {
+            data.push(...this.getSnapedFromAxes(part.axes, view, x, y, "trace", part.info));
+        }
         return data;
+    }
+
+    private partAxes(view: IView): PartAlignmentAxes[] {
+        let axes = this._partAxes.get(view);
+        if (axes === undefined) {
+            axes = partAlignmentAxes(view.document, ViewUtils.ensurePlane(view, view.workplane));
+            this._partAxes.set(view, axes);
+        }
+        return axes;
     }
 
     private getSnapedFromAxes(
@@ -213,6 +230,7 @@ export class TrackingSnap implements ISnap {
 
     clear(): void {
         this.removeDynamicObject();
+        this._partAxes.clear();
         this._axisTracking.clear();
         this._objectTracking.clear();
         Config.instance.removePropertyChanged(this.onSnapTypeChanged);

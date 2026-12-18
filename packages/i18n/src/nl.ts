@@ -1071,6 +1071,7 @@ export default {
         "sketch.redundant": "Overbodige beperkingen",
         "snap.center": "Middelpunt",
         "snap.faceCenter": "Midden van het vlak",
+        "snap.alignedWith": "Uitgelijnd met {0}",
         "snap.end": "Eindpunt",
         "snap.intersection": "Snijpunt",
         "snap.mid": "Midden",

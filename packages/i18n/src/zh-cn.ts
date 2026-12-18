@@ -1022,6 +1022,7 @@ export default {
         "sketch.extendRemovedConstraints{0}": "延伸移除了 {0} 条约束",
         "snap.center": "圆心",
         "snap.faceCenter": "面中心",
+        "snap.alignedWith": "与 {0} 对齐",
         "snap.end": "端点",
         "snap.intersection": "交点",
         "snap.mid": "中点",

@@ -1001,6 +1001,7 @@ export const I18N_KEYS = [
     "snap.intersection",
     "snap.mid",
     "snap.faceCenter",
+    "snap.alignedWith",
     "snap.nearest",
     "snap.perpendicular",
     "snap.nearCurve",
