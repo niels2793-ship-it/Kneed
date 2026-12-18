@@ -99,7 +99,15 @@ gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer 
 
 Tijdens het tekenen staat naast de muis kort wat de volgende klik doet (bijv. "Klik de andere hoek").
 **Meten** (groep Meten): klik twee punten; je ziet de afstand en hoeveel dat in X, Y en Z is
-(bijv. `50 mm · X 30 · Y 40`).
+(bijv. `50 mm · X 30 · Y 40`). Klik op 📌 bij de maat om hem te laten staan: hij komt als blauwe maat
+in de map Annotaties en blijft ook na het sluiten van de meting zichtbaar.
+
+Bij een schets kleuren de lijnen: blauw kan nog bewegen, zwart ligt vast. Onderin staat hoeveel er
+nog vrij is, of "✓ De schets ligt helemaal vast".
+
+Bij een nieuw document geeft een **rondleiding** (linksonder, 4 stappen) je de eerste handgrepen:
+een blok maken, het hoger maken, en naar Printen. Hij gaat vanzelf verder als je een stap gedaan
+hebt; **Overslaan** zet hem voorgoed weg.
 
 Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat meteen op).
 
@@ -118,7 +126,8 @@ Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat met
 | `F` | Afronden |
 | `Shift+C` | Afschuinen |
 | `H` | Uithollen |
-| `M` | Verplaatsen: sleep een pijl om te schuiven of een boogje tussen twee pijlen om te draaien, of typ een maat |
+| `M` | Verplaatsen: sleep een pijl om te schuiven of een boogje tussen twee pijlen om te draaien, of typ een maat. Bij het slepen klikt het onderdeel vast tegen andere onderdelen (zijkant tegen zijkant, bovenop) |
+| `Shift+A` | Reeks: sleep een pijl en er komen kopieën op gelijke afstand (eerst als voorbeeld); typ het aantal. Cirkel, rooster of langs een lijn staat onder **Meer** |
 | `Shift+M` | Verplaatsen van punt naar punt |
 | `D` | Lengte meten |
 | `Z` | Alles (of wat gekozen is) in beeld |
@@ -160,6 +169,9 @@ taal, bijvoorbeeld:
 - "Maak een naambordje met een hartje erop." — de assistent kan vrije vormen als SVG-pad schetsen
   en optrekken.
 
+Met de knop met het plaatje (naast het tekstvak, "Stuur het beeld van het model mee") stuurt je
+vraag een afbeelding mee van wat je nu in beeld ziet, zodat de assistent kan meekijken.
+
 ## Printen
 
 1. Kies bovenin **Printen** (of `Ctrl+P`). Standaard staat de **Creality K2** ingesteld; kies anders je printer,
@@ -168,7 +180,9 @@ taal, bijvoorbeeld:
 2. **Op vlak leggen** (onder **Meer** en op de selectiebalk): klik een plat vlak aan en
    het onderdeel draait zo dat dat vlak plat op het bed ligt.
    **Op het bed zetten** zet zwevende of te diepe onderdelen precies op het bed (z = 0).
-   Deze twee en **Schikken op bed** staan ook als knoppen bovenaan het Printen-paneel. Zweeft er bij
+   Deze twee, **Schikken op bed** en **Kwartslag draaien** (draait het gekozen onderdeel 90° om zijn
+   midden) staan ook als knoppen bovenaan het Printen-paneel. In **Printen** kun je een onderdeel ook
+   gewoon met de muis over het bed slepen; het klikt vast tegen andere onderdelen en `Esc` breekt af. Zweeft er bij
    het slicen een onderdeel boven het bed (het staat nergens op), dan waarschuwt het paneel met een
    knop om het op het bed te zetten.
    **Schalen** maakt een onderdeel groter of kleiner in procenten (bijv. 50 of 200) of tot een
@@ -177,7 +191,8 @@ taal, bijvoorbeeld:
    **Uitlijnen** (selectiebalk, bij twee of meer onderdelen) zet de andere onderdelen links,
    rechts, in het midden, voor, achter, onder of boven gelijk met het eerst gekozen onderdeel.
 3. Rood in beeld = overhang die support nodig heeft. Het paneel biedt aan om support aan te
-   zetten of het onderdeel automatisch te laten draaien.
+   zetten of het onderdeel automatisch te laten draaien. Paars in beeld = wanden dunner dan 0,8 mm:
+   die print de K2 slecht of niet; het paneel zegt hoe dun de dunste is.
 4. **Slicen** (de grote knop onderin het paneel). Je ziet de printtijd, het filament, de kosten (prijs per kg instelbaar onder **Meer instellingen**) en
    meteen in beeld, op de plek van het model, laag voor laag het
    resultaat als echte slierten plastic (met licht en schaduw), in kleuren per soort zoals in andere slicers: buitenwand oranje, binnenwand geel, vulling
@@ -186,6 +201,8 @@ taal, bijvoorbeeld:
    te zien). De bovenste schuif kiest de laag, de onderste speelt de bewegingen binnen die laag af;
    een grijs spuitmondje laat zien waar de printkop dan is. **Terug naar het model** (rechtsboven) laat het
    model weer zien; **Lagenvoorbeeld** onderin brengt de lagen terug. **G-code opslaan** bewaart het bestand.
+   **✦ Vraag de AI om printadvies** (onder het resultaat) zet een vraag klaar in de AI-assistent: die
+   bekijkt printtijd, filament en instellingen en zegt wat beter kan.
    **Supportblokker en supportdwinger** (rechtermuisknop op een onderdeel): teken een blok over de
    plek waar géén support mag komen en kies **Supportblokker** (het wordt doorzichtig rood), of waar
    juist wél support moet komen: **Supportdwinger** (doorzichtig groen); dat werkt ook als
@@ -215,7 +232,8 @@ taal, bijvoorbeeld:
 6. **Printer in het netwerk**: klik **Printer zoeken** (of vul het IP-adres in), **Verbinding testen**, en
    daarna **Versturen en printen**. Daarna zie je hoe ver de print is en hoe lang hij nog duurt en de temperatuur van
    nozzle, bed en kamer (alleen aflezen; op de K2 nog niet getest), met knoppen
-   **Pauzeren**, **Hervatten** en **Stoppen** (Stoppen vraagt een tweede klik). Zie [THUIS-TESTEN.md](THUIS-TESTEN.md) voor de K2.
+   **Pauzeren**, **Hervatten** en **Stoppen** (Stoppen vraagt een tweede klik). Met **Camera bekijken** zie je het beeld van de
+   K2-camera in Kneed (nog niet op een echte K2 getest). Zie [THUIS-TESTEN.md](THUIS-TESTEN.md) voor de K2.
 
 **Schikken op bed** (onder **Meer**, of in de selectiebalk bij meerdere onderdelen) zet alle
 onderdelen (of de geselecteerde) netjes naast elkaar op het printbed, 5 mm uit elkaar.
