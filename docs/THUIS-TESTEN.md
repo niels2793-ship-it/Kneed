@@ -22,6 +22,15 @@ Duurt ongeveer 10 minuten. Neem een klein testmodel, bijvoorbeeld een blok van 2
    Of druk in Kneed op **Hervatten**. Probeer ook **Pauzeren** en **Stoppen** tijdens een print.
    Stopt hij niet, zeg het (Kneed gebruikt het pauzecommando uit het K2-profiel: `PAUSE`).
 
+8. **CFS-vakken en voorraad:** Printen-paneel → Filament in de printer → **CFS uitlezen**. Klopt per vak het
+   materiaal, de kleur en (bij RFID-rollen) wat er nog op zit? Klik **Wijzigen** bij een vak zonder RFID,
+   zet bijv. merk en kleur, en kijk op het scherm van de K2 of het vak is aangepast.
+   (Kneed stuurt hiervoor `modifyMaterial` naar de K2; nog niet op een echte K2 getest.)
+9. **Klaar-melding:** stuur een kleine print en laat Kneed open. Krijg je een Windows-melding als hij klaar is,
+   en staat hij onder **Printgeschiedenis**? Is de voorraad van het vak lager geworden?
+10. **Temperatuurtoren:** Blok → Kalibratieprint → Temperatuurtoren (PLA), Slicen, Versturen. Zie je op het
+   scherm van de K2 de temperatuur elke 10 mm 5 °C zakken?
+
 ## Ook even proberen (zonder printer)
 
 - **Bestand openen:** dubbelklik een `.cd`-bestand in Verkenner; Kneed opent het.

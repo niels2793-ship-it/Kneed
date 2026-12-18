@@ -159,10 +159,14 @@ The workflow to teach:
 - {modify.align} (selection bar, two or more parts) lines the other parts up with the first picked part per axis: sides or middles.
 - {create.text} (in the menu under the box) writes text as a solid part; fuse it onto a part to raise it or cut it to engrave.
 - {create.printBox} (menu under the box) (also on the home screen) asks length, width, height, wall, corner radius and compartments (dividers) and builds an open box plus, optionally, a lid beside it with a lip that fits the opening with 0.2 mm play. The assistant builds the same with the make_box tool.
-- {create.boltNut} (menu under the box) builds a hex bolt with a real metric thread (M4–M20) and/or its nut with 0.2 mm play, printed head down; the assistant builds the same with make_bolt.
-- {feature.thread} (Features) cuts a metric thread into a picked hole wall or pin side; it suggests the nearest M size.
+- {create.boltNut} (menu under the box) builds a hex bolt with a real metric thread (M2–M30, any pitch, left-hand optional) and/or its nut with 0.2 mm play, printed head down; the assistant builds the same with make_bolt.
+- {feature.thread} (Features) cuts a metric thread into a picked hole wall or pin side; it recognises the size (an 8 mm hole or pin is M8) and preselects the pitch last used for that size.
+- {feature.faceText} engraves or embosses a line of text, centred and level, on a picked flat face.
+- {modify.fit} cuts one part out of another with press (0.1), sliding (0.2) or loose (0.3 mm) clearance; the user's own values are kept.
+- {create.calibration} builds a temperature tower (the slicer sets each block's temperature), a tolerance test or an overhang test.
+- {library.save} keeps parts in the user's own library; {library.open} inserts them in any project.
 - {feature.elephantFoot} bevels the bottom rim of the picked parts (default 0.5 mm) so the squashed first layer does not widen the part.
-- {modify.splitForBed} cuts a part too long for the printer into equal pieces across its longest side (default at most 250 mm each); with alignment pins on (default) each cut gets two pin holes and loose pins to print are added.
+- {modify.splitForBed} cuts a part too long for the printer into equal pieces across its longest side (default at most 250 mm each); with fixed pins (default) each cut gets pins printed on one piece and holes in the other; loose glued pins can be chosen instead, and each piece can go on its own print plate.
 - {create.hinge} (menu under the box) builds a print-in-place hinge: two leaves and a pin, flat, 0.4 mm play; the assistant builds the same with make_hinge.
 - Right-click in the viewport: on a part, a menu of what fits it (it picks that part); on empty space, things to make.
 - Click a part to pick it; click it again to pick the face or edge under the pointer (Shift adds); the bottom bar then offers face or edge tools.

@@ -68,23 +68,43 @@ gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer 
    open doos en (als je dat aanvinkt) een deksel ernaast, ondersteboven, met een rand die met
    0,2 mm speling in de doos past. Beide zijn gewone onderdelen die je daarna nog kunt aanpassen.
    De AI-assistent kan het ook: "maak een doosje van 80 × 50 × 30 mm met 4 vakken".
-10. **Bout** (in het menu onder **Blok**): kies een draadmaat (M4–M20) en de lengte; Kneed maakt een
-   zeskantbout met echte schroefdraad en/of de moer ernaast (0,2 mm speling). Print de bout op
+10. **Bout** (in het menu onder **Blok**): kies een draadmaat (M2–M30), de spoed en de lengte; Kneed maakt een
+   zeskantbout met echte schroefdraad en/of de moer ernaast (0,2 mm speling). Vink **Linkse draad** aan voor linksom. Print de bout op
    zijn kop. Het maken duurt een paar seconden. De AI-assistent kan het ook ("maak een M8-bout van 30 mm").
 11. **Schroefdraad** (Kenmerken): klik op de binnenkant van een gat of de zijkant van een pen.
-    Kneed stelt de passende M-maat voor; na bevestigen wordt de draad erin gesneden (0,2 mm speling).
+    Kneed herkent zelf de maat: een gat of pen van 8 mm wordt M8, een gat van 6,8 mm (boormaat) ook.
+    Kies de **spoed** (grof, fijn of een eigen waarde), de **speling** en eventueel **Linkse draad**.
+    Kneed onthoudt de spoed die je per maat gebruikt, in het project en daarbuiten: de volgende M8
+    staat meteen goed.
 12. **Olifantsvoet** (Kenmerken, onder Spiegelen): kies onderdelen; Kneed schuint de rand die op het bed
     ligt een klein stukje af (standaard 0,5 mm), zodat de eerste laag niet breder uitloopt dan je ontwerp.
 13. **Opdelen voor bed** (Kenmerken): een onderdeel dat te lang is voor de printer wordt over de
     langste kant in gelijke stukken gesneden (standaard hoogstens 250 mm), met 10 mm ruimte ertussen.
-    Met **Paspennen** (standaard aan) krijgt elk snijvlak twee gaatjes van 4,4 mm, 6 mm diep, en komen er
-    losse pennen (4 × 11 mm) bij om mee te printen: pen erin, druppel lijm, de stukken vallen precies op elkaar.
-14. **Scharnier** (in het menu onder **Blok**): een scharnier dat in één keer geprint wordt, plat op
+    **Paspennen**: *Vaste pennen* (standaard) print de pennen aan het ene stuk vast en maakt gaatjes in
+    het andere: de stukken klikken in elkaar, zonder lijm. *Losse pennen* geeft gaatjes in beide
+    snijvlakken (4,4 mm, 6 mm diep) en losse pennen om mee te printen en vast te lijmen.
+    Met **Elk stuk op een eigen printplaat** print je een lang onderdeel in beurten.
+14. **Tekst op vlak** (bij Gat en Schroefdraad, of rechtermuisknop): klik een plat vlak, typ de tekst
+    en kies **Erin gegraveerd** of **Erop, uitstekend**. De tekst komt recht en in het midden van het
+    vlak; de letterhoogte past zich aan het vlak aan (aan te passen), diepte standaard 0,6 mm.
+15. **Passing** (rechtermuisknop, of onder **Meer**): klik eerst het onderdeel dat moet passen (bijv. een
+    pen), dan het onderdeel waar het in moet. Kies **Klemmend** (0,1 mm), **Schuivend** (0,2 mm) of
+    **Los** (0,3 mm): Kneed snijdt de vorm met die speling rondom eruit. Pas de speling aan wat jouw
+    printer nodig heeft (zie Tolerantietest hieronder); Kneed onthoudt het.
+16. **Kalibratieprint** (onder **Blok**, of **Meer**): kleine testprints om printer en filament af te stellen.
+    *Temperatuurtoren*: blokjes met elk een temperatuur erop; bij het slicen zet Kneed zelf per blok de
+    temperatuur (kies het materiaal, bijv. PLA 230 → 190 °C). Kies daarna de temperatuur van het mooiste blok.
+    *Tolerantietest*: een plaatje met gaten van 10,1 tot 10,5 mm en een pen van 10 mm: het gat waar de pen
+    net in past is jouw speling voor **Passing**. *Overhangtest*: vinnen van 30° tot 70°.
+17. **Mijn onderdelen** (onder **Meer**): je eigen bibliotheek. Kies een onderdeel en **Naar bibliotheek**
+    (rechtermuisknop) om het te bewaren; in **Mijn onderdelen** voeg je het in elk project weer in
+    (dubbelklik, of **Invoegen**). De bibliotheek staat op deze computer.
+18. **Scharnier** (in het menu onder **Blok**): een scharnier dat in één keer geprint wordt, plat op
     het bed, met pen en 0,4 mm speling. Kies breedte, bladlengte, dikte en het aantal ogen. De
     AI-assistent kan het ook ("maak een scharnier van 60 mm breed").
-15. **Rechtermuisknop** in het werkvlak: op een onderdeel krijg je alles wat je ermee kunt doen
+19. **Rechtermuisknop** in het werkvlak: op een onderdeel krijg je alles wat je ermee kunt doen
     (ook Olifantsvoet en Opdelen voor bed); op een lege plek wat je kunt maken (schets, blok, doos, bout, ...).
-16. **Doorklikken** (zoals Shapr3D): klik één keer op een onderdeel om het te kiezen, nog een keer om het
+20. **Doorklikken** (zoals Shapr3D): klik één keer op een onderdeel om het te kiezen, nog een keer om het
     vlak of de rand eronder te kiezen. De balk onderin toont dan Duwen/trekken, Gat, Schroefdraad (vlak) of
     Afronden en Afschuinen (rand). Shift+klik voegt toe; klik ernaast om terug te gaan.
     Beweeg over een rand en je ziet meteen zijn maat: lengte, ⌀ bij een cirkel of R bij een boog;
@@ -92,7 +112,7 @@ gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer 
     Met een vlak gekozen haalt `Delete` dat vlak weg en dicht het onderdeel eromheen (bijv. de bodem
     van een kuil: die wordt een doorgaand gat). Twee evenwijdige vlakken gekozen: de balk toont de afstand.
 
-17. **Weergavekubus** (rechtsboven): klik op **Boven**, **Voor**, **Rechts**, ... om recht op die kant te
+21. **Weergavekubus** (rechtsboven): klik op **Boven**, **Voor**, **Rechts**, ... om recht op die kant te
     kijken; sleep over de kubus om het beeld te draaien. Kijk je recht op een kant, dan draaien de
     pijltjes rond de kubus naar de kant ernaast. Kneed opent van voor-rechts (de voorkant van het
     bed is de kant van de printerdeur). Houd de muis even op een knop voor de naam en de sneltoets.
@@ -234,6 +254,21 @@ vraag een afbeelding mee van wat je nu in beeld ziet, zodat de assistent kan mee
    nozzle, bed en kamer (alleen aflezen; op de K2 nog niet getest), met knoppen
    **Pauzeren**, **Hervatten** en **Stoppen** (Stoppen vraagt een tweede klik). Met **Camera bekijken** zie je het beeld van de
    K2-camera in Kneed (nog niet op een echte K2 getest). Zie [THUIS-TESTEN.md](THUIS-TESTEN.md) voor de K2.
+
+7. **Filament in de printer**: in het Printen-paneel staat onder de printer per CFS-vak wat erin zit en hoeveel
+   er nog op de rol zit (in gram). Bij RFID-rollen van Creality leest Kneed het van de printer; voor
+   elk ander merk houdt Kneed het zelf bij: na elke verstuurde print gaat het gebruikte filament eraf
+   (een gestopte print wordt teruggeboekt). **Wijzigen** bij een vak: zet merk, materiaal, kleur en
+   gewicht van de rol; Kneed past ook het vak in de CFS van de K2 aan (alleen als hij niet print).
+   Wissel je een rol die nog niet op is (andere kleur of ander materiaal), dan bewaart Kneed de oude
+   rol met wat er nog op zit in de lijst **Rollen op de plank**; zet je hem later terug, dan weet Kneed weer
+   hoeveel erop zit. Is er te weinig voor de print, dan waarschuwt Kneed vóór het versturen.
+8. **Klaar-melding en printgeschiedenis**: een verstuurde print wordt op de achtergrond gevolgd; is hij
+   klaar (of gestopt), dan krijg je een Windows-melding. Onder **Printgeschiedenis** staan je prints met
+   tijd, gram en vakken; **Zelfde instellingen** zet de instellingen van die print terug.
+9. **Printplaten**: zet onderdelen op verschillende platen (bovenaan het Printen-paneel: kies of maak een
+   plaat en klik **Gekozen onderdelen naar deze plaat**). Je ziet en slicet alleen de gekozen plaat;
+   zo print je een groot project in beurten.
 
 **Schikken op bed** (onder **Meer**, of in de selectiebalk bij meerdere onderdelen) zet alle
 onderdelen (of de geselecteerde) netjes naast elkaar op het printbed, 5 mm uit elkaar.
