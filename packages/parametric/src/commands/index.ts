@@ -30,5 +30,6 @@ import "./thickenCommand";
 import "./elephantFootCommand";
 import "./threadCommand";
 import "./faceTextCommand";
+import "./fitCommand";
 import "./variableCommand";
 import "./moveArrowsCommand";

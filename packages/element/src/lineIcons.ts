@@ -45,6 +45,7 @@ export const LINE_ICONS: Readonly<Record<string, string>> = {
     "icon-printBox": `<rect ${F} x="3.5" y="10" width="17" height="10" rx="1.5"/><path d="M7 10v4M17 10v4"/><rect x="2.5" y="4" width="19" height="3" rx="1"/>`,
     "icon-bolt": `<path ${F} d="M7 3h10l2 3-2 3H7L5 6Z"/><path d="M10 9v12h4V9M10 13.5l4-1.5M10 17.5l4-1.5"/>`,
     "icon-calibration": `<rect ${F} x="7" y="14" width="10" height="7" rx="1"/><rect x="7" y="7" width="10" height="7" rx="1"/><path d="M9 3.5h6M12 3.5V7M17 9.5l2.5 2"/>`,
+    "icon-fit": `<rect ${F} x="3" y="9" width="18" height="12" rx="1.5"/><rect x="8.5" y="3" width="7" height="12" rx="1"/><path d="M7 13v4M17 13v4"/>`,
     "icon-hinge": `<rect ${F} x="2.5" y="5" width="8" height="14" rx="1"/><rect x="13.5" y="5" width="8" height="14" rx="1"/><rect x="10.5" y="3.5" width="3" height="17" rx="1.5"/><circle cx="6.5" cy="9" r="1"/><circle cx="6.5" cy="15" r="1"/><circle cx="17.5" cy="9" r="1"/><circle cx="17.5" cy="15" r="1"/>`,
     "icon-paste": `<rect ${F} x="5" y="4" width="14" height="17" rx="1.5"/><rect x="8.5" y="2.5" width="7" height="3.5" rx="1"/><path d="M8.5 11h7M8.5 15h5"/>`,
     "icon-arrangeOnBed": `<rect ${F} x="3" y="11" width="5" height="6" rx="1"/><rect x="9.5" y="8" width="5" height="9" rx="1"/><rect x="16" y="12" width="5" height="5" rx="1"/><path d="M2 20.5h20"/>`,
