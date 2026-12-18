@@ -45,7 +45,7 @@ export class VisualItemConfig extends Observable {
     defaultFaceColor = DefaultPartColor;
     // Shapr3D marks what the pointer is over in a light blue and what is picked in a deep one
     highlightEdgeColor = 0x5aa9ff;
-    highlightFaceColor = 0xc2e0ff;
+    highlightFaceColor = 0x94c2ff;
     selectedEdgeColor = 0x1a73e8;
     selectedFaceColor = 0x5b9cf5;
     // a whole selected part: lighter than a picked face, deeper than the hover tint
