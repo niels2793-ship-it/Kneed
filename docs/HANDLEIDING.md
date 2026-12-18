@@ -39,7 +39,7 @@ gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer 
    en druk op `Enter`. Bij **Uithollen** (`H`), **Verdikken** en **Vlak verschuiven**
    klik je de vlakken aan, typ je de dikte of afstand en druk je op `Enter`: klaar.
 6. **Schets** (`K`): teken een vorm op een vlak en maak er met **Extruderen** (`E`) een
-   onderdeel van. Of druk meteen op `R` (rechthoek), `C` (cirkel), `A` (boog) of `L` (lijn) en klik een vlak of
+   onderdeel van: druk na het tekenen gewoon op `E`, typ de hoogte en `Enter` (de getekende vorm is al gekozen). Of druk meteen op `R` (rechthoek), `C` (cirkel), `A` (boog) of `L` (lijn) en klik een vlak of
    een zijde van een onderdeel (is er al één vlak geselecteerd, dan start de schets daar meteen), of klik
    gewoon ergens op het bed: de schets opent daar en je tekent direct. Kom je bij het midden van een lijn (ook een rand van het model), dan springt het punt daarheen en blijft het in het midden. Kom je met de muis recht boven, onder
    of naast een bestaand punt van de schets, dan springt het punt daarop en zie je een blauwe stippellijn
