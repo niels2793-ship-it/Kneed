@@ -139,10 +139,24 @@ export function untangleContour(contour: Contour2D): Contour2D[] {
     // kept, the even-odd nesting would read it as a hole.
     return loops
         .filter((loop) => boundsInk(loop, polygon))
+        .map(withoutRepeats)
+        .filter((loop) => loop.length >= 3)
         .map(([first, ...rest]) => ({
             start: { x: first[0], y: first[1] },
             segments: [...rest, first].map(([x, y]) => ({ kind: "line" as const, to: { x, y } })),
         }));
+}
+
+/**
+ * The loop without points that repeat the one before (or, for the last, the first): a crossing
+ * can land on a point already there, and a zero-length edge is one the kernel will not make.
+ */
+function withoutRepeats(loop: Polygon): Polygon {
+    const same = (a: readonly [number, number], b: readonly [number, number]) =>
+        Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9;
+    const kept = loop.filter((point, i) => i === 0 || !same(point, loop[i - 1]));
+    while (kept.length > 1 && same(kept[kept.length - 1], kept[0])) kept.pop();
+    return kept;
 }
 
 /** How far off a loop's edge its two sides are sampled, in font units. */

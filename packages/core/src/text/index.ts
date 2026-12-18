@@ -3,6 +3,7 @@
 
 export * from "./contourRegions";
 export * from "./defaultFont";
+export * from "./faceText";
 export * from "./fontCatalog";
 export * from "./fontOutline";
 export * from "./glyphTriangles";

@@ -216,7 +216,7 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
                     "feature.pressPull",
                     "feature.fillet",
                     "feature.chamfer",
-                    { type: "split", items: ["feature.hole", "feature.thread"] },
+                    { type: "split", items: ["feature.hole", "feature.thread", "feature.faceText"] },
                     "feature.shell",
                 ],
             },

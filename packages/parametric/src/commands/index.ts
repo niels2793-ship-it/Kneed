@@ -29,5 +29,6 @@ import "./sweepCommand";
 import "./thickenCommand";
 import "./elephantFootCommand";
 import "./threadCommand";
+import "./faceTextCommand";
 import "./variableCommand";
 import "./moveArrowsCommand";

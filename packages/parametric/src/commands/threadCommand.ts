@@ -23,9 +23,8 @@ import {
     threadSeat,
     type VisualNode,
 } from "@chili3d/core";
-import { captureBooleanToolFeatureCounts } from "../features/boolean";
-import { ParametricBodyNode } from "../parametricBodyNode";
 import { threadDialog } from "./threadDialog";
+import { applyTools } from "./toolBoolean";
 
 /**
  * Thread: pick a round face — a hole or a pin — and the thread is cut into it. The size defaults
@@ -74,8 +73,19 @@ export class ThreadCommand extends MultistepCommand {
         }
         const document = node.document;
         Transaction.execute(document, "excute feature.thread", () => {
-            if (node instanceof ParametricBodyNode) cutBody(node, plug.value, tool.value, threadName(choice));
-            else cutShape(node, plug.value, tool.value);
+            const name = threadName(choice);
+            applyTools(node, [
+                ...(plug.value
+                    ? [
+                          {
+                              tool: plug.value,
+                              name: `${name} ${I18n.translate("thread.plug")}`,
+                              operation: "fuse" as const,
+                          },
+                      ]
+                    : []),
+                { tool: tool.value, name, operation: "cut" },
+            ]);
             rememberThread(document, choice);
             document.visual.update();
         });
@@ -87,51 +97,4 @@ export function threadName(choice: ThreadChoice): string {
     const pitch = choice.pitch === choice.metric.pitch ? "" : `×${choice.pitch}`;
     const hand = choice.leftHand ? ` ${I18n.translate("thread.left")}` : "";
     return `${choice.metric.size}${pitch}${hand}`;
-}
-
-function booleanFeature(body: ParametricBodyNode, tool: IShape, name: string, operation: "fuse" | "cut") {
-    const document = body.document;
-    const toolNode = new EditableShapeNode({ document, name, shape: tool });
-    document.modelManager.addNode(toolNode);
-    const counts = captureBooleanToolFeatureCounts([toolNode]);
-    if (!counts.isOk) throw new Error(counts.error);
-    return {
-        id: Id.generate(),
-        type: "boolean" as const,
-        operation,
-        toolIds: [toolNode.id],
-        toolFeatureCounts: counts.value,
-        consumeTools: true,
-    };
-}
-
-function cutBody(body: ParametricBodyNode, plug: IShape | undefined, tool: IShape, name: string) {
-    const filled = plug
-        ? [booleanFeature(body, plug, `${name} ${I18n.translate("thread.plug")}`, "fuse")]
-        : [];
-    body.setFeaturesEmitShapeChanged([...body.features, ...filled, booleanFeature(body, tool, name, "cut")]);
-}
-
-function cutShape(node: ShapeNode, plug: IShape | undefined, tool: IShape) {
-    if (!node.shape.isOk) return;
-    const toLocal = (node as unknown as VisualNode).worldTransform().invert()!;
-    let base = node.shape.value;
-    if (plug) {
-        const filled = shapeFactory.booleanFuse([base], [plug.transformedMul(toLocal)], true);
-        if (!filled.isOk) throw new Error(filled.error);
-        base = filled.value;
-    }
-    const cut = shapeFactory.booleanCut([base], [tool.transformedMul(toLocal)]);
-    if (!cut.isOk) throw new Error(cut.error);
-    if (node instanceof EditableShapeNode) node.shape = cut;
-    else {
-        const replacement = new EditableShapeNode({
-            document: node.document,
-            name: node.name,
-            shape: cut.value,
-        });
-        replacement.transform = node.transform;
-        node.parent?.add(replacement);
-        node.parent?.remove(node);
-    }
 }

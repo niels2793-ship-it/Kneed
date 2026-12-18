@@ -79,6 +79,7 @@ export const FACE_TOOLS: CommandKeys[] = [
     "feature.shell",
     "feature.hole",
     "feature.thread",
+    "feature.faceText",
     "feature.draft",
     "feature.deleteFaces",
     "view.section",

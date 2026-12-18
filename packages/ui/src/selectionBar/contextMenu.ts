@@ -35,6 +35,7 @@ export const PART_MENU_TOOLS: CommandKeys[] = [
     ...SINGLE_PART_TOOLS.filter((key) => key !== "modify.deleteNode"),
     "feature.hole",
     "feature.thread",
+    "feature.faceText",
     "feature.elephantFoot",
     "modify.splitForBed",
     "modify.supportBlocker",
@@ -53,6 +54,7 @@ const MENU_SECTIONS: readonly (readonly string[])[] = [
         "feature.shell",
         "feature.hole",
         "feature.thread",
+        "feature.faceText",
     ],
     ["feature.fuse", "feature.cut", "feature.common"],
     [
