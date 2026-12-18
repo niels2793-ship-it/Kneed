@@ -15,12 +15,15 @@ import {
     needsSupports,
     type PrintSettings,
     PubSub,
+    parseStock,
     partPrintSettings,
     printableNodes,
     requestSlice,
     SEAM_POSITIONS,
     type SupportRole,
     setPartPrintSettings,
+    slotKey,
+    spoolIn,
     storedBed,
     supportRoleOf,
     toggleSupportRole,
@@ -324,7 +327,7 @@ function buildPrintProgressTool(): Tool {
     return {
         name: "get_print_progress",
         description:
-            "Read how far the printer is: state, percent, time left, temperatures, file and the CFS slots' filament.",
+            "Read how far the printer is: state, percent, time left, temperatures, file, CFS filament and grams left.",
         parameters: { type: "object", properties: {} },
         handler: async () => {
             const host = localStorage.getItem("kneed.printerHost") ?? "";
@@ -350,9 +353,12 @@ async function readCfs(host: string) {
         | { slot: number; kind: string; color: string }[]
         | undefined;
     if (!Array.isArray(slots) || slots.length === 0) return undefined;
-    return slots.map(({ slot, kind, color }) =>
-        kind === "" ? { slot, empty: true } : { slot, kind, color },
-    );
+    const stock = parseStock(localStorage.getItem("kneed.spoolStock"));
+    return slots.map(({ slot, kind, color }) => {
+        if (kind === "") return { slot, empty: true };
+        const spool = spoolIn(stock, slotKey(1, slot));
+        return spool ? { slot, kind, color, gramsLeft: Math.round(spool.remaining) } : { slot, kind, color };
+    });
 }
 
 /** set_print_settings for some parts alone: their own infill and walls. */

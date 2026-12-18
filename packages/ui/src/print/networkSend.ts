@@ -2,8 +2,9 @@
 //
 // Sends the sliced G-code to a Klipper printer on the network (Moonraker), from the Printen panel.
 
-import { I18n, type I18nKeys, Localize, PubSub } from "@chili3d/core";
+import { I18n, type I18nKeys, Localize, PubSub, printUsage, shortages } from "@chili3d/core";
 import { button, div, input, option, select, span } from "@chili3d/element";
+import { bookPrint, FilamentStock, loadStock, STOCK_KEY, shortageText, unbookPrint } from "./filamentStock";
 import { PrinterCamera } from "./printerCamera";
 import style from "./printPanel.module.css";
 import {
@@ -116,6 +117,11 @@ export class NetworkSend extends HTMLElement {
     private readonly stopButton = button({ className: style.secondary });
     private readonly controls = div({ className: style.buttons });
     private readonly camera = new PrinterCamera(() => this.host());
+    private readonly stock = new FilamentStock(() => this.host());
+    private readonly shortWarning = div({ className: style.warning });
+    /** The grams the last print sent from here took off each slot, until it is done or stopped. */
+    private booked?: Record<string, number>;
+    private lastPercent = 0;
     /** A first click on Stop only arms it; the second, within a few seconds, stops the print. */
     private stopArmed?: ReturnType<typeof setTimeout>;
 
@@ -132,14 +138,19 @@ export class NetworkSend extends HTMLElement {
         this.kindSelect.value = localStorage.getItem(KIND_KEY) === "moonraker" ? "moonraker" : "creality";
         this.hostInput.onchange = () => localStorage.setItem(HOST_KEY, this.hostInput.value.trim());
         this.camera.hidden = this.kindSelect.value !== "creality";
+        this.stock.hidden = this.camera.hidden;
         this.kindSelect.onchange = () => {
             localStorage.setItem(KIND_KEY, this.kindSelect.value);
             // the camera speaks Creality's signalling; a Klipper webcam is another story
             this.camera.hidden = this.kindSelect.value !== "creality";
+            this.stock.hidden = this.camera.hidden;
             if (this.camera.hidden) this.camera.stop();
             this.updateSource();
         };
-        this.sourceSelect.onchange = () => localStorage.setItem(SOURCE_KEY, this.sourceSelect.value);
+        this.sourceSelect.onchange = () => {
+            localStorage.setItem(SOURCE_KEY, this.sourceSelect.value);
+            this.checkStock();
+        };
         this.testButton.onclick = () => void this.test();
         this.pauseButton.append(span({ textContent: new Localize("print.pause") }));
         this.resumeButton.append(span({ textContent: new Localize("print.resume") }));
@@ -159,12 +170,30 @@ export class NetworkSend extends HTMLElement {
                 this.sourceSelect,
             ),
             this.found,
+            this.shortWarning,
             div({ className: style.buttons }, this.findButton, this.testButton, this.sendButton),
             this.status,
             this.controls,
             this.camera,
+            this.stock,
         );
     }
+
+    connectedCallback() {
+        window.addEventListener(STOCK_KEY, this.checkStock);
+    }
+
+    /** The grams the sliced print takes from each slot it prints from. */
+    usage(): Record<string, number> {
+        if (!this.result || this.kind() !== "creality") return {};
+        return printUsage(this.result.slotGrams ?? [], this.result.filamentGrams, this.cfsSlots());
+    }
+
+    /** Warns when a spool the print uses has less left than the print needs. */
+    private readonly checkStock = () => {
+        const lines = shortageText(shortages(loadStock(), this.usage()).filter((s) => s.spool !== undefined));
+        this.shortWarning.replaceChildren(...lines.map((text) => span({ textContent: text })));
+    };
 
     /** The G-code a send would upload; none while slicing or after a failure. */
     setResult(result: SliceResult | undefined, name: string) {
@@ -172,6 +201,7 @@ export class NetworkSend extends HTMLElement {
         this.name = name;
         this.sendButton.disabled = result === undefined;
         this.updateSource();
+        this.checkStock();
     }
 
     private fillSources() {
@@ -253,6 +283,7 @@ export class NetworkSend extends HTMLElement {
             const info = await Slicer.printerStatus(this.host(), this.kind());
             this.say(I18n.translate("print.connected", info.hostname || this.host(), info.state));
             await this.checkProgress(false);
+            if (this.kind() === "creality") await this.stock.refresh();
         } catch (e) {
             this.say(String(e), true);
         }
@@ -273,6 +304,7 @@ export class NetworkSend extends HTMLElement {
             );
             this.say(I18n.translate("print.sent"));
             PubSub.default.pub("showToast", "print.sent");
+            await this.book();
             this.watch();
         } catch (e) {
             this.say(String(e), true);
@@ -281,8 +313,21 @@ export class NetworkSend extends HTMLElement {
         }
     }
 
+    /** Takes the print's grams off its spools, after reading what the CFS holds now. */
+    private async book() {
+        const usage = this.usage();
+        if (Object.keys(usage).length === 0) return;
+        await this.stock.refresh();
+        bookPrint(usage);
+        this.booked = usage;
+        this.lastPercent = 0;
+        const grams = Object.values(usage).reduce((a, b) => a + b, 0);
+        this.say(`${this.status.textContent}\n${I18n.translate("stock.booked", `${Math.round(grams)} g`)}`);
+    }
+
     disconnectedCallback() {
         this.stopWatching();
+        window.removeEventListener(STOCK_KEY, this.checkStock);
     }
 
     /** Follows the print every few seconds until it is done, or the panel closes. */
@@ -301,6 +346,8 @@ export class NetworkSend extends HTMLElement {
         try {
             const progress = await Slicer.printerProgress(this.host(), this.kind());
             this.showControls(progress.state);
+            if (progress.percent !== undefined) this.lastPercent = progress.percent;
+            if (progress.state === "done") this.booked = undefined;
             if (justFinished(this.lastState, progress.state))
                 PubSub.default.pub("showToast", "print.finished");
             this.lastState = progress.state;
@@ -341,6 +388,11 @@ export class NetworkSend extends HTMLElement {
         try {
             await Slicer.printerControl(this.host(), this.kind(), action);
             this.say(I18n.translate(`print.control.${action}`));
+            if (action === "stop" && this.booked) {
+                // what was never printed goes back on the spools
+                unbookPrint(this.booked, this.lastPercent);
+                this.booked = undefined;
+            }
             this.watch();
             setTimeout(() => void this.checkProgress(false), 2000);
         } catch (e) {

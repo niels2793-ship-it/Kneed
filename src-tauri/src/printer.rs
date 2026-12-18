@@ -9,7 +9,7 @@ use serde::Serialize;
 use std::{fs, path::Path, time::Duration};
 use tauri::AppHandle;
 
-use crate::{creality, slicer::own_gcode};
+use crate::{cfs, creality, slicer::own_gcode};
 
 const BOUNDARY: &str = "----kneed-gcode-upload";
 
@@ -255,6 +255,43 @@ pub async fn printer_slots(host: String) -> Result<Vec<CfsSlot>, String> {
     .map_err(|e| e.to_string())?
 }
 
+fn control_address(host: &str) -> Result<String, String> {
+    let bare = bare_host(host)?;
+    Ok(bare.split(':').next().unwrap_or(&bare).to_string())
+}
+
+/// Everything the printer says about each slot: material, colour, brand, what is left.
+#[tauri::command]
+pub async fn printer_cfs(host: String) -> Result<Vec<cfs::Spool>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let address = control_address(&host)?;
+        let reply = creality::query_boxes(&address, creality::CONTROL_PORT)?;
+        reply.map(|r| cfs::parse_spools(&r)).ok_or_else(|| "De printer gaf geen CFS-gegevens".to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// True while the printer prints or holds a paused print: then no slot is changed.
+pub fn busy(state: Option<i64>) -> bool {
+    matches!(state, Some(1) | Some(5))
+}
+
+/// Sets what a slot holds, as the printer's own screen does; refused while printing.
+#[tauri::command]
+pub async fn printer_set_slot(host: String, edit: cfs::SlotEdit) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let command = cfs::modify_material(&edit)?;
+        let address = control_address(&host)?;
+        if busy(creality::query_progress(&address, creality::CONTROL_PORT)?.state) {
+            return Err("De printer is bezig met printen; wijzig het vak na de print".into());
+        }
+        creality::send_once(&address, creality::CONTROL_PORT, command)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 /// A multipart/form-data body: the text fields, then the G-code as `file`.
 pub fn upload_body(fields: &[(&str, &str)], file_name: &str, gcode: &[u8]) -> Vec<u8> {
     let mut body = Vec::with_capacity(gcode.len() + 512);
@@ -365,6 +402,12 @@ mod tests {
         assert_eq!(camera_url("192.168.1.20").unwrap(), "http://192.168.1.20:8000/call/webrtc_local");
         assert_eq!(camera_url("http://k2.local:4408/").unwrap(), "http://k2.local:8000/call/webrtc_local");
         assert!(camera_url("bad host!").is_err());
+    }
+
+    #[test]
+    fn changes_no_slot_while_printing() {
+        assert!(busy(Some(1)) && busy(Some(5)));
+        assert!(!busy(Some(0)) && !busy(Some(2)) && !busy(None));
     }
 
     #[test]

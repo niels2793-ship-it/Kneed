@@ -67,6 +67,11 @@
     margin-top: 4px;
 }
 
+.buttons[hidden],
+.buttons > [hidden] {
+    display: none;
+}
+
 /* Slicen stays in reach while the settings above it scroll */
 .actions {
     flex: none;
@@ -175,6 +180,69 @@
     display: flex;
     align-items: center;
     gap: 8px;
+}
+
+.stock {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+.stock[hidden] {
+    display: none;
+}
+
+.stockList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.stockList[hidden] {
+    display: none;
+}
+
+.stockTitle {
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.stockMid {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.stock .slotRow > .secondary {
+    flex: none;
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.stockText {
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+    line-height: 1.3;
+    min-width: 0;
+    flex: 1;
+}
+
+.stockBar {
+    height: 4px;
+    border-radius: 2px;
+    background-color: var(--border-color);
+    overflow: hidden;
+}
+
+.stockBar > span {
+    display: block;
+    height: 100%;
+    background-color: var(--primary-color, #1d6fe0);
 }
 
 .swatch {

@@ -3,7 +3,7 @@
 // The bridge from the page to the desktop shell's slicer commands (src-tauri/src/slicer.rs).
 // In a plain browser there is no shell, and every call reports that instead of failing.
 
-import type { BedSize } from "@chili3d/core";
+import type { BedSize, PrinterSpool } from "@chili3d/core";
 import type { GcodeThumbnail } from "./thumbnails";
 
 export interface CatalogEntry {
@@ -62,6 +62,20 @@ export interface CfsSlot {
     /** The material type, e.g. "PLA"; empty when the slot holds no filament. */
     kind: string;
     color: string;
+}
+
+/** What a slot is set to from Kneed (src-tauri/src/cfs.rs `SlotEdit`). */
+export interface SlotEdit {
+    boxId: number;
+    /** 1-4. */
+    slot: number;
+    kind: string;
+    /** "#rrggbb". */
+    color: string;
+    vendor?: string;
+    name?: string;
+    minTemp?: number;
+    maxTemp?: number;
 }
 
 /** A printer found on the network (src-tauri/src/discover.rs `FoundPrinter`). */
@@ -158,6 +172,10 @@ export const Slicer = {
     printerDiscover: () => call<FoundPrinter[]>("printer_discover"),
     /** The filament loaded in each slot of a Creality printer's CFS. */
     printerSlots: (host: string) => call<CfsSlot[]>("printer_slots", { host }),
+    /** Everything a Creality printer says about each slot: material, colour, brand, what is left. */
+    printerCfs: (host: string) => call<PrinterSpool[]>("printer_cfs", { host }),
+    /** Sets what a slot holds, as the printer's own screen does; the printer refuses while printing. */
+    printerSetSlot: (host: string, edit: SlotEdit) => call<void>("printer_set_slot", { host, edit }),
     printerProgress: (host: string, kind: PrinterKind) =>
         call<PrintProgress>("printer_progress", { host, kind }),
     /** Hands the camera's WebRTC offer (base64 JSON) to a Creality printer; its answer comes back. */

@@ -1,5 +1,6 @@
 // Part of the Kneed project, under the AGPL-3.0 License.
 
+mod cfs;
 mod creality;
 mod discover;
 mod files;
@@ -32,6 +33,8 @@ pub fn run() {
             printer::printer_progress,
             printer::printer_control,
             printer::printer_slots,
+            printer::printer_cfs,
+            printer::printer_set_slot,
             printer::printer_camera_offer,
             discover::printer_discover,
             startup::startup_file_name,

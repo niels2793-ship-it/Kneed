@@ -288,13 +288,28 @@ pub fn query_progress(host: &str, port: u16) -> Result<Progress, String> {
     Ok(progress)
 }
 
-/// The printer's slots, from a connection of its own (a K1 SE closes after each reply).
-pub fn query_slots(host: &str, port: u16) -> Result<Vec<Slot>, String> {
+/// The printer's raw boxsInfo reply, from a connection of its own (a K1 SE closes after each reply).
+pub fn query_boxes(host: &str, port: u16) -> Result<Option<String>, String> {
     let mut socket = connect(host, port)?;
     send(&mut socket, json!({"method": "get", "params": {"boxsInfo": 1}}).to_string())?;
     let reply = await_reply(&mut socket, "boxsInfo");
     let _ = socket.close(None);
-    Ok(reply.map(|r| parse_slots(&r)).unwrap_or_default())
+    Ok(reply)
+}
+
+/// The printer's slots.
+pub fn query_slots(host: &str, port: u16) -> Result<Vec<Slot>, String> {
+    Ok(query_boxes(host, port)?.map(|r| parse_slots(&r)).unwrap_or_default())
+}
+
+/// Sends one set command and closes, as the printer's own screen does.
+pub fn send_once(host: &str, port: u16, command: String) -> Result<(), String> {
+    let mut socket = connect(host, port)?;
+    send(&mut socket, command)?;
+    // give the firmware a moment to take the frame before the socket goes
+    std::thread::sleep(Duration::from_millis(300));
+    let _ = socket.close(None);
+    Ok(())
 }
 
 fn query_path(host: &str, port: u16, file_name: &str) -> Option<String> {
