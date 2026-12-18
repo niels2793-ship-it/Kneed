@@ -8,6 +8,7 @@ import {
     copiesPerBed,
     filamentCost,
     fitsBed,
+    floatingParts,
     getCurrentApplication,
     hasPartPrintSettings,
     I18n,
@@ -581,6 +582,7 @@ export class PrintPanel extends HTMLElement {
             this.showError(I18n.translate("print.tooBig", size, room));
             return false;
         }
+        if (!this.checkResting()) return false;
         const copies = this.settings.copies;
         const room = bed ? copiesPerBed(check.size, bed) : copies;
         if (copies > room) {
@@ -591,6 +593,39 @@ export class PrintPanel extends HTMLElement {
         if (!this.settings.supports && !this.settings.autoOrient && needsSupports(check))
             this.warnOverhang(check.overhangArea);
         return true;
+    }
+
+    /**
+     * Stops a part that would start in mid-air — drawn above the bed with nothing under it — and
+     * offers to drop it down; the slicer only lays the whole model down, not each part.
+     */
+    private checkResting(): boolean {
+        const document = getCurrentApplication().activeView?.document;
+        if (!document) return true;
+        const nodes = printableNodes(document);
+        const boxes = nodes.flatMap((node) => {
+            const box = node.boundingBox();
+            return box ? [{ node, name: node.name, min: box.min, max: box.max }] : [];
+        });
+        const floating = floatingParts(boxes);
+        if (floating.length === 0) return true;
+        const first = floating[0];
+        const text = span({
+            textContent: I18n.translate("print.floating", first.name, first.gap.toFixed(1)),
+        });
+        const names = new Set(floating.map((x) => x.name));
+        const drop = button({
+            className: style.secondary,
+            textContent: new Localize("print.dropToBed"),
+            onclick: () => {
+                const hanging = boxes.filter((x) => names.has(x.name)).map((x) => x.node);
+                document.selection.setSelectedNodes(hanging, false);
+                PubSub.default.pub("executeCommand", "modify.dropToBed");
+                this.warning.replaceChildren();
+            },
+        });
+        this.warning.replaceChildren(text, div({ className: style.buttons }, drop));
+        return false;
     }
 
     private warnOverhang(area: number) {

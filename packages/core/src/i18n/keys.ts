@@ -1146,6 +1146,8 @@ export const I18N_KEYS = [
     "print.feature.other",
     "print.tooManyCopies",
     "print.tooBig",
+    "print.floating",
+    "print.dropToBed",
     "print.overhang",
     "print.enableSupports",
     "print.autoOrient",

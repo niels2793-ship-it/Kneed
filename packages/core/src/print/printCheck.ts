@@ -125,3 +125,39 @@ export function copiesPerBed(size: [number, number, number], bed: { width: numbe
 export function needsSupports(check: PrintCheckData) {
     return check.overhangArea > 100;
 }
+
+/** A part's box, as the floating check reads it. */
+export interface PartBox {
+    name: string;
+    min: { x: number; y: number; z: number };
+    max: { x: number; y: number; z: number };
+}
+
+/** Closer than this to the bed, or to what it stands on, a part rests there (mm). */
+const REST_TOLERANCE = 0.05;
+
+/**
+ * Parts that would be printed in mid-air: neither on the bed (the lowest point of all the parts,
+ * which is where the slicer puts the whole) nor standing on another part's top. A lid laid on a
+ * box stands; a part drawn a few millimetres up does not, and the printer would lay its first
+ * layer onto nothing. `gap` is how far above the bed it hangs.
+ */
+export function floatingParts(parts: readonly PartBox[]): { name: string; gap: number }[] {
+    if (parts.length === 0) return [];
+    const bed = Math.min(...parts.map((part) => part.min.z));
+    return parts
+        .filter((part) => part.min.z - bed > REST_TOLERANCE)
+        .filter((part) => !parts.some((other) => other !== part && standsOn(part, other)))
+        .map((part) => ({ name: part.name, gap: part.min.z - bed }));
+}
+
+/** Whether `part`'s underside meets or sinks into `other`, over ground they share. */
+function standsOn(part: PartBox, other: PartBox): boolean {
+    const touches = other.min.z < part.min.z + REST_TOLERANCE && other.max.z >= part.min.z - REST_TOLERANCE;
+    const overlaps =
+        other.min.x < part.max.x &&
+        other.max.x > part.min.x &&
+        other.min.y < part.max.y &&
+        other.max.y > part.min.y;
+    return touches && overlaps;
+}

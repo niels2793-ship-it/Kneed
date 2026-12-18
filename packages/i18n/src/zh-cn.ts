@@ -1168,6 +1168,9 @@ export default {
         "print.feature.skirt": "裙边和边缘",
         "print.feature.other": "其他",
         "print.tooManyCopies": "{0} copies do not fit on the bed; about {1} do. Lower the number of copies.",
+        "print.floating":
+            "{0} 悬空在打印床上方 {1} mm，会在空中开始打印。请放到打印床上，或放在另一个零件上。",
+        "print.dropToBed": "放到打印床",
         "print.tooBig":
             "The model is {0} mm and does not fit on this printer's bed ({1} mm). Scale it down, turn it, or cut it into pieces that fit with Split for bed (Design → Features).",
         "print.overhang":

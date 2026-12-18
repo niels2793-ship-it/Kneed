@@ -1203,6 +1203,9 @@ export default {
         "print.feature.skirt": "Skirt and brim",
         "print.feature.other": "Other",
         "print.tooManyCopies": "{0} copies do not fit on the bed; about {1} do. Lower the number of copies.",
+        "print.floating":
+            "{0} hangs {1} mm above the bed and would start in mid-air. Put it on the bed, or let it rest on another part.",
+        "print.dropToBed": "Drop to bed",
         "print.tooBig":
             "The model is {0} mm and does not fit on this printer's bed ({1} mm). Scale it down, turn it, or cut it into pieces that fit with Split for bed (Design → Features).",
         "print.overhang":

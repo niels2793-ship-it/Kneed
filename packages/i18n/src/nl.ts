@@ -1204,6 +1204,9 @@ export default {
         "print.feature.skirt": "Rand en brim",
         "print.feature.other": "Overig",
         "print.tooManyCopies": "{0} kopieën passen niet op het bed; ongeveer {1} wel. Kies minder kopieën.",
+        "print.floating":
+            "{0} zweeft {1} mm boven het bed en zou in de lucht beginnen. Zet het op het bed, of laat het op een ander onderdeel rusten.",
+        "print.dropToBed": "Op het bed zetten",
         "print.tooBig":
             "Het model is {0} mm en past niet op het bed van deze printer ({1} mm). Maak het kleiner, draai het, of verdeel het met Opdelen voor bed (Ontwerpen → Kenmerken) in stukken die passen.",
         "print.overhang":
