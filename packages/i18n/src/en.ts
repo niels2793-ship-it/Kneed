@@ -695,6 +695,10 @@ export default {
         "home.videos.cases": "Case Studies",
         "home.videos.more": "More",
         "home.welcome": "Welcome to Kneed",
+        "home.support": "Support Kneed",
+        "home.basedOn": "Based on Chili3D",
+        "home.disclaimer":
+            "Kneed is free and open source (AGPL-3.0), without any warranty. You are responsible for what you print and send to your printer.",
         "home.welcome.subtitle": "Design and model in 3D, right in your browser.",
         "items.header": "Items",
         "items.tool.delete": "Delete",

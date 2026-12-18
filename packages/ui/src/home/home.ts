@@ -225,17 +225,39 @@ export class Home extends HTMLElement {
 
     private links() {
         return div(
-            { className: style.socialPanel },
-            a(
-                {
-                    className: style.socialItem,
-                    href: "https://github.com/xiangechen/chili3d",
-                    target: "_blank",
-                    rel: "noopener noreferrer",
-                },
-                svg({ icon: "icon-github" }),
-                label({ textContent: "Gebaseerd op Chili3D" }),
+            {},
+            div(
+                { className: style.socialPanel },
+                this.link("support", "https://ko-fi.com/niels270393", "icon-heart", "home.support"),
+                this.link("chili3d", "https://github.com/xiangechen/chili3d", "icon-github", "home.basedOn"),
             ),
+            div({ className: style.disclaimer, textContent: new Localize("home.disclaimer") }),
+        );
+    }
+
+    /** A web page: in the desktop app through Kneed's own fixed links, in a browser as a new tab. */
+    private link(which: string, href: string, icon: string, key: I18nKeys) {
+        return a(
+            {
+                className: style.socialItem,
+                href,
+                target: "_blank",
+                rel: "noopener noreferrer",
+                onclick: (e: MouseEvent) => {
+                    const invoke = (
+                        globalThis as {
+                            __TAURI_INTERNALS__?: {
+                                invoke: (cmd: string, args?: unknown) => Promise<unknown>;
+                            };
+                        }
+                    ).__TAURI_INTERNALS__?.invoke;
+                    if (!invoke) return;
+                    e.preventDefault();
+                    void invoke("open_link", { which }).catch(() => undefined);
+                },
+            },
+            svg({ icon }),
+            label({ textContent: new Localize(key) }),
         );
     }
 

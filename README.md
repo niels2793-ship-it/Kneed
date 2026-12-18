@@ -8,8 +8,10 @@ Fusion, en slicet en print zoals Creality Print — zonder van programma te wiss
 ## Downloaden
 
 Onder [Releases → nieuwste](https://github.com/niels2793-ship-it/Kneed/releases/tag/nieuwste)
-staat de installer (`Kneed_…_x64-setup.exe`). Elke wijziging op `main` bouwt automatisch een
-nieuwe versie; Kneed meldt het bij het opstarten.
+staat de installer (`Kneed_…_x64-setup.exe`). Kneed meldt bij het opstarten wanneer er een
+nieuwere versie is.
+
+Kneed is gratis. Vind je het handig? [Steun Kneed op Ko-fi](https://ko-fi.com/niels270393).
 
 ## Wat het kan
 
@@ -40,3 +42,6 @@ Kneed is gebouwd op [Chili3D](https://github.com/xiangechen/chili3d) van xiangec
 (AGPL-3.0; de C++-kern LGPL-3.0) en gebruikt [OrcaSlicer](https://github.com/SoftFever/OrcaSlicer)
 (AGPL-3.0) als slicer. Kneed valt onder dezelfde licentie: zie [LICENSE](LICENSE). De
 oorspronkelijke Chili3D-README staat in [docs/CHILI3D-README.md](docs/CHILI3D-README.md).
+
+Kneed wordt geleverd **zonder enige garantie**: je bent zelf verantwoordelijk voor wat je ermee
+ontwerpt, print en naar je printer stuurt.

@@ -687,6 +687,10 @@ export default {
         "home.videos.cases": "案例展示",
         "home.videos.more": "更多",
         "home.welcome": "欢迎使用 chili3d",
+        "home.support": "支持 Kneed",
+        "home.basedOn": "基于 Chili3D",
+        "home.disclaimer":
+            "Kneed 免费开源（AGPL-3.0），不提供任何担保。您需对所打印及发送到打印机的内容负责。",
         "home.welcome.subtitle": "在浏览器中进行 3D 设计与建模。",
         "items.header": "项目",
         "items.tool.delete": "删除",

@@ -855,6 +855,10 @@ export default {
         "home.videos.cases": "Voorbeelden",
         "home.videos.more": "Meer",
         "home.welcome": "Welkom bij Kneed",
+        "home.support": "Steun Kneed",
+        "home.basedOn": "Gebaseerd op Chili3D",
+        "home.disclaimer":
+            "Kneed is gratis en open source (AGPL-3.0), zonder enige garantie. Je bent zelf verantwoordelijk voor wat je print en naar je printer stuurt.",
         "home.welcome.subtitle": "Ontwerp in 3D en maak het klaar om te printen — in één programma.",
         "items.header": "Onderdelen",
         "items.tool.delete": "Verwijderen",

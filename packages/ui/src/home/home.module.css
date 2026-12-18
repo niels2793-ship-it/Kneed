@@ -204,6 +204,14 @@
         }
     }
 
+    & .disclaimer {
+        margin-top: 8px;
+        font-size: 11px;
+        line-height: 1.4;
+        color: var(--foreground-secondary-color);
+        opacity: 0.8;
+    }
+
     & .socialPanel {
         display: flex;
         gap: 10px;
