@@ -114,27 +114,69 @@ function farthestPair(points: XYZ[]): XYZ[] {
     return far > PIN.hole + 2 * PIN_WALL ? best : [best[0]];
 }
 
-/** The part with a pin hole across every cut of `plan`, and how many holes (= pins) it got. */
+/**
+ * The part with a pin hole across every cut of `plan`, how many holes (= pins) it got, and where
+ * they sit on each cut. `fixed` drills only the piece above each cut: the piece below gets the pin
+ * printed on (`addPegs`), so nothing is glued and nothing is lost.
+ */
 export function drillPinHoles(
     factory: IShapeFactory,
     shape: IShape,
     plan: SplitPlan,
-): Result<{ shape: IShape; pins: number }> {
+    fixed = false,
+): Result<{ shape: IShape; pins: number; cuts: XYZ[][] }> {
     const box = shape.boundingBox();
     const start = component(new XYZ(box.min.x, box.min.y, box.min.z), plan.axis);
     const step = (component(new XYZ(box.max.x, box.max.y, box.max.z), plan.axis) - start) / plan.pieces;
     const holes: IShape[] = [];
+    const cuts: XYZ[][] = [];
     for (let i = 1; i < plan.pieces; i++) {
-        for (const point of pinPoints(shape, plan.axis, start + i * step)) {
-            const base = point.sub(along(plan.axis, PIN.depth));
-            const hole = factory.cylinder(along(plan.axis, 1), base, PIN.hole / 2, 2 * PIN.depth);
+        const points = pinPoints(shape, plan.axis, start + i * step);
+        cuts.push(points);
+        for (const point of points) {
+            const base = fixed ? point : point.sub(along(plan.axis, PIN.depth));
+            const length = fixed ? PIN.depth : 2 * PIN.depth;
+            const hole = factory.cylinder(along(plan.axis, 1), base, PIN.hole / 2, length);
             if (!hole.isOk) return Result.err(hole.error);
             holes.push(hole.value);
         }
     }
-    if (holes.length === 0) return Result.ok({ shape, pins: 0 });
+    if (holes.length === 0) return Result.ok({ shape, pins: 0, cuts });
     const drilled = factory.booleanCut([shape], holes);
-    return drilled.isOk ? Result.ok({ shape: drilled.value, pins: holes.length }) : Result.err(drilled.error);
+    return drilled.isOk
+        ? Result.ok({ shape: drilled.value, pins: holes.length, cuts })
+        : Result.err(drilled.error);
+}
+
+/** A fixed pin stands this much shorter than its hole is deep, so the pieces close fully. */
+export const PEG_SHORT = 0.5;
+
+/**
+ * Fixed pins: each piece below a cut gets its pins printed on, standing out of the cut face into
+ * the holes of the piece above. `pieces` are as `splitShape` laid them out, gaps included.
+ */
+export function addPegs(
+    factory: IShapeFactory,
+    pieces: readonly IShape[],
+    plan: SplitPlan,
+    cuts: readonly XYZ[][],
+): Result<IShape[]> {
+    const result = [...pieces];
+    for (let i = 0; i < cuts.length && i < pieces.length - 1; i++) {
+        if (cuts[i].length === 0) continue;
+        const pegs: IShape[] = [];
+        for (const point of cuts[i]) {
+            // the piece below this cut moved i gaps along; a hair into it so the fuse is one solid
+            const base = point.add(along(plan.axis, i * SPLIT_GAP - 0.01));
+            const peg = factory.cylinder(along(plan.axis, 1), base, PIN.pin / 2, PIN.depth - PEG_SHORT);
+            if (!peg.isOk) return Result.err(peg.error);
+            pegs.push(peg.value);
+        }
+        const fused = factory.booleanFuse([pieces[i]], pegs, true);
+        if (!fused.isOk) return Result.err(fused.error);
+        result[i] = fused.value;
+    }
+    return Result.ok(result);
 }
 
 /** `count` loose pins lying in a row in front of `box`, on its floor, ready to print. */

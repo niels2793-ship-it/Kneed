@@ -7,7 +7,9 @@ import { initWasm, ShapeFactory } from "@chili3d/wasm";
 import { beforeAll, describe, expect, test } from "@rstest/core";
 import { Plane } from "../src";
 import {
+    addPegs,
     drillPinHoles,
+    PEG_SHORT,
     PIN,
     pinPoints,
     pinShapes,
@@ -61,6 +63,23 @@ describe("split for the bed", () => {
         expect(drilled.value.shape.volume()).toBeCloseTo(300 * 40 * 10 - 2 * hole, 0);
         const pieces = splitShape(factory, drilled.value.shape, plan).value;
         expect(pieces[0].volume()).toBeCloseTo(150 * 40 * 10 - hole, 0);
+    });
+
+    test("fixed pins: the piece below carries them, the piece above has the holes", () => {
+        const bar = factory.box(Plane.XY, 300, 40, 10).value;
+        const plan = { axis: 0, pieces: 2 } as const;
+        const drilled = drillPinHoles(factory, bar, plan, true).value;
+        expect(drilled.pins).toBe(2);
+        expect(drilled.cuts[0]).toHaveLength(2);
+        const hole = Math.PI * (PIN.hole / 2) ** 2 * PIN.depth;
+        const peg = Math.PI * (PIN.pin / 2) ** 2 * (PIN.depth - PEG_SHORT);
+        const pieces = splitShape(factory, drilled.shape, plan).value;
+        expect(pieces[0].volume()).toBeCloseTo(150 * 40 * 10, 0);
+        const pegged = addPegs(factory, pieces, plan, drilled.cuts).value;
+        expect(pegged[0].volume()).toBeCloseTo(150 * 40 * 10 + 2 * peg, 0);
+        expect(pegged[0].boundingBox().max.x).toBeCloseTo(150 + PIN.depth - PEG_SHORT, 1);
+        expect(pegged[1].volume()).toBeCloseTo(150 * 40 * 10 - 2 * hole, 0);
+        expect(pegged[0].checkShape()).toBe(true);
     });
 
     test("finds no room for a pin in a cut too thin to hold one", () => {
