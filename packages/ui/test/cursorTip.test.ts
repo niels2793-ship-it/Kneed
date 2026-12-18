@@ -17,6 +17,22 @@ describe("CursorTip", () => {
         expect(cursorTipText("Selecteer vlakken")).toBe("Selecteer vlakken");
     });
 
+    test("leaves a sketch's solve state in the status bar", () => {
+        const tip = new CursorTip();
+        const canvas = document.createElement("canvas");
+        document.body.appendChild(canvas);
+        try {
+            moveOver(canvas, 100, 50);
+            PubSub.default.pub("statusBarTip", "prompt.pickFistPoint");
+            expect(tip.element.hidden).toBe(false);
+            PubSub.default.pub("statusBarTip", "sketch.dofs{0}", 3);
+            expect(tip.element.hidden).toBe(true);
+        } finally {
+            tip.dispose();
+            canvas.remove();
+        }
+    });
+
     test("follows the pointer over the viewport while a tool's prompt stands", () => {
         const tip = new CursorTip();
         const canvas = document.createElement("canvas");

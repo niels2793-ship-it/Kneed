@@ -27,6 +27,11 @@ function isOverViewport(target: EventTarget | null): boolean {
     return target.closest("chili-uiview") !== null && target.closest(INTERACTIVE) === null;
 }
 
+/** The sketch editor's solve state, which it publishes through the same channel as a prompt. */
+export function isSketchState(tip: string): boolean {
+    return tip.startsWith("sketch.");
+}
+
 const INTERACTIVE = "button, input, select, textarea, a, [role='button']";
 
 /**
@@ -51,7 +56,9 @@ export class CursorTip {
     }
 
     private readonly onTip = (tip: I18nKeys, ...args: any[]) => {
-        this.text = cursorTipText(I18n.translate(tip, ...args));
+        // a sketch's solve state ("De schets ligt helemaal vast") is a state, not a next step:
+        // it stays in the status bar instead of riding along with the pointer
+        this.text = isSketchState(tip) ? "" : cursorTipText(I18n.translate(tip, ...args));
         this.element.textContent = this.text;
         this.sync();
     };
