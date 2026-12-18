@@ -350,6 +350,9 @@ export default {
         "print.cameraFailed":
             "摄像头无响应。打印机是否开机并在同一网络？在 Creality Print 中摄像头是否正常？",
         "ai.attachView": "附上当前模型视图",
+        "print.askAdvice": "✦ 请 AI 提供打印建议",
+        "print.advicePrompt":
+            "查看最近一次切片、打印设置和模型。能否更快、更结实、更省耗材或更少支撑？请给出几个具体方案作为选项按钮，并替我应用我选择的设置。",
         "measure.pinnedName": "尺寸",
         "measure.pin": "固定：在设计中保留此尺寸",
         "command.modify.arrayArrows": "阵列",

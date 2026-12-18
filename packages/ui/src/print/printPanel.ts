@@ -755,7 +755,20 @@ export class PrintPanel extends HTMLElement {
                     span({ className: style.value, textContent: value }),
                 ),
             ),
+            this.adviceButton(),
         );
+    }
+
+    /**
+     * Puts a question for the assistant in the chat: it reads this slice and the settings, and
+     * offers better ones to pick with one click. It may change settings; it never prints.
+     */
+    private adviceButton() {
+        return button({
+            className: style.secondary,
+            textContent: new Localize("print.askAdvice"),
+            onclick: () => PubSub.default.pub("askAssistant", I18n.translate("print.advicePrompt")),
+        });
     }
 
     /** Shows the sliced layers in place of the model; parsed once per slice. */

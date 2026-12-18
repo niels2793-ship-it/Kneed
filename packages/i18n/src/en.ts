@@ -358,6 +358,9 @@ export default {
         "print.cameraFailed":
             "The camera does not respond. Is the printer on and on the same network? Does the camera work in Creality Print?",
         "ai.attachView": "Attach the current view of the model",
+        "print.askAdvice": "✦ Ask the AI for print advice",
+        "print.advicePrompt":
+            "Look at the last slice, the print settings and the model. Could it be faster, stronger, use less filament or fewer supports? Offer a few concrete proposals as choice buttons and apply the settings I pick.",
         "measure.pinnedName": "Dimension",
         "measure.pin": "Pin: keep the dimension in the design",
         "command.modify.arrayArrows": "Pattern",

@@ -354,6 +354,9 @@ export default {
         "print.cameraFailed":
             "De camera reageert niet. Staat de printer aan en in hetzelfde netwerk? Werkt het camerabeeld wel in Creality Print?",
         "ai.attachView": "Stuur het beeld van het model mee",
+        "print.askAdvice": "✦ Vraag de AI om printadvies",
+        "print.advicePrompt":
+            "Bekijk de laatste slice, de printinstellingen en het model. Kan het sneller, sterker, met minder filament of minder ondersteuning? Geef een paar concrete voorstellen als keuzeknoppen en zet de instellingen die ik kies voor me.",
         "measure.pinnedName": "Maat",
         "measure.pin": "Vastzetten: de maat blijft in het ontwerp staan",
         "command.modify.arrayArrows": "Reeks",

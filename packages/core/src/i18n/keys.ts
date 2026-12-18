@@ -329,6 +329,8 @@ export const I18N_KEYS = [
     "command.modify.arrayArrows",
     "prompt.arrayArrows",
     "measure.pin",
+    "print.askAdvice",
+    "print.advicePrompt",
     "ai.attachView",
     "print.camera",
     "print.cameraOff",
