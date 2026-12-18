@@ -152,7 +152,8 @@ describe("RibbonUI", () => {
         expect(ui.querySelector(".r-title-bar")).not.toBeNull();
 
         const appName = mustQuery(ui, "#appName");
-        expect(appName.textContent).toContain("Kneed - v");
+        expect(appName.textContent).toBe("Kneed");
+        expect(appName.title).toContain("Kneed v");
     });
 
     test("has no outside link in the title bar: the start screen credits the upstream project", () => {

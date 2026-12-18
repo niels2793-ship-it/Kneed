@@ -25,7 +25,6 @@ import { installTooltips } from "./tooltip";
 
 const quickCommands: CommandKeys[] = [
     "view.toggleSidebar",
-    "view.commandSearch",
     "doc.save",
     "doc.saveToFile",
     "edit.undo",

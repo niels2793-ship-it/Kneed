@@ -1,7 +1,19 @@
 # Kneed — korte handleiding
 
-Van idee tot print in één programma: tekenen (tabblad **Ontwerpen**), de AI-assistent laten
-helpen, en slicen en versturen naar de printer (**Printen**).
+Van idee tot print in één programma: tekenen (werkruimte **Ontwerpen**), de AI-assistent laten
+helpen, en slicen en versturen naar de printer (werkruimte **Printen**).
+
+## Het scherm
+
+Bovenin wissel je met **Ontwerpen | Printen** van werkruimte. In **Ontwerpen** staat de werkbalk
+in vier groepen: **Schetsen**, **Vormen maken**, **Aanpassen** en **Combineren**. Alles wat minder
+vaak nodig is (spiegelen, patronen, meten, importeren, ...) staat onder **Meer** (`⋯`). Kun je
+een opdracht niet vinden, typ dan in **Zoek een opdracht…** rechtsboven (of druk op `/`).
+**AI-assistent** rechtsboven opent de chat. In **Printen** verdwijnt de werkbalk en staan de
+printinstellingen rechts naast het model.
+
+**Geavanceerde modus** (onder **Meer**) laat ook de tabbladen van Chili3D zien waar Kneed op
+gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer te verbergen.
 
 ## Tekenen
 
@@ -107,7 +119,7 @@ Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat met
 | `Delete` | Verwijderen |
 | `Ctrl+Z` / `Ctrl+Y` | Ongedaan maken / opnieuw (een melding zegt wat er teruggedraaid is, bijv. "Ongedaan: Afronden") |
 | `Ctrl+S` | Opslaan |
-| `Ctrl+P` | Printen-paneel |
+| `Ctrl+P` | Wisselen tussen Ontwerpen en Printen |
 | `Ctrl+K` | AI-assistent |
 | `Ctrl+D` | Dupliceren (kopie ernaast; volgt wijzigingen van het origineel) |
 | `Ctrl+A` | Alles selecteren |
@@ -142,10 +154,10 @@ taal, bijvoorbeeld:
 
 ## Printen
 
-1. **Printen** (`Ctrl+P`). Standaard staat de **Creality K2** ingesteld; kies anders je printer,
+1. Kies bovenin **Printen** (of `Ctrl+P`). Standaard staat de **Creality K2** ingesteld; kies anders je printer,
    de kwaliteit en het filament. Bij **Aantal kopieën** verdeelt de slicer meerdere stuks over
    het bed.
-2. **Op vlak leggen** (in de groep Printen en op de selectiebalk): klik een plat vlak aan en
+2. **Op vlak leggen** (onder **Meer** en op de selectiebalk): klik een plat vlak aan en
    het onderdeel draait zo dat dat vlak plat op het bed ligt.
    **Op het bed zetten** zet zwevende of te diepe onderdelen precies op het bed (z = 0).
    **Schalen** maakt een onderdeel groter of kleiner in procenten (bijv. 50 of 200) of tot een
@@ -190,7 +202,7 @@ taal, bijvoorbeeld:
    nozzle, bed en kamer (alleen aflezen; op de K2 nog niet getest), met knoppen
    **Pauzeren**, **Hervatten** en **Stoppen** (Stoppen vraagt een tweede klik). Zie [THUIS-TESTEN.md](THUIS-TESTEN.md) voor de K2.
 
-**Schikken op bed** (Ontwerpen → Printen, of in de selectiebalk bij meerdere onderdelen) zet alle
+**Schikken op bed** (onder **Meer**, of in de selectiebalk bij meerdere onderdelen) zet alle
 onderdelen (of de geselecteerde) netjes naast elkaar op het printbed, 5 mm uit elkaar.
 
 ## Importeren en exporteren

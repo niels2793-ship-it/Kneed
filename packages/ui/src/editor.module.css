@@ -159,3 +159,12 @@
         display: none;
     }
 }
+
+/* Printen: the parts list makes room for the bed; the print settings take the right side */
+.printWorkspace .sidebar {
+    display: none;
+}
+
+.printDock {
+    width: 340px;
+}

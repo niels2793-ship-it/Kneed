@@ -2,6 +2,7 @@
 // See LICENSE file in the project root for full license information.
 
 import {
+    advancedMode,
     Binding,
     type CommandKeys,
     CommandStore,
@@ -13,6 +14,7 @@ import {
     type IView,
     Localize,
     Logger,
+    onAdvancedModeChanged,
     PubSub,
     Result,
     type Ribbon,
@@ -21,6 +23,7 @@ import {
     type RibbonTabKeys,
 } from "@chili3d/core";
 import { collection, createIcon, div, label, span, svg } from "@chili3d/element";
+import { currentWorkspace, onWorkspaceChanged, setWorkspace, type Workspace } from "../workspace";
 import style from "./ribbon.module.css";
 import { RibbonPushButton } from "./ribbonButton";
 import { RibbonGroupElement } from "./ribbonGroup";
@@ -75,7 +78,24 @@ class DisplayConverter<T> implements IConverter<T> {
     }
 }
 
+/** The tab every Kneed user works in; the others show only in the advanced mode. */
+const DESIGN_TAB: RibbonTabKeys = "ribbon.tab.design";
+
+/** Shows or hides every tab but Ontwerpen and the contextual ones (sketch mode). */
+export function applyAdvancedMode(ribbon: Ribbon, on: boolean) {
+    const design = ribbon.tabs.find((tab) => tab.tabName === DESIGN_TAB);
+    for (const tab of ribbon.tabs) {
+        if (tab.contextual || tab === design) continue;
+        tab.visible = on;
+        if (!on && ribbon.activeTab === tab && design) ribbon.activeTab = design;
+    }
+}
+
 export class RibbonUI extends HTMLElement {
+    private tabsPanel?: HTMLElement;
+    private readonly segments = new Map<Workspace, HTMLElement>();
+    private readonly stops: (() => void)[] = [];
+
     constructor(
         readonly app: IApplication,
         readonly dataContent: Ribbon,
@@ -83,10 +103,43 @@ export class RibbonUI extends HTMLElement {
         super();
         this.className = style.root;
         this.append(this.header(), this.ribbonTabs());
+        this.applyAdvanced(advancedMode());
+        // plug-ins add their tab later
+        this.dataContent.tabs.onCollectionChanged?.(() => this.applyAdvanced(advancedMode()));
+        this.showWorkspace(currentWorkspace());
     }
+
+    private applyAdvanced(on: boolean) {
+        applyAdvancedMode(this.dataContent, on);
+        this.classList.toggle(style.advanced, on);
+    }
+
+    private readonly showWorkspace = (workspace: Workspace) => {
+        for (const [name, element] of this.segments)
+            element.classList.toggle(style.segmentOn, name === workspace);
+        this.tabsPanel?.style.setProperty("display", workspace === "print" ? "none" : "");
+    };
 
     private header() {
         return div({ className: style.titleBar }, this.leftPanel(), this.centerPanel(), this.rightPanel());
+    }
+
+    /** Ontwerpen | Printen, the first choice in the bar. */
+    private workspaceSwitch() {
+        const segment = (workspace: Workspace, key: "ribbon.tab.design" | "ribbon.tab.print") => {
+            const element = div({
+                className: style.segment,
+                textContent: new Localize(key),
+                onclick: () => setWorkspace(workspace),
+            });
+            this.segments.set(workspace, element);
+            return element;
+        };
+        return div(
+            { className: style.workspaceSwitch },
+            segment("design", "ribbon.tab.design"),
+            segment("print", "ribbon.tab.print"),
+        );
     }
 
     private leftPanel() {
@@ -95,8 +148,9 @@ export class RibbonUI extends HTMLElement {
             div(
                 { className: style.appIcon, onclick: () => PubSub.default.pub("displayHome", true) },
                 svg({ className: style.icon, icon: "icon-chili" }),
-                span({ id: "appName", textContent: `Kneed - v${__KNEED_VERSION__}` }),
+                span({ id: "appName", textContent: "Kneed", title: `Kneed v${__KNEED_VERSION__}` }),
             ),
+            this.workspaceSwitch(),
             div(
                 { className: style.ribbonTitlePanel },
                 svg({
@@ -110,7 +164,7 @@ export class RibbonUI extends HTMLElement {
                     template: (command: CommandKeys) => QuickButton(command as any),
                 }),
                 span({ className: style.split }),
-                this.createRibbonHeader(),
+                div({ className: style.tabHeaders }, this.createRibbonHeader()),
             ),
         );
     }
@@ -179,9 +233,28 @@ export class RibbonUI extends HTMLElement {
         );
     }
 
-    /** Keeps the tabs centred; the upstream project is credited on the start screen. */
+    /** Finding a command, and the assistant: always in the same corner. */
     private rightPanel() {
-        return div({ className: style.right });
+        return div(
+            { className: style.right },
+            div(
+                {
+                    className: style.searchBox,
+                    onclick: () => PubSub.default.pub("toggleCommandSearch"),
+                },
+                svg({ icon: "icon-search" }),
+                span({ textContent: new Localize("ribbon.searchCommand") }),
+                span({ className: style.kbd, textContent: "/" }),
+            ),
+            div(
+                {
+                    className: style.aiButton,
+                    onclick: () => PubSub.default.pub("executeCommand", "ai.toggleChat"),
+                },
+                span({ textContent: "✦" }),
+                span({ textContent: new Localize("command.ai.toggleChat") }),
+            ),
+        );
     }
 
     private ribbonTabs() {
@@ -198,6 +271,7 @@ export class RibbonUI extends HTMLElement {
         this.dataContent.onPropertyChanged?.((property) => {
             if (property === "activeTab") fit();
         });
+        this.tabsPanel = panel;
         return panel;
     }
 
@@ -219,10 +293,15 @@ export class RibbonUI extends HTMLElement {
 
     connectedCallback(): void {
         Config.instance.onPropertyChanged(this.handleConfigChanged);
+        this.stops.push(
+            onWorkspaceChanged(this.showWorkspace),
+            onAdvancedModeChanged((on) => this.applyAdvanced(on)),
+        );
     }
 
     disconnectedCallback(): void {
         Config.instance.removePropertyChanged(this.handleConfigChanged);
+        for (const stop of this.stops.splice(0)) stop();
     }
 
     private readonly handleConfigChanged = (prop: keyof Config) => {

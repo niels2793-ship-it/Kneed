@@ -141,6 +141,30 @@ export const DefaultRibbon: RibbonTabProfile[] = [
     },
 ];
 
+/** Ontwerpen's "Meer": the tools a design needs now and then, in the order of the old groups. */
+export const DESIGN_MORE: CommandKeys[] = [
+    "sketch.enter",
+    "create.referenceImage",
+    "feature.common",
+    "feature.mirror",
+    "feature.patternLinear",
+    "feature.patternCircular",
+    "feature.split",
+    "modify.moveArrows",
+    "modify.scale",
+    "measure.length",
+    "measure.angle",
+    "view.section",
+    "modify.layFlat",
+    "modify.dropToBed",
+    "modify.arrangeOnBed",
+    "feature.elephantFoot",
+    "modify.splitForBed",
+    "file.import",
+    "file.export",
+    "view.advancedMode",
+];
+
 /** Extras may request insertion before an existing tab instead of appending. */
 export type RibbonProfileExtra = RibbonTabProfile & { before?: RibbonTabKeys };
 
@@ -152,8 +176,9 @@ export type RibbonProfileExtra = RibbonTabProfile & { before?: RibbonTabKeys };
  */
 export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
     /**
-     * Kneed's first tab: the handful of tools most designs need, in the order a part is made —
-     * sketch, build, shape, combine, check, print. Everything else stays on the other tabs.
+     * Kneed's first tab, kept to four groups of large, named buttons in the order a part is made —
+     * sketch, make a shape, change it, combine — and one "Meer" list for the rest. Printing and
+     * the assistant live in the title bar; the other tabs show only in the advanced mode.
      */
     {
         tabName: "ribbon.tab.design",
@@ -161,7 +186,7 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
         groups: [
             {
                 groupName: "ribbon.group.sketch",
-                items: ["sketch.create", "sketch.enter", ["create.referenceImage"]],
+                items: ["sketch.create", "sketch.drawLine", "sketch.drawRect", "sketch.drawCircle"],
             },
             {
                 groupName: "ribbon.group.create",
@@ -171,7 +196,6 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
                         type: "split",
                         items: [
                             "feature.primitiveBox",
-                            "feature.primitiveCylinder",
                             "feature.primitiveSphere",
                             "feature.primitiveCone",
                             "create.text",
@@ -180,7 +204,8 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
                             "create.hinge",
                         ],
                     },
-                    ["feature.revolve", "feature.loft", "feature.sweep"],
+                    "feature.primitiveCylinder",
+                    { type: "split", items: ["feature.revolve", "feature.loft", "feature.sweep"] },
                 ],
             },
             {
@@ -189,37 +214,24 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
                     "feature.pressPull",
                     "feature.fillet",
                     "feature.chamfer",
-                    [
-                        { type: "split", items: ["feature.hole", "feature.thread"] },
-                        "feature.shell",
-                        "feature.mirror",
-                    ],
-                    [
-                        { type: "split", items: ["feature.patternLinear", "feature.patternCircular"] },
-                        "feature.split",
-                        "modify.moveArrows",
-                    ],
+                    { type: "split", items: ["feature.hole", "feature.thread"] },
+                    "feature.shell",
                 ],
             },
             {
                 groupName: "ribbon.group.boolean",
-                items: [["feature.fuse", "feature.cut", "feature.common"]],
-            },
-            {
-                groupName: "ribbon.group.measure",
-                items: [["measure.length", "measure.angle", "view.section"]],
-            },
-            {
-                groupName: "ribbon.group.print",
-                items: [
-                    "print.toggle",
-                    ["modify.layFlat", "modify.dropToBed", "modify.arrangeOnBed"],
-                    ["modify.scale", "feature.elephantFoot", "modify.splitForBed"],
-                ],
+                items: ["feature.fuse", "feature.cut"],
             },
             {
                 groupName: "ribbon.group.other",
-                items: ["ai.toggleChat", ["file.import", "file.export"]],
+                items: [
+                    {
+                        type: "pulldown",
+                        display: "ribbon.more",
+                        icon: "icon-more",
+                        items: DESIGN_MORE,
+                    },
+                ],
             },
         ],
     },

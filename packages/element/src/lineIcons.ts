@@ -41,6 +41,7 @@ export const LINE_ICONS: Readonly<Record<string, string>> = {
     "icon-supportEnforcer": `<rect ${F} x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2"/><path d="M8 20V11M12 20V8M16 20V11M6 11h4M14 11h4M10 8h4"/>`,
     "icon-partPrintSettings": `<rect ${F} x="3" y="3" width="18" height="18" rx="2"/><rect x="6.5" y="6.5" width="11" height="11"/><path d="M6.5 13l6.5-6.5M10.5 17.5l7-7"/>`,
     "icon-heart": `<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/>`,
+    "icon-more": `<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>`,
     "icon-printBox": `<rect ${F} x="3.5" y="10" width="17" height="10" rx="1.5"/><path d="M7 10v4M17 10v4"/><rect x="2.5" y="4" width="19" height="3" rx="1"/>`,
     "icon-bolt": `<path ${F} d="M7 3h10l2 3-2 3H7L5 6Z"/><path d="M10 9v12h4V9M10 13.5l4-1.5M10 17.5l4-1.5"/>`,
     "icon-hinge": `<rect ${F} x="2.5" y="5" width="8" height="14" rx="1"/><rect x="13.5" y="5" width="8" height="14" rx="1"/><rect x="10.5" y="3.5" width="3" height="17" rx="1.5"/><circle cx="6.5" cy="9" r="1"/><circle cx="6.5" cy="15" r="1"/><circle cx="17.5" cy="9" r="1"/><circle cx="17.5" cy="15" r="1"/>`,

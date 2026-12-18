@@ -127,6 +127,14 @@ export class DropdownController {
         dropdown.style.top = `${rect.bottom + 2}px`;
         dropdown.style.left = `${rect.left}px`;
         dropdown.style.width = `${rect.width}px`;
+        // a dropdown wider than its button must not run off the right edge of the window
+        const overflow = dropdown.getBoundingClientRect().right - window.innerWidth + 4;
+        if (overflow > 0) dropdown.style.left = `${Math.max(4, rect.left - overflow)}px`;
+        const maxHeight = window.innerHeight - rect.bottom - 8;
+        if (maxHeight > 120) {
+            dropdown.style.maxHeight = `${maxHeight}px`;
+            dropdown.style.overflowY = "auto";
+        }
     }
 
     readonly #onOutsideClick = (e: Event) => {

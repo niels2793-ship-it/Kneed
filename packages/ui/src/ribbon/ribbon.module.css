@@ -297,3 +297,96 @@
     fill: currentColor;
     filter: none;
 }
+
+/* Ontwerpen | Printen: Kneed's two workspaces, a segmented switch */
+.workspaceSwitch {
+    display: flex;
+    background: var(--hover-background-color);
+    border-radius: 10px;
+    padding: 3px;
+    margin: 0 8px;
+    flex: 0 0 auto;
+
+    .segment {
+        padding: 5px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--foreground-secondary-color, var(--titlebar-forground-color));
+        cursor: pointer;
+        user-select: none;
+        white-space: nowrap;
+    }
+
+    .segmentOn {
+        background: var(--panel-background-color);
+        color: var(--primary-color);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+}
+
+/* the ribbon's own tab names show only in the advanced mode */
+.tabHeaders {
+    display: none;
+}
+
+.advanced .tabHeaders {
+    display: flex;
+}
+
+.searchBox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 220px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background: var(--hover-background-color);
+    color: var(--foreground-secondary-color, #8b949e);
+    font-size: 12px;
+    cursor: pointer;
+    box-sizing: border-box;
+
+    svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .kbd {
+        margin-left: auto;
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        padding: 0 5px;
+        font-size: 11px;
+    }
+}
+
+.aiButton {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 8px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(255, 138, 61, 0.14);
+    color: #c2410c;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+
+    &:hover {
+        background: rgba(255, 138, 61, 0.24);
+    }
+}
+
+:global([theme="dark"]) .aiButton {
+    color: #ffa66b;
+}
+
+@media (max-width: 1200px) {
+    .searchBox {
+        width: 150px;
+    }
+}

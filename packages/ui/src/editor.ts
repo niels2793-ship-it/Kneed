@@ -24,6 +24,7 @@ import { ViewportContextMenu } from "./selectionBar/contextMenu";
 import { SelectionBar } from "./selectionBar/selectionBar";
 import { Statusbar } from "./statusbar";
 import { LayoutViewport } from "./viewport";
+import { currentWorkspace, onWorkspaceChanged, setWorkspace, type Workspace } from "./workspace";
 
 const CHAT_OPEN_KEY = "kneed.chatOpen";
 const SIDEBAR_HIDDEN_KEY = "kneed.sidebarHidden";
@@ -44,7 +45,8 @@ export class Editor extends HTMLElement {
     private chatDock?: HTMLElement;
     private chatPanel?: ChatPanel;
     private floatingChat?: FloatPanel;
-    private printWindow?: FloatPanel;
+    private printDock?: HTMLElement;
+    private stopWorkspace?: () => void;
     /** About a fifth of the window: roomy on a wide screen, not a third of a 1366 laptop. */
     /** What the user last dragged it to, else about a fifth of the window. */
     private _sidebarWidth: number = storedNumber(
@@ -327,6 +329,8 @@ export class Editor extends HTMLElement {
         PubSub.default.sub("askAssistant", this.askAssistant);
         PubSub.default.sub("togglePrintPanel", this.togglePrint);
         PubSub.default.sub("toggleSidebar", this.toggleSidebar);
+        this.stopWorkspace = onWorkspaceChanged(this.showWorkspace);
+        this.showWorkspace(currentWorkspace());
     }
 
     disconnectedCallback(): void {
@@ -338,40 +342,39 @@ export class Editor extends HTMLElement {
         PubSub.default.remove("askAssistant", this.askAssistant);
         PubSub.default.remove("togglePrintPanel", this.togglePrint);
         PubSub.default.remove("toggleSidebar", this.toggleSidebar);
+        this.stopWorkspace?.();
         this.closePrint();
         this.chatDock?.remove();
         this.chatDock = undefined;
         this.closeFloatingChat();
     }
 
-    /** Kneed's "Printen" panel floats over the viewport, near the right edge. */
+    /** Ctrl+P and the Printen button switch between the two workspaces. */
     private readonly togglePrint = () => {
-        if (this.printWindow) {
-            this.closePrint();
-            return;
-        }
-        const width = 340;
-        this.printWindow = new FloatPanel({
-            title: "print.title",
-            content: new PrintPanel(),
-            width,
-            // below the view cube; a 768 px laptop screen keeps the panel's buttons in view
-            height: Math.min(720, window.innerHeight - 290),
-            // Beside the view's own button column (72 px), and left of the chat when it is docked
-            x: Math.max(0, window.innerWidth - width - (this.chatDock ? this._chatWidth : 0) - 72),
-            y: 256,
-            onClose: () => {
-                this.printWindow = undefined;
-            },
-        });
-        this.app.mainWindow?.appendChild(this.printWindow);
+        setWorkspace(currentWorkspace() === "print" ? "design" : "print");
     };
 
+    /**
+     * Printen: the model on the bed with the print settings in a fixed panel on the right, the
+     * parts list folded away. Ontwerpen: the design tools, no print panel.
+     */
+    private readonly showWorkspace = (workspace: Workspace) => {
+        this.classList.toggle(style.printWorkspace, workspace === "print");
+        if (workspace === "print") this.openPrint();
+        else this.closePrint();
+    };
+
+    private openPrint() {
+        if (this.printDock) return;
+        this.printDock = div({ className: `${style.rightPanel} ${style.printDock}` }, new PrintPanel());
+        // left of the assistant when it is docked
+        if (this.chatDock) this._contentEl?.insertBefore(this.printDock, this.chatDock);
+        else this._contentEl?.append(this.printDock);
+    }
+
     private closePrint() {
-        if (!this.printWindow) return;
-        this.printWindow.remove();
-        this.printWindow.dispose();
-        this.printWindow = undefined;
+        this.printDock?.remove();
+        this.printDock = undefined;
     }
 
     private readonly openContext = (command: ICommand) => {
