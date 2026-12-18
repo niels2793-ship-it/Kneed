@@ -2,7 +2,6 @@
 // See LICENSE file in the project root for full license information.
 
 import {
-    ARROW_HOVER_COLOR,
     ARROW_HOVER_TOLERANCE,
     AsyncController,
     CancelableCommand,
@@ -32,8 +31,13 @@ import {
 import { AxisDragHandler, type DragPreview } from "./axisDragHandler";
 
 const AXES = [XYZ.unitX, XYZ.unitY, XYZ.unitZ];
-/** The usual red/green/blue triad, so an arrow says which world axis it moves along. */
-const AXIS_COLORS = [0xef4444, 0x22c55e, 0x3b82f6];
+/**
+ * The usual red/green/blue triad, so an arrow says which world axis it moves along — a shade
+ * softer than pure red, green and blue, so it does not shout over the model.
+ */
+const AXIS_COLORS = [0xe5484d, 0x30a46c, 0x3e63dd];
+/** The same three, lit: hovering an arrow brightens its own colour rather than turning it blue. */
+const AXIS_HOVER_COLORS = [0xff8f92, 0x62d397, 0x8aa2f2];
 
 /** A part the gizmo may move: placed geometry, not a datum or a tool a body consumed. */
 export function movableByArrows(node: INode): node is VisualNode {
@@ -296,13 +300,13 @@ export class MoveArrowsHandler extends AxisDragHandler {
         const context = this.document.visual.context;
         const lit = (i: number) => i === this._hovered || (this.gestureActive && i === this._active);
         AXES.forEach((axis, i) => {
-            const meshes = this.arrowMeshesAt(start, axis, lit(i) ? ARROW_HOVER_COLOR : AXIS_COLORS[i]);
+            const meshes = this.arrowMeshesAt(start, axis, lit(i) ? AXIS_HOVER_COLORS[i] : AXIS_COLORS[i]);
             for (const mesh of meshes) {
                 this._triadIds.push(context.displayMesh([mesh], { meshOpacity: 1, onTop: true }));
             }
             const ring: EdgeMeshData = {
                 position: new Float32Array(this.ringAt(start, i)),
-                color: lit(i + 3) ? ARROW_HOVER_COLOR : AXIS_COLORS[i],
+                color: lit(i + 3) ? AXIS_HOVER_COLORS[i] : AXIS_COLORS[i],
                 lineType: "solid",
                 lineWidth: lit(i + 3) ? 5 : 3,
                 range: [],

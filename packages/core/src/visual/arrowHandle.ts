@@ -22,7 +22,7 @@ export const ARROW_HOVER_COLOR = 0x93c5fd;
 export const ARROW_LENGTH = 40;
 
 /** Target on-screen arrow length (px); the world length adapts so zooming never resizes the arrow. */
-const ARROW_LENGTH_PX = 80;
+const ARROW_LENGTH_PX = 90;
 
 export const ARROW_HOVER_TOLERANCE = 10; // px, screen-space distance to the arrow shaft
 
@@ -39,17 +39,13 @@ const SCALE_MEASURE_BASELINE = 100;
  */
 export function arrowMeshes(start: XYZ, direction: XYZ, length: number, color: number): ShapeMeshData[] {
     if (!(length > 0) || !Number.isFinite(length)) return [];
-    const headLength = length * 0.45;
+    // slender, as Shapr3D draws its handles: a thin shaft and a narrow head, a third of the
+    // length; the hover tolerance, not the thickness, keeps it easy to grab
+    const headLength = length * 0.3;
     const shaftLength = length - headLength;
     return [
-        shapeFactory.cylinder(direction, start, headLength * 0.1, shaftLength),
-        shapeFactory.cone(
-            direction,
-            start.add(direction.multiply(shaftLength)),
-            headLength * 0.3,
-            0,
-            headLength,
-        ),
+        shapeFactory.cylinder(direction, start, length * 0.03, shaftLength),
+        shapeFactory.cone(direction, start.add(direction.multiply(shaftLength)), length * 0.1, 0, headLength),
     ].map((shape) => {
         if (!shape.isOk) throw shape.error;
         const mesh = shape.value.mesh.faces!;

@@ -77,6 +77,7 @@ import style from "./threeView.module.css";
 import type { ThreeVisualContext } from "./threeVisualContext";
 import { ThreeComponentObject, ThreeMeshObject, ThreeVisualObject } from "./threeVisualObject";
 import { ViewGizmo } from "./viewGizmo";
+import { WorkplaneGrid } from "./workplaneGrid";
 
 /** How far the camera light sits off the line of sight, as a fraction of the eye distance. */
 const HEADLIGHT_RIGHT = 0.45;
@@ -225,6 +226,7 @@ export class ThreeView extends Observable implements IView {
     private _needsUpdate: boolean = false;
     private _lastFrameTime?: number;
     private _workplane: Plane;
+    private readonly workplaneGrid = new WorkplaneGrid();
     private _isolatedNodes?: INode[];
 
     private readonly _scene: Scene;
@@ -283,7 +285,8 @@ export class ThreeView extends Observable implements IView {
         this._renderer = this.initRenderer();
         this._cssRenderer = this.initCssRenderer();
         this.initEnvironment();
-        this._scene.add(this.dynamicLight, this.sectionCaps.group);
+        this._scene.add(this.dynamicLight, this.sectionCaps.group, this.workplaneGrid.mesh);
+        this.workplaneGrid.show(workplane);
         this._gizmo = this.initGizmo();
         this.camera.layers.enableAll();
         this.document.application.views.push(this);
@@ -294,6 +297,7 @@ export class ThreeView extends Observable implements IView {
         super.disposeInternal();
         this._gizmo.dispose();
         this.sectionCaps.dispose();
+        this.workplaneGrid.dispose();
         this._resizeObserver.disconnect();
     }
 
@@ -507,6 +511,8 @@ export class ThreeView extends Observable implements IView {
 
     set workplane(value: Plane) {
         this.setProperty("workplane", value);
+        this.workplaneGrid.show(value);
+        this.update();
     }
 
     update() {

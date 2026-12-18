@@ -653,7 +653,7 @@ describe("linear pattern preview", () => {
         seedPicks(cmd, app, body, directionPick(body));
         const { controller, promise, handler } = openSession(doc, cmd);
 
-        // 10 world units per screen pixel squeezes the 80 px arrow into 8 world units; a
+        // 10 world units per screen pixel squeezes the 90 px arrow into 9 world units; a
         // floor of ARROW_LENGTH (40) would draw it 400 px wide and aim the hit test at it.
         const zoomed = createHandlerMockView({
             document: doc,
@@ -663,8 +663,8 @@ describe("linear pattern preview", () => {
         });
         (handler as any).refreshHandle(zoomed);
 
-        expect((handler as any).arrowLength).toBeCloseTo(8);
-        expect((handler as any).handleLength).toBeCloseTo(8);
+        expect((handler as any).arrowLength).toBeCloseTo(9);
+        expect((handler as any).handleLength).toBeCloseTo(9);
 
         controller.cancel();
         await promise;
