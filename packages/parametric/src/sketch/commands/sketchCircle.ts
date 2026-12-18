@@ -63,10 +63,13 @@ export class SketchCircleCommand extends SketchMultistepCommand {
         const center = this.stepDatas[0].point!;
         if (point === undefined) {
             this.showDraftSizes([]);
+            this.showDraftFill(undefined);
             return [this.meshPoint(center)];
         }
         const plane = this.editor.node.plane;
         this.showDraftSizes([diameterSize(toUV(plane, center), toUV(plane, point))]);
+        const [cu, cv] = toUV(plane, center);
+        this.showDraftCircleFill(cu, cv, plane.projectDistance(center, point));
         return [
             this.meshPoint(center),
             this.meshLine(center, point),
@@ -137,10 +140,16 @@ export class SketchCircle3PointCommand extends SketchMultistepCommand {
         const first = this.stepDatas[0].point!;
         const second = this.stepDatas[1].point!;
         const meshes: ShapeMeshData[] = [this.meshPoint(first), this.meshPoint(second)];
-        if (point === undefined) return meshes;
-        const params = threePointCircle(this.uvOf(0), this.uvOf(1), toUV(plane, point));
-        if (params === undefined) return [...meshes, this.meshLine(first, second)];
+        const params =
+            point === undefined
+                ? undefined
+                : threePointCircle(this.uvOf(0), this.uvOf(1), toUV(plane, point));
+        if (params === undefined) {
+            this.showDraftFill(undefined);
+            return point === undefined ? meshes : [...meshes, this.meshLine(first, second)];
+        }
         const [cx, cy, radius] = params;
+        this.showDraftCircleFill(cx, cy, radius);
         meshes.push(this.meshCreatedShape("circle", plane.normal, toWorld(plane, cx, cy), radius));
         return meshes;
     };
@@ -188,8 +197,12 @@ export class SketchCircle2PointCommand extends SketchMultistepCommand {
     private readonly circlePreview = (point: XYZ | undefined) => {
         const plane = this.editor.node.plane;
         const first = this.stepDatas[0].point!;
-        if (point === undefined) return [this.meshPoint(first)];
+        if (point === undefined) {
+            this.showDraftFill(undefined);
+            return [this.meshPoint(first)];
+        }
         const [cx, cy, radius] = twoPointCircle(this.uvOf(0), toUV(plane, point));
+        this.showDraftCircleFill(cx, cy, radius);
         const meshes: ShapeMeshData[] = [this.meshPoint(first), this.meshLine(first, point)];
         if (radius > 0) {
             meshes.push(this.meshCreatedShape("circle", plane.normal, toWorld(plane, cx, cy), radius));

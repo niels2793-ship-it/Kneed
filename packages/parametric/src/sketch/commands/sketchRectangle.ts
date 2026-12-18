@@ -102,6 +102,7 @@ export class SketchRectangleCommand extends SketchMultistepCommand {
         const first = this.stepDatas[0].point!;
         if (point === undefined) {
             this.showDraftSizes([]);
+            this.showDraftFill(undefined);
             return [this.meshPoint(first)];
         }
         const [u1, v1] = toUV(plane, first);
@@ -113,6 +114,7 @@ export class SketchRectangleCommand extends SketchMultistepCommand {
             toWorld(plane, u2, v2),
             toWorld(plane, u1, v2),
         ];
+        this.showDraftFill(corners);
         return [
             this.meshPoint(first),
             ...corners.map((corner, i) => this.meshLine(corner, corners[(i + 1) % 4])),
@@ -236,6 +238,7 @@ export class SketchCenterRectangleCommand extends SketchMultistepCommand {
         const center = this.stepDatas[0].point!;
         if (point === undefined) {
             this.showDraftSizes([]);
+            this.showDraftFill(undefined);
             return [this.meshPoint(center)];
         }
         const [cu, cv] = toUV(plane, center);
@@ -248,6 +251,7 @@ export class SketchCenterRectangleCommand extends SketchMultistepCommand {
             toWorld(plane, cu + du, cv + dv),
             toWorld(plane, cu - du, cv + dv),
         ];
+        this.showDraftFill(corners);
         return [
             this.meshPoint(center),
             ...corners.map((corner, i) => this.meshLine(corner, corners[(i + 1) % 4])),
@@ -348,10 +352,16 @@ export class SketchRectangle3PointCommand extends SketchMultistepCommand {
         const first = this.stepDatas[0].point!;
         const second = this.stepDatas[1].point!;
         const meshes: ShapeMeshData[] = [this.meshPoint(first), this.meshPoint(second)];
-        if (point === undefined) return meshes;
-        const corners = threePointRectangle(this.uvOf(0), this.uvOf(1), toUV(plane, point));
-        if (corners === undefined) return [...meshes, this.meshLine(first, second)];
+        const corners =
+            point === undefined
+                ? undefined
+                : threePointRectangle(this.uvOf(0), this.uvOf(1), toUV(plane, point));
+        if (corners === undefined) {
+            this.showDraftFill(undefined);
+            return point === undefined ? meshes : [...meshes, this.meshLine(first, second)];
+        }
         const world = corners.map(([u, v]) => toWorld(plane, u, v));
+        this.showDraftFill(world);
         for (let i = 0; i < 4; i++) meshes.push(this.meshLine(world[i], world[(i + 1) % 4]));
         return meshes;
     };

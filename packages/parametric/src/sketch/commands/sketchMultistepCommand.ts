@@ -3,19 +3,26 @@
 
 import {
     type EdgeMeshData,
+    type IVisualContext,
     MultistepCommand,
     type Property,
     PubSub,
     property,
     VisualConfig,
+    type XYZ,
 } from "@chili3d/core";
 import { applyAutoConstraints } from "../autoConstraints";
 import { curveChainMesh } from "../curveMesh";
+import { REGION_TINT_OPACITY } from "../editor/regionTint";
 import type { DimensionPreview } from "../editor/sketchAnnotations";
 import { SketchEditor } from "../editor/sketchEditor";
-import { type SketchConstraintData, toUV } from "../sketchModel";
+import { type SketchConstraintData, toUV, toWorld } from "../sketchModel";
 import { typedDimension } from "../typedDimension";
+import { draftFillMesh } from "./draftFill";
 import { autoReference } from "./sketchDimensions";
+
+/** Enough sides that the tint's edge stays under the circle's own line at any zoom. */
+const DRAFT_CIRCLE_SEGMENTS = 96;
 
 /**
  * Base class for in-sketch step commands: requires an active sketch editing session.
@@ -66,7 +73,45 @@ export abstract class SketchMultistepCommand extends MultistepCommand {
             return await super.executeSteps();
         } finally {
             this.clearDraftSizes();
+            this.showDraftFill(undefined);
         }
+    }
+
+    /** The tint `showDraftFill` put up, with the context it went into. */
+    private draftFill?: { context: IVisualContext; id: number };
+
+    /**
+     * Tints the region a closed shape being drawn will bound (`outline` convex, in order), the
+     * way a committed closed region is tinted — so the shape reads as a face while drawing too.
+     * Undefined takes the tint down.
+     */
+    protected showDraftFill(outline: readonly XYZ[] | undefined): void {
+        if (this.draftFill !== undefined) {
+            this.draftFill.context.removeMesh(this.draftFill.id);
+            this.draftFill = undefined;
+        }
+        const editor = SketchEditor.getActive();
+        const context = editor?.node.document?.visual?.context;
+        const mesh = outline && editor && draftFillMesh(outline, editor.node.plane.normal);
+        if (mesh === undefined || context === undefined) return;
+        const id = context.displayMesh([mesh], { meshOpacity: REGION_TINT_OPACITY, onTop: true });
+        this.draftFill = { context, id };
+    }
+
+    /** `showDraftFill` for a circle given in the sketch's uv. */
+    protected showDraftCircleFill(cu: number, cv: number, radius: number): void {
+        const editor = SketchEditor.getActive();
+        if (editor === undefined || !(radius > 0)) {
+            this.showDraftFill(undefined);
+            return;
+        }
+        const plane = editor.node.plane;
+        const outline: XYZ[] = [];
+        for (let i = 0; i < DRAFT_CIRCLE_SEGMENTS; i++) {
+            const angle = (2 * Math.PI * i) / DRAFT_CIRCLE_SEGMENTS;
+            outline.push(toWorld(plane, cu + radius * Math.cos(angle), cv + radius * Math.sin(angle)));
+        }
+        this.showDraftFill(outline);
     }
 
     private hasDraftSizes = false;

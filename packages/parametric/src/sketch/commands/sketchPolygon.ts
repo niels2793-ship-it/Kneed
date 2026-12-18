@@ -268,6 +268,7 @@ export class SketchPolygonCommand extends SketchMultistepCommand {
         const center = this.stepDatas[0].point!;
         if (point === undefined) {
             this.showDraftSizes([]);
+            this.showDraftFill(undefined);
             return [this.meshPoint(center)];
         }
         const plane = this.editor.node.plane;
@@ -275,6 +276,7 @@ export class SketchPolygonCommand extends SketchMultistepCommand {
         this.showDraftSizes([radiusSize(this.uvOf(0), toUV(plane, point))]);
         const layout = regularPolygonLayout(this.uvOf(0), toUV(plane, point), this.sides, this.circumscribed);
         const vertices = regularPolygonVertices(layout).map(([u, v]) => toWorld(plane, u, v));
+        this.showDraftFill(vertices);
         return [
             this.meshPoint(center),
             this.meshLine(center, point),
