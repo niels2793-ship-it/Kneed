@@ -4,6 +4,7 @@
 import {
     command,
     Dimensions,
+    formatMeasurement,
     type IStep,
     MultistepCommand,
     type PointSnapData,
@@ -45,14 +46,13 @@ export class LengthMeasure extends MultistepCommand {
     protected override executeMainTask(): void {
         const firstPoint = this.stepDatas[0].point!;
         const secondPoint = this.stepDatas[1].point!;
-        const distance = firstPoint.distanceTo(secondPoint);
         const visualId = this.document.visual.context.displayMesh([
             this.meshPoint(firstPoint),
             this.meshLine(firstPoint, secondPoint, VisualConfig.highlightEdgeColor, 3),
             this.meshPoint(secondPoint),
         ]);
         this.application.activeView?.htmlText(
-            distance.toFixed(2),
+            measuredText(firstPoint, secondPoint),
             firstPoint.add(secondPoint).multiply(0.5),
             {
                 onDispose: () => {
@@ -61,4 +61,20 @@ export class LengthMeasure extends MultistepCommand {
             },
         );
     }
+}
+
+/**
+ * The distance and, when the two points are not on one axis, how far apart they are along
+ * each axis that differs: "50 mm · X 30 · Y 40", which is what a print is checked by.
+ */
+export function measuredText(first: XYZ, second: XYZ): string {
+    const total = formatMeasurement("length", first.distanceTo(second));
+    const deltas = (["x", "y", "z"] as const)
+        .map((axis) => ({ axis, delta: Math.abs(second[axis] - first[axis]) }))
+        .filter(({ delta }) => delta > Precision.Distance);
+    if (deltas.length < 2) return `${total} mm`;
+    const parts = deltas.map(
+        ({ axis, delta }) => `${axis.toUpperCase()} ${formatMeasurement("length", delta)}`,
+    );
+    return `${total} mm · ${parts.join(" · ")}`;
 }
