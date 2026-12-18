@@ -222,3 +222,11 @@
 .bedTool:hover {
     border-color: var(--primary-color);
 }
+
+.camera {
+    width: 100%;
+    margin-top: 6px;
+    border-radius: 8px;
+    background-color: #000;
+    aspect-ratio: 16 / 9;
+}

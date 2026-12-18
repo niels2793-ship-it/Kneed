@@ -361,6 +361,13 @@ mod tests {
     use std::net::TcpListener;
 
     #[test]
+    fn camera_signalling_goes_to_port_8000() {
+        assert_eq!(camera_url("192.168.1.20").unwrap(), "http://192.168.1.20:8000/call/webrtc_local");
+        assert_eq!(camera_url("http://k2.local:4408/").unwrap(), "http://k2.local:8000/call/webrtc_local");
+        assert!(camera_url("bad host!").is_err());
+    }
+
+    #[test]
     fn maps_moonraker_controls() {
         assert_eq!(moonraker_control_path("stop"), Some("/printer/print/cancel"));
         assert_eq!(moonraker_control_path("pause"), Some("/printer/print/pause"));
@@ -499,4 +506,36 @@ mod tests {
         let error = send_blocking("127.0.0.1:1", Kind::Moonraker, b"G28", "a.gcode", false, &[]).unwrap_err();
         assert!(error.contains("niet bereikbaar"));
     }
+}
+
+/// The port of the camera's WebRTC signalling on Creality K1/K2 printers (stock firmware).
+const CAMERA_PORT: u16 = 8000;
+
+/// Where a Creality printer takes the camera offer: "http://192.168.1.20:8000/call/webrtc_local".
+pub fn camera_url(host: &str) -> Result<String, String> {
+    let bare = bare_host(host)?;
+    let address = bare.split(':').next().unwrap_or(&bare).to_string();
+    Ok(format!("http://{address}:{CAMERA_PORT}/call/webrtc_local"))
+}
+
+/// Hands the page's WebRTC offer to the printer's camera and returns its answer. Both are what
+/// the printer's own web page sends: a base64 string of the JSON `{type, sdp}`. The page cannot
+/// post it itself, since the printer sends no CORS headers. Only the camera is reached: nothing
+/// here starts, stops or heats anything.
+#[tauri::command]
+pub async fn printer_camera_offer(host: String, offer: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let url = camera_url(&host)?;
+        let response = ureq::AgentBuilder::new()
+            .timeout_connect(Duration::from_secs(4))
+            .timeout(Duration::from_secs(8))
+            .build()
+            .post(&url)
+            .set("Content-Type", "plain/text")
+            .send_string(&offer)
+            .map_err(explain)?;
+        response.into_string().map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }

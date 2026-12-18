@@ -4,6 +4,7 @@
 
 import { I18n, type I18nKeys, Localize, PubSub } from "@chili3d/core";
 import { button, div, input, option, select, span } from "@chili3d/element";
+import { PrinterCamera } from "./printerCamera";
 import style from "./printPanel.module.css";
 import {
     type FoundPrinter,
@@ -114,6 +115,7 @@ export class NetworkSend extends HTMLElement {
     private readonly resumeButton = button({ className: style.secondary });
     private readonly stopButton = button({ className: style.secondary });
     private readonly controls = div({ className: style.buttons });
+    private readonly camera = new PrinterCamera(() => this.host());
     /** A first click on Stop only arms it; the second, within a few seconds, stops the print. */
     private stopArmed?: ReturnType<typeof setTimeout>;
 
@@ -129,8 +131,12 @@ export class NetworkSend extends HTMLElement {
         this.fillSources();
         this.kindSelect.value = localStorage.getItem(KIND_KEY) === "moonraker" ? "moonraker" : "creality";
         this.hostInput.onchange = () => localStorage.setItem(HOST_KEY, this.hostInput.value.trim());
+        this.camera.hidden = this.kindSelect.value !== "creality";
         this.kindSelect.onchange = () => {
             localStorage.setItem(KIND_KEY, this.kindSelect.value);
+            // the camera speaks Creality's signalling; a Klipper webcam is another story
+            this.camera.hidden = this.kindSelect.value !== "creality";
+            if (this.camera.hidden) this.camera.stop();
             this.updateSource();
         };
         this.sourceSelect.onchange = () => localStorage.setItem(SOURCE_KEY, this.sourceSelect.value);
@@ -156,6 +162,7 @@ export class NetworkSend extends HTMLElement {
             div({ className: style.buttons }, this.findButton, this.testButton, this.sendButton),
             this.status,
             this.controls,
+            this.camera,
         );
     }
 

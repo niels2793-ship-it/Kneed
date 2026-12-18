@@ -343,6 +343,12 @@ export default {
         "command.modify.moveArrows": "Move (arrows)",
         "print.thinWalls": "紫色：壁厚小于 0.8 mm（最薄 {0} mm），打印会很弱或无法打印；若需承重请加厚。",
         "command.modify.turnOnBed": "旋转 90°",
+        "print.camera": "查看摄像头",
+        "print.cameraOff": "关闭摄像头",
+        "print.cameraNoHost": "请先填写打印机 IP 地址（或点击查找打印机）。",
+        "print.cameraConnecting": "正在连接摄像头…",
+        "print.cameraFailed":
+            "摄像头无响应。打印机是否开机并在同一网络？在 Creality Print 中摄像头是否正常？",
         "measure.pinnedName": "尺寸",
         "measure.pin": "固定：在设计中保留此尺寸",
         "command.modify.arrayArrows": "阵列",

@@ -160,6 +160,9 @@ export const Slicer = {
     printerSlots: (host: string) => call<CfsSlot[]>("printer_slots", { host }),
     printerProgress: (host: string, kind: PrinterKind) =>
         call<PrintProgress>("printer_progress", { host, kind }),
+    /** Hands the camera's WebRTC offer (base64 JSON) to a Creality printer; its answer comes back. */
+    printerCameraOffer: (host: string, offer: string) =>
+        call<string>("printer_camera_offer", { host, offer }),
     /** Pauses, resumes or stops the print running on the printer. */
     printerControl: (host: string, kind: PrinterKind, action: PrintControl) =>
         call<void>("printer_control", { host, kind, action }),

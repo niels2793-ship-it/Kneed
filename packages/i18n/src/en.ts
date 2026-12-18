@@ -351,6 +351,12 @@ export default {
         "print.thinWalls":
             "Purple in the view: walls thinner than 0.8 mm (thinnest {0} mm). They print weakly or not at all; thicken them if they carry load.",
         "command.modify.turnOnBed": "Quarter turn",
+        "print.camera": "Show camera",
+        "print.cameraOff": "Close camera",
+        "print.cameraNoHost": "Enter the printer's IP address first (or click Find printer).",
+        "print.cameraConnecting": "Connecting to the camera…",
+        "print.cameraFailed":
+            "The camera does not respond. Is the printer on and on the same network? Does the camera work in Creality Print?",
         "measure.pinnedName": "Dimension",
         "measure.pin": "Pin: keep the dimension in the design",
         "command.modify.arrayArrows": "Pattern",

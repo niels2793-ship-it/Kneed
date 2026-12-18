@@ -347,6 +347,12 @@ export default {
         "print.thinWalls":
             "Paars in beeld: wanden dunner dan 0,8 mm (de dunste {0} mm). Die worden zwak of helemaal niet geprint; maak ze dikker als ze iets moeten dragen.",
         "command.modify.turnOnBed": "Kwartslag draaien",
+        "print.camera": "Camera bekijken",
+        "print.cameraOff": "Camera sluiten",
+        "print.cameraNoHost": "Vul eerst het IP-adres van de printer in (of klik Printer zoeken).",
+        "print.cameraConnecting": "Verbinden met de camera…",
+        "print.cameraFailed":
+            "De camera reageert niet. Staat de printer aan en in hetzelfde netwerk? Werkt het camerabeeld wel in Creality Print?",
         "measure.pinnedName": "Maat",
         "measure.pin": "Vastzetten: de maat blijft in het ontwerp staan",
         "command.modify.arrayArrows": "Reeks",
