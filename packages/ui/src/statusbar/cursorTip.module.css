@@ -1,0 +1,18 @@
+.tip {
+    position: fixed;
+    z-index: 900;
+    pointer-events: none;
+    padding: 2px 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: var(--foreground-color);
+    background-color: color-mix(in srgb, var(--panel-background-color) 88%, transparent);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    box-shadow: var(--panel-shadow);
+}
+
+.tip[hidden] {
+    display: none;
+}

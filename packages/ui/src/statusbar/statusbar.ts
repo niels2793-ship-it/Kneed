@@ -3,6 +3,7 @@
 
 import { type BridgeStatus, Config, I18n, type I18nKeys, Navigation3D, PubSub } from "@chili3d/core";
 import { div, label } from "@chili3d/element";
+import { CursorTip } from "./cursorTip";
 import { ErrorStatus } from "./errorStatus";
 import { SnapConfig } from "./snapConfig";
 import style from "./statusbar.module.css";
@@ -34,6 +35,8 @@ export class Statusbar extends HTMLElement {
         this.setDefaultTip();
         this.render();
 
+        // the same prompt, short, beside the pointer over the viewport
+        new CursorTip();
         PubSub.default.sub("statusBarTip", this.statusBarTip);
         PubSub.default.sub("clearStatusBarTip", this.setDefaultTip);
         PubSub.default.sub("bridgeStatusChanged", this.bridgeStatusChanged);
