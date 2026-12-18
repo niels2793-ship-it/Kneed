@@ -46,6 +46,7 @@ import { type GcodeLayer, parseGcode } from "./gcode";
 import { GcodePreview } from "./gcodePreview";
 import { showLayerView } from "./layerView";
 import { NetworkSend } from "./networkSend";
+import { PrintHistoryView } from "./printHistoryView";
 import style from "./printPanel.module.css";
 import {
     bedSize,
@@ -126,6 +127,7 @@ export class PrintPanel extends HTMLElement {
                 this.result,
                 this.message,
                 this.network,
+                new PrintHistoryView(),
             ),
             this.actions(),
         );

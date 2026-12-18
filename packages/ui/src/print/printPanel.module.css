@@ -217,10 +217,24 @@
     gap: 3px;
 }
 
-.stock .slotRow > .secondary {
+.stock .slotRow > .secondary,
+kneed-print-history .slotRow > .secondary {
     flex: none;
     padding: 4px 8px;
     font-size: 12px;
+}
+
+.historyColors {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.historyColors > .swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
 }
 
 .stockText {

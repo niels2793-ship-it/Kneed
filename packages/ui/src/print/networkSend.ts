@@ -2,11 +2,22 @@
 //
 // Sends the sliced G-code to a Klipper printer on the network (Moonraker), from the Printen panel.
 
-import { I18n, type I18nKeys, Localize, PubSub, printUsage, shortages } from "@chili3d/core";
+import {
+    I18n,
+    type I18nKeys,
+    Localize,
+    loadPrintSettings,
+    PubSub,
+    printUsage,
+    shortages,
+    spoolIn,
+} from "@chili3d/core";
 import { button, div, input, option, select, span } from "@chili3d/element";
 import { bookPrint, FilamentStock, loadStock, STOCK_KEY, shortageText, unbookPrint } from "./filamentStock";
 import { PrinterCamera } from "./printerCamera";
+import { recordPrint } from "./printHistory";
 import style from "./printPanel.module.css";
+import { printWatcher } from "./printWatcher";
 import {
     type FoundPrinter,
     formatDuration,
@@ -305,12 +316,40 @@ export class NetworkSend extends HTMLElement {
             this.say(I18n.translate("print.sent"));
             PubSub.default.pub("showToast", "print.sent");
             await this.book();
+            this.followInBackground();
             this.watch();
         } catch (e) {
             this.say(String(e), true);
         } finally {
             this.sendButton.disabled = this.result === undefined;
         }
+    }
+
+    /** Notes the print in the history and follows it, also once this panel is closed. */
+    private followInBackground() {
+        const usage = this.usage();
+        const stock = loadStock();
+        const historyId = recordPrint({
+            name: this.name,
+            seconds: this.result?.printSeconds,
+            grams: this.result?.filamentGrams,
+            slots: Object.entries(usage).map(([key, grams]) => {
+                const spool = spoolIn(stock, key);
+                return { key, grams, kind: spool?.kind, color: spool?.color };
+            }),
+            settings: loadPrintSettings(),
+        });
+        const booked = this.booked;
+        printWatcher.watch({
+            host: this.host(),
+            kind: this.kind(),
+            name: this.name,
+            historyId,
+            onEnd: (outcome, percent) => {
+                // what was never printed goes back on the spools
+                if (outcome === "stopped" && booked) unbookPrint(booked, percent);
+            },
+        });
     }
 
     /** Takes the print's grams off its spools, after reading what the CFS holds now. */
@@ -348,7 +387,8 @@ export class NetworkSend extends HTMLElement {
             this.showControls(progress.state);
             if (progress.percent !== undefined) this.lastPercent = progress.percent;
             if (progress.state === "done") this.booked = undefined;
-            if (justFinished(this.lastState, progress.state))
+            // the background watcher announces the end when it follows this print
+            if (justFinished(this.lastState, progress.state) && !printWatcher.active)
                 PubSub.default.pub("showToast", "print.finished");
             this.lastState = progress.state;
             if (progress.state === "done") this.stopWatching();
@@ -388,9 +428,9 @@ export class NetworkSend extends HTMLElement {
         try {
             await Slicer.printerControl(this.host(), this.kind(), action);
             this.say(I18n.translate(`print.control.${action}`));
-            if (action === "stop" && this.booked) {
-                // what was never printed goes back on the spools
-                unbookPrint(this.booked, this.lastPercent);
+            if (action === "stop") {
+                if (printWatcher.active) printWatcher.stoppedByUser(this.lastPercent);
+                else if (this.booked) unbookPrint(this.booked, this.lastPercent);
                 this.booked = undefined;
             }
             this.watch();
