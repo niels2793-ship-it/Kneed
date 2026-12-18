@@ -235,7 +235,13 @@ export function applyAutoConstraints(
  */
 export type DragSnap =
     | { kind: "point"; point: SketchPointRef; position: [number, number] }
-    | { kind: "line"; lineRefs: [SketchPointRef, SketchPointRef]; position: [number, number] }
+    | {
+          kind: "line";
+          lineRefs: [SketchPointRef, SketchPointRef];
+          position: [number, number];
+          /** Landed on the line's middle: held there with a midpoint, not just on the line. */
+          midpoint?: boolean;
+      }
     | { kind: "circle"; circleRef: SketchPointRef; position: [number, number] }
     | { kind: "arc"; arcRefs: [SketchPointRef, SketchPointRef]; position: [number, number] }
     | { kind: "curve"; constraintKind: ConstraintKind; curveRef: SketchPointRef; position: [number, number] };
@@ -271,6 +277,7 @@ export function snapConstraint(ref: SketchPointRef, snap: DragSnap): Omit<Sketch
 
 /** The constraint kind a snap adds — what the feedback badge shows. */
 export function snapConstraintKind(snap: DragSnap): ConstraintKind {
+    if (snap.kind === "line" && snap.midpoint) return ConstraintKind.Midpoint;
     return snap.kind === "curve" ? snap.constraintKind : SNAP_KINDS[snap.kind];
 }
 
@@ -351,8 +358,7 @@ export function snapPosition(
     const lineTolerance = options.lineTolerance ?? options.pointTolerance;
     if (snap === undefined && lineTolerance > 0) {
         const nearest = nearestLineOrAxisSnap(solver, entities, undefined, probe, lineTolerance);
-        if (nearest !== undefined)
-            snap = { kind: "line", lineRefs: nearest.lineRefs, position: nearest.position };
+        if (nearest !== undefined) snap = lineDragSnap(nearest);
         else snap = nearestCurveSnap(entities, undefined, probe, lineTolerance);
     }
 
@@ -571,9 +577,7 @@ function findPointSnap(
     const excluded = curveSnapExclusions(solver, ref, excludeEntityIds);
     const line = nearestLineOrAxisSnap(solver, entities, excluded, probe, curveTolerance, offLimits);
     const snap: DragSnap | undefined =
-        line !== undefined
-            ? { kind: "line", lineRefs: line.lineRefs, position: line.position }
-            : nearestCurveSnap(entities, excluded, probe, curveTolerance);
+        line !== undefined ? lineDragSnap(line) : nearestCurveSnap(entities, excluded, probe, curveTolerance);
     // the same collapse the fuse is refused for, read at the projected spot: a drag that
     // slides a group onto where one of its own entities' remaining points stands folds
     // that entity, whatever constraint put it on the curve
@@ -683,7 +687,8 @@ function snapToExistingLines(
         if (snap === undefined) continue;
 
         solver.setPointPosition(ref, snap.position[0], snap.position[1]);
-        const constraint = { kind: ConstraintKind.PointOnLine, refs: [ref, ...snap.lineRefs] };
+        const kind = snap.midpoint ? ConstraintKind.Midpoint : ConstraintKind.PointOnLine;
+        const constraint = { kind, refs: [ref, ...snap.lineRefs] };
         solver.addConstraint(constraint);
         added.push(constraint);
     }
@@ -870,6 +875,13 @@ interface LineSnap {
     lineRefs: [SketchPointRef, SketchPointRef];
     position: [number, number];
     distance: number;
+    /** The position is the line's middle, as Shapr3D snaps to it. */
+    midpoint?: boolean;
+}
+
+function lineDragSnap(line: LineSnap): DragSnap {
+    const snap: DragSnap = { kind: "line", lineRefs: line.lineRefs, position: line.position };
+    return line.midpoint ? { ...snap, midpoint: true } : snap;
 }
 
 /** Closest line or datum axis within `tolerance` of the probe, real lines winning ties. */
@@ -912,10 +924,17 @@ function nearestLineSnap(
         const lengthSq = dx * dx + dy * dy;
         if (lengthSq < 1e-12) continue;
         const t = Math.max(0, Math.min(1, ((u - x1) * dx + (v - y1) * dy) / lengthSq));
-        const position: [number, number] = [x1 + t * dx, y1 + t * dy];
-        const distance = Math.hypot(u - position[0], v - position[1]);
+        const foot: [number, number] = [x1 + t * dx, y1 + t * dy];
+        const distance = Math.hypot(u - foot[0], v - foot[1]);
         if (distance < tolerance && (nearest === undefined || distance < nearest.distance)) {
-            nearest = { lineRefs, position, distance };
+            // near the middle the point takes the middle itself, as Shapr3D snaps to it: the
+            // spot a line is most often split, mirrored or dimensioned from — a projected edge
+            // of the model as much as a line of the sketch's own
+            const middle: [number, number] = [(x1 + x2) / 2, (y1 + y2) / 2];
+            const midpoint = Math.hypot(foot[0] - middle[0], foot[1] - middle[1]) < tolerance;
+            nearest = midpoint
+                ? { lineRefs, position: middle, distance, midpoint: true }
+                : { lineRefs, position: foot, distance };
         }
     }
     return nearest;

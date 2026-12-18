@@ -630,7 +630,8 @@ describe("point-on-line snapping", () => {
         const solver = new SketchSolver(Plane.XY);
         solver.addLine(0, 0, 10, 0);
         solver.solve(true);
-        const id = solver.addCircle(5, 0.3, 1);
+        // off the middle, which takes a midpoint instead (see below)
+        const id = solver.addCircle(3, 0.3, 1);
 
         const added = applyAutoConstraints(solver, id, { pointTolerance: 0.1, lineTolerance: 0.5 });
         solver.solve(true);
@@ -645,7 +646,47 @@ describe("point-on-line snapping", () => {
                 ],
             },
         ]);
-        expect(solver.pointOf({ entityId: id, pointIndex: 0 })).toEqual([5, 0]);
+        expect(solver.pointOf({ entityId: id, pointIndex: 0 })).toEqual([3, 0]);
+        solver.dispose();
+    });
+
+    test("a point near a line's middle takes the middle, held there with a midpoint", () => {
+        const solver = new SketchSolver(Plane.XY);
+        solver.addLine(0, 0, 10, 0);
+        solver.solve(true);
+        const id = solver.addCircle(5.2, 0.3, 1);
+
+        const added = applyAutoConstraints(solver, id, { pointTolerance: 0.1, lineTolerance: 0.5 });
+        solver.solve(true);
+
+        expect(added).toEqual([
+            {
+                kind: ConstraintKind.Midpoint,
+                refs: [
+                    { entityId: id, pointIndex: 0 },
+                    { entityId: 1, pointIndex: 0 },
+                    { entityId: 1, pointIndex: 1 },
+                ],
+            },
+        ]);
+        const [u, v] = solver.pointOf({ entityId: id, pointIndex: 0 });
+        expect(u).toBeCloseTo(5, 6);
+        expect(v).toBeCloseTo(0, 6);
+        solver.dispose();
+    });
+
+    test("the live snap lands on a line's middle and says so", () => {
+        const solver = new SketchSolver(Plane.XY);
+        solver.addLine(0, 0, 10, 0);
+        solver.solve(true);
+
+        const near = snapPosition(solver, [5.3, 0.2], { pointTolerance: 0.1, lineTolerance: 0.5 });
+        expect(near.position).toEqual([5, 0]);
+        expect(near.snap?.kind === "line" && near.snap.midpoint).toBe(true);
+
+        const away = snapPosition(solver, [2, 0.2], { pointTolerance: 0.1, lineTolerance: 0.5 });
+        expect(away.position).toEqual([2, 0]);
+        expect(away.snap?.kind === "line" && away.snap.midpoint).toBeFalsy();
         solver.dispose();
     });
 
@@ -653,7 +694,7 @@ describe("point-on-line snapping", () => {
         const solver = new SketchSolver(Plane.XY);
         solver.addLine(0, 0, 10, 0);
         solver.solve(true);
-        const id = solver.addLine(5, 0.3, 20, 5);
+        const id = solver.addLine(3, 0.3, 20, 5);
 
         const added = applyAutoConstraints(solver, id, { pointTolerance: 0.1, lineTolerance: 0.5 });
         solver.solve(true);
@@ -710,7 +751,7 @@ describe("point-on-line snapping", () => {
         const solver = new SketchSolver(Plane.XY);
         solver.addLine(0, 0, 10, 0);
         solver.solve(true);
-        const id = solver.addCircle(5, 0.3, 1);
+        const id = solver.addCircle(3, 0.3, 1);
 
         const added = applyAutoConstraints(solver, id, { pointTolerance: 0.5 });
 
@@ -2001,7 +2042,7 @@ describe("drag inference along a coincident-connected chain", () => {
         const { solver, first, third } = chain();
         try {
             const dragged = draggedEnd(third);
-            const { added } = drag(solver, dragged, [40, 15.4]);
+            const { added } = drag(solver, dragged, [25, 12.9]);
 
             expect(added).toEqual([
                 {
@@ -2072,7 +2113,7 @@ describe("drag inference along a coincident-connected chain", () => {
             // read back: the refused row must not leave the trial solve's geometry behind
             const dragged = draggedEnd(ids[2]);
             solver.beginDrag(solver.coincidentGroup(dragged));
-            const preview = dragSnapPosition(solver, dragged, [40, 10.4], OPTIONS);
+            const preview = dragSnapPosition(solver, dragged, [25, 10.4], OPTIONS);
             solver.dragTo(dragged, preview.position[0], preview.position[1]);
             const settle = solver.endDrag();
             const settled = JSON.stringify(solver.toData().entities);
@@ -2120,7 +2161,7 @@ describe("drag inference along a coincident-connected chain", () => {
             solver.solve(true);
             const dragged = draggedEnd(ids[2]);
             solver.beginDrag(solver.coincidentGroup(dragged));
-            const preview = dragSnapPosition(solver, dragged, [40, 10.4], OPTIONS);
+            const preview = dragSnapPosition(solver, dragged, [25, 10.4], OPTIONS);
             solver.dragTo(dragged, preview.position[0], preview.position[1]);
             solver.endDrag();
             const reset = rs.spyOn(solver, "reset");

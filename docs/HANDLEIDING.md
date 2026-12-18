@@ -22,22 +22,26 @@ gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer 
 2. Kies **Blok** (of druk op `B`) en klik op het printbed. Typ de maten: lengte `Tab`
    breedte `Enter`, dan hoogte `Enter` (bijv. `40` `Tab` `30` `Enter` `20` `Enter`). Eén getal
    voor het grondvlak geeft een vierkant. Bij cilinder, kegel en bol typ je de diameter.
-3. Klik op het onderdeel: links verschijnen de **Eigenschappen** (zonder selectie zijn ze weg en heeft de lijst Onderdelen de hele zijbalk) en onderin de **selectiebalk** met de afmetingen, de inhoud (cm³, bij een dicht onderdeel) en wat je ermee kunt doen
+3. Het raster op het printbed gaat mee met het zoomen: van ver om de 10 en 100 mm, dichtbij om de
+   millimeter. Begin je een schets op een vlak van een onderdeel, dan ligt het raster op dat vlak.
+   Wijs je bij het tekenen of plaatsen een plat vlak aan, dan verschijnt een blauwe stip in het
+   **midden van het vlak** waar je op kunt klikken (handig voor een gat precies in het midden).
+4. Klik op het onderdeel: links verschijnen de **Eigenschappen** (zonder selectie zijn ze weg en heeft de lijst Onderdelen de hele zijbalk) en onderin de **selectiebalk** met de afmetingen, de inhoud (cm³, bij een dicht onderdeel) en wat je ermee kunt doen
    (duwen/trekken, afronden, afschuinen, uithollen, verplaatsen, ...). Kies je twee of meer
    onderdelen, dan biedt de balk samenvoegen, uitsnijden en doorsnede aan. Wat minder vaak nodig
    is (spiegelen, reeks, verbergen, verwijderen, ...) staat onder **Meer** (`⋯`) rechts in de balk.
    Kies je twee randen of punten, dan toont de balk hun kortste afstand (`↔ 30 mm`). Bij
    **Eigenschappen** links staat onder **Maten** ook het geschatte gewicht in PLA.
-4. **Duwen/trekken** (`Q`, of dubbelklik op een onderdeel): klik een vlak aan en sleep de pijl. De maat springt naar ronde
+5. **Duwen/trekken** (`Q`, of dubbelklik op een onderdeel): klik een vlak aan en sleep de pijl. De maat springt naar ronde
    waarden die passen bij hoe ver je ingezoomd bent; houd `Shift` vast om vrij te slepen. Naast de pijl
    rijdt een vakje mee met de maat; typ daar een ander getal in om het precies te maken.
    Of typ de maat en druk op `Enter`. Dubbelklik je op een **rand**, dan start **Afronden**: typ de straal
    en druk op `Enter`. Bij **Uithollen** (`H`), **Verdikken** en **Vlak verschuiven**
    klik je de vlakken aan, typ je de dikte of afstand en druk je op `Enter`: klaar.
-5. **Schets** (`K`): teken een vorm op een vlak en maak er met **Extruderen** (`E`) een
+6. **Schets** (`K`): teken een vorm op een vlak en maak er met **Extruderen** (`E`) een
    onderdeel van. Of druk meteen op `R` (rechthoek), `C` (cirkel), `A` (boog) of `L` (lijn) en klik een vlak of
    een zijde van een onderdeel (is er al één vlak geselecteerd, dan start de schets daar meteen), of klik
-   gewoon ergens op het bed: de schets opent daar en je tekent direct. Kom je met de muis recht boven, onder
+   gewoon ergens op het bed: de schets opent daar en je tekent direct. Kom je bij het midden van een lijn (ook een rand van het model), dan springt het punt daarheen en blijft het in het midden. Kom je met de muis recht boven, onder
    of naast een bestaand punt van de schets, dan springt het punt daarop en zie je een blauwe stippellijn
    naar dat punt (zo teken je makkelijk recht onder een hoek). Maten typen kan ook: `40` `Tab` `30` `Enter` maakt een rechthoek van 40 × 30 mm. Bij een cirkel typ je de diameter; onder **Cirkel** zitten ook **Cirkel op 2 punten** (klik de twee uiteinden van de diameter) en **Cirkel door 3 punten** (klik drie punten op de rand). Onder **Rechthoek** zitten ook **Rechthoek vanuit midden** (klik het midden, typ `40` `Tab` `30` voor 40 × 30 mm), **Rechthoek op 3 punten** (klik een schuine zijde en dan hoe breed) en **Sleuf**; onder **Boog** zitten **Boog door 3 punten** (klik begin, eind en een punt op de bocht) en **Raakboog** (klik het eind van een lijn of boog en dan waar de boog moet eindigen: hij sluit vloeiend aan). Bij **Sleuf**: klik twee middelpunten en typ de breedte. Tijdens het tekenen van lijnen maakt `A` het volgende stuk een vloeiende boog (daarna weer rechte lijnen). Klik je op een lege plek (in een schets of op het werkvlak, bijvoorbeeld de eerste hoek van een blok), dan springt het punt naar een rond getal (de stap past zich aan aan het inzoomen: 0,1 / 0,5 / 1 / 5 / 10 mm …); houd `Alt` ingedrukt om vrij te klikken. Het gereedschap blijft aan voor de volgende; `Esc` legt het weg. Typ tijdens het slepen een maat en druk op `Enter`: klaar. Een schets op een vlak
    van een onderdeel snijdt weg als je naar binnen duwt (bijv. `-5`) en groeit mee als je naar buiten trekt.
@@ -50,37 +54,37 @@ gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer 
    **Referentie-afbeelding** (groep Schets): zet een foto of tekening plat op het bed om over te trekken.
    Hij komt 100 mm breed in het midden; met **Schalen** (tot een maat) zet je een bekende lengte goed. De
    afbeelding wordt nooit geprint.
-6. **Tekst** (in het menu onder **Blok**): typ een woord en het wordt een massief onderdeel,
+7. **Tekst** (in het menu onder **Blok**): typ een woord en het wordt een massief onderdeel,
    bijvoorbeeld voor een naamplaatje. Zet het op een ander onderdeel en kies **Samenvoegen**
    (uitsteken) of **Uitsnijden** (graveren). Het standaardlettertype wordt de eerste keer via internet
    opgehaald; een lettertype van je eigen computer werkt ook zonder internet.
-7. **Gat**: klik op een vlak (die klik is meteen het eerste gat; een al geselecteerd vlak wordt direct
+8. **Gat**: klik op een vlak (die klik is meteen het eerste gat; een al geselecteerd vlak wordt direct
    gebruikt), zet eventueel meer gaten, `Enter`, en kies daarna bij het gat een **standaardmaat**. Naast de
    gewone schroefmaten (M3–M20) staan er maten voor 3D-prints: `heat insert` (gat voor een
    messing inzetmoer) en `self-tap` (de schroef draait direct in het plastic), M2 tot M6, en `magnet`
    (een uitsparing met vlakke bodem voor een ronde magneet, bijv. 6×3 mm; 0,2 mm ruimer zodat hij erin klemt).
-8. **Opbergdoos** (startscherm, of in het menu onder **Blok**): typ lengte, breedte, hoogte, wanddikte
+9. **Opbergdoos** (startscherm, of in het menu onder **Blok**): typ lengte, breedte, hoogte, wanddikte
    ronde hoeken (0 = scherp) en het aantal vakken (sorteerbak); Kneed maakt een
    open doos en (als je dat aanvinkt) een deksel ernaast, ondersteboven, met een rand die met
    0,2 mm speling in de doos past. Beide zijn gewone onderdelen die je daarna nog kunt aanpassen.
    De AI-assistent kan het ook: "maak een doosje van 80 × 50 × 30 mm met 4 vakken".
-9. **Bout** (in het menu onder **Blok**): kies een draadmaat (M4–M20) en de lengte; Kneed maakt een
+10. **Bout** (in het menu onder **Blok**): kies een draadmaat (M4–M20) en de lengte; Kneed maakt een
    zeskantbout met echte schroefdraad en/of de moer ernaast (0,2 mm speling). Print de bout op
    zijn kop. Het maken duurt een paar seconden. De AI-assistent kan het ook ("maak een M8-bout van 30 mm").
-10. **Schroefdraad** (Kenmerken): klik op de binnenkant van een gat of de zijkant van een pen.
+11. **Schroefdraad** (Kenmerken): klik op de binnenkant van een gat of de zijkant van een pen.
     Kneed stelt de passende M-maat voor; na bevestigen wordt de draad erin gesneden (0,2 mm speling).
-11. **Olifantsvoet** (Kenmerken, onder Spiegelen): kies onderdelen; Kneed schuint de rand die op het bed
+12. **Olifantsvoet** (Kenmerken, onder Spiegelen): kies onderdelen; Kneed schuint de rand die op het bed
     ligt een klein stukje af (standaard 0,5 mm), zodat de eerste laag niet breder uitloopt dan je ontwerp.
-12. **Opdelen voor bed** (Kenmerken): een onderdeel dat te lang is voor de printer wordt over de
+13. **Opdelen voor bed** (Kenmerken): een onderdeel dat te lang is voor de printer wordt over de
     langste kant in gelijke stukken gesneden (standaard hoogstens 250 mm), met 10 mm ruimte ertussen.
     Met **Paspennen** (standaard aan) krijgt elk snijvlak twee gaatjes van 4,4 mm, 6 mm diep, en komen er
     losse pennen (4 × 11 mm) bij om mee te printen: pen erin, druppel lijm, de stukken vallen precies op elkaar.
-13. **Scharnier** (in het menu onder **Blok**): een scharnier dat in één keer geprint wordt, plat op
+14. **Scharnier** (in het menu onder **Blok**): een scharnier dat in één keer geprint wordt, plat op
     het bed, met pen en 0,4 mm speling. Kies breedte, bladlengte, dikte en het aantal ogen. De
     AI-assistent kan het ook ("maak een scharnier van 60 mm breed").
-14. **Rechtermuisknop** in het werkvlak: op een onderdeel krijg je alles wat je ermee kunt doen
+15. **Rechtermuisknop** in het werkvlak: op een onderdeel krijg je alles wat je ermee kunt doen
     (ook Olifantsvoet en Opdelen voor bed); op een lege plek wat je kunt maken (schets, blok, doos, bout, ...).
-15. **Doorklikken** (zoals Shapr3D): klik één keer op een onderdeel om het te kiezen, nog een keer om het
+16. **Doorklikken** (zoals Shapr3D): klik één keer op een onderdeel om het te kiezen, nog een keer om het
     vlak of de rand eronder te kiezen. De balk onderin toont dan Duwen/trekken, Gat, Schroefdraad (vlak) of
     Afronden en Afschuinen (rand). Shift+klik voegt toe; klik ernaast om terug te gaan.
     Beweeg over een rand en je ziet meteen zijn maat: lengte, ⌀ bij een cirkel of R bij een boog;
@@ -88,7 +92,7 @@ gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer 
     Met een vlak gekozen haalt `Delete` dat vlak weg en dicht het onderdeel eromheen (bijv. de bodem
     van een kuil: die wordt een doorgaand gat). Twee evenwijdige vlakken gekozen: de balk toont de afstand.
 
-16. **Weergavekubus** (rechtsboven): klik op **Boven**, **Voor**, **Rechts**, ... om recht op die kant te
+17. **Weergavekubus** (rechtsboven): klik op **Boven**, **Voor**, **Rechts**, ... om recht op die kant te
     kijken; sleep over de kubus om het beeld te draaien. Kijk je recht op een kant, dan draaien de
     pijltjes rond de kubus naar de kant ernaast. Kneed opent van voor-rechts (de voorkant van het
     bed is de kant van de printerdeur). Houd de muis even op een knop voor de naam en de sneltoets.

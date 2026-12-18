@@ -2911,7 +2911,8 @@ describe("external references as snap targets", () => {
     test("a drawn endpoint near an external line mid-span snaps onto it with point-on-line", () => {
         const solver = new SketchSolver(Plane.XY, dataWith(EXT_LINE));
         try {
-            const id = solver.addLine(5, 0.2, 15, 5);
+            // off the middle: there it takes a midpoint instead (next test)
+            const id = solver.addLine(3, 0.2, 15, 5);
 
             const added = applyAutoConstraints(solver, id, { pointTolerance: 0.5 });
             solver.solve(true);
@@ -2927,7 +2928,7 @@ describe("external references as snap targets", () => {
                 },
             ]);
             const [u, v] = solver.pointOf({ entityId: id, pointIndex: 0 });
-            expect(u).toBeCloseTo(5, 6);
+            expect(u).toBeCloseTo(3, 6);
             expect(v).toBeCloseTo(0, 6);
         } finally {
             solver.dispose();
@@ -2953,6 +2954,8 @@ describe("external references as snap targets", () => {
                     { entityId: EXT_LINE.entityId, pointIndex: 1 },
                 ],
                 position: [5, 0],
+                // the projected edge's middle is a target of its own
+                midpoint: true,
             });
             expect(midSpan.position).toEqual([5, 0]);
 
