@@ -45,10 +45,11 @@ function setup() {
     const previous = Object.getOwnPropertyDescriptor(globalThis, "shapeFactory");
     Object.defineProperty(globalThis, "shapeFactory", {
         value: {
-            line: () => Result.ok({ isEqual: () => false }),
+            line: () => Result.ok({ isEqual: () => false, findSubShapes: () => [] }),
             circle: () => Result.ok({ isEqual: () => false }),
             wire: () => Result.ok({ isEqual: () => false }),
-            combine: () => Result.ok({ isEqual: () => false }),
+            // a finished sketch asks for its profiles; a bare compound has none
+            combine: () => Result.ok({ isEqual: () => false, findSubShapes: () => [] }),
         },
         writable: true,
         configurable: true,

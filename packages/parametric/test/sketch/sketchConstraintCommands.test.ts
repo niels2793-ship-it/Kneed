@@ -598,25 +598,24 @@ describe("PointOnConstraintCommand", () => {
             kind: ConstraintKind.PointOnBezier,
             index: 1,
         },
-    ])("still constrains $name onto its own curve: the curve is not through it", async ({
-        add,
-        kind,
-        index,
-    }) => {
-        const editor = fakeEditor();
-        try {
-            const entity = add(editor.solver);
-            editor.pointQueue.push(ref(entity, index));
-            editor.entityQueue.push(entity);
+    ])(
+        "still constrains $name onto its own curve: the curve is not through it",
+        async ({ add, kind, index }) => {
+            const editor = fakeEditor();
+            try {
+                const entity = add(editor.solver);
+                editor.pointQueue.push(ref(entity, index));
+                editor.entityQueue.push(entity);
 
-            await runCommand(new PointOnConstraintCommand(), editor);
+                await runCommand(new PointOnConstraintCommand(), editor);
 
-            expect(constraintsOf(editor, kind).length).toBe(1);
-            expect(editor.commit).toHaveBeenCalledTimes(1);
-        } finally {
-            editor.solver.dispose();
-        }
-    });
+                expect(constraintsOf(editor, kind).length).toBe(1);
+                expect(editor.commit).toHaveBeenCalledTimes(1);
+            } finally {
+                editor.solver.dispose();
+            }
+        },
+    );
 
     test("refuses an array's instance as the target", async () => {
         const editor = fakeEditor();
@@ -1149,37 +1148,37 @@ describe("CoincidentConstraintCommand", () => {
         }
     });
 
-    test.each([
-        false,
-        true,
-    ])("refuses a fuse onto a point the entity's own curve misses (reversed: %s)", async (reversed) => {
-        const editor = fakeEditor();
-        const pub = rs.spyOn(PubSub.default, "pub").mockImplementation(() => {});
-        try {
-            const circle = editor.solver.addCircle(0, 0, 5);
-            const other = editor.solver.addLine(5, 0, 5, 8);
-            const point = ref(other, 0);
-            editor.solver.addConstraint({
-                kind: ConstraintKind.PointOnCircle,
-                refs: [point, ref(circle, 0)],
-            });
-            const center = ref(circle, 0);
-            editor.pointQueue.push(...(reversed ? [center, point] : [point, center]));
+    test.each([false, true])(
+        "refuses a fuse onto a point the entity's own curve misses (reversed: %s)",
+        async (reversed) => {
+            const editor = fakeEditor();
+            const pub = rs.spyOn(PubSub.default, "pub").mockImplementation(() => {});
+            try {
+                const circle = editor.solver.addCircle(0, 0, 5);
+                const other = editor.solver.addLine(5, 0, 5, 8);
+                const point = ref(other, 0);
+                editor.solver.addConstraint({
+                    kind: ConstraintKind.PointOnCircle,
+                    refs: [point, ref(circle, 0)],
+                });
+                const center = ref(circle, 0);
+                editor.pointQueue.push(...(reversed ? [center, point] : [point, center]));
 
-            await runCommand(new CoincidentConstraintCommand(), editor);
+                await runCommand(new CoincidentConstraintCommand(), editor);
 
-            // a circle's center is a point OF the circle that is not ON it: fusing there
-            // contradicts the point-on rather than restating it, so the pick is refused and
-            // the row the user placed stays put
-            expect(pub).toHaveBeenCalledWith("showToast", "sketch.coincidentOffCurve");
-            expect(constraintsOf(editor, ConstraintKind.PointOnCircle).length).toBe(1);
-            expect(constraintsOf(editor, ConstraintKind.P2PCoincident)).toEqual([]);
-            expect(editor.commit).not.toHaveBeenCalled();
-        } finally {
-            pub.mockRestore();
-            editor.solver.dispose();
-        }
-    });
+                // a circle's center is a point OF the circle that is not ON it: fusing there
+                // contradicts the point-on rather than restating it, so the pick is refused and
+                // the row the user placed stays put
+                expect(pub).toHaveBeenCalledWith("showToast", "sketch.coincidentOffCurve");
+                expect(constraintsOf(editor, ConstraintKind.PointOnCircle).length).toBe(1);
+                expect(constraintsOf(editor, ConstraintKind.P2PCoincident)).toEqual([]);
+                expect(editor.commit).not.toHaveBeenCalled();
+            } finally {
+                pub.mockRestore();
+                editor.solver.dispose();
+            }
+        },
+    );
 
     test("fuses onto a size center nothing is held on", async () => {
         const editor = fakeEditor();

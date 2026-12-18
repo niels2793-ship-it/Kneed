@@ -43,7 +43,8 @@ function setup() {
             arc: () => Result.ok({ isEqual: () => false }),
             bezier: () => Result.ok({ isEqual: () => false }),
             wire: () => Result.ok({ isEqual: () => false }),
-            combine: () => Result.ok({ isEqual: () => false }),
+            // a finished sketch asks for its profiles; a bare compound has none
+            combine: () => Result.ok({ isEqual: () => false, findSubShapes: () => [] }),
         },
         writable: true,
         configurable: true,

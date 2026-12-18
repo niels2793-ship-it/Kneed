@@ -164,27 +164,26 @@ describe("sketch text entity", () => {
             }
         });
 
-        test.each([
-            0,
-            -5,
-            Number.NaN,
-        ])("a stored sidecar with size %s is repaired on load: the text drops, the anchor stays", (size) => {
-            // the edit path takes the size as a DIVISOR when rescaling the contours —
-            // a zero here would turn a height edit into a wiped sidecar
-            const data: SketchData = {
-                entities: [{ id: 1, type: "text", params: [3, 4, 0], text: textSpec({ size }) }],
-                constraints: [],
-            };
-            const solver = new SketchSolver(Plane.XY, data);
-            try {
-                expect(solver.textOf(1)).toBeUndefined();
-                expect(solver.entity(1)!.params).toEqual([3, 4, 0]);
-                const persisted = solver.toData().entities.find((entity) => entity.id === 1)!;
-                expect("text" in persisted).toBe(false);
-            } finally {
-                solver.dispose();
-            }
-        });
+        test.each([0, -5, Number.NaN])(
+            "a stored sidecar with size %s is repaired on load: the text drops, the anchor stays",
+            (size) => {
+                // the edit path takes the size as a DIVISOR when rescaling the contours —
+                // a zero here would turn a height edit into a wiped sidecar
+                const data: SketchData = {
+                    entities: [{ id: 1, type: "text", params: [3, 4, 0], text: textSpec({ size }) }],
+                    constraints: [],
+                };
+                const solver = new SketchSolver(Plane.XY, data);
+                try {
+                    expect(solver.textOf(1)).toBeUndefined();
+                    expect(solver.entity(1)!.params).toEqual([3, 4, 0]);
+                    const persisted = solver.toData().entities.find((entity) => entity.id === 1)!;
+                    expect("text" in persisted).toBe(false);
+                } finally {
+                    solver.dispose();
+                }
+            },
+        );
 
         test("setText with a changed spec replaces the sidecar and the change serializes", () => {
             const solver = new SketchSolver(Plane.XY);

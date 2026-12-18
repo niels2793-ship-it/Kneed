@@ -112,8 +112,9 @@ export class RevolveFeatureCommand extends MultistepCommand {
     }
 
     protected override beforeExecute(): void {
-        // Like the extrude: revolving leaves an open sketch, since the result is 3D.
-        SketchEditor.exit();
+        // Like the extrude: revolving finishes an open sketch (its profiles selected), since
+        // the result is 3D.
+        SketchEditor.getActive()?.finish();
         super.beforeExecute();
         // The panel is up by now (the base publishes it) and its list is subscribed, so this
         // both starts the run on auto-detection and repaints the boxes. The option cache

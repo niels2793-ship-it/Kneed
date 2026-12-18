@@ -285,81 +285,80 @@ function circleCenters(shape: IShape): { x: number; y: number; z: number }[] {
         .map((c) => ({ x: c.center.x, y: c.center.y, z: c.center.z }));
 }
 
-test.each([
-    { symmetric: false },
-    { symmetric: true },
-])("a join-extruded inner circle and its fillet follow when the sketch circle moves (symmetric: $symmetric)", ({
-    symmetric,
-}) => {
-    const doc = new TestDocument({ application: createMockApplication() });
-    doc.visual = createMockVisualWithDocument(doc) as any;
-    const sketch = new SketchNode({ document: doc, plane: Plane.XY, data: rectWithCircle(10) });
-    doc.modelManager.addNode(sketch);
+test.each([{ symmetric: false }, { symmetric: true }])(
+    "a join-extruded inner circle and its fillet follow when the sketch circle moves (symmetric: $symmetric)",
+    ({ symmetric }) => {
+        const doc = new TestDocument({ application: createMockApplication() });
+        doc.visual = createMockVisualWithDocument(doc) as any;
+        const sketch = new SketchNode({ document: doc, plane: Plane.XY, data: rectWithCircle(10) });
+        doc.modelManager.addNode(sketch);
 
-    // Outer profile (rect with the circular hole) first, then the inner circle.
-    const faceRanges = sketch.mesh.faces?.range.filter((x) => x.shape.shapeType === ShapeTypes.face) ?? [];
-    expect(faceRanges.length).toBe(2);
+        // Outer profile (rect with the circular hole) first, then the inner circle.
+        const faceRanges =
+            sketch.mesh.faces?.range.filter((x) => x.shape.shapeType === ShapeTypes.face) ?? [];
+        expect(faceRanges.length).toBe(2);
 
-    const body = new ParametricBodyNode({
-        document: doc,
-        features: [
+        const body = new ParametricBodyNode({
+            document: doc,
+            features: [
+                {
+                    id: "e1",
+                    type: "extrude",
+                    sketchId: sketch.id,
+                    depth: 20,
+                    profiles: [captureProfileRef(faceRanges[0].shape as unknown as IFace)],
+                },
+                {
+                    id: "e2",
+                    type: "extrude",
+                    sketchId: sketch.id,
+                    depth: 10,
+                    operation: "fuse",
+                    symmetric,
+                    profiles: [captureProfileRef(faceRanges[1].shape as unknown as IFace)],
+                },
+            ],
+        });
+        doc.modelManager.addNode(body);
+        expect(body.shape.isOk).toBe(true);
+
+        // Fillet the cylinder's top circular edge (z=10), captured like the command does.
+        const edges = body.shape.unchecked()!.findSubShapes(ShapeTypes.edge) as IEdge[];
+        const topIndex = edges.findIndex((e) => {
+            const curve = e.curve.basisCurve;
+            return curve.curveType === "circle" && Math.abs((curve as ICircle).center.z - 10) < 1e-6;
+        });
+        expect(topIndex).toBeGreaterThanOrEqual(0);
+        // The tracked operation path gives the edge a stable id, which is what lets
+        // the fillet survive an arbitrarily large sketch edit.
+        expect(body.edgeIdAt(topIndex)).toBeDefined();
+        body.setFeaturesEmitShapeChanged([
+            ...body.features,
             {
-                id: "e1",
-                type: "extrude",
-                sketchId: sketch.id,
-                depth: 20,
-                profiles: [captureProfileRef(faceRanges[0].shape as unknown as IFace)],
+                id: "f1",
+                type: "fillet",
+                radius: 1,
+                edges: [captureEdgeRef(edges[topIndex], body.edgeIdAt(topIndex))],
             },
-            {
-                id: "e2",
-                type: "extrude",
-                sketchId: sketch.id,
-                depth: 10,
-                operation: "fuse",
-                symmetric,
-                profiles: [captureProfileRef(faceRanges[1].shape as unknown as IFace)],
-            },
-        ],
-    });
-    doc.modelManager.addNode(body);
-    expect(body.shape.isOk).toBe(true);
+        ]);
+        expect(body.featureItems().map((x) => x.error)).toEqual([undefined, undefined, undefined]);
+        expect(body.shape.isOk).toBe(true);
+        for (const center of circleCenters(body.shape.unchecked()!)) {
+            expect(center.x).toBeCloseTo(10, 1);
+        }
 
-    // Fillet the cylinder's top circular edge (z=10), captured like the command does.
-    const edges = body.shape.unchecked()!.findSubShapes(ShapeTypes.edge) as IEdge[];
-    const topIndex = edges.findIndex((e) => {
-        const curve = e.curve.basisCurve;
-        return curve.curveType === "circle" && Math.abs((curve as ICircle).center.z - 10) < 1e-6;
-    });
-    expect(topIndex).toBeGreaterThanOrEqual(0);
-    // The tracked operation path gives the edge a stable id, which is what lets
-    // the fillet survive an arbitrarily large sketch edit.
-    expect(body.edgeIdAt(topIndex)).toBeDefined();
-    body.setFeaturesEmitShapeChanged([
-        ...body.features,
-        {
-            id: "f1",
-            type: "fillet",
-            radius: 1,
-            edges: [captureEdgeRef(edges[topIndex], body.edgeIdAt(topIndex))],
-        },
-    ]);
-    expect(body.featureItems().map((x) => x.error)).toEqual([undefined, undefined, undefined]);
-    expect(body.shape.isOk).toBe(true);
-    for (const center of circleCenters(body.shape.unchecked()!)) {
-        expect(center.x).toBeCloseTo(10, 1);
-    }
+        // Move the sketch circle; the joined extrude and the fillet must follow.
+        sketch.setDataEmitShapeChanged(rectWithCircle(0));
 
-    // Move the sketch circle; the joined extrude and the fillet must follow.
-    sketch.setDataEmitShapeChanged(rectWithCircle(0));
-
-    expect(body.featureItems().map((x) => x.error)).toEqual([undefined, undefined, undefined]);
-    expect(body.shape.isOk).toBe(true);
-    const centers = circleCenters(body.shape.unchecked()!);
-    expect(centers.length).toBeGreaterThan(0);
-    for (const center of centers) {
-        expect(center.x).toBeCloseTo(0, 1);
-    }
-});
+        expect(body.featureItems().map((x) => x.error)).toEqual([undefined, undefined, undefined]);
+        expect(body.shape.isOk).toBe(true);
+        const centers = circleCenters(body.shape.unchecked()!);
+        expect(centers.length).toBeGreaterThan(0);
+        for (const center of centers) {
+            expect(center.x).toBeCloseTo(0, 1);
+        }
+    },
+);
 
 test("an extrude survives a circle drawn inside its profile, then the circle join-extrudes", () => {
     const doc = new TestDocument({ application: createMockApplication() });

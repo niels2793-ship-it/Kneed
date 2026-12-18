@@ -640,7 +640,8 @@ export class ExtrudeFeatureCommand
     protected override beforeExecute(): void {
         // As in Shapr3D, extruding leaves the sketch: the arrow needs the 3D view, and the
         // sketch would otherwise stay open over the body it just made.
-        SketchEditor.exit();
+        // Finishing (not just leaving) selects its closed profiles, so they need no pick.
+        SketchEditor.getActive()?.finish();
         super.beforeExecute();
         // The panel is up by now (the base publishes it) and its list is subscribed, so this
         // both starts the run on auto-detection and repaints the boxes. The option cache

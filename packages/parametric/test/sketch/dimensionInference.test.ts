@@ -202,28 +202,28 @@ describe("inferDimension", () => {
         expect(inferDimension([point(line, 0), entity(line)], solver)).toBeUndefined();
     });
 
-    test.each([
-        false,
-        true,
-    ])("a point a coincidence holds on the line reads nothing either (projected: %s)", (projected) => {
-        const solver = new SketchSolver(Plane.XY);
-        if (projected) solver.addExternalEntity({ ...PROJECTED_EDGE });
-        const line = projected ? PROJECTED_EDGE.entityId : solver.addLine(20, -5, 20, 5);
-        const holder = solver.addLine(20, -5, 30, -5);
-        solver.addConstraint({
-            kind: ConstraintKind.P2PCoincident,
-            refs: [
-                { entityId: holder, pointIndex: 0 },
-                { entityId: line, pointIndex: 0 },
-            ],
-        });
-        solver.solve(true);
+    test.each([false, true])(
+        "a point a coincidence holds on the line reads nothing either (projected: %s)",
+        (projected) => {
+            const solver = new SketchSolver(Plane.XY);
+            if (projected) solver.addExternalEntity({ ...PROJECTED_EDGE });
+            const line = projected ? PROJECTED_EDGE.entityId : solver.addLine(20, -5, 20, 5);
+            const holder = solver.addLine(20, -5, 30, -5);
+            solver.addConstraint({
+                kind: ConstraintKind.P2PCoincident,
+                refs: [
+                    { entityId: holder, pointIndex: 0 },
+                    { entityId: line, pointIndex: 0 },
+                ],
+            });
+            solver.solve(true);
 
-        // the point stands at the line's own end, so there is no distance to read — and
-        // that is the answer whether the end is the sketch's own or a projected edge's
-        expect(inferDimension([point(holder, 0), entity(line)], solver)).toBeUndefined();
-        solver.dispose();
-    });
+            // the point stands at the line's own end, so there is no distance to read — and
+            // that is the answer whether the end is the sketch's own or a projected edge's
+            expect(inferDimension([point(holder, 0), entity(line)], solver)).toBeUndefined();
+            solver.dispose();
+        },
+    );
 
     test("a point and a circle infer nothing — the only reading is to a pickable center", () => {
         const solver = new SketchSolver(Plane.XY);

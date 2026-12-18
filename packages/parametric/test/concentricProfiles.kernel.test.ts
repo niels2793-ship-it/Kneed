@@ -62,17 +62,16 @@ const annulus = (outer: number, inner: number) => Math.PI * (outer * outer - inn
 describe("concentric sketch profiles", () => {
     // One profile per band, innermost first: the disc inside the smallest circle, then the
     // ring between each pair of neighbours. Nothing may swallow the loop it encloses.
-    test.each([
-        { radii: [100, 200] },
-        { radii: [100, 150, 200] },
-        { radii: [100, 150, 200, 250] },
-    ])("circles $radii give one profile per band", ({ radii }) => {
-        const areas = sortedAreas(concentricSketch(radii));
-        const bounds = [0, ...radii];
+    test.each([{ radii: [100, 200] }, { radii: [100, 150, 200] }, { radii: [100, 150, 200, 250] }])(
+        "circles $radii give one profile per band",
+        ({ radii }) => {
+            const areas = sortedAreas(concentricSketch(radii));
+            const bounds = [0, ...radii];
 
-        expect(areas.length).toBe(radii.length);
-        radii.forEach((radius, index) => {
-            expect(areas[index]).toBeCloseTo(annulus(radius, bounds[index]), 0);
-        });
-    });
+            expect(areas.length).toBe(radii.length);
+            radii.forEach((radius, index) => {
+                expect(areas[index]).toBeCloseTo(annulus(radius, bounds[index]), 0);
+            });
+        },
+    );
 });

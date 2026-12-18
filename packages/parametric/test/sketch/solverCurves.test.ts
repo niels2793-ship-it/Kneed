@@ -661,27 +661,28 @@ describe("SketchSolver curve entities", () => {
             }
         });
 
-        test.each(FREE_CASES)("TangentLine$label makes the line touch the free curve's apex", ({
-            family,
-        }) => {
-            const solver = new SketchSolver(Plane.XY);
-            try {
-                const curve = addFreeCurve(solver, family, [0, 0, 5, 8, 10, 0]);
-                const line = solver.addLine(-5, 4.3, 15, 4.1);
-                const spec = tangentConstraintFor("line", line, family, curve)!;
-                expect(spec.kind).toBe(LINE_TANGENT_KIND[family]);
-                solver.addConstraint(spec);
-                const outcome = solver.solve(true);
-                expect(outcome.result.startsWith("Ok")).toBe(true);
-                const measure = lineTangency(solver.entity(line)!.params, solver.entity(curve)!);
-                expect(measure.distance).toBeLessThan(1e-6);
-                expect(measure.sinAngle).toBeLessThan(1e-3);
-                expect(measure.lineT).toBeGreaterThan(0);
-                expect(measure.lineT).toBeLessThan(1);
-            } finally {
-                solver.dispose();
-            }
-        });
+        test.each(FREE_CASES)(
+            "TangentLine$label makes the line touch the free curve's apex",
+            ({ family }) => {
+                const solver = new SketchSolver(Plane.XY);
+                try {
+                    const curve = addFreeCurve(solver, family, [0, 0, 5, 8, 10, 0]);
+                    const line = solver.addLine(-5, 4.3, 15, 4.1);
+                    const spec = tangentConstraintFor("line", line, family, curve)!;
+                    expect(spec.kind).toBe(LINE_TANGENT_KIND[family]);
+                    solver.addConstraint(spec);
+                    const outcome = solver.solve(true);
+                    expect(outcome.result.startsWith("Ok")).toBe(true);
+                    const measure = lineTangency(solver.entity(line)!.params, solver.entity(curve)!);
+                    expect(measure.distance).toBeLessThan(1e-6);
+                    expect(measure.sinAngle).toBeLessThan(1e-3);
+                    expect(measure.lineT).toBeGreaterThan(0);
+                    expect(measure.lineT).toBeLessThan(1);
+                } finally {
+                    solver.dispose();
+                }
+            },
+        );
 
         test("TangentCircleEllipse makes the circle touch a pinned ellipse tangentially", () => {
             const { solver, ellipse } = solverWithEllipse([0, 0, 10, 0, 0, 5]);
@@ -719,25 +720,26 @@ describe("SketchSolver curve entities", () => {
             }
         });
 
-        test.each(FREE_CASES)("TangentCircle$label makes the circle touch the free curve's apex", ({
-            family,
-        }) => {
-            const solver = new SketchSolver(Plane.XY);
-            try {
-                const circle = solver.addCircle(5, 8.2, 4);
-                const curve = addFreeCurve(solver, family, [0, 0, 5, 8, 10, 0]);
-                const spec = tangentConstraintFor("circle", circle, family, curve)!;
-                expect(spec.kind).toBe(curveTangentKind("circle", family));
-                solver.addConstraint(spec);
-                const outcome = solver.solve(true);
-                expect(outcome.result.startsWith("Ok")).toBe(true);
-                const measure = curveTangency(solver.entity(circle)!, solver.entity(curve)!);
-                expect(measure.distance).toBeLessThan(1e-6);
-                expect(measure.sinAngle).toBeLessThan(1e-3);
-            } finally {
-                solver.dispose();
-            }
-        });
+        test.each(FREE_CASES)(
+            "TangentCircle$label makes the circle touch the free curve's apex",
+            ({ family }) => {
+                const solver = new SketchSolver(Plane.XY);
+                try {
+                    const circle = solver.addCircle(5, 8.2, 4);
+                    const curve = addFreeCurve(solver, family, [0, 0, 5, 8, 10, 0]);
+                    const spec = tangentConstraintFor("circle", circle, family, curve)!;
+                    expect(spec.kind).toBe(curveTangentKind("circle", family));
+                    solver.addConstraint(spec);
+                    const outcome = solver.solve(true);
+                    expect(outcome.result.startsWith("Ok")).toBe(true);
+                    const measure = curveTangency(solver.entity(circle)!, solver.entity(curve)!);
+                    expect(measure.distance).toBeLessThan(1e-6);
+                    expect(measure.sinAngle).toBeLessThan(1e-3);
+                } finally {
+                    solver.dispose();
+                }
+            },
+        );
 
         test("TangentArcEllipse makes the arc touch the ellipse tangentially", () => {
             const { solver, ellipse } = solverWithEllipse([0, 0, 10, 0, 0, 5]);
@@ -774,25 +776,26 @@ describe("SketchSolver curve entities", () => {
             }
         });
 
-        test.each(FREE_CASES)("TangentArc$label makes the free curve touch the arc tangentially", ({
-            family,
-        }) => {
-            const solver = new SketchSolver(Plane.XY);
-            try {
-                const arc = solver.addArc(0, 0, 5, 0, 0, 5);
-                const curve = addFreeCurve(solver, family, [2.404, 6.646, 2.829, 2.829, 6.646, 2.404]);
-                const spec = tangentConstraintFor("arc", arc, family, curve)!;
-                expect(spec.kind).toBe(curveTangentKind("arc", family));
-                solver.addConstraint(spec);
-                const outcome = solver.solve(true);
-                expect(outcome.result.startsWith("Ok")).toBe(true);
-                const measure = curveTangency(solver.entity(arc)!, solver.entity(curve)!);
-                expect(measure.distance).toBeLessThan(1e-6);
-                expect(measure.sinAngle).toBeLessThan(1e-3);
-            } finally {
-                solver.dispose();
-            }
-        });
+        test.each(FREE_CASES)(
+            "TangentArc$label makes the free curve touch the arc tangentially",
+            ({ family }) => {
+                const solver = new SketchSolver(Plane.XY);
+                try {
+                    const arc = solver.addArc(0, 0, 5, 0, 0, 5);
+                    const curve = addFreeCurve(solver, family, [2.404, 6.646, 2.829, 2.829, 6.646, 2.404]);
+                    const spec = tangentConstraintFor("arc", arc, family, curve)!;
+                    expect(spec.kind).toBe(curveTangentKind("arc", family));
+                    solver.addConstraint(spec);
+                    const outcome = solver.solve(true);
+                    expect(outcome.result.startsWith("Ok")).toBe(true);
+                    const measure = curveTangency(solver.entity(arc)!, solver.entity(curve)!);
+                    expect(measure.distance).toBeLessThan(1e-6);
+                    expect(measure.sinAngle).toBeLessThan(1e-3);
+                } finally {
+                    solver.dispose();
+                }
+            },
+        );
 
         test("TangentEllipseEllipse makes two ellipses touch tangentially", () => {
             const solver = new SketchSolver(Plane.XY, {
@@ -834,25 +837,26 @@ describe("SketchSolver curve entities", () => {
             }
         });
 
-        test.each(FREE_CASES)("TangentEllipse$label makes the free curve touch a pinned ellipse", ({
-            family,
-        }) => {
-            const { solver, ellipse } = solverWithEllipse([0, 0, 10, 0, 0, 5]);
-            try {
-                pinEllipseFrame(solver, ellipse);
-                const curve = addFreeCurve(solver, family, [10.2, -3, 10.4, 0, 10.2, 3]);
-                const spec = tangentConstraintFor("ellipse", ellipse, family, curve)!;
-                expect(spec.kind).toBe(curveTangentKind("ellipse", family));
-                solver.addConstraint(spec);
-                const outcome = solver.solve(true);
-                expect(outcome.result.startsWith("Ok")).toBe(true);
-                const measure = curveTangency(solver.entity(curve)!, solver.entity(ellipse)!);
-                expect(measure.distance).toBeLessThan(1e-6);
-                expect(measure.sinAngle).toBeLessThan(1e-3);
-            } finally {
-                solver.dispose();
-            }
-        });
+        test.each(FREE_CASES)(
+            "TangentEllipse$label makes the free curve touch a pinned ellipse",
+            ({ family }) => {
+                const { solver, ellipse } = solverWithEllipse([0, 0, 10, 0, 0, 5]);
+                try {
+                    pinEllipseFrame(solver, ellipse);
+                    const curve = addFreeCurve(solver, family, [10.2, -3, 10.4, 0, 10.2, 3]);
+                    const spec = tangentConstraintFor("ellipse", ellipse, family, curve)!;
+                    expect(spec.kind).toBe(curveTangentKind("ellipse", family));
+                    solver.addConstraint(spec);
+                    const outcome = solver.solve(true);
+                    expect(outcome.result.startsWith("Ok")).toBe(true);
+                    const measure = curveTangency(solver.entity(curve)!, solver.entity(ellipse)!);
+                    expect(measure.distance).toBeLessThan(1e-6);
+                    expect(measure.sinAngle).toBeLessThan(1e-3);
+                } finally {
+                    solver.dispose();
+                }
+            },
+        );
 
         test("TangentConicConic makes two conics touch apex to apex", () => {
             const solver = new SketchSolver(Plane.XY);
@@ -872,25 +876,26 @@ describe("SketchSolver curve entities", () => {
             }
         });
 
-        test.each(FREE_CASES)("TangentConic$label makes the conic and the free curve touch apex to apex", ({
-            family,
-        }) => {
-            const solver = new SketchSolver(Plane.XY);
-            try {
-                const conic = solver.addConic(0, 0, 5, 10, 10, 0, 0.5);
-                const curve = addFreeCurve(solver, family, [0, 10.4, 5, 0.4, 10, 10.4]);
-                const spec = tangentConstraintFor("conic", conic, family, curve)!;
-                expect(spec.kind).toBe(curveTangentKind("conic", family));
-                solver.addConstraint(spec);
-                const outcome = solver.solve(true);
-                expect(outcome.result.startsWith("Ok")).toBe(true);
-                const measure = curveTangency(solver.entity(conic)!, solver.entity(curve)!);
-                expect(measure.distance).toBeLessThan(1e-6);
-                expect(measure.sinAngle).toBeLessThan(1e-3);
-            } finally {
-                solver.dispose();
-            }
-        });
+        test.each(FREE_CASES)(
+            "TangentConic$label makes the conic and the free curve touch apex to apex",
+            ({ family }) => {
+                const solver = new SketchSolver(Plane.XY);
+                try {
+                    const conic = solver.addConic(0, 0, 5, 10, 10, 0, 0.5);
+                    const curve = addFreeCurve(solver, family, [0, 10.4, 5, 0.4, 10, 10.4]);
+                    const spec = tangentConstraintFor("conic", conic, family, curve)!;
+                    expect(spec.kind).toBe(curveTangentKind("conic", family));
+                    solver.addConstraint(spec);
+                    const outcome = solver.solve(true);
+                    expect(outcome.result.startsWith("Ok")).toBe(true);
+                    const measure = curveTangency(solver.entity(conic)!, solver.entity(curve)!);
+                    expect(measure.distance).toBeLessThan(1e-6);
+                    expect(measure.sinAngle).toBeLessThan(1e-3);
+                } finally {
+                    solver.dispose();
+                }
+            },
+        );
 
         test.each([
             {
@@ -1043,36 +1048,37 @@ describe("SketchSolver curve entities", () => {
     });
 
     describe("coincidence across families", () => {
-        test.each(FREE_CASES)("a $label pole coincident with a line end survives editing another pole", ({
-            family,
-        }) => {
-            const solver = new SketchSolver(Plane.XY);
-            try {
-                const curve = addFreeCurve(solver, family, [0, 0, 10, 10, 20, 0]);
-                // degree elevation keeps the ends put, so the last control pole is (20, 0)
-                const lastPole = entityPointCount(solver.entity(curve)!) - 1;
-                const line = solver.addLine(20.3, 0.4, 30, 5);
-                solver.addConstraint({
-                    kind: ConstraintKind.P2PCoincident,
-                    refs: [ref(curve, lastPole), ref(line, 0)],
-                });
-                expect(solver.solve(true).result.startsWith("Ok")).toBe(true);
+        test.each(FREE_CASES)(
+            "a $label pole coincident with a line end survives editing another pole",
+            ({ family }) => {
+                const solver = new SketchSolver(Plane.XY);
+                try {
+                    const curve = addFreeCurve(solver, family, [0, 0, 10, 10, 20, 0]);
+                    // degree elevation keeps the ends put, so the last control pole is (20, 0)
+                    const lastPole = entityPointCount(solver.entity(curve)!) - 1;
+                    const line = solver.addLine(20.3, 0.4, 30, 5);
+                    solver.addConstraint({
+                        kind: ConstraintKind.P2PCoincident,
+                        refs: [ref(curve, lastPole), ref(line, 0)],
+                    });
+                    expect(solver.solve(true).result.startsWith("Ok")).toBe(true);
 
-                solver.setPointPosition(ref(curve, 1), 10, 16);
-                const outcome = solver.solve(true);
-                expect(outcome.result.startsWith("Ok")).toBe(true);
-                const pole = solver.pointOf(ref(curve, lastPole));
-                const end = solver.pointOf(ref(line, 0));
-                expect(pole[0]).toBeCloseTo(end[0], 6);
-                expect(pole[1]).toBeCloseTo(end[1], 6);
-                // the line's unconstrained end never moved
-                const freeEnd = solver.pointOf(ref(line, 1));
-                expect(freeEnd[0]).toBeCloseTo(30, 6);
-                expect(freeEnd[1]).toBeCloseTo(5, 6);
-            } finally {
-                solver.dispose();
-            }
-        });
+                    solver.setPointPosition(ref(curve, 1), 10, 16);
+                    const outcome = solver.solve(true);
+                    expect(outcome.result.startsWith("Ok")).toBe(true);
+                    const pole = solver.pointOf(ref(curve, lastPole));
+                    const end = solver.pointOf(ref(line, 0));
+                    expect(pole[0]).toBeCloseTo(end[0], 6);
+                    expect(pole[1]).toBeCloseTo(end[1], 6);
+                    // the line's unconstrained end never moved
+                    const freeEnd = solver.pointOf(ref(line, 1));
+                    expect(freeEnd[0]).toBeCloseTo(30, 6);
+                    expect(freeEnd[1]).toBeCloseTo(5, 6);
+                } finally {
+                    solver.dispose();
+                }
+            },
+        );
     });
 });
 

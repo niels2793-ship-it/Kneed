@@ -234,60 +234,60 @@ function editDepth(body: ParametricBodyNode, depth: number): void {
     body.setFeaturesEmitShapeChanged([{ ...e1, depth }, ...body.features.slice(1)]);
 }
 
-describe.each([
-    { operation: "fuse" as const },
-    { operation: "cut" as const },
-])("a press-pulled groove ceiling, base extrude edited ($operation)", ({ operation }) => {
-    test("normal edits keep working while the pressed face exists", () => {
-        const body = buildGrooveWithCeilingPress(operation);
-        editDepth(body, 50);
-        expect(errors(body)).toEqual([undefined, undefined, undefined]);
-        editDepth(body, 30);
-        expect(errors(body)).toEqual([undefined, undefined, undefined]);
-        // The pressed ceiling is still at z=25 with its tracked id.
-        expect(e3Ref(body)?.id).toContain(":ent3");
-        expect(e3Ref(body)?.normal?.z).toBeCloseTo(-1, 6);
-    });
-
-    test("consuming the pressed face fails as not-found, never adopts a stranger", () => {
-        const body = buildGrooveWithCeilingPress(operation);
-        const refBefore = e3Ref(body);
-        expect(refBefore?.normal?.z).toBeCloseTo(-1, 6);
-
-        // Box top at z=20 < the ceiling's z=25: the cut consumes the ceiling.
-        // Used to fail "Sketch profile match is ambiguous after rebuild" (the
-        // groove floor and back wall tie the ceiling's fingerprint).
-        editDepth(body, 20);
-        expect(errors(body)).toEqual([undefined, undefined, "Face not found after rebuild"]);
-        // The stored ref was NOT re-anchored onto a wrong face...
-        expect(e3Ref(body)).toEqual(refBefore);
-
-        // ...so restoring the depth self-heals.
-        editDepth(body, 40);
-        expect(errors(body)).toEqual([undefined, undefined, undefined]);
-        expect(e3Ref(body)?.id).toContain(":ent3");
-    });
-
-    test("no depth silently sweeps the floor or the box bottom", () => {
-        // Depth 15 used to adopt the groove FLOOR outright (score ratio past
-        // the clear-winner margin) and press it — no error at all; the box
-        // bottom (same -z normal, same edge count) is the next stranger.
-        for (const depth of [25, 24, 20, 15, 10]) {
+describe.each([{ operation: "fuse" as const }, { operation: "cut" as const }])(
+    "a press-pulled groove ceiling, base extrude edited ($operation)",
+    ({ operation }) => {
+        test("normal edits keep working while the pressed face exists", () => {
             const body = buildGrooveWithCeilingPress(operation);
-            editDepth(body, depth);
+            editDepth(body, 50);
+            expect(errors(body)).toEqual([undefined, undefined, undefined]);
+            editDepth(body, 30);
+            expect(errors(body)).toEqual([undefined, undefined, undefined]);
+            // The pressed ceiling is still at z=25 with its tracked id.
+            expect(e3Ref(body)?.id).toContain(":ent3");
+            expect(e3Ref(body)?.normal?.z).toBeCloseTo(-1, 6);
+        });
+
+        test("consuming the pressed face fails as not-found, never adopts a stranger", () => {
+            const body = buildGrooveWithCeilingPress(operation);
+            const refBefore = e3Ref(body);
+            expect(refBefore?.normal?.z).toBeCloseTo(-1, 6);
+
+            // Box top at z=20 < the ceiling's z=25: the cut consumes the ceiling.
+            // Used to fail "Sketch profile match is ambiguous after rebuild" (the
+            // groove floor and back wall tie the ceiling's fingerprint).
+            editDepth(body, 20);
             expect(errors(body)).toEqual([undefined, undefined, "Face not found after rebuild"]);
-        }
-    });
+            // The stored ref was NOT re-anchored onto a wrong face...
+            expect(e3Ref(body)).toEqual(refBefore);
 
-    test("the pick-time normal round-trips through the Serializer", () => {
-        const body = buildGrooveWithCeilingPress(operation);
-        expect(e3Ref(body)?.normal?.z).toBeCloseTo(-1, 6);
+            // ...so restoring the depth self-heals.
+            editDepth(body, 40);
+            expect(errors(body)).toEqual([undefined, undefined, undefined]);
+            expect(e3Ref(body)?.id).toContain(":ent3");
+        });
 
-        const restored = Serializer.deserializeObject(
-            body.document,
-            Serializer.serializeObject(body),
-        ) as ParametricBodyNode;
-        const e3 = restored.features.find((f) => f.id === "e3") as ExtrudeFeatureData;
-        expect(e3.source?.profiles[0].normal?.z).toBeCloseTo(-1, 6);
-    });
-});
+        test("no depth silently sweeps the floor or the box bottom", () => {
+            // Depth 15 used to adopt the groove FLOOR outright (score ratio past
+            // the clear-winner margin) and press it — no error at all; the box
+            // bottom (same -z normal, same edge count) is the next stranger.
+            for (const depth of [25, 24, 20, 15, 10]) {
+                const body = buildGrooveWithCeilingPress(operation);
+                editDepth(body, depth);
+                expect(errors(body)).toEqual([undefined, undefined, "Face not found after rebuild"]);
+            }
+        });
+
+        test("the pick-time normal round-trips through the Serializer", () => {
+            const body = buildGrooveWithCeilingPress(operation);
+            expect(e3Ref(body)?.normal?.z).toBeCloseTo(-1, 6);
+
+            const restored = Serializer.deserializeObject(
+                body.document,
+                Serializer.serializeObject(body),
+            ) as ParametricBodyNode;
+            const e3 = restored.features.find((f) => f.id === "e3") as ExtrudeFeatureData;
+            expect(e3.source?.profiles[0].normal?.z).toBeCloseTo(-1, 6);
+        });
+    },
+);

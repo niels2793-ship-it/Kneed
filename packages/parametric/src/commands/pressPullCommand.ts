@@ -255,7 +255,8 @@ export class PressPullCommand extends MultistepCommand {
 
     protected override beforeExecute(): void {
         // Leaves an open sketch first, as the extrude it hands off to does.
-        SketchEditor.exit();
+        // Finishing (not just leaving) selects its closed profiles, so they need no pick.
+        SketchEditor.getActive()?.finish();
         super.beforeExecute();
         this.selectionHandedOff = false;
     }

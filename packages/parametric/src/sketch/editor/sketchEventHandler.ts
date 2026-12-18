@@ -927,7 +927,7 @@ export class SketchEventHandler implements IEventHandler {
         } else if (this.selectedEntities.size > 0) {
             this.clearSelection(view);
         } else {
-            this.editor.exit();
+            this.editor.finish();
         }
     }
 

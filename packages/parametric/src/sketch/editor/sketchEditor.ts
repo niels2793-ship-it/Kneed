@@ -27,6 +27,7 @@ import {
     ViewUtils,
     type XYZ,
 } from "@chili3d/core";
+import { sketchProfiles } from "../../features/profileBuilder";
 import type { ParametricBodyNode } from "../../parametricBodyNode";
 import {
     type ArrayDraft,
@@ -1324,6 +1325,20 @@ export class SketchEditor implements IDisposable {
             this.node.document.application.mainWindow?.ribbon.closeTab("ribbon.tab.sketch");
             this.dispose();
         }
+    }
+
+    /**
+     * The user's own "done" (Escape, the Finish button, or Extrude/Revolve straight from the
+     * sketch): exits, then leaves a sketch with closed profiles selected, so the extrude takes
+     * its profiles straight away instead of asking for a face first. Exits forced by other
+     * commands (a new sketch, a view change) stay plain.
+     */
+    finish(): void {
+        if (this.disposed) return;
+        this.exit();
+        const profiles = sketchProfiles(this.node);
+        if (!profiles.isOk || profiles.value.outer.length === 0) return;
+        this.node.document.selection.setSelectedNodes([this.node], false);
     }
 
     /** Sets the sketch's visibility without recording an undo history record. */

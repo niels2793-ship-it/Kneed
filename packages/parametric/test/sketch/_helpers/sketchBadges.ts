@@ -86,12 +86,17 @@ export function badgeView() {
         value: {
             // an edge the kernel can offset (the offset-curve entity build asks it to)
             line: () =>
-                Result.ok({ isEqual: () => false, offset: () => Result.ok({ isEqual: () => false }) }),
+                Result.ok({
+                    isEqual: () => false,
+                    findSubShapes: () => [],
+                    offset: () => Result.ok({ isEqual: () => false }),
+                }),
             circle: () => Result.ok({ isEqual: () => false }),
             ellipse: () =>
                 Result.ok({ isEqual: () => false, offset: () => Result.ok({ isEqual: () => false }) }),
             wire: () => Result.ok({ isEqual: () => false }),
-            combine: () => Result.ok({ isEqual: () => false }),
+            // a finished sketch asks for its profiles; a bare compound has none
+            combine: () => Result.ok({ isEqual: () => false, findSubShapes: () => [] }),
         },
         writable: true,
         configurable: true,
