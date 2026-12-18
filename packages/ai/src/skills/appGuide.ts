@@ -147,7 +147,7 @@ The workflow to teach:
 - The only settings screen is the start screen (Home button in the title bar): Language, Theme (system by default) and 3D Navigation. They persist in the browser.
 - Units are millimetres and degrees everywhere, and no setting changes that.
 - The status bar holds the snap configuration: endpoint, midpoint, centre, perpendicular, intersection, tangent, on curve, on surface, plus snap tracking.
-- The AI assistant panel is toggled by {ai.toggleChat} (Ctrl+K). It starts docked open; drag its header to detach it into a floating window, and drag it back to re-dock. Its first use asks for provider, base URL, model and API key. Send with Ctrl+Enter or the send button, and images can be attached.`,
+- The AI assistant panel is toggled by {ai.toggleChat} (Ctrl+K). It starts docked open; drag its header to detach it into a floating window, and drag it back to re-dock. Its first use asks for provider, base URL, model and API key. Send with Ctrl+Enter or the send button, and images can be attached; the picture button next to + attaches the current view of the model.`,
 
     `## Kneed shortcuts on the Ontwerpen tab
 - Double-clicking a part in the viewport starts {feature.pressPull} on it; double-clicking a sketch opens it.

@@ -353,6 +353,7 @@ export default {
         "print.cameraConnecting": "Verbinden met de camera…",
         "print.cameraFailed":
             "De camera reageert niet. Staat de printer aan en in hetzelfde netwerk? Werkt het camerabeeld wel in Creality Print?",
+        "ai.attachView": "Stuur het beeld van het model mee",
         "measure.pinnedName": "Maat",
         "measure.pin": "Vastzetten: de maat blijft in het ontwerp staan",
         "command.modify.arrayArrows": "Reeks",

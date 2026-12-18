@@ -349,6 +349,7 @@ export default {
         "print.cameraConnecting": "正在连接摄像头…",
         "print.cameraFailed":
             "摄像头无响应。打印机是否开机并在同一网络？在 Creality Print 中摄像头是否正常？",
+        "ai.attachView": "附上当前模型视图",
         "measure.pinnedName": "尺寸",
         "measure.pin": "固定：在设计中保留此尺寸",
         "command.modify.arrayArrows": "阵列",

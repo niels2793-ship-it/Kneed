@@ -357,6 +357,7 @@ export default {
         "print.cameraConnecting": "Connecting to the camera…",
         "print.cameraFailed":
             "The camera does not respond. Is the printer on and on the same network? Does the camera work in Creality Print?",
+        "ai.attachView": "Attach the current view of the model",
         "measure.pinnedName": "Dimension",
         "measure.pin": "Pin: keep the dimension in the design",
         "command.modify.arrayArrows": "Pattern",

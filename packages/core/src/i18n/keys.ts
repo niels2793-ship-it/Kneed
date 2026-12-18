@@ -329,6 +329,7 @@ export const I18N_KEYS = [
     "command.modify.arrayArrows",
     "prompt.arrayArrows",
     "measure.pin",
+    "ai.attachView",
     "print.camera",
     "print.cameraOff",
     "print.cameraNoHost",

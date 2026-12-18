@@ -89,7 +89,7 @@ export function buildViewTools(): Tool[] {
  * ~1568px anyway, so a full-Retina PNG (a few MB of base64 each) buys nothing — and a verifying
  * run accumulates one screenshot per check in the resent history.
  */
-const SCREENSHOT_IMAGE: ToImageOptions = { maxSize: 1568, mimeType: "image/jpeg", quality: 0.85 };
+export const SCREENSHOT_IMAGE: ToImageOptions = { maxSize: 1568, mimeType: "image/jpeg", quality: 0.85 };
 
 /**
  * The viewport image as a tool result: the JSON payload plus the screenshot itself, so the model

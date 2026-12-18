@@ -63,6 +63,7 @@ import {
 import { buildTools } from "./tools";
 import { type AskRequest, setAskHandler } from "./tools/askUser";
 import { findNode, getDocument } from "./tools/documentContext";
+import { SCREENSHOT_IMAGE } from "./tools/viewTools";
 
 /**
  * How much of the model's window the resent history may fill before the oldest turns are dropped.
@@ -721,10 +722,24 @@ export class ChatPanel extends HTMLElement {
             },
             svg({ className: style.attachIcon, icon: "icon-plus" }),
         );
+        const viewButton = button(
+            {
+                className: style.attachButton,
+                title: I18n.translate("ai.attachView"),
+                onclick: () => this.attachView(),
+            },
+            svg({ className: style.attachIcon, icon: "icon-image" }),
+        );
         this.composerCard = div(
             { className: style.composerCard },
             this.input,
-            div({ className: style.composerBar }, attachButton, this.createContextMeter(), this.sendButton),
+            div(
+                { className: style.composerBar },
+                attachButton,
+                viewButton,
+                this.createContextMeter(),
+                this.sendButton,
+            ),
         );
         return div({ className: style.composer }, this.composerCard);
     }
@@ -1270,6 +1285,25 @@ export class ChatPanel extends HTMLElement {
         const height = Math.min(this.input.scrollHeight, 140);
         this.input.style.height = `${height}px`;
         this.input.style.overflowY = this.input.scrollHeight > 140 ? "auto" : "hidden";
+    }
+
+    /**
+     * Sends what the user sees along with the next message, so "why does this print badly?" or
+     * "make this stronger" is asked about the model in view — the assistant can take its own
+     * screenshots too, but a question about the screen is clearest with the screen attached.
+     */
+    private attachView() {
+        let view: IView | undefined;
+        try {
+            view = globalThis.app?.activeView;
+        } catch {
+            return; // no application yet
+        }
+        if (!view) return;
+        const image = splitDataUrl(view.toImage(SCREENSHOT_IMAGE));
+        this.pendingImages.push({ mediaType: image.mediaType || "image/png", data: image.data });
+        this.renderImagePreview();
+        this.input.focus();
     }
 
     private addImage(file: File) {

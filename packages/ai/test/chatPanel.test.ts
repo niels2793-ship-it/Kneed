@@ -616,6 +616,17 @@ describe("ChatPanel", () => {
         });
     });
 
+    test("attaches the view the user sees to the next message", () => {
+        rs.stubGlobal("app", { activeView: { toImage: () => "data:image/jpeg;base64,QUJD" } });
+        try {
+            const panel = new ChatPanel();
+            (panel as any).attachView();
+            expect((panel as any).pendingImages).toEqual([{ mediaType: "image/jpeg", data: "QUJD" }]);
+        } finally {
+            rs.unstubAllGlobals();
+        }
+    });
+
     test("counts an inline image by what base64 costs, not by its length", () => {
         // 300k characters of base64 against a 200k window: four characters to the token puts it at
         // 75k and it fits. The tokenizer has no word boundaries to work with there and spends ~1.44
