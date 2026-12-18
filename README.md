@@ -11,7 +11,7 @@ Onder [Releases → nieuwste](https://github.com/niels2793-ship-it/Kneed/release
 staat de installer (`Kneed_…_x64-setup.exe`). Kneed meldt bij het opstarten wanneer er een
 nieuwere versie is.
 
-Kneed is gratis. Vind je het handig? [Steun Kneed op Ko-fi](https://ko-fi.com/niels270393).
+Kneed is gratis. Vind je het handig? [Steun Kneed op Ko-fi](https://ko-fi.com/kneed).
 
 ## Wat het kan
 

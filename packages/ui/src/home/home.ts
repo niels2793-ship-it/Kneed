@@ -228,7 +228,7 @@ export class Home extends HTMLElement {
             {},
             div(
                 { className: style.socialPanel },
-                this.link("support", "https://ko-fi.com/niels270393", "icon-heart", "home.support"),
+                this.link("support", "https://ko-fi.com/kneed", "icon-heart", "home.support"),
                 this.link("chili3d", "https://github.com/xiangechen/chili3d", "icon-github", "home.basedOn"),
             ),
             div({ className: style.disclaimer, textContent: new Localize("home.disclaimer") }),

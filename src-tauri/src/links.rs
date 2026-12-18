@@ -9,7 +9,7 @@ use tauri_plugin_opener::OpenerExt;
 /// The address behind a link name; none for a name Kneed does not know.
 pub fn link_url(which: &str) -> Option<&'static str> {
     match which {
-        "support" => Some("https://ko-fi.com/niels270393"),
+        "support" => Some("https://ko-fi.com/kneed"),
         "source" => Some("https://github.com/niels2793-ship-it/Kneed"),
         "chili3d" => Some("https://github.com/xiangechen/chili3d"),
         _ => None,
@@ -28,7 +28,7 @@ mod tests {
 
     #[test]
     fn only_known_links_open() {
-        assert_eq!(link_url("support"), Some("https://ko-fi.com/niels270393"));
+        assert_eq!(link_url("support"), Some("https://ko-fi.com/kneed"));
         assert_eq!(link_url("https://example.com"), None);
     }
 }
