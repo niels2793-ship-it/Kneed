@@ -332,6 +332,12 @@
     z-index: 5;
 }
 
+.tour[hidden],
+.tourSkip[hidden],
+.tourCounter[hidden] {
+    display: none;
+}
+
 .tourHead {
     display: flex;
     justify-content: space-between;
