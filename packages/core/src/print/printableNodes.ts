@@ -4,6 +4,7 @@
 import type { IDocument } from "../document";
 import { type INode, ShapeNode, type VisualNode } from "../model";
 import { ShapeTypes } from "../shape";
+import { activePlate, plateOf } from "./plates";
 import { type SupportRole, supportRoleOf } from "./supportRole";
 
 /** Where Kneed keeps the chosen printer's bed size, and the event that announces a change. */
@@ -41,16 +42,28 @@ function isSolidNode(node: INode): node is ShapeNode {
     return type === ShapeTypes.compound && shape.value.findSubShapes(ShapeTypes.solid).length > 0;
 }
 
-/** Solids only: a sketch or a loose wire has no volume to print, a support blocker is no part. */
-export function printableNodes(document: IDocument): VisualNode[] {
+/**
+ * Solids only: a sketch or a loose wire has no volume to print, a support blocker is no part.
+ * Only the parts on the plate the Printen panel works on (`allPlates` for every plate).
+ */
+export function printableNodes(document: IDocument, allPlates = false): VisualNode[] {
+    const plate = activePlate(document);
     return document.modelManager.findNodes(
-        (node) => isSolidNode(node) && supportRoleOf(document, node) === undefined,
+        (node) =>
+            isSolidNode(node) &&
+            supportRoleOf(document, node) === undefined &&
+            (allPlates || plateOf(node) === plate),
     ) as VisualNode[];
 }
 
 /** The visible solids that block or force supports instead of being printed. */
 export function supportModifiers(document: IDocument): { node: VisualNode; role: SupportRole }[] {
     return document.modelManager
-        .findNodes((node) => isSolidNode(node) && supportRoleOf(document, node) !== undefined)
+        .findNodes(
+            (node) =>
+                isSolidNode(node) &&
+                supportRoleOf(document, node) !== undefined &&
+                plateOf(node) === activePlate(document),
+        )
         .map((node) => ({ node: node as VisualNode, role: supportRoleOf(document, node) as SupportRole }));
 }

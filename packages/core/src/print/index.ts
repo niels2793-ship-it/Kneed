@@ -3,6 +3,7 @@
 
 export * from "./hingeGeometry";
 export * from "./partSettings";
+export * from "./plates";
 export * from "./printableNodes";
 export * from "./printCheck";
 export * from "./printSettings";

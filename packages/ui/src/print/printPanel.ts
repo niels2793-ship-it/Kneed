@@ -46,6 +46,7 @@ import { type GcodeLayer, parseGcode } from "./gcode";
 import { GcodePreview } from "./gcodePreview";
 import { showLayerView } from "./layerView";
 import { NetworkSend } from "./networkSend";
+import { PlatePicker } from "./platePicker";
 import { PrintHistoryView } from "./printHistoryView";
 import style from "./printPanel.module.css";
 import {
@@ -198,6 +199,7 @@ export class PrintPanel extends HTMLElement {
             { className: style.form },
             div({ className: style.hint, textContent: new Localize("print.hint") }),
             this.bedTools(),
+            new PlatePicker(),
             this.field("print.printer", this.printerSelect),
             this.field("print.quality", this.processSelect),
             this.field("print.filament", this.filamentSelect),
