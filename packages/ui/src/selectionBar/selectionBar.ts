@@ -38,7 +38,7 @@ export const SINGLE_PART_TOOLS: CommandKeys[] = [
     "modify.layFlat",
     "modify.scale",
     "modify.mirror",
-    "modify.array",
+    "modify.arrayArrows",
     "edit.hideSelected",
     "modify.deleteNode",
 ];

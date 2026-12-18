@@ -74,7 +74,7 @@ export const Chili3dShortcuts: ShortcutMap = {
     "create.extrude": "p",
     "modify.moveArrows": "m",
     "modify.move": "shift+m",
-    "modify.array": "shift+a",
+    "modify.arrayArrows": "shift+a",
     "boolean.common": "shift+i",
     "modify.explode": "x",
     "modify.fillet": "shift+f",

@@ -59,7 +59,7 @@ const MENU_SECTIONS: readonly (readonly string[])[] = [
         "modify.duplicate",
         "modify.align",
         "modify.mirror",
-        "modify.array",
+        "modify.arrayArrows",
         "modify.scale",
     ],
     [

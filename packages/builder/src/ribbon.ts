@@ -58,13 +58,14 @@ export const DefaultRibbon: RibbonTabProfile[] = [
                 groupName: "ribbon.group.modify",
                 items: [
                     "modify.move",
-                    ["modify.rotate", "modify.mirror", "modify.array"],
+                    ["modify.rotate", "modify.mirror", "modify.arrayArrows"],
                     ["modify.trim", "modify.extend", "modify.shell"],
                     ["modify.split", "modify.sew", "modify.simplifyShape"],
                     ["modify.fillet", "modify.chamfer", "modify.explode"],
                     ["modify.deleteNode", "modify.removeShapes", "modify.removeFeature"],
                 ],
                 collapsedItems: [
+                    "modify.array",
                     "modify.break",
                     "modify.paintBucket",
                     "modify.brushAdd",
@@ -298,7 +299,7 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
                 items: [
                     "modify.move",
                     ["modify.rotate", "modify.mirror", "modify.detach"],
-                    ["modify.deleteNode", "modify.paintBucket", "modify.array"],
+                    ["modify.deleteNode", "modify.paintBucket", "modify.arrayArrows"],
                 ],
             },
             {

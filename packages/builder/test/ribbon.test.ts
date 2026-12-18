@@ -222,7 +222,7 @@ describe("ParametricRibbonProfiles", () => {
             "modify.detach",
             "modify.deleteNode",
             "modify.paintBucket",
-            "modify.array",
+            "modify.arrayArrows",
         ]);
         expect(tab!.groups.some((g) => g.groupName === "ribbon.group.modify")).toBe(false);
     });
@@ -275,7 +275,7 @@ describe("ParametricRibbonProfiles", () => {
             "modify.detach",
             "modify.deleteNode",
             "modify.paintBucket",
-            "modify.array",
+            "modify.arrayArrows",
             "annotate.dimension",
             "annotate.radius",
             "annotate.diameter",

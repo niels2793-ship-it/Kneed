@@ -93,6 +93,20 @@ function otherPartBoxes(document: IDocument, moving: readonly VisualNode[]): Con
     return boxes;
 }
 
+/** The box around all the parts, in world millimetres. */
+function ownBox(nodes: readonly VisualNode[]): ContactBox | undefined {
+    const lo = [Infinity, Infinity, Infinity];
+    const hi = [-Infinity, -Infinity, -Infinity];
+    for (const node of nodes) {
+        const box = node.boundingBox();
+        if (!box) continue;
+        [box.min.x, box.min.y, box.min.z].forEach((v, i) => (lo[i] = Math.min(lo[i], v)));
+        [box.max.x, box.max.y, box.max.z].forEach((v, i) => (hi[i] = Math.max(hi[i], v)));
+    }
+    if (!Number.isFinite(lo[0])) return undefined;
+    return { min: { x: lo[0], y: lo[1], z: lo[2] }, max: { x: hi[0], y: hi[1], z: hi[2] } };
+}
+
 function centerOf(nodes: readonly VisualNode[]): XYZ | undefined {
     const lo = [Infinity, Infinity, Infinity];
     const hi = [-Infinity, -Infinity, -Infinity];
@@ -181,15 +195,26 @@ export class MoveArrowsHandler extends AxisDragHandler {
     /** The other visible parts, which a dragged arrow slides up against. */
     private readonly _others: ContactBox[];
 
+    /**
+     * `copies`, when given, makes this a pattern rather than a move: the parts stay put, the
+     * arrows set the step between copies, `copies()` of them in all (the originals counted),
+     * and there are no turn rings. The originals' own box is then one more thing to slide up
+     * against, so the first copy lands flush beside them.
+     */
     constructor(
         document: IDocument,
         controller: AsyncController,
         readonly nodes: readonly VisualNode[],
         private readonly center: XYZ,
+        private readonly copies?: () => number,
     ) {
         super(document, controller);
         this._ghost = worldMeshes(nodes);
         this._others = otherPartBoxes(document, nodes);
+        if (copies !== undefined) {
+            const own = ownBox(nodes);
+            if (own !== undefined) this._others.push(own);
+        }
         this.start();
     }
 
@@ -316,15 +341,31 @@ export class MoveArrowsHandler extends AxisDragHandler {
         return !this.isIdentity;
     }
 
+    /** The placement of every copy after the originals, for a pattern; empty for a move. */
+    get copyTransforms(): Matrix4[] {
+        const count = this.copies?.() ?? 0;
+        const out: Matrix4[] = [];
+        for (let i = 1; i < count; i++) {
+            const step = this.offset.multiply(i);
+            out.push(Matrix4.fromTranslation(step.x, step.y, step.z));
+        }
+        return out;
+    }
+
     protected override buildPreview(): DragPreview {
         if (this.isIdentity) return { meshes: [] };
-        const m = this.transform;
-        const meshes = this._ghost.map((mesh) => {
+        if (this.copies !== undefined) {
+            return { meshes: this.copyTransforms.flatMap((m) => this.ghostAt(m)) };
+        }
+        return { meshes: this.ghostAt(this.transform), hide: [...this.nodes] };
+    }
+
+    private ghostAt(m: Matrix4): ShapeMeshData[] {
+        return this._ghost.map((mesh) => {
             const moved = { ...mesh, position: new Float32Array(m.ofPoints(mesh.position)) };
             const normal = (mesh as FaceMeshData).normal;
             return normal ? { ...moved, normal: new Float32Array(m.ofVectors(normal)) } : moved;
         });
-        return { meshes, hide: [...this.nodes] };
     }
 
     protected override onHover(view: IView, event: PointerEvent): void {
@@ -358,6 +399,7 @@ export class MoveArrowsHandler extends AxisDragHandler {
             for (const mesh of meshes) {
                 this._triadIds.push(context.displayMesh([mesh], { meshOpacity: 1, onTop: true }));
             }
+            if (this.copies !== undefined) return;
             const ring: EdgeMeshData = {
                 position: new Float32Array(this.ringAt(start, i)),
                 color: lit(i + 3) ? AXIS_HOVER_COLORS[i] : AXIS_COLORS[i],
@@ -404,7 +446,7 @@ export class MoveArrowsHandler extends AxisDragHandler {
             }
         };
         AXES.forEach((axis, i) => consider(i, start, start.add(axis.multiply(this.handleLength)), a));
-        if (best !== undefined) return best;
+        if (best !== undefined || this.copies !== undefined) return best;
         AXES.forEach((axis, i) => {
             const pts = this.ringAt(start, i);
             for (let k = 0; k < pts.length; k += 6) {
@@ -457,18 +499,7 @@ export class MoveArrowsCommand extends CancelableCommand {
     }
 
     private async pickParts(): Promise<VisualNode[]> {
-        const selected = this.document.selection.getSelectedVisualNodes().filter(movableByArrows);
-        if (selected.length > 0) return selected;
-        // A face or edge picked by clicking through: the part it belongs to is what moves.
-        const owners = new Set(this.document.selection.getSelectedShapes().map((shape) => shape.owner.node));
-        const fromShapes = [...owners].filter(movableByArrows);
-        if (fromShapes.length > 0) return fromShapes;
-        this.controller = new AsyncController();
-        const picked = await this.document.picker.pickNode("prompt.select.models", this.controller, {
-            multi: true,
-            nodeFilter: { allow: movableByArrows },
-        });
-        return picked.filter(movableByArrows);
+        return pickMovableParts(this.document, () => (this.controller = new AsyncController()));
     }
 
     private apply(nodes: readonly VisualNode[], transform: Matrix4): void {
@@ -501,4 +532,95 @@ function moveBy(node: VisualNode, transform: Matrix4): void {
     if (apply === undefined) node.transform = node.transform.multiply(transform);
     else if (apply.call(node, transform) === false)
         PubSub.default.pub("showToast", "toast.node.transformRefused");
+}
+
+/**
+ * The parts a move or pattern works on: the picked parts, else the parts owning a picked face or
+ * edge (clicked through), else a fresh pick.
+ */
+async function pickMovableParts(
+    document: IDocument,
+    newController: () => AsyncController,
+): Promise<VisualNode[]> {
+    const selected = document.selection.getSelectedVisualNodes().filter(movableByArrows);
+    if (selected.length > 0) return selected;
+    const owners = new Set(document.selection.getSelectedShapes().map((shape) => shape.owner.node));
+    const fromShapes = [...owners].filter(movableByArrows);
+    if (fromShapes.length > 0) return fromShapes;
+    const picked = await document.picker.pickNode("prompt.select.models", newController(), {
+        multi: true,
+        nodeFilter: { allow: movableByArrows },
+    });
+    return picked.filter(movableByArrows);
+}
+
+/** Fewest copies a pattern makes, the originals counted: one would be no pattern at all. */
+const MIN_COPIES = 2;
+
+/**
+ * Shapr3D-style pattern of loose parts: three arrows on the parts; drag one (or type a number)
+ * to set the step between copies along it, and the copies hang as ghosts while you do. The
+ * first copy sticks flush beside the originals, or against another part. The count is in the
+ * panel and the ghosts follow it at once. Enter or the check mark places the copies.
+ */
+@command({
+    key: "modify.arrayArrows",
+    icon: "icon-array",
+})
+export class ArrayArrowsCommand extends CancelableCommand {
+    private handler?: MoveArrowsHandler;
+
+    @property("common.count")
+    get count(): number {
+        return this.getPrivateValue("count", 3);
+    }
+    set count(value: number) {
+        const copies = Math.max(MIN_COPIES, Math.round(value));
+        this.setProperty("count", copies, () => this.handler?.refresh());
+    }
+
+    protected override async executeAsync(): Promise<void> {
+        const nodes = await pickMovableParts(this.document, () => (this.controller = new AsyncController()));
+        if (nodes.length === 0) return;
+        const center = centerOf(nodes);
+        if (center === undefined) return;
+
+        this.controller = new AsyncController();
+        const handler = new MoveArrowsHandler(
+            this.document,
+            this.controller,
+            nodes,
+            center,
+            () => this.count,
+        );
+        this.handler = handler;
+        try {
+            await this.document.picker.pickAsync(
+                handler,
+                "prompt.arrayArrows",
+                this.controller,
+                "none",
+                "draw",
+            );
+        } finally {
+            this.handler = undefined;
+            handler.dispose();
+        }
+        if (this.controller.result?.status !== "success" || handler.isIdentity) return;
+        this.placeCopies(nodes, handler.copyTransforms);
+    }
+
+    private placeCopies(nodes: readonly VisualNode[], transforms: readonly Matrix4[]): void {
+        Transaction.execute(this.document, "excute modify.arrayArrows", () => {
+            for (const node of nodes) {
+                let after: INode = node;
+                for (const transform of transforms) {
+                    const copy = cloneForCopyNode(node, transform);
+                    node.parent?.insertAfter(after, copy);
+                    after = copy;
+                }
+            }
+            this.document.visual.update();
+        });
+    }
 }

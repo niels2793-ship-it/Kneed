@@ -75,7 +75,7 @@ const MOVE_COMMANDS = new Set([
     "modify.moveArrows",
     "modify.move",
     "modify.rotate",
-    "modify.array",
+    "modify.arrayArrows",
     "modify.duplicate",
 ]);
 const VIEW_COMMANDS = new Set(["edit.hideSelected", "edit.showAll", "edit.isolate", "measure.length"]);

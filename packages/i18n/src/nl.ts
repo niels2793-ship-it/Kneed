@@ -245,7 +245,7 @@ export default {
         "command.measure.angle": "Hoek",
         "command.measure.length": "Lengte",
         "command.measure.select": "Selecteren",
-        "command.modify.array": "Reeks",
+        "command.modify.array": "Reeks (cirkel, rooster, langs lijn)",
         "command.modify.break": "Onderbreken",
         "command.modify.brushAdd": "Penseel toevoegen",
         "command.modify.brushClear": "Penseel wissen",
@@ -344,6 +344,9 @@ export default {
         "command.sketch.drawRect": "Rechthoek tekenen",
         "command.sketch.drawCircle": "Cirkel tekenen",
         "command.modify.moveArrows": "Verplaatsen",
+        "command.modify.arrayArrows": "Reeks",
+        "prompt.arrayArrows":
+            "Sleep een pijl voor de afstand tussen de kopieën, of typ een maat; het aantal staat bovenin",
         "prompt.moveArrows":
             "Sleep een pijl (schuiven) of boogje (draaien), of typ een maat; Enter om af te ronden",
         "home.tip7":

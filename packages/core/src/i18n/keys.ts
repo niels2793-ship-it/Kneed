@@ -326,6 +326,8 @@ export const I18N_KEYS = [
     "command.sketch.drawCircle",
     "command.modify.moveArrows",
     "prompt.moveArrows",
+    "command.modify.arrayArrows",
+    "prompt.arrayArrows",
     "home.tip7",
     "home.tip8",
     "home.tip9",
