@@ -227,4 +227,7 @@ vertrouwde **Opslaan als**-venster; **Opslaan als bestand** bewaart zo ook het o
 
 ## Nieuwe versie
 
-Kneed kijkt bij het opstarten of er een nieuwere versie is en biedt dan de download aan.
+Kneed kijkt bij het opstarten of er een nieuwere versie is. Kies dan **Nu bijwerken**: Kneed
+downloadt de nieuwe versie, sluit, installeert hem met alleen een voortgangsbalk en opent
+daarna vanzelf weer. Sla eerst je werk op. Lukt de download niet, dan biedt Kneed de
+downloadpagina aan. (Een versie van vóór deze functie werk je nog één keer met de hand bij.)

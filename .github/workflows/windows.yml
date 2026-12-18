@@ -54,9 +54,11 @@ jobs:
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
-                  # versie.txt: the commit this installer was built from; Kneed compares it with
-                  # its own (GITHUB_SHA, baked in at build time) to offer an update.
-                  echo "$GITHUB_SHA" > versie.txt
+                  # versie.txt: the commit this installer was built from, then the installer's
+                  # name; Kneed compares the commit with its own (GITHUB_SHA, baked in at build
+                  # time) and downloads that installer to update itself.
+                  installer=$(ls src-tauri/target/release/bundle/nsis/*.exe | head -n 1)
+                  printf '%s\n%s\n' "$GITHUB_SHA" "$(basename "$installer")" > versie.txt
                   gh release delete nieuwste --yes --cleanup-tag || true
                   gh release create nieuwste \
                       --title "Kneed – nieuwste versie" \

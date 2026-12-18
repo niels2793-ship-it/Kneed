@@ -8,8 +8,8 @@ Fusion, en slicet en print zoals Creality Print — zonder van programma te wiss
 ## Downloaden
 
 Onder [Releases → nieuwste](https://github.com/niels2793-ship-it/Kneed/releases/tag/nieuwste)
-staat de installer (`Kneed_…_x64-setup.exe`). Kneed meldt bij het opstarten wanneer er een
-nieuwere versie is.
+staat de installer (`Kneed_…_x64-setup.exe`). Daarna werkt Kneed zichzelf bij: bij het
+opstarten meldt hij een nieuwere versie en installeert die met één klik.
 
 Kneed is gratis. Vind je het handig? [Steun Kneed op Ko-fi](https://ko-fi.com/kneed).
 
