@@ -53,6 +53,7 @@ import {
 } from "../sketchModel";
 import { textContoursMesh, textEntityDistance } from "../sketchText";
 import { constraintTargetEntities } from "../solverEntities";
+import { editEntitySize } from "./entitySizeEdit";
 import { applyConstraintIcon, type BadgeSymbol, badgeSymbol, isBadgeEventTarget } from "./sketchAnnotations";
 import style from "./sketchAnnotations.module.css";
 import type { SketchActivePick, SketchEditor, SketchEntityHit, SketchEntityTypeFilter } from "./sketchEditor";
@@ -678,7 +679,8 @@ export class SketchEventHandler implements IEventHandler {
      * (`SketchAnnotationManager`); this is the way in for everything else about the pattern —
      * its reference, the geometry it copies, its removal and its dissolution.
      *
-     * Anything else the sketch could double-click belongs to no tool, and is left alone.
+     * A line, circle or arc that is no copy types its size instead (`editEntitySize`), as in
+     * Shapr3D; anything else the sketch could double-click is left alone.
      */
     doubleClick(view: IView, event: MouseEvent): void {
         const entityId = this.hitTestEntity(view, event as PointerEvent)?.entityId;
@@ -687,9 +689,19 @@ export class SketchEventHandler implements IEventHandler {
             this.editor.editText(entityId);
             return;
         }
-        const array = entityId === undefined ? undefined : this.editor.solver.arrayOf(entityId);
-        if (array === undefined) return;
-        this.editor.editArray(array.id);
+        if (entityId === undefined) return;
+        const array = this.editor.solver.arrayOf(entityId);
+        if (array !== undefined) {
+            this.editor.editArray(array.id);
+            return;
+        }
+        // anything else with a size of its own — a line, a circle, an arc — types that size;
+        // the double-click's own first click selected and hovered it, and those highlights
+        // would stay where the line was before the new size moved it
+        if (editEntitySize(this.editor, entityId)) {
+            this.clearSelection(view);
+            this.clearHover(view);
+        }
     }
 
     /**

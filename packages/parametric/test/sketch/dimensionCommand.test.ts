@@ -640,3 +640,82 @@ describe("DimensionCommand", () => {
         }
     });
 });
+
+// Shapr3D's way to size what is already drawn: double-click it and type.
+describe("double-clicking a line or circle", () => {
+    test("places the length on a line and asks for its value", async () => {
+        const { doc, view, dialog, restore } = setup();
+        try {
+            const node = new SketchNode({ document: doc, plane: Plane.XY });
+            const editor = SketchEditor.enter(node);
+            editor.solver.addLine(0, 0, 100, 0);
+            editor.solve(true);
+            const handler = doc.visual.eventHandler as SketchEventHandler;
+
+            handler.doubleClick(view, pointerEvent(450, 300));
+            await tick();
+            expect(dialogInput(dialog).value).toBe("100.00");
+            const constraints = editor.solver.toData().constraints;
+            expect(constraints.map((x) => x.kind)).toEqual([ConstraintKind.P2PDistance]);
+
+            confirmDialog(dialog, "80");
+            await tick();
+            expect(editor.solver.toData().constraints[0].datum).toBeCloseTo(80);
+            expect(node.data.constraints.length).toBe(1);
+            editor.exit();
+        } finally {
+            restore();
+        }
+    });
+
+    test("opens the dimension a line already has instead of adding a second", async () => {
+        const { doc, view, dialog, restore } = setup();
+        try {
+            const node = new SketchNode({ document: doc, plane: Plane.XY });
+            const editor = SketchEditor.enter(node);
+            const line = editor.solver.addLine(0, 0, 100, 0);
+            editor.solver.addConstraint({
+                kind: ConstraintKind.P2PDistance,
+                refs: [
+                    { entityId: line, pointIndex: 1 },
+                    { entityId: line, pointIndex: 0 },
+                ],
+                datum: 100,
+            });
+            editor.solve(true);
+            const handler = doc.visual.eventHandler as SketchEventHandler;
+
+            handler.doubleClick(view, pointerEvent(450, 300));
+            await tick();
+            confirmDialog(dialog, "70");
+            await tick();
+            const constraints = editor.solver.toData().constraints;
+            expect(constraints.length).toBe(1);
+            expect(constraints[0].datum).toBeCloseTo(70);
+            editor.exit();
+        } finally {
+            restore();
+        }
+    });
+
+    test("cancelling the value takes the new dimension away again", async () => {
+        const { doc, view, dialog, restore } = setup();
+        try {
+            const node = new SketchNode({ document: doc, plane: Plane.XY });
+            const editor = SketchEditor.enter(node);
+            editor.solver.addCircle(50, 0, 30);
+            editor.solve(true);
+            const handler = doc.visual.eventHandler as SketchEventHandler;
+
+            handler.doubleClick(view, pointerEvent(480, 300)); // on the rim
+            await tick();
+            expect(dialogInput(dialog).value).toBe("60.00"); // read as a diameter
+            cancelDialog(dialog);
+            await tick();
+            expect(editor.solver.toData().constraints.length).toBe(0);
+            editor.exit();
+        } finally {
+            restore();
+        }
+    });
+});
