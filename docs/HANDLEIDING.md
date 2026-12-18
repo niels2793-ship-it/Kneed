@@ -97,6 +97,10 @@ gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer 
     pijltjes rond de kubus naar de kant ernaast. Kneed opent van voor-rechts (de voorkant van het
     bed is de kant van de printerdeur). Houd de muis even op een knop voor de naam en de sneltoets.
 
+Tijdens het tekenen staat naast de muis kort wat de volgende klik doet (bijv. "Klik de andere hoek").
+**Meten** (groep Meten): klik twee punten; je ziet de afstand en hoeveel dat in X, Y en Z is
+(bijv. `50 mm · X 30 · Y 40`).
+
 Kneed slaat een gewijzigd ontwerp elke minuut automatisch op (`Ctrl+S` slaat meteen op).
 
 ### Sneltoetsen
@@ -164,6 +168,9 @@ taal, bijvoorbeeld:
 2. **Op vlak leggen** (onder **Meer** en op de selectiebalk): klik een plat vlak aan en
    het onderdeel draait zo dat dat vlak plat op het bed ligt.
    **Op het bed zetten** zet zwevende of te diepe onderdelen precies op het bed (z = 0).
+   Deze twee en **Schikken op bed** staan ook als knoppen bovenaan het Printen-paneel. Zweeft er bij
+   het slicen een onderdeel boven het bed (het staat nergens op), dan waarschuwt het paneel met een
+   knop om het op het bed te zetten.
    **Schalen** maakt een onderdeel groter of kleiner in procenten (bijv. 50 of 200) of tot een
    maat in mm (typ bijv. de breedte; de rest schaalt mee). Klik ook op de maat in de
    selectiebalk. Het onderdeel blijft op het bed staan.
