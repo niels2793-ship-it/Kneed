@@ -341,6 +341,7 @@ export default {
         "command.sketch.drawRect": "Draw rectangle",
         "command.sketch.drawCircle": "Draw circle",
         "command.modify.moveArrows": "Move (arrows)",
+        "print.thinWalls": "紫色：壁厚小于 0.8 mm（最薄 {0} mm），打印会很弱或无法打印；若需承重请加厚。",
         "measure.pinnedName": "尺寸",
         "measure.pin": "固定：在设计中保留此尺寸",
         "command.modify.arrayArrows": "阵列",

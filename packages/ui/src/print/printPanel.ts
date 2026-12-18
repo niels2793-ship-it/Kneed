@@ -28,6 +28,7 @@ import {
     printableNodes,
     publishBed,
     publishOverhang,
+    publishThinWalls,
     SEAM_POSITIONS,
     SLICE_DONE_EVENT,
     SLICE_REQUEST_EVENT,
@@ -37,6 +38,7 @@ import {
     storePrintSettings,
     storeSliceSummary,
     supportModifiers,
+    thinWalls,
 } from "@chili3d/core";
 import { button, div, input, label, option, select, span } from "@chili3d/element";
 import { ColorSlots, nodeColor } from "./colorSlots";
@@ -136,6 +138,7 @@ export class PrintPanel extends HTMLElement {
         window.removeEventListener(PRINT_SETTINGS_EVENT, this.onOutsideChange);
         window.removeEventListener(SLICE_REQUEST_EVENT, this.onSliceRequest);
         showOverhang(undefined);
+        publishThinWalls(undefined);
         showLayerView(undefined);
     }
 
@@ -592,6 +595,7 @@ export class PrintPanel extends HTMLElement {
     /** Stops a part too big for the bed; warns, with a one-click fix, about overhangs left without supports. */
     private checkModel(stl: Uint8Array): boolean {
         this.warning.replaceChildren();
+        publishThinWalls(undefined);
         const check = checkStl(stl);
         if (!check) return true;
         showOverhang(this.settings.showOverhang ? overhangTriangles(stl) : undefined);
@@ -613,7 +617,23 @@ export class PrintPanel extends HTMLElement {
         // A part the slicer will turn is judged as it will lie, not as it was drawn.
         if (!this.settings.supports && !this.settings.autoOrient && needsSupports(check))
             this.warnOverhang(check.overhangArea);
+        this.warnThinWalls(stl);
         return true;
+    }
+
+    /**
+     * Paints walls too thin to print well purple and says so under any other warning. It does not
+     * stop the slice: a thin decoration may be meant, and the slicer prints what it can.
+     */
+    private warnThinWalls(stl: Uint8Array) {
+        const thin = thinWalls(stl);
+        publishThinWalls(thin.thinnest === undefined ? undefined : thin.triangles);
+        getCurrentApplication().activeView?.update();
+        if (thin.thinnest === undefined) return;
+        const text = div({
+            textContent: I18n.translate("print.thinWalls", thin.thinnest.toFixed(1)),
+        });
+        this.warning.append(text);
     }
 
     /**

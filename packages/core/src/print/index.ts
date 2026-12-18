@@ -8,4 +8,5 @@ export * from "./printCheck";
 export * from "./printSettings";
 export * from "./splitForBed";
 export * from "./supportRole";
+export * from "./thinWalls";
 export * from "./threadGeometry";

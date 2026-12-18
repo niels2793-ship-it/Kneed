@@ -344,6 +344,8 @@ export default {
         "command.sketch.drawRect": "Rechthoek tekenen",
         "command.sketch.drawCircle": "Cirkel tekenen",
         "command.modify.moveArrows": "Verplaatsen",
+        "print.thinWalls":
+            "Paars in beeld: wanden dunner dan 0,8 mm (de dunste {0} mm). Die worden zwak of helemaal niet geprint; maak ze dikker als ze iets moeten dragen.",
         "measure.pinnedName": "Maat",
         "measure.pin": "Vastzetten: de maat blijft in het ontwerp staan",
         "command.modify.arrayArrows": "Reeks",

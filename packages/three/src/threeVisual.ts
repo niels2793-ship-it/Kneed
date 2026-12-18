@@ -11,7 +11,7 @@ import {
 } from "@chili3d/core";
 import { AxesHelper, Object3D, Scene } from "three";
 import { ThreeMeshExporter } from "./meshExporter";
-import { OverhangOverlay } from "./overhangOverlay";
+import { OverhangOverlay, ThinWallOverlay } from "./overhangOverlay";
 import { PrintBed } from "./printBed";
 import { ThreeHighlighter } from "./threeHighlighter";
 import { ThreeView } from "./threeView";
@@ -49,7 +49,7 @@ export class ThreeVisual implements IVisual {
         const scene = new Scene();
         // a small marker at the origin, as Shapr3D shows it; long axes cut across the whole view
         const axisHelper = new AxesHelper(30);
-        scene.add(axisHelper, new PrintBed(), new OverhangOverlay());
+        scene.add(axisHelper, new PrintBed(), new OverhangOverlay(), new ThinWallOverlay());
         return scene;
     }
 
