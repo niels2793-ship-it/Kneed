@@ -2,34 +2,11 @@
 // See LICENSE file in the project root for full license information.
 
 import { Result } from "../foundation/result";
-import { XYZ, type XYZLike } from "../math";
+import { Matrix4, Plane, XYZ, type XYZLike } from "../math";
 import type { ICylindricalSurface, IFace, IShape, IShapeFactory } from "../shape";
+import { type MetricSize, recognizeMetric, THREAD_CLEARANCE, type ThreadChoice } from "./threadSpec";
 
-/** An ISO metric coarse thread and the hex head and nut that go with it, in mm. */
-export interface MetricSize {
-    size: string;
-    diameter: number;
-    pitch: number;
-    /** Hex width across the flats (ISO 4017 / 4032). */
-    hex: number;
-}
-
-export const METRIC_SIZES: readonly MetricSize[] = [
-    { size: "M4", diameter: 4, pitch: 0.7, hex: 7 },
-    { size: "M5", diameter: 5, pitch: 0.8, hex: 8 },
-    { size: "M6", diameter: 6, pitch: 1.0, hex: 10 },
-    { size: "M8", diameter: 8, pitch: 1.25, hex: 13 },
-    { size: "M10", diameter: 10, pitch: 1.5, hex: 16 },
-    { size: "M12", diameter: 12, pitch: 1.75, hex: 18 },
-    { size: "M16", diameter: 16, pitch: 2.0, hex: 24 },
-    { size: "M20", diameter: 20, pitch: 2.5, hex: 30 },
-];
-
-/**
- * Play a printed nut gets on every side of the bolt's thread. Printed threads come out fat;
- * 0.2 mm lets an M8 nut run on an M8 bolt printed on a 0.4 mm nozzle.
- */
-export const THREAD_CLEARANCE = 0.2;
+export * from "./threadSpec";
 
 /** Head height of a hex bolt and height of a nut, as a share of the diameter. */
 const HEAD_RATIO = 0.7;
@@ -68,7 +45,8 @@ function at(frame: ThreadFrame, radial: number, along: number): XYZLike {
 /**
  * A threaded rod `length` long, starting at the frame's origin: a core cylinder at the thread's
  * minor radius plus a 60° triangular ridge swept along a helix, cut to length. `grow` widens
- * everything by that much — the shape a nut's (or a hole's) thread is cut with.
+ * everything by that much — the shape a nut's (or a hole's) thread is cut with. `leftHand`
+ * mirrors the helix, for a thread that tightens anticlockwise.
  */
 export function threadAlong(
     f: IShapeFactory,
@@ -76,6 +54,7 @@ export function threadAlong(
     length: number,
     frame: ThreadFrame,
     grow = 0,
+    leftHand = false,
 ): IShape {
     const major = m.diameter / 2 + grow;
     const minor = m.diameter / 2 - 0.6134 * m.pitch + grow;
@@ -105,7 +84,16 @@ export function threadAlong(
     const core = ok(f.cylinder(frame.axis, at(frame, 0, start), minor, length + 2 * m.pitch), "core");
     const rod = ok(f.booleanFuse([core], [ridge], true), "fuse");
     const trim = ok(f.cylinder(frame.axis, at(frame, 0, 0), major + 1, length), "trim");
-    return ok(f.booleanCommon([rod], [trim]), "trim");
+    const right = ok(f.booleanCommon([rod], [trim]), "trim");
+    return leftHand ? right.transformedMul(mirrorAcross(frame)) : right;
+}
+
+/** The mirror in the plane through the axis and `xDir`: it turns a right-hand helix left. */
+function mirrorAcross(frame: ThreadFrame): Matrix4 {
+    const axis = new XYZ(frame.axis);
+    const xDir = new XYZ(frame.xDir);
+    const normal = axis.cross(xDir).normalize() ?? new XYZ({ x: 0, y: 1, z: 0 });
+    return Matrix4.createMirrorWithPlane(new Plane({ origin: new XYZ(frame.origin), normal, xvec: xDir }));
 }
 
 /** `threadAlong` standing upright on z = `z0` at (cx, 0). */
@@ -116,8 +104,9 @@ export function threadedRod(
     z0: number,
     cx = 0,
     grow = 0,
+    leftHand = false,
 ): IShape {
-    return threadAlong(f, m, length, UPRIGHT(cx, z0), grow);
+    return threadAlong(f, m, length, UPRIGHT(cx, z0), grow, leftHand);
 }
 
 /** A hex prism `height` high on z = `z0`, across the flats `across`, centred on (cx, 0). */
@@ -132,16 +121,22 @@ export function hexPrism(f: IShapeFactory, across: number, height: number, z0: n
 }
 
 /** A hex-head bolt standing on its head on the bed: head z 0..k, threaded shank above it. */
-export function bolt(f: IShapeFactory, m: MetricSize, length: number): IShape {
+export function bolt(f: IShapeFactory, m: MetricSize, length: number, leftHand = false): IShape {
     const head = HEAD_RATIO * m.diameter;
-    const shank = threadedRod(f, m, length, head - 0.01);
+    const shank = threadedRod(f, m, length, head - 0.01, 0, 0, leftHand);
     return ok(f.booleanFuse([hexPrism(f, m.hex, head, 0)], [shank], true), "bolt");
 }
 
-/** A hex nut on the bed at (cx, 0), its thread cut with `THREAD_CLEARANCE` of play. */
-export function nut(f: IShapeFactory, m: MetricSize, cx: number): IShape {
+/** A hex nut on the bed at (cx, 0), its thread cut with `clearance` of play. */
+export function nut(
+    f: IShapeFactory,
+    m: MetricSize,
+    cx: number,
+    clearance = THREAD_CLEARANCE,
+    leftHand = false,
+): IShape {
     const height = NUT_RATIO * m.diameter;
-    const tool = threadedRod(f, m, height + 2, -1, cx, THREAD_CLEARANCE);
+    const tool = threadedRod(f, m, height + 2, -1, cx, clearance, leftHand);
     return ok(f.booleanCut([hexPrism(f, m.hex, height, 0, cx)], [tool]), "nut");
 }
 
@@ -153,12 +148,13 @@ export function boltAndNut(
     f: IShapeFactory,
     m: MetricSize,
     length: number,
-    parts: { bolt: boolean; nut: boolean },
+    parts: { bolt: boolean; nut: boolean; clearance?: number; leftHand?: boolean },
 ): Result<{ bolt?: IShape; nut?: IShape }> {
+    const hand = parts.leftHand ?? false;
     try {
         return Result.ok({
-            bolt: parts.bolt ? bolt(f, m, length) : undefined,
-            nut: parts.nut ? nut(f, m, parts.bolt ? nutOffset(m) : 0) : undefined,
+            bolt: parts.bolt ? bolt(f, m, length, hand) : undefined,
+            nut: parts.nut ? nut(f, m, parts.bolt ? nutOffset(m) : 0, parts.clearance, hand) : undefined,
         });
     } catch (error) {
         return Result.err(String(error));
@@ -214,12 +210,22 @@ export function threadSeat(face: IFace): ThreadSeat | undefined {
     };
 }
 
-/** The metric size whose diameter is nearest the face's: a pin's own, a hole's nominal size. */
+/** The metric size the face is meant for: see `recognizeMetric` (an 8 mm hole or pin is M8). */
 export function nearestMetric(seat: ThreadSeat): MetricSize {
-    const target = seat.inside ? seat.radius * 2 + 1 : seat.radius * 2;
-    return METRIC_SIZES.reduce((best, m) =>
-        Math.abs(m.diameter - target) < Math.abs(best.diameter - target) ? m : best,
-    );
+    return recognizeMetric(seat.radius * 2, seat.inside).metric;
+}
+
+const asChoice = (c: ThreadChoice | MetricSize): ThreadChoice =>
+    "metric" in c ? c : { metric: c, pitch: c.pitch, clearance: THREAD_CLEARANCE, leftHand: false };
+
+/**
+ * What to fill a hole with before its thread is cut: the hole itself, so the thread's ridges
+ * come out whole whatever the hole was drawn at — an 8 mm hole becomes an M8 tapped hole, not
+ * a hole with a scratch of thread at its wall. Undefined for a pin.
+ */
+export function threadPlug(f: IShapeFactory, seat: ThreadSeat): Result<IShape | undefined> {
+    if (!seat.inside) return Result.ok(undefined);
+    return f.cylinder(seat.axis, seat.start, seat.radius + 0.001, seat.length);
 }
 
 /** Any unit vector square to `axis`. */
@@ -233,15 +239,21 @@ function across(axis: XYZ): XYZ {
  * `THREAD_CLEARANCE`, a millimetre past both ends so it opens cleanly. A pin: the ring between a
  * cylinder well outside the pin and the thread, over the face's length.
  */
-export function threadCutTool(f: IShapeFactory, seat: ThreadSeat, m: MetricSize): Result<IShape> {
+export function threadCutTool(
+    f: IShapeFactory,
+    seat: ThreadSeat,
+    choice: ThreadChoice | MetricSize,
+): Result<IShape> {
     try {
+        const { metric, pitch, clearance, leftHand } = asChoice(choice);
+        const m = { ...metric, pitch };
         const xDir = across(seat.axis);
         if (seat.inside) {
             const frame = { origin: seat.start.sub(seat.axis), axis: seat.axis, xDir };
-            return Result.ok(threadAlong(f, m, seat.length + 2, frame, THREAD_CLEARANCE));
+            return Result.ok(threadAlong(f, m, seat.length + 2, frame, clearance, leftHand));
         }
         const frame = { origin: seat.start, axis: seat.axis, xDir };
-        const rod = threadAlong(f, m, seat.length, frame);
+        const rod = threadAlong(f, m, seat.length, frame, 0, leftHand);
         const outer = ok(
             f.cylinder(seat.axis, seat.start, Math.max(seat.radius, m.diameter / 2) + 2, seat.length),
             "ring",

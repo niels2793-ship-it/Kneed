@@ -105,7 +105,7 @@ describe("make_bolt", () => {
         rs.stubGlobal("app", app);
         try {
             const result = JSON.parse((await makeBolt().handler({ size: "M7", length: 20 })) as string);
-            expect(result.error).toMatch(/M4-M20/);
+            expect(result.error).toMatch(/M2-M30/);
         } finally {
             rs.unstubAllGlobals();
         }

@@ -1,7 +1,7 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { boltAndNut, EditableShapeNode, hinge, METRIC_SIZES, Transaction } from "@chili3d/core";
+import { boltAndNut, EditableShapeNode, hinge, METRIC_SIZES, pitchRange, Transaction } from "@chili3d/core";
 import type { ParametricOp, ProgramResult } from "@chili3d/parametric";
 import type { Tool } from "../llm/types";
 import { requireDocument } from "./documentContext";
@@ -236,6 +236,8 @@ const MAKE_BOLT_PARAMETERS = {
         length: { type: "number", description: "Bolt length under the head, mm (4-200)" },
         bolt: { type: "boolean", description: "Build the bolt (default true)" },
         nut: { type: "boolean", description: "Build the nut (default true)" },
+        pitch: { type: "number", description: "Pitch, mm (default the coarse one)" },
+        leftHand: { type: "boolean", description: "Left-hand thread" },
     },
     required: ["size", "length"],
 };
@@ -243,11 +245,20 @@ const MAKE_BOLT_PARAMETERS = {
 async function makeBolt(args: Record<string, unknown>): Promise<string> {
     const document = requireDocument();
     if (typeof document === "string") return document;
-    const metric = METRIC_SIZES.find((m) => m.size === args["size"]);
+    const size = METRIC_SIZES.find((m) => m.size === args["size"]);
     const length = typeof args["length"] === "number" ? args["length"] : Number.NaN;
-    if (!metric || !(length >= 4 && length <= 200))
-        return JSON.stringify({ error: "size must be one of M4-M20 and length 4-200 mm" });
-    const parts = { bolt: args["bolt"] !== false, nut: args["nut"] !== false };
+    if (!size || !(length >= 4 && length <= 200))
+        return JSON.stringify({ error: "size must be one of M2-M30 and length 4-200 mm" });
+    const pitch = typeof args["pitch"] === "number" ? args["pitch"] : size.pitch;
+    const range = pitchRange(size);
+    if (!(pitch >= range.min && pitch <= range.max))
+        return JSON.stringify({ error: `pitch must be ${range.min}-${range.max} mm` });
+    const metric = { ...size, pitch };
+    const parts = {
+        bolt: args["bolt"] !== false,
+        nut: args["nut"] !== false,
+        leftHand: args["leftHand"] === true,
+    };
     const built = boltAndNut(shapeFactory, metric, length, parts);
     if (!built.isOk) return JSON.stringify({ error: built.error });
     const created: { nodeId: string; name: string }[] = [];

@@ -12,8 +12,10 @@ import {
     nearestMetric,
     nutOffset,
     THREAD_CLEARANCE,
+    threadAlong,
     threadCutTool,
     threadedRod,
+    threadPlug,
     threadSeat,
 } from "../src/print/threadGeometry";
 
@@ -102,6 +104,41 @@ describe("threading a face", () => {
         expect(threaded.volume()).toBeGreaterThan(minor);
         expect(threaded.checkShape()).toBe(true);
     }, 60_000);
+
+    test("an 8 mm hole reads as M8, is filled and gets a whole M8 x 1 thread", () => {
+        const block = factory.box(Plane.XY, 30, 30, 20).value;
+        const hole = factory.cylinder(Z, new XYZ({ x: 15, y: 15, z: -1 }), 4, 22).value;
+        const part = factory.booleanCut([block], [hole]).value;
+        const seat = threadSeat(cylinderFace(part))!;
+        expect(nearestMetric(seat).size).toBe("M8");
+
+        const plug = threadPlug(factory, seat);
+        expect(plug.isOk && plug.value !== undefined).toBe(true);
+        const filled = factory.booleanFuse([part], [plug.value!], true).value;
+        expect(round(filled.volume())).toBeCloseTo(30 * 30 * 20, 0);
+        const choice = { metric: M8, pitch: 1, clearance: 0.2, leftHand: false };
+        const threaded = factory.booleanCut([filled], [threadCutTool(factory, seat, choice).value]).value;
+        // more wall is left than the drawn 8 mm hole had: the thread's ridges stand inside it
+        expect(threaded.volume()).toBeGreaterThan(part.volume() + 50);
+        expect(threaded.volume()).toBeLessThan(filled.volume() - Math.PI * 3.4 ** 2 * 20);
+        expect(threaded.checkShape()).toBe(true);
+    }, 60_000);
+
+    test("a left-hand thread is the right-hand one mirrored", () => {
+        const frame = { origin: XYZ.zero, axis: Z, xDir: new XYZ({ x: 1, y: 0, z: 0 }) };
+        const right = threadAlong(factory, M8, 12, frame);
+        const left = threadAlong(factory, M8, 12, frame, 0, true);
+        expect(left.volume()).toBeCloseTo(right.volume(), 1);
+        expect(left.checkShape()).toBe(true);
+        const both = factory.booleanCommon([right], [left]).value;
+        expect(both.volume()).toBeLessThan(right.volume() - 1);
+    }, 60_000);
+
+    test("a pin needs no filling", () => {
+        const pin = factory.cylinder(Z, XYZ.zero, 4, 10).value;
+        const plug = threadPlug(factory, threadSeat(cylinderFace(pin))!);
+        expect(plug.isOk && plug.value).toBeUndefined();
+    });
 
     test("a flat face is no seat", () => {
         const block = factory.box(Plane.XY, 10, 10, 10).value;

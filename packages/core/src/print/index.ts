@@ -10,3 +10,4 @@ export * from "./splitForBed";
 export * from "./supportRole";
 export * from "./thinWalls";
 export * from "./threadGeometry";
+export * from "./threadMemory";

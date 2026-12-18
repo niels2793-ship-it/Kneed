@@ -13,6 +13,12 @@ import {
     METRIC_SIZES,
     type MetricSize,
     PubSub,
+    pitchesOf,
+    projectThreadMemory,
+    readEverywhereThreads,
+    rememberedThread,
+    rememberThread,
+    type ThreadChoice,
     Transaction,
 } from "@chili3d/core";
 import { div, input, label, option, select } from "@chili3d/element";
@@ -38,6 +44,25 @@ export class BoltNutCommand implements ICommand {
                 option({ value: m.size, textContent: m.size, selected: m.size === "M8" }),
             ),
         );
+        const project = app.activeView ? projectThreadMemory(app.activeView.document) : {};
+        const everywhere = readEverywhereThreads();
+        const pitch = select({ onkeydown: (e) => e.stopPropagation() });
+        const leftHand = input({ type: "checkbox" });
+        const fillPitches = () => {
+            const m = METRIC_SIZES.find((s) => s.size === size.value) ?? METRIC_SIZES[0];
+            const start = rememberedThread(m, project, everywhere).pitch;
+            pitch.replaceChildren(
+                ...pitchesOf(m).map((p) =>
+                    option({
+                        value: String(p),
+                        textContent: `${String(p).replace(".", ",")} mm`,
+                    }),
+                ),
+            );
+            pitch.value = String(start);
+        };
+        size.addEventListener("change", fillPitches);
+        fillPitches();
         const length = input({
             value: "20",
             style: { width: "80px" },
@@ -57,9 +82,11 @@ export class BoltNutCommand implements ICommand {
                 },
             },
             row(I18n.translate("bolt.size"), size),
+            row(I18n.translate("thread.pitch"), pitch),
             row(I18n.translate("bolt.length"), length),
             row(I18n.translate("bolt.bolt"), withBolt),
             row(I18n.translate("bolt.nut"), withNut),
+            row(I18n.translate("thread.leftHand"), leftHand),
             label({
                 textContent: I18n.translate("bolt.hint"),
                 style: {
@@ -83,15 +110,30 @@ export class BoltNutCommand implements ICommand {
                 app.activeView?.document ?? (await app.newDocument(I18n.translate("command.create.boltNut")));
             PubSub.default.pub("showToast", "bolt.busy");
             // let the toast paint before the kernel blocks for a few seconds
-            setTimeout(() => build(document, metric, mm, withBolt.checked, withNut.checked), 50);
+            const choice: ThreadChoice = {
+                metric,
+                pitch: Number(pitch.value) || metric.pitch,
+                clearance: rememberedThread(metric, project, everywhere).clearance,
+                leftHand: leftHand.checked,
+            };
+            setTimeout(() => build(document, choice, mm, withBolt.checked, withNut.checked), 50);
         });
     }
 }
 
-function build(document: IDocument, metric: MetricSize, length: number, withBolt: boolean, withNut: boolean) {
+function build(
+    document: IDocument,
+    choice: ThreadChoice,
+    length: number,
+    withBolt: boolean,
+    withNut: boolean,
+) {
+    const metric: MetricSize = { ...choice.metric, pitch: choice.pitch };
     const built = boltAndNut(shapeFactory, metric, length, {
         bolt: withBolt,
         nut: withNut,
+        clearance: choice.clearance,
+        leftHand: choice.leftHand,
     });
     if (!built.isOk) {
         PubSub.default.pub("showToast", "error.default:{0}", built.error);
@@ -103,6 +145,7 @@ function build(document: IDocument, metric: MetricSize, length: number, withBolt
         };
         add(`${I18n.translate("bolt.bolt")} ${metric.size}×${length}`, built.value.bolt);
         add(`${I18n.translate("bolt.nut")} ${metric.size}`, built.value.nut);
+        rememberThread(document, choice);
         document.visual.update();
     });
 }
