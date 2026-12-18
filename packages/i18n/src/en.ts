@@ -1189,6 +1189,7 @@ export default {
         "document.defaultName": "Design",
         "ribbon.tab.design": "Design",
         "print.preview": "Layer preview",
+        "print.backToModel": "Back to the model",
         "print.layer": "Layer",
         "print.move": "Move",
         "print.feature.outerWall": "Outer wall",

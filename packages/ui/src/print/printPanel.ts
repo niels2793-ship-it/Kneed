@@ -37,10 +37,10 @@ import {
     supportModifiers,
 } from "@chili3d/core";
 import { button, div, input, label, option, select, span } from "@chili3d/element";
-import { FloatPanel } from "../floatPanel";
 import { ColorSlots, nodeColor } from "./colorSlots";
-import { parseGcode } from "./gcode";
+import { type GcodeLayer, parseGcode } from "./gcode";
 import { GcodePreview } from "./gcodePreview";
+import { showLayerView } from "./layerView";
 import { NetworkSend } from "./networkSend";
 import style from "./printPanel.module.css";
 import {
@@ -104,7 +104,7 @@ export class PrintPanel extends HTMLElement {
     private readonly sliceButton = button({ className: style.primary });
     private readonly saveButton = button({ className: style.secondary });
     private readonly previewButton = button({ className: style.secondary });
-    private previewWindow?: FloatPanel;
+    private previewLayers?: GcodeLayer[];
     private readonly message = div({ className: style.message });
     private readonly result = div({ className: style.result });
     private readonly warning = div({ className: style.warning });
@@ -114,7 +114,17 @@ export class PrintPanel extends HTMLElement {
     constructor() {
         super();
         this.className = style.root;
-        this.append(this.form(), this.warning, this.result, this.message, this.network);
+        this.append(
+            div(
+                { className: style.scroll },
+                this.form(),
+                this.warning,
+                this.result,
+                this.message,
+                this.network,
+            ),
+            this.actions(),
+        );
         this.wire();
         this.loaded = this.load();
     }
@@ -124,6 +134,7 @@ export class PrintPanel extends HTMLElement {
         window.removeEventListener(PRINT_SETTINGS_EVENT, this.onOutsideChange);
         window.removeEventListener(SLICE_REQUEST_EVENT, this.onSliceRequest);
         showOverhang(undefined);
+        showLayerView(undefined);
     }
 
     connectedCallback() {
@@ -156,11 +167,6 @@ export class PrintPanel extends HTMLElement {
     }
 
     private form() {
-        this.sliceButton.append(span({ textContent: new Localize("print.slice") }));
-        this.saveButton.append(span({ textContent: new Localize("print.saveGcode") }));
-        this.saveButton.disabled = true;
-        this.previewButton.append(span({ textContent: new Localize("print.preview") }));
-        this.previewButton.disabled = true;
         return div(
             { className: style.form },
             div({ className: style.hint, textContent: new Localize("print.hint") }),
@@ -168,17 +174,25 @@ export class PrintPanel extends HTMLElement {
             this.field("print.quality", this.processSelect),
             this.field("print.filament", this.filamentSelect),
             this.field("print.infill", this.infillInput),
-            this.field("print.copies", this.copiesInput),
-            this.field("print.pricePerKg", this.priceInput),
             this.checkbox("print.supports", this.supportsInput),
             this.checkbox("print.brim", this.brimInput),
-            this.checkbox("print.autoOrient", this.orientInput),
-            this.more(),
-            this.checkbox("print.showOverhang", this.overhangInput),
             this.checkbox("print.multiColor", this.multiColorInput),
             this.colorSlots,
-            div({ className: `${style.buttons} ${style.actions}` }, this.sliceButton, this.saveButton),
-            div({ className: style.buttons }, this.previewButton),
+            this.more(),
+        );
+    }
+
+    /** Slicen stays at the bottom of the panel, however far the settings above it scroll. */
+    private actions() {
+        this.sliceButton.append(span({ textContent: new Localize("print.slice") }));
+        this.saveButton.append(span({ textContent: new Localize("print.saveGcode") }));
+        this.saveButton.disabled = true;
+        this.previewButton.append(span({ textContent: new Localize("print.preview") }));
+        this.previewButton.disabled = true;
+        return div(
+            { className: style.actions },
+            this.sliceButton,
+            div({ className: style.buttons }, this.previewButton, this.saveButton),
         );
     }
 
@@ -190,6 +204,9 @@ export class PrintPanel extends HTMLElement {
         title.append(span({ textContent: new Localize("print.more") }));
         more.append(
             title,
+            this.field("print.copies", this.copiesInput),
+            this.checkbox("print.autoOrient", this.orientInput),
+            this.checkbox("print.showOverhang", this.overhangInput),
             this.field("print.infillPattern", this.patternSelect),
             this.field("print.walls", this.wallsInput),
             this.field("print.pauseAt", this.pauseInput),
@@ -199,6 +216,7 @@ export class PrintPanel extends HTMLElement {
             this.checkbox("print.ironing", this.ironingInput),
             this.checkbox("print.vase", this.vaseInput),
             this.checkbox("print.fuzzySkin", this.fuzzyInput),
+            this.field("print.pricePerKg", this.priceInput),
         );
         this.moreSection = more;
         return more;
@@ -267,6 +285,8 @@ export class PrintPanel extends HTMLElement {
         const { infillPattern, walls, ironing, vase, fuzzySkin, treeSupports, seam, supportsOnBedOnly } =
             this.settings;
         return (
+            this.settings.copies > 1 ||
+            this.settings.autoOrient ||
             infillPattern !== undefined ||
             seam !== undefined ||
             !!supportsOnBedOnly ||
@@ -422,6 +442,8 @@ export class PrintPanel extends HTMLElement {
     private async slice() {
         this.save();
         this.lastResult = undefined;
+        this.previewLayers = undefined;
+        showLayerView(undefined);
         storeSliceSummary(undefined);
         this.saveButton.disabled = true;
         this.previewButton.disabled = true;
@@ -452,6 +474,7 @@ export class PrintPanel extends HTMLElement {
                 getCurrentApplication().activeView?.document.name ?? "kneed",
             );
             this.message.textContent = "";
+            await this.showPreview();
         } catch (e) {
             this.showError(String(e));
         } finally {
@@ -658,24 +681,12 @@ export class PrintPanel extends HTMLElement {
         );
     }
 
+    /** Shows the sliced layers in place of the model; parsed once per slice. */
     private async showPreview() {
         if (!this.lastResult) return;
         try {
-            const layers = parseGcode(await Slicer.readGcode(this.lastResult.gcodePath));
-            this.previewWindow?.remove();
-            this.previewWindow?.dispose();
-            this.previewWindow = new FloatPanel({
-                title: "print.preview",
-                content: new GcodePreview(layers, storedBed()),
-                width: 620,
-                height: 520,
-                x: 120,
-                y: 140,
-                onClose: () => {
-                    this.previewWindow = undefined;
-                },
-            });
-            getCurrentApplication().mainWindow?.appendChild(this.previewWindow);
+            this.previewLayers ??= parseGcode(await Slicer.readGcode(this.lastResult.gcodePath));
+            showLayerView(new GcodePreview(this.previewLayers, storedBed()));
         } catch (e) {
             this.showError(String(e));
         }

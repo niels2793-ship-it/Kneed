@@ -40,6 +40,7 @@ export class PropertyView extends HTMLElement {
             this.panel,
         );
         this.showEmptyHint();
+        this.toggleAttribute("data-empty", true);
         PubSub.default.sub("showProperties", this.handleShowProperties);
         PubSub.default.sub("activeViewChanged", this.handleActiveViewChanged);
     }
@@ -53,6 +54,8 @@ export class PropertyView extends HTMLElement {
 
     private readonly handleShowProperties = (document: IDocument, nodes: INode[]) => {
         this.removeProperties();
+        // with nothing picked the panel folds away and the parts list gets the sidebar
+        this.toggleAttribute("data-empty", nodes.length === 0);
         if (nodes.length === 0) {
             this.showEmptyHint();
             return;

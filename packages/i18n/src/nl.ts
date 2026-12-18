@@ -1190,6 +1190,7 @@ export default {
         "document.defaultName": "Ontwerp",
         "ribbon.tab.design": "Ontwerpen",
         "print.preview": "Lagenvoorbeeld",
+        "print.backToModel": "Terug naar het model",
         "print.layer": "Laag",
         "print.move": "Beweging",
         "print.feature.outerWall": "Buitenwand",

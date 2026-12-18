@@ -3,6 +3,7 @@
 
 import { ChatPanel } from "@chili3d/ai";
 import {
+    I18n,
     type IApplication,
     type ICommand,
     type IDocument,
@@ -10,9 +11,10 @@ import {
     PubSub,
     type Ribbon,
 } from "@chili3d/core";
-import { div } from "@chili3d/element";
+import { button, div } from "@chili3d/element";
 import style from "./editor.module.css";
 import { FloatPanel } from "./floatPanel";
+import { onLayerView, showLayerView } from "./print/layerView";
 import { PrintPanel } from "./print/printPanel";
 import { ProjectView } from "./project";
 import { PropertyView } from "./property";
@@ -47,6 +49,8 @@ export class Editor extends HTMLElement {
     private floatingChat?: FloatPanel;
     private printDock?: HTMLElement;
     private stopWorkspace?: () => void;
+    private stopLayerView?: () => void;
+    private layerOverlay?: HTMLElement;
     /** About a fifth of the window: roomy on a wide screen, not a third of a 1366 laptop. */
     /** What the user last dragged it to, else about a fifth of the window. */
     private _sidebarWidth: number = storedNumber(
@@ -330,6 +334,7 @@ export class Editor extends HTMLElement {
         PubSub.default.sub("togglePrintPanel", this.togglePrint);
         PubSub.default.sub("toggleSidebar", this.toggleSidebar);
         this.stopWorkspace = onWorkspaceChanged(this.showWorkspace);
+        this.stopLayerView = onLayerView(this.showLayers);
         this.showWorkspace(currentWorkspace());
     }
 
@@ -343,6 +348,7 @@ export class Editor extends HTMLElement {
         PubSub.default.remove("togglePrintPanel", this.togglePrint);
         PubSub.default.remove("toggleSidebar", this.toggleSidebar);
         this.stopWorkspace?.();
+        this.stopLayerView?.();
         this.closePrint();
         this.chatDock?.remove();
         this.chatDock = undefined;
@@ -375,7 +381,23 @@ export class Editor extends HTMLElement {
     private closePrint() {
         this.printDock?.remove();
         this.printDock = undefined;
+        showLayerView(undefined);
     }
+
+    /** The sliced layers over the model, with a way back to it. */
+    private readonly showLayers = (preview: HTMLElement | undefined) => {
+        this.layerOverlay?.remove();
+        this.layerOverlay = undefined;
+        this._viewportContainer.classList.toggle(style.showingLayers, preview !== undefined);
+        if (!preview) return;
+        const back = button({
+            className: style.layerBack,
+            textContent: I18n.translate("print.backToModel"),
+            onclick: () => showLayerView(undefined),
+        });
+        this.layerOverlay = div({ className: style.layerOverlay }, preview, back);
+        this._viewportContainer.append(this.layerOverlay);
+    };
 
     private readonly openContext = (command: ICommand) => {
         if (this.commandContext) {

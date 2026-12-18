@@ -22,7 +22,7 @@ gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer 
 2. Kies **Blok** (of druk op `B`) en klik op het printbed. Typ de maten: lengte `Tab`
    breedte `Enter`, dan hoogte `Enter` (bijv. `40` `Tab` `30` `Enter` `20` `Enter`). Eén getal
    voor het grondvlak geeft een vierkant. Bij cilinder, kegel en bol typ je de diameter.
-3. Klik op het onderdeel: onderin verschijnt de **selectiebalk** met de afmetingen, de inhoud (cm³, bij een dicht onderdeel) en wat je ermee kunt doen
+3. Klik op het onderdeel: links verschijnen de **Eigenschappen** (zonder selectie zijn ze weg en heeft de lijst Onderdelen de hele zijbalk) en onderin de **selectiebalk** met de afmetingen, de inhoud (cm³, bij een dicht onderdeel) en wat je ermee kunt doen
    (duwen/trekken, afronden, afschuinen, uithollen, verplaatsen, ...). Kies je twee of meer
    onderdelen, dan biedt de balk samenvoegen, uitsnijden en doorsnede aan. Wat minder vaak nodig
    is (spiegelen, reeks, verbergen, verwijderen, ...) staat onder **Meer** (`⋯`) rechts in de balk.
@@ -155,7 +155,7 @@ taal, bijvoorbeeld:
 ## Printen
 
 1. Kies bovenin **Printen** (of `Ctrl+P`). Standaard staat de **Creality K2** ingesteld; kies anders je printer,
-   de kwaliteit en het filament. Bij **Aantal kopieën** verdeelt de slicer meerdere stuks over
+   de kwaliteit en het filament. Bij **Aantal kopieën** (onder **Meer instellingen**) verdeelt de slicer meerdere stuks over
    het bed.
 2. **Op vlak leggen** (onder **Meer** en op de selectiebalk): klik een plat vlak aan en
    het onderdeel draait zo dat dat vlak plat op het bed ligt.
@@ -167,12 +167,14 @@ taal, bijvoorbeeld:
    rechts, in het midden, voor, achter, onder of boven gelijk met het eerst gekozen onderdeel.
 3. Rood in beeld = overhang die support nodig heeft. Het paneel biedt aan om support aan te
    zetten of het onderdeel automatisch te laten draaien.
-4. **Slicen**. Je ziet de printtijd, het filament, de kosten (prijs per kg instelbaar) en (met **Lagenvoorbeeld**) laag voor laag het
+4. **Slicen** (de grote knop onderin het paneel). Je ziet de printtijd, het filament, de kosten (prijs per kg instelbaar onder **Meer instellingen**) en
+   meteen in beeld, op de plek van het model, laag voor laag het
    resultaat als echte slierten plastic (met licht en schaduw), in kleuren per soort zoals in andere slicers: buitenwand oranje, binnenwand geel, vulling
    rood, dichte vulling en bruggen paars, bovenvlak roze, support groen, rand en brim turquoise. Vink
    in de legenda linksboven (met per soort het aandeel in de printtijd en het aantal gram) een soort uit om hem te verbergen (bijvoorbeeld de vulling, om de support
    te zien). De bovenste schuif kiest de laag, de onderste speelt de bewegingen binnen die laag af;
-   een grijs spuitmondje laat zien waar de printkop dan is. **G-code opslaan** bewaart het bestand.
+   een grijs spuitmondje laat zien waar de printkop dan is. **Terug naar het model** (rechtsboven) laat het
+   model weer zien; **Lagenvoorbeeld** onderin brengt de lagen terug. **G-code opslaan** bewaart het bestand.
    **Supportblokker en supportdwinger** (rechtermuisknop op een onderdeel): teken een blok over de
    plek waar géén support mag komen en kies **Supportblokker** (het wordt doorzichtig rood), of waar
    juist wél support moet komen: **Supportdwinger** (doorzichtig groen); dat werkt ook als
@@ -183,7 +185,9 @@ taal, bijvoorbeeld:
    vulling of aantal wanden, bijvoorbeeld een stevig deksel op een lichte bak. Een leeg vak volgt het
    Printen-paneel. Na het slicen staat onder het resultaat welke onderdelen eigen instellingen hadden.
    De AI kan het ook ("geef het deksel 80 % vulling").
-   Onder **Meer instellingen**:
+   Onder **Meer instellingen** (gaat vanzelf open als daar iets anders dan standaard staat):
+   **Aantal kopieën**, **Automatisch draaien voor minste ondersteuning**, **Overhangen rood tonen** en
+   de **filamentprijs**, en verder:
    **Wanden**: meer wanden (bijv. 4) maken een onderdeel sterker; leeg = zoals de gekozen kwaliteit.
    **Boomondersteuning**: support als takken van een boom: minder materiaal en makkelijker te verwijderen (met Ondersteuning aan).
    **Strijken**: de printkop gaat nog een keer plat over de bovenkant, die wordt dan glad (duurt langer).

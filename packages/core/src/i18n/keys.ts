@@ -1129,6 +1129,7 @@ export const I18N_KEYS = [
     "document.defaultName",
     "ribbon.tab.design",
     "print.preview",
+    "print.backToModel",
     "print.layer",
     "print.supportBlocker",
     "print.supportEnforcer",

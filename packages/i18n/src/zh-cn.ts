@@ -1154,6 +1154,7 @@ export default {
         "document.defaultName": "Design",
         "ribbon.tab.design": "Design",
         "print.preview": "Layer preview",
+        "print.backToModel": "返回模型",
         "print.layer": "Layer",
         "print.move": "移动",
         "print.feature.outerWall": "外墙",

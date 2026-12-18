@@ -150,6 +150,20 @@ describe("PropertyView", () => {
     });
 
     describe("handleShowProperties", () => {
+        test("marks itself empty while nothing is picked, so the sidebar can fold it away", () => {
+            const pv = new PropertyView({ className: "test-panel" });
+            const doc = createMockDocument();
+            const handler = pubSubRecorder.handlers.get("showProperties");
+            expect(handler).toBeDefined();
+            expect(pv.hasAttribute("data-empty")).toBe(true);
+
+            handler!(doc, [new TestNode() as unknown as INode]);
+            expect(pv.hasAttribute("data-empty")).toBe(false);
+
+            handler!(doc, []);
+            expect(pv.hasAttribute("data-empty")).toBe(true);
+        });
+
         test("should clear existing properties when called with empty nodes", () => {
             const pv = new PropertyView({ className: "test-panel" });
             const doc = createMockDocument();

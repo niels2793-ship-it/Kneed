@@ -51,6 +51,11 @@
     user-select: none;
 }
 
+/* the app's own span colour is meant for light panels, not this dark one */
+.legend span {
+    color: inherit;
+}
+
 .legendItem {
     display: flex;
     align-items: center;
