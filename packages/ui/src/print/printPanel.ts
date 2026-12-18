@@ -39,6 +39,7 @@ import {
     storeSliceSummary,
     supportModifiers,
     thinWalls,
+    towerStepsOf,
 } from "@chili3d/core";
 import { button, div, input, label, option, select, span } from "@chili3d/element";
 import { ColorSlots, nodeColor } from "./colorSlots";
@@ -486,6 +487,7 @@ export class PrintPanel extends HTMLElement {
             if (!stl || !this.checkModel(stl)) return;
             const model = await this.modelToSlice(stl);
             const modelPath = await Slicer.storeModel(model.bytes);
+            const tower = this.towerSteps();
             this.lastResult = await Slicer.slice(modelPath, {
                 ...this.settings,
                 filamentSlots: model.slots,
@@ -493,6 +495,8 @@ export class PrintPanel extends HTMLElement {
                 pauseHeights: parsePauseHeights(this.pauseInput.value),
                 thumbnails: modelThumbnails(getCurrentApplication().activeView),
                 ...(this.settings.copies > 1 ? { arrange: true } : {}),
+                // a tower must stand as drawn, or its blocks would not sit at their heights
+                ...(tower.length > 0 ? { temperatureSteps: tower, autoOrient: false } : {}),
             });
             this.showResult(this.lastResult);
             this.noteOwnSettings();
@@ -595,6 +599,17 @@ export class PrintPanel extends HTMLElement {
         }
         const slots = Math.max(...parts.map((p) => p.slot));
         return { bytes: await build3mf([...parts, ...modifiers], this.bedCentre(), copies), slots };
+    }
+
+    /** A temperature tower's steps, when one is among the parts to print; says so under the warnings. */
+    private towerSteps() {
+        const document = getCurrentApplication().activeView?.document;
+        const steps = document ? towerStepsOf(printableNodes(document)) : [];
+        if (steps.length > 0) {
+            const range = `${steps[0].temperature} → ${steps[steps.length - 1].temperature} °C`;
+            this.warning.append(div({ textContent: I18n.translate("calibration.towerSteps", range) }));
+        }
+        return steps;
     }
 
     /** Stops a part too big for the bed; warns, with a one-click fix, about overhangs left without supports. */

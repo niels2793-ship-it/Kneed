@@ -53,9 +53,18 @@ pub struct SliceRequest {
     /// Heights (mm) to pause the print at, to drop in a magnet or a nut: the printer stops
     /// after the last layer at or below each height.
     pause_heights: Option<Vec<f64>>,
+    /// A calibration print's nozzle temperatures: from each height (mm) on, the nozzle is set
+    /// to that temperature. Only a temperature tower Kneed itself built sets these.
+    temperature_steps: Option<Vec<TemperatureStep>>,
     /// Pictures of the model for the printer's screen (PNG, base64), written into the G-code
     /// when OrcaSlicer left none: its command line renders no thumbnails without a display.
     thumbnails: Option<Vec<Thumbnail>>,
+}
+
+#[derive(Deserialize, Clone, Copy)]
+pub struct TemperatureStep {
+    height: f64,
+    temperature: f64,
 }
 
 #[derive(Deserialize, Clone)]
@@ -404,6 +413,7 @@ fn run_slice(slicer: &Path, profiles: &Path, request: &SliceRequest) -> Result<S
     }
 
     add_pauses(&gcode, &printer, request.pause_heights.as_deref().unwrap_or(&[]))?;
+    add_temperature_steps(&gcode, request.temperature_steps.as_deref().unwrap_or(&[]))?;
     add_thumbnails(&gcode, request.thumbnails.as_deref().unwrap_or(&[]))?;
 
     let mut result = SliceResult {
@@ -506,6 +516,46 @@ fn insert_pauses(text: &str, heights: &[f64], command: &str) -> String {
     out
 }
 
+fn add_temperature_steps(gcode: &Path, steps: &[TemperatureStep]) -> Result<(), String> {
+    if steps.is_empty() {
+        return Ok(());
+    }
+    let text = fs::read_to_string(gcode).map_err(|e| e.to_string())?;
+    fs::write(gcode, insert_temperature_steps(&text, steps)).map_err(|e| e.to_string())
+}
+
+/// The G-code with `M104` before the first layer above each step's height, for a temperature
+/// tower: each block prints at its own temperature. Temperatures outside 150-320 °C are left out.
+fn insert_temperature_steps(text: &str, steps: &[TemperatureStep]) -> String {
+    let mut pending: Vec<TemperatureStep> =
+        steps.iter().copied().filter(|s| s.height >= 0.0 && (150.0..=320.0).contains(&s.temperature)).collect();
+    pending.sort_by(|a, b| a.height.total_cmp(&b.height));
+    let lines: Vec<&str> = text.lines().collect();
+    let mut out = String::with_capacity(text.len() + 48 * pending.len());
+    for (i, line) in lines.iter().enumerate() {
+        if *line == ";LAYER_CHANGE" && !pending.is_empty() {
+            let z = lines
+                .get(i + 1)
+                .and_then(|next| next.strip_prefix(";Z:"))
+                .and_then(|v| v.trim().parse::<f64>().ok());
+            if let Some(z) = z {
+                let passed = pending.iter().take_while(|s| z > s.height + 1e-3).count();
+                if passed > 0 {
+                    let step = pending[passed - 1];
+                    out.push_str(&format!(
+                        "; Kneed: temperatuurtoren {} °C vanaf {} mm\nM104 S{}\n",
+                        step.temperature, step.height, step.temperature
+                    ));
+                    pending.drain(..passed);
+                }
+            }
+        }
+        out.push_str(line);
+        out.push('\n');
+    }
+    out
+}
+
 /// The G-code text for the layer preview; only files Kneed itself sliced.
 #[tauri::command]
 pub fn slicer_read_gcode(app: AppHandle, path: String) -> Result<String, String> {
@@ -577,6 +627,23 @@ mod tests {
     }
 
     #[test]
+    fn sets_each_block_of_a_temperature_tower() {
+        let gcode = ";LAYER_CHANGE\n;Z:0.2\nG1 X1\n;LAYER_CHANGE\n;Z:10.2\nG1 X2\n;LAYER_CHANGE\n;Z:20.2\nG1 X3\n";
+        let steps = [
+            TemperatureStep { height: 10.0, temperature: 215.0 },
+            TemperatureStep { height: 0.0, temperature: 220.0 },
+            TemperatureStep { height: 99.0, temperature: 400.0 },
+        ];
+        let out = insert_temperature_steps(gcode, &steps);
+        assert_eq!(out.matches("M104").count(), 2, "{out}");
+        let first = out.find("M104 S220").unwrap();
+        let second = out.find("M104 S215").unwrap();
+        assert!(first < out.find(";Z:0.2").unwrap());
+        assert!(out.find("G1 X1").unwrap() < second && second < out.find(";Z:10.2").unwrap());
+        assert_eq!(insert_temperature_steps(gcode, &[]), gcode);
+    }
+
+    #[test]
     fn pauses_once_per_height_and_never_past_the_top() {
         let gcode = ";LAYER_CHANGE\n;Z:0.2\n;LAYER_CHANGE\n;Z:0.4\n;LAYER_CHANGE\n;Z:0.6\n";
         assert_eq!(insert_pauses(gcode, &[0.5, 0.2, 9.0], "M0").matches("M0").count(), 2);
@@ -611,6 +678,7 @@ mod tests {
             filament_slots: None,
             arrange: None,
             pause_heights: None,
+            temperature_steps: None,
             thumbnails: None,
         };
         let target = dir.join("process.json");
@@ -697,6 +765,7 @@ mod tests {
             filament_slots: None,
             arrange: None,
             pause_heights: Some(vec![10.0]),
+            temperature_steps: None,
             thumbnails: None,
         };
         let result = run_slice(Path::new(&orca), &profiles, &request).unwrap();

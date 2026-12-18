@@ -26,6 +26,7 @@ export const EMPTY_SPACE_TOOLS: CommandKeys[] = [
     "create.printBox",
     "create.boltNut",
     "create.hinge",
+    "create.calibration",
     "file.import",
 ];
 

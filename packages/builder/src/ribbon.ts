@@ -203,6 +203,7 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
                             "create.printBox",
                             "create.boltNut",
                             "create.hinge",
+                            "create.calibration",
                         ],
                     },
                     "feature.primitiveCylinder",

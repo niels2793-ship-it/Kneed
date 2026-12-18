@@ -125,6 +125,8 @@ export interface SliceOptions {
     filamentSlots?: number;
     /** Heights (mm) where the printer pauses, to drop in a magnet or a nut. */
     pauseHeights?: number[];
+    /** A temperature tower: from which height (mm) each nozzle temperature applies. */
+    temperatureSteps?: { height: number; temperature: number }[];
     /** Pictures of the model for the printer's screen, written into the G-code. */
     thumbnails?: GcodeThumbnail[];
 }
