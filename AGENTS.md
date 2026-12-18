@@ -1,3 +1,20 @@
+# Kneed
+
+This repository is **Kneed**, a Windows app (Tauri) built on Chili3D: Shapr3D-style modelling, an AI
+assistant and a built-in OrcaSlicer, for a Creality K2 with CFS. Read
+[docs/PROJECT-OVERZICHT.md](docs/PROJECT-OVERZICHT.md) first (Dutch): it lists the standing rules.
+The most important:
+
+- The owner writes in Dutch; answer in Dutch, keep messages short. UI text and docs are Dutch.
+- The AI assistant must never start a print or control printer heaters; sending is the user's job.
+- Windows builds only by hand: `gh workflow run "Windows-programma bouwen" -R niels2793-ship-it/Kneed --ref main`.
+- Do not change the persisted document schema without asking the owner (see Serialization below);
+  per-node extras go in `node.userData`.
+- Commit messages: `<emoji> type(scope): Dutch description`, straight to `main`.
+- Never commit secrets or the owner's personal data.
+
+The rest of this file is Chili3D's original guidance and still applies.
+
 # Chili3D coding guidelines
 
 ## Build & Test
