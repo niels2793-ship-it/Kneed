@@ -27,6 +27,7 @@ export const EMPTY_SPACE_TOOLS: CommandKeys[] = [
     "create.boltNut",
     "create.hinge",
     "create.calibration",
+    "library.open",
     "file.import",
 ];
 
@@ -42,6 +43,7 @@ export const PART_MENU_TOOLS: CommandKeys[] = [
     "modify.supportBlocker",
     "modify.supportEnforcer",
     "modify.partPrintSettings",
+    "library.save",
     "edit.rename",
     "modify.deleteNode",
 ];

@@ -5,4 +5,6 @@ export class Constants {
     static readonly DBName = "chili3d-db";
     static readonly DocumentTable = "documents";
     static readonly RecentTable = "recents";
+    /** The user's own parts library: shapes kept to use again in any project. */
+    static readonly LibraryTable = "parts";
 }

@@ -164,6 +164,8 @@ export const DESIGN_MORE: CommandKeys[] = [
     "modify.fit",
     "feature.faceText",
     "create.calibration",
+    "library.open",
+    "library.save",
     "file.import",
     "file.export",
     "view.advancedMode",

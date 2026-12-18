@@ -15,6 +15,7 @@ export * from "./createCommand";
 export * from "./delete";
 export * from "./folder";
 export * from "./importExport";
+export * from "./library";
 export * from "./measure";
 export * from "./modify";
 export * from "./printCommand";
