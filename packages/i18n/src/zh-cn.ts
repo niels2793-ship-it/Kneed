@@ -341,6 +341,8 @@ export default {
         "command.sketch.drawRect": "Draw rectangle",
         "command.sketch.drawCircle": "Draw circle",
         "command.modify.moveArrows": "Move (arrows)",
+        "measure.pinnedName": "尺寸",
+        "measure.pin": "固定：在设计中保留此尺寸",
         "command.modify.arrayArrows": "阵列",
         "prompt.arrayArrows": "拖动箭头设置副本间距，或输入数值；数量在上方",
         "prompt.moveArrows": "Drag an arrow (slide) or ring (turn), or type a value; Enter to finish",

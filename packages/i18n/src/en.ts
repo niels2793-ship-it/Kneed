@@ -348,6 +348,8 @@ export default {
         "command.sketch.drawRect": "Draw rectangle",
         "command.sketch.drawCircle": "Draw circle",
         "command.modify.moveArrows": "Move (arrows)",
+        "measure.pinnedName": "Dimension",
+        "measure.pin": "Pin: keep the dimension in the design",
         "command.modify.arrayArrows": "Pattern",
         "prompt.arrayArrows":
             "Drag an arrow to set the step between copies, or type a value; the count is at the top",

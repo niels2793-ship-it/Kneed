@@ -328,6 +328,8 @@ export const I18N_KEYS = [
     "prompt.moveArrows",
     "command.modify.arrayArrows",
     "prompt.arrayArrows",
+    "measure.pin",
+    "measure.pinnedName",
     "home.tip7",
     "home.tip8",
     "home.tip9",

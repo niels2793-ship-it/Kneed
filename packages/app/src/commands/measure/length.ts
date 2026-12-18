@@ -3,16 +3,22 @@
 
 import {
     command,
+    DIMENSION_TEXT_HEIGHT,
+    DimensionAnnotation,
     Dimensions,
     formatMeasurement,
+    I18n,
+    type IDocument,
     type IStep,
     MultistepCommand,
     type PointSnapData,
     PointStep,
     Precision,
+    Transaction,
     VisualConfig,
     type XYZ,
 } from "@chili3d/core";
+import { ensureAnnotationFolder } from "../annotate/annotationCommandBase";
 
 @command({
     key: "measure.length",
@@ -51,13 +57,20 @@ export class LengthMeasure extends MultistepCommand {
             this.meshLine(firstPoint, secondPoint, VisualConfig.highlightEdgeColor, 3),
             this.meshPoint(secondPoint),
         ]);
-        this.application.activeView?.htmlText(
+        const label = this.application.activeView?.htmlText(
             measuredText(firstPoint, secondPoint),
             firstPoint.add(secondPoint).multiply(0.5),
             {
                 onDispose: () => {
                     this.document.visual.context.removeMesh(visualId);
                 },
+                onCreated: (element) =>
+                    element.prepend(
+                        pinButton(() => {
+                            pinMeasurement(this.document, firstPoint, secondPoint);
+                            label?.dispose();
+                        }),
+                    ),
             },
         );
     }
@@ -77,4 +90,62 @@ export function measuredText(first: XYZ, second: XYZ): string {
         ({ axis, delta }) => `${axis.toUpperCase()} ${formatMeasurement("length", delta)}`,
     );
     return `${total} mm · ${parts.join(" · ")}`;
+}
+
+/**
+ * The pin on a measurement: the measurement goes into the document as a dimension, so it stays
+ * with the design (saved, and shown again next time) instead of vanishing with the session.
+ */
+function pinButton(onPin: () => void): HTMLElement {
+    // a button, not a span: the label's own spans let the pointer through to the viewport
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "📌";
+    button.title = I18n.translate("measure.pin");
+    Object.assign(button.style, {
+        cursor: "pointer",
+        border: "none",
+        background: "none",
+        padding: "0 0 0 5px",
+        font: "inherit",
+    });
+    button.addEventListener("pointerdown", (e) => e.stopPropagation());
+    button.addEventListener("click", (e) => {
+        e.stopPropagation();
+        onPin();
+    });
+    return button;
+}
+
+/** The app's own blue, readable on the light bed and on a part alike. */
+const PINNED_COLOR = 0x1d5fd6;
+
+/**
+ * Text that stays readable beside the line it labels: a twelfth of the length, never under the
+ * drafting standard's 3.5 mm.
+ */
+export function pinnedTextHeight(length: number): number {
+    return Math.max(DIMENSION_TEXT_HEIGHT, Math.round((length / 12) * 2) / 2);
+}
+
+/** A measurement kept as a linear dimension in the document's Annotations folder. */
+export function pinMeasurement(document: IDocument, first: XYZ, second: XYZ): DimensionAnnotation {
+    const annotation = new DimensionAnnotation({
+        document,
+        name: "DimensionAnnotation",
+        annotationType: "dimension",
+        dimensionType: "linear",
+        startPoint: first,
+        endPoint: second,
+        textPoint: first.add(second).multiply(0.5),
+        textHeight: pinnedTextHeight(first.distanceTo(second)),
+    });
+    // the annotation default is a CAD yellow, which all but vanishes on the light print bed
+    annotation.color = PINNED_COLOR;
+    annotation.name = `${I18n.translate("measure.pinnedName")} ${formatMeasurement("length", first.distanceTo(second))} mm`;
+    Transaction.execute(document, "excute measure.length", () => {
+        ensureAnnotationFolder(document).add(annotation);
+        document.visual.update();
+    });
+    return annotation;
 }

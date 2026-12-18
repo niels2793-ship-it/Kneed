@@ -344,6 +344,8 @@ export default {
         "command.sketch.drawRect": "Rechthoek tekenen",
         "command.sketch.drawCircle": "Cirkel tekenen",
         "command.modify.moveArrows": "Verplaatsen",
+        "measure.pinnedName": "Maat",
+        "measure.pin": "Vastzetten: de maat blijft in het ontwerp staan",
         "command.modify.arrayArrows": "Reeks",
         "prompt.arrayArrows":
             "Sleep een pijl voor de afstand tussen de kopieën, of typ een maat; het aantal staat bovenin",
