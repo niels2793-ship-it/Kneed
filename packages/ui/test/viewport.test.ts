@@ -50,6 +50,15 @@ rs.mock("../src/viewport/flyout", () => ({
     },
 }));
 
+// The first-start tour has tests of its own; here it would only sit in the corner.
+rs.mock("../src/viewport/tour", () => ({
+    Tour: class {
+        element = document.createElement("div");
+        attach() {}
+        detach() {}
+    },
+}));
+
 import { Viewport } from "../src/viewport/viewport";
 
 function createMockView(

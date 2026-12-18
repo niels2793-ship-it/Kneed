@@ -312,3 +312,63 @@
     font-size: 12px;
     opacity: 0.8;
 }
+
+.tour {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    width: 300px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background-color: var(--panel-background-color, var(--background-color));
+    border: 1px solid var(--border-color);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+    color: var(--foreground-color);
+    font-size: 13px;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 5;
+}
+
+.tourHead {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+}
+
+.tourCounter {
+    font-weight: 400;
+    color: var(--foreground-muted-color, #6b7280);
+}
+
+.tourText {
+    display: block;
+}
+
+.tourButtons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.tourNext,
+.tourSkip {
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.tourNext {
+    border: none;
+    background-color: var(--primary-color);
+    color: #fff;
+}
+
+.tourSkip {
+    border: 1px solid var(--border-color);
+    background: none;
+    color: var(--foreground-color);
+}

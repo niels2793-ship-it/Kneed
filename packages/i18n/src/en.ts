@@ -361,6 +361,18 @@ export default {
         "print.askAdvice": "✦ Ask the AI for print advice",
         "print.advicePrompt":
             "Look at the last slice, the print settings and the model. Could it be faster, stronger, use less filament or fewer supports? Offer a few concrete proposals as choice buttons and apply the settings I pick.",
+        "tour.title": "Tour",
+        "tour.step1": "Make a block: press B, click the bed and type 40 Tab 30 Enter, then 20 Enter.",
+        "tour.step2":
+            "Make it taller or lower: double-click the block, click the top face, drag the arrow or type a size and press Enter.",
+        "tour.step3":
+            "Draw on it: press K and click the top face, press C and draw a circle, then press E and type a height (minus makes a hole).",
+        "tour.step4": "Ready to print? Click Print at the top (or Ctrl+P).",
+        "tour.done":
+            "Pick your printer there and click Slice. Lost something? Press / and type what you need, or ask the AI assistant.",
+        "tour.next": "Next",
+        "tour.skip": "Skip",
+        "tour.close": "Close",
         "measure.pinnedName": "Dimension",
         "measure.pin": "Pin: keep the dimension in the design",
         "command.modify.arrayArrows": "Pattern",

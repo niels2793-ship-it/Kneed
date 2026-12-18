@@ -357,6 +357,18 @@ export default {
         "print.askAdvice": "✦ Vraag de AI om printadvies",
         "print.advicePrompt":
             "Bekijk de laatste slice, de printinstellingen en het model. Kan het sneller, sterker, met minder filament of minder ondersteuning? Geef een paar concrete voorstellen als keuzeknoppen en zet de instellingen die ik kies voor me.",
+        "tour.title": "Rondleiding",
+        "tour.step1": "Maak een blok: druk B, klik op het bed en typ 40 Tab 30 Enter, dan 20 Enter.",
+        "tour.step2":
+            "Maak het hoger of lager: dubbelklik op het blok, klik het bovenvlak, sleep de pijl of typ een maat en druk Enter.",
+        "tour.step3":
+            "Teken erop: druk K en klik het bovenvlak, druk C en teken een cirkel, druk dan E en typ een hoogte (min is een gat).",
+        "tour.step4": "Klaar om te printen? Klik bovenin op Printen (of Ctrl+P).",
+        "tour.done":
+            "Kies daar je printer en klik Slicen. Iets kwijt? Druk / en typ wat je zoekt, of vraag het de AI-assistent.",
+        "tour.next": "Volgende",
+        "tour.skip": "Overslaan",
+        "tour.close": "Sluiten",
         "measure.pinnedName": "Maat",
         "measure.pin": "Vastzetten: de maat blijft in het ontwerp staan",
         "command.modify.arrayArrows": "Reeks",
