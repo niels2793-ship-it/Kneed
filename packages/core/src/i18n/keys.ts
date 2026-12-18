@@ -329,6 +329,7 @@ export const I18N_KEYS = [
     "command.modify.arrayArrows",
     "prompt.arrayArrows",
     "measure.pin",
+    "command.modify.turnOnBed",
     "print.thinWalls",
     "measure.pinnedName",
     "home.tip7",

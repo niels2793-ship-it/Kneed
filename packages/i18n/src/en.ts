@@ -350,6 +350,7 @@ export default {
         "command.modify.moveArrows": "Move (arrows)",
         "print.thinWalls":
             "Purple in the view: walls thinner than 0.8 mm (thinnest {0} mm). They print weakly or not at all; thicken them if they carry load.",
+        "command.modify.turnOnBed": "Quarter turn",
         "measure.pinnedName": "Dimension",
         "measure.pin": "Pin: keep the dimension in the design",
         "command.modify.arrayArrows": "Pattern",

@@ -30,3 +30,4 @@ export * from "./split";
 export * from "./splitForBed";
 export * from "./supportRole";
 export * from "./trim";
+export * from "./turnOnBed";

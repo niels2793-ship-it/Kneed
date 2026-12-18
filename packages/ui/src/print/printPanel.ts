@@ -179,6 +179,7 @@ export class PrintPanel extends HTMLElement {
             tool("modify.arrangeOnBed"),
             tool("modify.layFlat"),
             tool("modify.dropToBed"),
+            tool("modify.turnOnBed"),
         );
     }
 

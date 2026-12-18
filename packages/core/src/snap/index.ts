@@ -4,5 +4,6 @@
 export * from "./dimension";
 export * from "./grid";
 export * from "./handlers";
+export * from "./partContact";
 export * from "./snap";
 export * from "./snaps";

@@ -32,3 +32,4 @@ export * from "./step";
 export * from "./text";
 export * from "./ui";
 export * from "./visual";
+export * from "./workspace";

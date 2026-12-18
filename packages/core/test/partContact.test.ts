@@ -1,7 +1,7 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import { contactOffsets, nearestContact } from "../src/commands/partContact";
+import { contactOffsets, nearestContact } from "../src/snap/partContact";
 
 const box = (x0: number, x1: number, z0 = 0, z1 = 10) => ({
     min: { x: x0, y: 0, z: z0 },

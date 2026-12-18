@@ -204,13 +204,12 @@
 
 /* the bed's own tools — arrange, lay flat, drop — small, above the settings */
 .bedTools {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 6px;
 }
 
 .bedTool {
-    flex: 1 1 auto;
     padding: 5px 8px;
     font-size: 12px;
     border: 1px solid var(--border-color);

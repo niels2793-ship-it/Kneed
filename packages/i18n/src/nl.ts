@@ -346,6 +346,7 @@ export default {
         "command.modify.moveArrows": "Verplaatsen",
         "print.thinWalls":
             "Paars in beeld: wanden dunner dan 0,8 mm (de dunste {0} mm). Die worden zwak of helemaal niet geprint; maak ze dikker als ze iets moeten dragen.",
+        "command.modify.turnOnBed": "Kwartslag draaien",
         "measure.pinnedName": "Maat",
         "measure.pin": "Vastzetten: de maat blijft in het ontwerp staan",
         "command.modify.arrayArrows": "Reeks",
@@ -1194,7 +1195,8 @@ export default {
         "print.desktopOnly": "Slicen werkt in de Windows-versie van Kneed.",
         "print.noSlicer": "De slicer (OrcaSlicer) is niet gevonden in deze installatie.",
         "print.exportFailed": "Het model kon niet naar STL omgezet worden",
-        "print.hint": "Alle zichtbare onderdelen gaan op het bed en worden klaargemaakt om te printen.",
+        "print.hint":
+            "Alle zichtbare onderdelen gaan op het bed. Sleep een onderdeel om het op het bed te verschuiven.",
         "mouse.middle": "Middelste muisknop",
         "document.defaultName": "Ontwerp",
         "ribbon.tab.design": "Ontwerpen",

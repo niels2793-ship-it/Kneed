@@ -27,6 +27,7 @@ import {
     VisualStates,
     type XYZ,
 } from "@chili3d/core";
+import { BedDrag } from "./bedDrag";
 import { edgeHoverPoint, edgeHoverText, faceHoverText, transformScale } from "./edgeHoverLabel";
 
 /** Screen-pixel radius around a grip point that grabs that point instead of the text. */
@@ -85,6 +86,9 @@ function isSketchNode(node: INode): boolean {
 export class ShowPropertyEventHandler extends NodeSelectionHandler {
     private _pendingDrag?: PendingDimensionDrag;
     private _drag?: ActiveDimensionDrag;
+    /** A part pressed on in the Printen workspace; it slides once the pointer moves. */
+    private _pendingBed?: BedDrag;
+    private _bedDragging = false;
 
     constructor(document: IDocument) {
         super(document, true);
@@ -226,7 +230,8 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
     override pointerDown(view: IView, event: PointerEvent): void {
         if (event.button === 0 && event.isPrimary) {
             this._pendingDrag = this.hitDimension(view, event);
-            if (this._pendingDrag) {
+            this._pendingBed = this._pendingDrag ? undefined : BedDrag.at(view, event);
+            if (this._pendingDrag || this._pendingBed) {
                 // Mirrors SelectionHandler.pointerDown minus the rectangle: dragging an
                 // annotation must not start a rubber band.
                 event.preventDefault();
@@ -239,6 +244,11 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
     }
 
     override pointerMove(view: IView, event: PointerEvent): void {
+        if (this._pendingBed && (this._bedDragging || this.movedBeyond(DRAG_START_PX, event))) {
+            this._bedDragging = true;
+            this._pendingBed.move(view, event);
+            return;
+        }
         if (this._pendingDrag && !this._drag && this.movedBeyond(DRAG_START_PX, event)) {
             const transaction = new Transaction(this.document, "drag annotation");
             transaction.start();
@@ -285,6 +295,16 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
     }
 
     override pointerUp(view: IView, event: PointerEvent): void {
+        const bed = this._pendingBed;
+        this._pendingBed = undefined;
+        if (bed && this._bedDragging) {
+            this._bedDragging = false;
+            bed.commit();
+            this.mouse.isDown = false;
+            this.pointerEventMap.delete(event.pointerId);
+            view.update();
+            return;
+        }
         if (this._drag) {
             this.endDrag("commit");
             this.mouse.isDown = false;
@@ -299,6 +319,7 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
     override pointerOut(view: IView, event: PointerEvent): void {
         // The pointer left the canvas mid-drag: keep what was dragged so far.
         this.endDrag("commit");
+        this.endBedDrag("commit");
         super.pointerOut(view, event);
     }
 
@@ -307,14 +328,30 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
             this.endDrag("rollback");
             return;
         }
+        if (event.key === "Escape" && this._bedDragging) {
+            this.endBedDrag("rollback");
+            view.update();
+            return;
+        }
         super.keyDown(view, event);
     }
 
     override disposeInternal() {
         this.endDrag("rollback");
+        this.endBedDrag("rollback");
         this.document.selection.onNodeChanged.remove(this.handleSelectionChanged);
         this.document.selection.onShapeChanged.remove(this.handleShapesChanged);
         super.disposeInternal();
+    }
+
+    private endBedDrag(action: "commit" | "rollback") {
+        const bed = this._pendingBed;
+        const dragging = this._bedDragging;
+        this._pendingBed = undefined;
+        this._bedDragging = false;
+        if (!bed || !dragging) return;
+        if (action === "commit") bed.commit();
+        else bed.cancel();
     }
 
     private endDrag(action: "commit" | "rollback") {

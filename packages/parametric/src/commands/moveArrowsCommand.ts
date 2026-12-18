@@ -5,9 +5,11 @@ import {
     ARROW_HOVER_TOLERANCE,
     AsyncController,
     CancelableCommand,
+    type ContactBox,
     carrierOf,
     cloneForCopyNode,
     command,
+    contactOffsets,
     distanceToSegment,
     type EdgeMeshData,
     type FaceMeshData,
@@ -19,6 +21,7 @@ import {
     isReferenceGeometryNode,
     Matrix4,
     moveCarriedCopy,
+    nearestContact,
     Plane,
     Precision,
     PubSub,
@@ -29,7 +32,6 @@ import {
     XYZ,
 } from "@chili3d/core";
 import { AxisDragHandler, type DragPreview } from "./axisDragHandler";
-import { type ContactBox, contactOffsets, nearestContact } from "./partContact";
 
 const AXES = [XYZ.unitX, XYZ.unitY, XYZ.unitZ];
 /**
