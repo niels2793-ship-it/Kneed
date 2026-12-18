@@ -71,7 +71,12 @@ describe("menuSections", () => {
             "feature.thread",
             "feature.faceText",
         ]);
-        expect(sections.at(-1)).toEqual(["edit.hideSelected", "edit.rename", "modify.deleteNode"]);
+        expect(sections.at(-1)).toEqual([
+            "edit.hideSelected",
+            "library.save",
+            "edit.rename",
+            "modify.deleteNode",
+        ]);
         expect(sections.flat().sort()).toEqual([...PART_MENU_TOOLS].sort());
     });
 
