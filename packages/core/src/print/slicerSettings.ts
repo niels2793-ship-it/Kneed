@@ -557,19 +557,6 @@ const others: SlicerSettingTab = {
             ],
         },
         {
-            nl: "Afveegtoren (meerdere kleuren)",
-            en: "Prime tower",
-            settings: [
-                t("enable_prime_tower", "Afveegtoren", "Enable prime tower"),
-                n("prime_tower_width", "Breedte toren", "Width", "mm"),
-                n("prime_volume", "Afveegvolume", "Prime volume", "mm³"),
-                n("prime_tower_brim_width", "Brim van de toren", "Brim width", "mm"),
-                t("flush_into_infill", "Kleur wisselen in de vulling", "Flush into objects' infill"),
-                t("flush_into_support", "Kleur wisselen in de ondersteuning", "Flush into objects' support"),
-                t("ooze_prevention", "Druipen tegengaan", "Ooze prevention"),
-            ],
-        },
-        {
             nl: "Bijzondere standen",
             en: "Special modes",
             settings: [
@@ -705,12 +692,516 @@ const filamentTab: SlicerSettingTab = {
     ],
 };
 
+const FILAMENT_SLOT = "Vak (0 = standaard)";
+
+/** Which filament prints what, the prime tower and the colour change: OrcaSlicer's "Multimaterial". */
+const multi: SlicerSettingTab = {
+    id: "multi",
+    nl: "Multimateriaal",
+    en: "Multimaterial",
+    groups: [
+        {
+            nl: "Afveegtoren",
+            en: "Prime tower",
+            settings: [
+                t("enable_prime_tower", "Afveegtoren", "Enable prime tower"),
+                n("prime_tower_width", "Breedte toren", "Width", "mm"),
+                n("prime_volume", "Afveegvolume", "Prime volume", "mm³"),
+                n("prime_tower_brim_width", "Brim van de toren", "Brim width", "mm"),
+                n("wipe_tower_rotation_angle", "Toren draaien", "Wipe tower rotation angle", "°"),
+                n("wipe_tower_cone_angle", "Kegelhoek van de toren", "Stabilization cone apex angle", "°"),
+                pc("wipe_tower_extra_spacing", "Lijnafstand in de toren", "Wipe tower purge lines spacing"),
+                n("wipe_tower_bridging", "Grootste brug in de toren", "Maximal bridging distance", "mm"),
+                t("wipe_tower_no_sparse_layers", "Lagen zonder wissel overslaan", "No sparse layers"),
+                t(
+                    "single_extruder_multi_material_priming",
+                    "Alle kleuren vooraf spoelen",
+                    "Prime all printing extruders",
+                ),
+            ],
+        },
+        {
+            nl: "Spoelen bij een kleurwissel",
+            en: "Flush options",
+            settings: [
+                t("flush_into_infill", "Spoelen in de vulling", "Flush into objects' infill"),
+                t("flush_into_objects", "Spoelen in het onderdeel", "Flush into this object"),
+                t("flush_into_support", "Spoelen in de ondersteuning", "Flush into objects' support"),
+            ],
+        },
+        {
+            nl: "Welk vak print wat",
+            en: "Filament for features",
+            settings: [
+                n("wall_filament", "Wanden", "Walls", FILAMENT_SLOT),
+                n("sparse_infill_filament", "Vulling", "Infill", FILAMENT_SLOT),
+                n("solid_infill_filament", "Dichte lagen", "Solid infill", FILAMENT_SLOT),
+                n("support_filament", "Ondersteuning", "Support/raft base", FILAMENT_SLOT),
+                n(
+                    "support_interface_filament",
+                    "Raaklaag ondersteuning",
+                    "Support/raft interface",
+                    FILAMENT_SLOT,
+                ),
+            ],
+        },
+        {
+            nl: "Overgang tussen kleuren",
+            en: "Advanced",
+            settings: [
+                t("ooze_prevention", "Druipen tegengaan", "Ooze prevention"),
+                n("standby_temperature_delta", "Temperatuur in rust", "Temperature variation", "°C"),
+                t("interface_shells", "Wand tussen materialen", "Interface shells"),
+                n(
+                    "mmu_segmented_region_max_width",
+                    "Grootste breedte van een kleurvlak",
+                    "Maximum width of a segmented region",
+                    "mm",
+                ),
+                n(
+                    "mmu_segmented_region_interlocking_depth",
+                    "Diepte waarmee kleuren in elkaar grijpen",
+                    "Interlocking depth of a segmented region",
+                    "mm",
+                ),
+            ],
+        },
+        {
+            nl: "Filament wisselen",
+            en: "Filament change",
+            settings: [
+                filament(
+                    n(
+                        "filament_minimal_purge_on_wipe_tower",
+                        "Minimaal spoelen op de toren",
+                        "Minimal purge on wipe tower",
+                        "mm³",
+                    ),
+                ),
+                filament(
+                    n("filament_loading_speed_start", "Laden, begin", "Loading speed at the start", "mm/s"),
+                ),
+                filament(n("filament_loading_speed", "Laden", "Loading speed", "mm/s")),
+                filament(
+                    n(
+                        "filament_unloading_speed_start",
+                        "Uitladen, begin",
+                        "Unloading speed at the start",
+                        "mm/s",
+                    ),
+                ),
+                filament(n("filament_unloading_speed", "Uitladen", "Unloading speed", "mm/s")),
+                filament(n("filament_toolchange_delay", "Wachten na uitladen", "Delay after unloading", "s")),
+                filament(n("filament_cooling_moves", "Koelslagen", "Number of cooling moves")),
+                filament(
+                    n(
+                        "filament_cooling_initial_speed",
+                        "Eerste koelslag",
+                        "Speed of the first cooling move",
+                        "mm/s",
+                    ),
+                ),
+                filament(
+                    n(
+                        "filament_cooling_final_speed",
+                        "Laatste koelslag",
+                        "Speed of the last cooling move",
+                        "mm/s",
+                    ),
+                ),
+                filament(
+                    t("filament_multitool_ramming", "Aanstampen bij wissel", "Enable ramming for multitool"),
+                ),
+                filament(
+                    n(
+                        "filament_multitool_ramming_volume",
+                        "Volume aanstampen",
+                        "Multitool ramming volume",
+                        "mm³",
+                    ),
+                ),
+                filament(
+                    n(
+                        "filament_multitool_ramming_flow",
+                        "Stroom aanstampen",
+                        "Multitool ramming flow",
+                        "mm³/s",
+                    ),
+                ),
+                filament(n("filament_stamping_distance", "Stempelafstand", "Stamping distance", "mm")),
+                filament(
+                    n("filament_stamping_loading_speed", "Stempelsnelheid", "Stamping loading speed", "mm/s"),
+                ),
+                filament(
+                    t(
+                        "filament_long_retractions_when_cut",
+                        "Lang terugtrekken bij snijden",
+                        "Long retraction when cut",
+                    ),
+                ),
+                filament(
+                    n(
+                        "filament_retraction_distances_when_cut",
+                        "Afstand terugtrekken bij snijden",
+                        "Retraction distance when cut",
+                        "mm",
+                    ),
+                ),
+            ],
+        },
+    ],
+};
+
+quality.groups.push(
+    {
+        nl: "Schuine naad (scarf)",
+        en: "Scarf joint seam",
+        settings: [
+            t("seam_slope_entire_loop", "Over de hele omloop", "Scarf around entire wall"),
+            t("seam_slope_inner_walls", "Ook op binnenwanden", "Scarf joint for inner walls"),
+            n("seam_slope_start_height", "Beginhoogte", "Scarf start height", "mm"),
+            n("seam_slope_min_length", "Lengte", "Scarf length", "mm"),
+            n("seam_slope_steps", "Stappen", "Scarf steps"),
+            n("scarf_angle_threshold", "Alleen bij hoeken boven", "Conditional angle threshold", "°"),
+            pc("scarf_overhang_threshold", "Alleen bij overhang onder", "Conditional overhang threshold"),
+            np("scarf_joint_speed", "Snelheid", "Scarf joint speed", "mm/s"),
+            n("scarf_joint_flow_ratio", "Doorvoerfactor", "Scarf joint flow ratio"),
+        ],
+    },
+    {
+        nl: "Wandopbouw (Arachne)",
+        en: "Wall generator",
+        settings: [
+            n("wall_transition_angle", "Hoek van de overgang", "Wall transitioning threshold angle", "°"),
+            pc(
+                "wall_transition_filter_deviation",
+                "Filter op de overgang",
+                "Wall transitioning filter margin",
+            ),
+            pc("wall_transition_length", "Lengte van de overgang", "Wall transition length"),
+            n("wall_distribution_count", "Wanden om over te verdelen", "Wall distribution count"),
+            pc("min_bead_width", "Smalste wand", "Minimum wall width"),
+            pc("initial_layer_min_bead_width", "Smalste wand eerste laag", "First layer minimum wall width"),
+            pc("min_feature_size", "Kleinste detail", "Minimum feature size"),
+            n("min_length_factor", "Kleinste wandlengte (factor)", "Minimum wall length"),
+        ],
+    },
+    {
+        nl: "Overhang en gaten",
+        en: "Overhangs and holes",
+        settings: [
+            t("extra_perimeters_on_overhangs", "Extra wanden bij overhang", "Extra perimeters on overhangs"),
+            t("overhang_reverse", "Om en om van richting bij overhang", "Reverse on even"),
+            t(
+                "overhang_reverse_internal_only",
+                "Alleen binnenwanden omkeren",
+                "Reverse only internal perimeters",
+            ),
+            np("overhang_reverse_threshold", "Omkeren vanaf overhang", "Reverse threshold", "mm"),
+            n("make_overhang_printable_angle", "Overhang printbaar maken tot", "Maximum angle", "°"),
+            n("make_overhang_printable_hole_size", "Gaten printbaar maken tot", "Hole area", "mm²"),
+            n("hole_to_polyhole_threshold", "Veelhoekgat: drempel", "Polyhole detection margin", "mm"),
+            t("hole_to_polyhole_twisted", "Veelhoekgat: gedraaid", "Polyhole twist"),
+            c("counterbore_hole_bridging", "Brug over verzonken gat", "Bridge counterbore holes", [
+                ["none", "Uit", "None"],
+                ["partiallybridge", "Deels overbruggen", "Partially bridged"],
+                ["sacrificiallayer", "Opofferlaag", "Sacrificial layer"],
+            ]),
+            c(
+                "dont_filter_internal_bridges",
+                "Interne bruggen filteren",
+                "Filter out small internal bridges",
+                [
+                    ["disabled", "Filteren", "Filter"],
+                    ["limited", "Beperkt filteren", "Limited filtering"],
+                    ["nofilter", "Niet filteren", "No filtering"],
+                ],
+            ),
+        ],
+    },
+    {
+        nl: "Wanden: volgorde en bovenlaag",
+        en: "Wall order and top surface",
+        settings: [
+            c("wall_infill_order", "Volgorde wanden en vulling", "Order of walls and infill", [
+                ["inner wall/outer wall/infill", "Binnen / buiten / vulling", "Inner/outer/infill"],
+                ["outer wall/inner wall/infill", "Buiten / binnen / vulling", "Outer/inner/infill"],
+                ["infill/inner wall/outer wall", "Vulling / binnen / buiten", "Infill/inner/outer"],
+                ["infill/outer wall/inner wall", "Vulling / buiten / binnen", "Infill/outer/inner"],
+                [
+                    "inner-outer-inner wall/infill",
+                    "Binnen / buiten / binnen / vulling",
+                    "Inner/outer/inner/infill",
+                ],
+            ]),
+            c("print_order", "Volgorde binnen een laag", "Intra-layer order", [
+                ["default", "Standaard", "Default"],
+                ["as_obj_list", "Zoals de onderdelenlijst", "As object list"],
+            ]),
+            np("min_width_top_surface", "Smalste bovenvlak", "Minimum width of top surface", "mm"),
+            t("ironing_support_layer", "Raaklaag ondersteuning strijken", "Ironing support interface"),
+            n(
+                "max_travel_detour_distance",
+                "Grootste omweg om wanden te mijden",
+                "Avoid crossing wall, max detour",
+                "mm",
+            ),
+        ],
+    },
+);
+
+strength.groups.push({
+    nl: "Geavanceerd",
+    en: "Advanced",
+    settings: [
+        t(
+            "small_area_infill_flow_compensation",
+            "Doorvoer bijstellen in kleine vlakken",
+            "Small area flow compensation",
+        ),
+    ],
+});
+
+speed.groups.push({
+    nl: "Volumestroom en begrenzing",
+    en: "Flow and limits",
+    settings: [
+        n(
+            "max_volumetric_extrusion_rate_slope",
+            "Volumestroom gelijkmatig opbouwen",
+            "Extrusion rate smoothing",
+            "mm³/s²",
+        ),
+        n(
+            "max_volumetric_extrusion_rate_slope_segment_length",
+            "Stuklengte bij opbouwen",
+            "Smoothing segment length",
+            "mm",
+        ),
+        t(
+            "acceleration_limit_mess_enable",
+            "Versnelling begrenzen naar gewicht",
+            "Limit acceleration by mass",
+        ),
+        t("speed_limit_to_height_enable", "Snelheid begrenzen naar hoogte", "Limit speed by height"),
+    ],
+});
+
+support.groups.push(
+    {
+        nl: "Meer voor ondersteuning",
+        en: "More support options",
+        settings: [
+            n(
+                "enforce_support_layers",
+                "Altijd ondersteunen, eerste lagen",
+                "Enforce support for the first",
+                "lagen",
+            ),
+            n("minimum_support_area", "Kleinste vlak dat steun krijgt", "Minimum support area", "mm²"),
+            n("max_bridge_length", "Grootste brug zonder steun", "Max bridge length", "mm"),
+            n(
+                "support_bottom_interface_spacing",
+                "Lijnafstand onderste raaklaag",
+                "Bottom interface spacing",
+                "mm",
+            ),
+            t("support_interface_loop_pattern", "Raaklaag in lussen", "Interface use loop pattern"),
+            t(
+                "support_interface_not_for_body",
+                "Raakmateriaal niet voor de steun zelf",
+                "Avoid interface filament for base",
+            ),
+            c("support_xy_overrides_z", "Wat gaat voor", "Support/object first layer gap priority", [
+                ["xy_overrides_z", "Afstand opzij gaat voor", "XY overrides Z"],
+                ["z_overrides_xy", "Afstand boven gaat voor", "Z overrides XY"],
+            ]),
+            pc("raft_first_layer_density", "Dichtheid eerste vloerlaag", "Raft first layer density"),
+            n(
+                "raft_first_layer_expansion",
+                "Eerste vloerlaag uitbreiden",
+                "Raft first layer expansion",
+                "mm",
+            ),
+        ],
+    },
+    {
+        nl: "Meer voor boomondersteuning",
+        en: "More tree support options",
+        settings: [
+            n("tree_support_tip_diameter", "Diameter van de punt", "Tip diameter", "mm"),
+            n("tree_support_branch_diameter_organic", "Takdiameter (organisch)", "Branch diameter", "mm"),
+            n("tree_support_branch_diameter_angle", "Tak wordt dikker met", "Branch diameter angle", "°"),
+            n(
+                "tree_support_branch_diameter_double_wall",
+                "Dubbele wand vanaf takdiameter",
+                "Branch diameter with double walls",
+                "mm",
+            ),
+            n("tree_support_branch_angle_organic", "Takhoek (organisch)", "Branch angle", "°"),
+            n("tree_support_angle_slow", "Voorkeurshoek van de tak", "Preferred branch angle", "°"),
+            n("tree_support_branch_distance_organic", "Takafstand (organisch)", "Branch distance", "mm"),
+            pc("tree_support_top_rate", "Dichtheid bovenaan", "Branch density"),
+            t("tree_support_adaptive_layer_height", "Laaghoogte aanpassen", "Adaptive layer height"),
+        ],
+    },
+);
+
+others.groups.push({
+    nl: "Meer",
+    en: "More",
+    settings: [
+        n("brim_ears_detection_length", "Muizenoren: zoeklengte", "Brim ear detection radius", "mm"),
+        n("brim_ears_max_angle", "Muizenoren: grootste hoek", "Brim ear max angle", "°"),
+        t("fuzzy_skin_first_layer", "Ruwe huid ook op de eerste laag", "Apply fuzzy skin to first layer"),
+        np("spiral_mode_max_xy_smoothing", "Vaasmodus: gladstrijken opzij", "Max XY smoothing", "mm"),
+        t("gcode_add_line_number", "Regelnummers in de G-code", "Add line number"),
+    ],
+});
+
+filamentTab.groups.push(
+    {
+        nl: "Koeling, meer",
+        en: "More cooling",
+        settings: [
+            filament(
+                n(
+                    "fan_cooling_layer_time",
+                    "Ventilator op vol onder laagtijd",
+                    "Fan max speed layer time",
+                    "s",
+                ),
+            ),
+            filament(n("full_fan_speed_layer", "Vol vermogen vanaf laag", "Full fan speed at layer")),
+            filament(
+                c("overhang_fan_threshold", "Overhangkoeling vanaf", "Cooling overhang threshold", [
+                    ["0%", "0%", "0%"],
+                    ["10%", "10%", "10%"],
+                    ["25%", "25%", "25%"],
+                    ["50%", "50%", "50%"],
+                    ["75%", "75%", "75%"],
+                    ["95%", "95%", "95%"],
+                ]),
+            ),
+            filament(
+                t(
+                    "enable_overhang_bridge_fan",
+                    "Extra koelen bij overhang en brug",
+                    "Force cooling for overhangs and bridges",
+                ),
+            ),
+            filament(
+                n(
+                    "support_material_interface_fan_speed",
+                    "Ventilator bij raaklaag (-1 = uit)",
+                    "Support interface fan speed",
+                    "%",
+                ),
+            ),
+            filament(
+                t("reduce_fan_stop_start_freq", "Ventilator minder vaak aan en uit", "Keep fan always on"),
+            ),
+            filament(
+                t("dont_slow_down_outer_wall", "Buitenwand niet vertragen", "Don't slow down outer walls"),
+            ),
+            filament(t("activate_air_filtration", "Afzuiging aan", "Activate air filtration")),
+            filament(
+                n(
+                    "during_print_exhaust_fan_speed",
+                    "Afzuiging tijdens printen",
+                    "Exhaust fan during print",
+                    "%",
+                ),
+            ),
+            filament(
+                n("complete_print_exhaust_fan_speed", "Afzuiging na printen", "Exhaust fan after print", "%"),
+            ),
+        ],
+    },
+    {
+        nl: "Kamer en temperatuurgrenzen",
+        en: "Chamber and temperature range",
+        settings: [
+            filament(
+                t(
+                    "activate_chamber_temp_control",
+                    "Kamertemperatuur regelen",
+                    "Activate temperature control",
+                ),
+            ),
+            filament(
+                n(
+                    "nozzle_temperature_range_low",
+                    "Nozzle laagst aanbevolen",
+                    "Recommended nozzle temperature, min",
+                    "°C",
+                ),
+            ),
+            filament(
+                n(
+                    "nozzle_temperature_range_high",
+                    "Nozzle hoogst aanbevolen",
+                    "Recommended nozzle temperature, max",
+                    "°C",
+                ),
+            ),
+            filament(n("temperature_vitrification", "Verwekingstemperatuur", "Softening temperature", "°C")),
+            filament(n("idle_temperature", "Temperatuur in rust", "Idle temperature", "°C")),
+        ],
+    },
+    {
+        nl: "Terugtrekken, meer",
+        en: "More retraction",
+        settings: [
+            filament(n("filament_deretraction_speed", "Snelheid terugvoeren", "Deretraction speed", "mm/s")),
+            filament(
+                n("filament_retract_restart_extra", "Extra terugvoeren", "Extra length on restart", "mm"),
+            ),
+            filament(
+                n(
+                    "filament_retraction_minimum_travel",
+                    "Alleen bij verplaatsen boven",
+                    "Travel distance threshold",
+                    "mm",
+                ),
+            ),
+            filament(
+                t(
+                    "filament_retract_when_changing_layer",
+                    "Terugtrekken bij laagwissel",
+                    "Retract on layer change",
+                ),
+            ),
+            filament(t("filament_wipe", "Afvegen bij terugtrekken", "Wipe while retracting")),
+            filament(n("filament_wipe_distance", "Afveegafstand", "Wipe distance", "mm")),
+            filament(
+                pc("filament_retract_before_wipe", "Terugtrekken vóór afvegen", "Retract amount before wipe"),
+            ),
+            filament(n("filament_retract_lift_above", "Z-hop alleen boven", "Z-hop lower boundary", "mm")),
+            filament(n("filament_retract_lift_below", "Z-hop alleen onder", "Z-hop upper boundary", "mm")),
+        ],
+    },
+    {
+        nl: "Materiaal, meer",
+        en: "More material",
+        settings: [
+            filament(n("filament_diameter", "Diameter", "Diameter", "mm")),
+            filament(
+                pc("filament_shrinkage_compensation_z", "Krimp in de hoogte (100% = geen)", "Shrinkage (Z)"),
+            ),
+            filament(t("filament_soluble", "Oplosbaar materiaal", "Soluble material")),
+            filament(t("filament_is_support", "Steunmateriaal", "Support material")),
+        ],
+    },
+);
+
 /** The tabs in the order OrcaSlicer shows them, with the filament's own settings last. */
 export const SLICER_SETTING_TABS: readonly SlicerSettingTab[] = [
     quality,
     strength,
     speed,
     support,
+    multi,
     others,
     filamentTab,
 ];

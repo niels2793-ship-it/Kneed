@@ -192,12 +192,16 @@ const LOCKED_KEYS: [&str; 14] = [
     "print_settings_id",
 ];
 
+/// On/off switches whose name has "gcode" in it but which hold no G-code themselves.
+const GCODE_SWITCHES: [&str; 3] = ["gcode_label_objects", "gcode_comments", "gcode_add_line_number"];
+
 /// Puts each override in place of the profile's own value. Only a key the profile already has
 /// is changed, and it keeps its shape: text stays text, a list (one value per filament slot)
 /// gets the value in every place.
 fn apply_overrides(obj: &mut serde_json::Map<String, Value>, overrides: &BTreeMap<String, String>) {
     for (key, value) in overrides {
-        if LOCKED_KEYS.contains(&key.as_str()) || key.contains("gcode") || value.len() > 200 {
+        let holds_gcode = key.contains("gcode") && !GCODE_SWITCHES.contains(&key.as_str());
+        if LOCKED_KEYS.contains(&key.as_str()) || holds_gcode || value.len() > 200 {
             continue;
         }
         let Some(current) = obj.get_mut(key) else { continue };

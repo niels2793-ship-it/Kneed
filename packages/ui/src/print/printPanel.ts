@@ -65,7 +65,7 @@ import {
     Slicer,
     type SlicerCatalog,
 } from "./slicer";
-import { SlicerSettingsWindow } from "./slicerSettingsWindow";
+import { SlicerSettingsView } from "./slicerSettingsView";
 import { build3mf, type ColorPart } from "./threeMf";
 import { modelThumbnails } from "./thumbnails";
 
@@ -105,7 +105,6 @@ export class PrintPanel extends HTMLElement {
     private readonly brimInput = input({ type: "checkbox" });
     private readonly orientInput = input({ type: "checkbox" });
     private readonly ironingInput = input({ type: "checkbox" });
-    private moreSection?: HTMLDetailsElement;
     private readonly vaseInput = input({ type: "checkbox" });
     private readonly treeInput = input({ type: "checkbox" });
     private readonly fuzzyInput = input({ type: "checkbox" });
@@ -113,10 +112,10 @@ export class PrintPanel extends HTMLElement {
     private readonly multiColorInput = input({ type: "checkbox" });
     private readonly colorSlots = new ColorSlots();
     private readonly sliceButton = button({ className: style.primary });
-    private readonly allSettingsButton = button({
-        className: style.secondary,
-        onclick: () => void this.openAllSettings(),
-    });
+    /** Every slicer setting under its tab, with the everyday ones under the first. */
+    private readonly settingsView = new SlicerSettingsView(this.basics());
+    /** The profiles read so far, by file: a tab switch must not go back to the disk. */
+    private readonly profiles = new Map<string, Promise<Record<string, unknown> | undefined>>();
     private readonly saveButton = button({ className: style.secondary });
     private readonly previewButton = button({ className: style.secondary });
     private previewLayers?: GcodeLayer[];
@@ -206,30 +205,24 @@ export class PrintPanel extends HTMLElement {
     private form() {
         return div(
             { className: style.form },
-            div({ className: style.hint, textContent: new Localize("print.hint") }),
-            this.step(1, "print.step.place"),
-            this.bedTools(),
-            new PlatePicker(),
-            this.step(2, "print.step.settings"),
-            this.field("print.printer", this.printerSelect),
-            this.field("print.quality", this.processSelect),
-            this.field("print.filament", this.filamentSelect),
-            this.field("print.infill", this.infillInput),
-            this.checkbox("print.supports", this.supportsInput),
-            this.checkbox("print.brim", this.brimInput),
-            this.checkbox("print.multiColor", this.multiColorInput),
-            this.colorSlots,
-            this.more(),
-            this.allSettingsButton,
+            this.section("print.section.plate", this.bedTools(), new PlatePicker()),
+            this.section("print.section.printer", this.printerSelect),
+            this.section(
+                "print.section.filament",
+                this.filamentSelect,
+                this.checkbox("print.multiColor", this.multiColorInput),
+                this.colorSlots,
+            ),
+            this.section("print.section.process", this.processSelect, this.settingsView.element),
         );
     }
 
-    /** A numbered heading: printing is three things in a fixed order, and the panel says which. */
-    private step(number: number, title: I18nKeys) {
+    /** One block of the slicer's sidebar, as OrcaSlicer and Creality Print lay theirs out. */
+    private section(title: I18nKeys, ...content: HTMLElement[]) {
         return div(
-            { className: style.step },
-            span({ className: style.stepNumber, textContent: String(number) }),
-            span({ textContent: new Localize(title) }),
+            { className: style.section },
+            div({ className: style.sectionTitle, textContent: new Localize(title) }),
+            ...content,
         );
     }
 
@@ -242,36 +235,32 @@ export class PrintPanel extends HTMLElement {
         this.previewButton.disabled = true;
         return div(
             { className: style.actions },
-            this.step(3, "print.step.slice"),
             this.sliceButton,
             div({ className: style.buttons }, this.previewButton, this.saveButton),
         );
     }
 
-    /** The less used choices, folded away as Shapr3D keeps its panels calm; open once one is set. */
-    private more() {
-        const more = document.createElement("details");
-        more.className = style.more;
-        const title = document.createElement("summary");
-        title.append(span({ textContent: new Localize("print.more") }));
-        more.append(
-            title,
-            this.field("print.copies", this.copiesInput),
-            this.checkbox("print.autoOrient", this.orientInput),
-            this.checkbox("print.showOverhang", this.overhangInput),
+    /** The first tab: what most prints need, without opening the long lists beside it. */
+    private basics() {
+        return div(
+            { className: style.basics },
+            this.field("print.infill", this.infillInput),
             this.field("print.infillPattern", this.patternSelect),
             this.field("print.walls", this.wallsInput),
-            this.field("print.pauseAt", this.pauseInput),
-            this.field("print.seam", this.seamSelect),
+            this.checkbox("print.supports", this.supportsInput),
             this.checkbox("print.treeSupports", this.treeInput),
             this.checkbox("print.supportsOnBedOnly", this.onBedInput),
+            this.checkbox("print.brim", this.brimInput),
+            this.field("print.seam", this.seamSelect),
             this.checkbox("print.ironing", this.ironingInput),
             this.checkbox("print.vase", this.vaseInput),
             this.checkbox("print.fuzzySkin", this.fuzzyInput),
+            this.field("print.copies", this.copiesInput),
+            this.checkbox("print.autoOrient", this.orientInput),
+            this.checkbox("print.showOverhang", this.overhangInput),
+            this.field("print.pauseAt", this.pauseInput),
             this.field("print.pricePerKg", this.priceInput),
         );
-        this.moreSection = more;
-        return more;
     }
 
     private wire() {
@@ -313,7 +302,7 @@ export class PrintPanel extends HTMLElement {
     }
 
     private showSettings() {
-        this.showOverrideCount();
+        void this.showOverrideCount();
         this.infillInput.value = String(this.settings.infillPercent);
         this.priceInput.value = String(this.settings.pricePerKg);
         this.copiesInput.value = String(this.settings.copies);
@@ -327,28 +316,10 @@ export class PrintPanel extends HTMLElement {
         this.vaseInput.checked = this.settings.vase ?? false;
         this.treeInput.checked = this.settings.treeSupports ?? false;
         this.fuzzyInput.checked = this.settings.fuzzySkin ?? false;
-        if (this.moreSection && this.hasMoreSet()) this.moreSection.open = true;
         this.orientInput.checked = this.settings.autoOrient;
         this.overhangInput.checked = this.settings.showOverhang;
         this.multiColorInput.checked = this.settings.multiColor;
         this.refreshColors();
-    }
-
-    private hasMoreSet(): boolean {
-        const { infillPattern, walls, ironing, vase, fuzzySkin, treeSupports, seam, supportsOnBedOnly } =
-            this.settings;
-        return (
-            this.settings.copies > 1 ||
-            this.settings.autoOrient ||
-            infillPattern !== undefined ||
-            seam !== undefined ||
-            !!supportsOnBedOnly ||
-            walls !== undefined ||
-            !!ironing ||
-            !!vase ||
-            !!fuzzySkin ||
-            !!treeSupports
-        );
     }
 
     private async load() {
@@ -397,6 +368,7 @@ export class PrintPanel extends HTMLElement {
         this.fillSelect(this.processSelect, processes, this.wantedProcess(processes), /Standard/);
         this.fillSelect(this.filamentSelect, filaments, this.wantedFilament(filaments), /PLA/);
         if (this.settings.material !== undefined || this.settings.layerHeight !== undefined) this.save();
+        else void this.showOverrideCount();
     }
 
     private wantedProcess(processes: CatalogEntry[]) {
@@ -467,47 +439,43 @@ export class PrintPanel extends HTMLElement {
         };
         // a panel control touched after the window overrules the window's value for it
         this.settings = dropOverruledOverrides(previous, this.settings);
-        this.showOverrideCount();
+        void this.showOverrideCount();
         storePrintSettings(this.settings);
         this.publishBed();
     }
 
     /** The button says how many settings differ from the profile, so a change is never forgotten. */
-    private showOverrideCount() {
-        const changed =
-            Object.keys(this.settings.processOverrides ?? {}).length +
-            Object.keys(this.settings.filamentOverrides ?? {}).length;
-        const name = I18n.translate("print.allSettings");
-        this.allSettingsButton.textContent =
-            changed > 0 ? `${name} · ${I18n.translate("print.allSettings.changed{0}", changed)}` : name;
+    private profile(file: string) {
+        if (!file) return Promise.resolve(undefined);
+        let read = this.profiles.get(file);
+        if (read === undefined) {
+            read = Slicer.profile(file).catch(() => undefined);
+            this.profiles.set(file, read);
+        }
+        return read;
     }
 
-    /** Opens every slicer setting, on top of the profiles chosen above. */
-    private async openAllSettings() {
-        this.save();
-        const read = async (file: string) => {
-            try {
-                return file ? await Slicer.profile(file) : undefined;
-            } catch {
-                return undefined;
-            }
-        };
+    /** Shows the tabs for the profiles now chosen, with the panel's own controls and the changes on top. */
+    private async showOverrideCount() {
+        const settings = this.settings;
+        // the lists hold the choice once they are filled; before that, what was stored
         const [process, filament] = await Promise.all([
-            read(this.settings.process),
-            read(this.settings.filament),
+            this.profile(this.processSelect.value || settings.process),
+            this.profile(this.filamentSelect.value || settings.filament),
         ]);
-        new SlicerSettingsWindow({
+        // another choice was made while the profiles were read: that one draws
+        if (settings !== this.settings) return;
+        this.settingsView.update({
             process,
             filament,
-            panel: panelProcessValues(this.settings),
-            processOverrides: this.settings.processOverrides ?? {},
-            filamentOverrides: this.settings.filamentOverrides ?? {},
+            panel: panelProcessValues(settings),
+            processOverrides: settings.processOverrides ?? {},
+            filamentOverrides: settings.filamentOverrides ?? {},
             onChange: (processOverrides, filamentOverrides) => {
                 this.settings = { ...this.settings, processOverrides, filamentOverrides };
                 storePrintSettings(this.settings);
-                this.showOverrideCount();
             },
-        }).open();
+        });
     }
 
     private publishBed() {

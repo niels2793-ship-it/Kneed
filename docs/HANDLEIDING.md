@@ -198,7 +198,7 @@ vraag een afbeelding mee van wat je nu in beeld ziet, zodat de assistent kan mee
 ## Printen
 
 1. Kies bovenin **Printen** (of `Ctrl+P`). Standaard staat de **Creality K2** ingesteld; kies anders je printer,
-   de kwaliteit en het filament. Bij **Aantal kopieën** (onder **Meer instellingen**) verdeelt de slicer meerdere stuks over
+   de kwaliteit en het filament. Bij **Aantal kopieën** (onder **Basis**) verdeelt de slicer meerdere stuks over
    het bed.
 2. **Op vlak leggen** (onder **Meer** en op de selectiebalk): klik een plat vlak aan en
    het onderdeel draait zo dat dat vlak plat op het bed ligt.
@@ -216,7 +216,7 @@ vraag een afbeelding mee van wat je nu in beeld ziet, zodat de assistent kan mee
 3. Rood in beeld = overhang die support nodig heeft. Het paneel biedt aan om support aan te
    zetten of het onderdeel automatisch te laten draaien. Paars in beeld = wanden dunner dan 0,8 mm:
    die print de K2 slecht of niet; het paneel zegt hoe dun de dunste is.
-4. **Slicen** (de grote knop onderin het paneel). Je ziet de printtijd, het filament, de kosten (prijs per kg instelbaar onder **Meer instellingen**) en
+4. **Slicen** (de grote knop onderin het paneel). Je ziet de printtijd, het filament, de kosten (prijs per kg instelbaar onder **Basis**) en
    meteen in beeld, op de plek van het model, laag voor laag het
    resultaat als echte slierten plastic (met licht en schaduw), in kleuren per soort zoals in andere slicers: buitenwand oranje, binnenwand geel, vulling
    rood, dichte vulling en bruggen paars, bovenvlak roze, support groen, rand en brim turquoise. Vink
@@ -236,14 +236,14 @@ vraag een afbeelding mee van wat je nu in beeld ziet, zodat de assistent kan mee
    vulling of aantal wanden, bijvoorbeeld een stevig deksel op een lichte bak. Een leeg vak volgt het
    Printen-paneel. Na het slicen staat onder het resultaat welke onderdelen eigen instellingen hadden.
    De AI kan het ook ("geef het deksel 80 % vulling").
-   **Alle instellingen** opent een venster met dezelfde instellingen als OrcaSlicer en Creality Print,
-   onder de tabbladen Kwaliteit, Sterkte, Snelheid, Ondersteuning, Overig en Filament (laaghoogte,
-   lijnbreedtes, snelheden, versnelling, patronen, naad, strijken, brim, afveegtoren, temperaturen,
-   koeling, terugtrekken). Elk vak toont grijs de waarde van het gekozen profiel; wat je intypt geldt
-   daar bovenop en wordt blauw. Met ↺ zet je één instelling terug, met **Alles terugzetten** allemaal.
-   Bovenin zoek je op naam. De knop toont hoeveel instellingen je gewijzigd hebt. Pas je daarna in het
-   paneel zelf iets aan (bijv. Brim), dan geldt dat weer.
-   Onder **Meer instellingen** (gaat vanzelf open als daar iets anders dan standaard staat):
+   De pagina **Printen** is de slicer: rechts staan de blokken **Plaat**, **Printer**, **Filament** en
+   **Printinstellingen**. Onder Printinstellingen staan dezelfde instellingen als in OrcaSlicer en
+   Creality Print (ruim 300), onder de tabbladen Basis, Kwaliteit, Sterkte, Snelheid, Ondersteuning,
+   Multimateriaal, Overig en Filament. **Basis** heeft de keuzes die je het vaakst nodig hebt. In de
+   andere tabbladen toont elk vak grijs de waarde van het gekozen profiel; wat je intypt geldt daar
+   bovenop en wordt blauw. Met ↺ zet je één instelling terug, met **Alles terugzetten** allemaal.
+   Bovenin zoek je op naam. Pas je daarna onder Basis iets aan (bijv. Brim), dan geldt dat weer.
+   Onder **Basis** staat verder:
    **Aantal kopieën**, **Automatisch draaien voor minste ondersteuning**, **Overhangen rood tonen** en
    de **filamentprijs**, en verder:
    **Wanden**: meer wanden (bijv. 4) maken een onderdeel sterker; leeg = zoals de gekozen kwaliteit.

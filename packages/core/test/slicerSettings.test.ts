@@ -22,7 +22,7 @@ describe("the slicer settings list", () => {
     test("names every key once", () => {
         const keys = allSlicerSettings().map((x) => x.key);
         expect(new Set(keys).size).toBe(keys.length);
-        expect(keys.length).toBeGreaterThan(150);
+        expect(keys.length).toBeGreaterThan(300);
     });
 
     test("never offers a key that runs a program or holds G-code", () => {
@@ -30,6 +30,7 @@ describe("the slicer settings list", () => {
         expect(keys.filter((key) => key.includes("gcode_") || key.endsWith("_gcode"))).toEqual([
             "gcode_label_objects",
             "gcode_comments",
+            "gcode_add_line_number",
         ]);
         expect(keys).not.toContain("post_process");
     });

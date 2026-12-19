@@ -1,7 +1,7 @@
 // Part of the Kneed project, under the AGPL-3.0 License.
 //
-// "Alle instellingen": every slicer setting under the tabs OrcaSlicer and Creality Print use.
-// It shows the value in force (the chosen profile, with the panel's own controls on top) and
+// Every slicer setting, on the Printen page itself, under the tabs OrcaSlicer and Creality
+// Print use. It shows the value in force (the chosen profile, with the panel's own controls on top) and
 // keeps what the user changes as overrides that are written over the profile when slicing.
 
 import {
@@ -15,7 +15,7 @@ import {
     type SlicerSettingTab,
 } from "@chili3d/core";
 import { button, div, input, span } from "@chili3d/element";
-import style from "./slicerSettingsWindow.module.css";
+import style from "./slicerSettingsView.module.css";
 
 export interface SlicerSettingsSource {
     /** The chosen quality profile, as OrcaSlicer reads it; undefined when it could not be read. */
@@ -35,65 +35,51 @@ const named = (item: { nl: string; en: string }) => (dutch() ? item.nl : item.en
 /** A profile says "nil" where the printer's own value applies. */
 const NIL = "nil";
 
-export class SlicerSettingsWindow {
-    private readonly dialog = document.createElement("dialog");
+/** The first tab: the handful of choices most prints need, which the panel builds itself. */
+const BASICS = "basics";
+
+export class SlicerSettingsView {
+    readonly element = div({ className: style.view });
     private readonly body = div({ className: style.body });
     private readonly tabs = div({ className: style.tabs });
     private readonly count = span({ className: style.count });
     private readonly search = input({ className: style.search, type: "search" });
-    private tab: SlicerSettingTab = SLICER_SETTING_TABS[0];
-    private readonly process: Record<string, string>;
-    private readonly filament: Record<string, string>;
+    private readonly resetButton = button({
+        className: style.resetAll,
+        textContent: new Localize("print.allSettings.reset"),
+        onclick: () => this.resetAll(),
+    });
+    private tab: SlicerSettingTab | typeof BASICS = BASICS;
+    private source: SlicerSettingsSource = {
+        panel: {},
+        processOverrides: {},
+        filamentOverrides: {},
+        onChange: () => {},
+    };
+    private process: Record<string, string> = {};
+    private filament: Record<string, string> = {};
 
-    constructor(private readonly source: SlicerSettingsSource) {
-        this.process = { ...source.processOverrides };
-        this.filament = { ...source.filamentOverrides };
-        this.dialog.className = style.window;
+    /** `basics` is shown under the first tab, as it is: the panel owns those controls. */
+    constructor(private readonly basics: HTMLElement) {
         this.search.placeholder = I18n.translate("print.allSettings.search");
         this.search.oninput = () => this.render();
         // typing a number must not fire the app's hotkeys
-        this.dialog.addEventListener("keydown", (e) => e.stopPropagation());
-        this.dialog.addEventListener("close", () => this.dialog.remove());
-        this.dialog.append(
-            this.header(),
-            div({ className: style.main }, this.tabs, this.body),
-            this.footer(),
-        );
-    }
-
-    open(host: HTMLElement = document.body) {
-        host.append(this.dialog);
-        this.render();
-        this.dialog.showModal();
-    }
-
-    private header() {
-        return div(
-            { className: style.header },
-            div(
-                { className: style.titles },
-                span({ className: style.title, textContent: new Localize("print.allSettings") }),
-                span({ className: style.hint, textContent: new Localize("print.allSettings.hint") }),
-            ),
+        this.element.addEventListener("keydown", (e) => e.stopPropagation());
+        this.element.append(
             this.search,
+            this.tabs,
+            this.body,
+            div({ className: style.footer }, this.count, this.resetButton),
         );
+        this.render();
     }
 
-    private footer() {
-        return div(
-            { className: style.footer },
-            this.count,
-            button({
-                className: style.secondary,
-                textContent: new Localize("print.allSettings.reset"),
-                onclick: () => this.resetAll(),
-            }),
-            button({
-                className: style.primary,
-                textContent: new Localize("print.allSettings.close"),
-                onclick: () => this.dialog.close(),
-            }),
-        );
+    /** The profiles and overrides to show from now on (another profile was chosen, or a control moved). */
+    update(source: SlicerSettingsSource) {
+        this.source = source;
+        this.process = { ...source.processOverrides };
+        this.filament = { ...source.filamentOverrides };
+        this.render();
     }
 
     private overridesOf(setting: SlicerSetting) {
@@ -120,7 +106,12 @@ export class SlicerSettingsWindow {
     private render() {
         const words = this.search.value.trim().toLowerCase();
         this.renderTabs(words);
-        const tabs = words ? SLICER_SETTING_TABS : [this.tab];
+        this.renderCount();
+        if (!words && this.tab === BASICS) {
+            if (this.body.firstChild !== this.basics) this.body.replaceChildren(this.basics);
+            return;
+        }
+        const tabs = words || this.tab === BASICS ? SLICER_SETTING_TABS : [this.tab];
         const groups = tabs.flatMap((tab) => tab.groups.map((group) => this.group(group, words, tab)));
         const shown = groups.filter((group): group is HTMLElement => group !== undefined);
         this.body.replaceChildren(
@@ -128,29 +119,28 @@ export class SlicerSettingsWindow {
                 ? shown
                 : [div({ className: style.none, textContent: new Localize("print.allSettings.none") })]),
         );
-        this.renderCount();
     }
 
     private renderTabs(words: string) {
-        this.tabs.replaceChildren(
-            ...SLICER_SETTING_TABS.map((tab) => {
-                const changed = this.changedIn(tab);
-                const item = button(
-                    {
-                        className: style.tab,
-                        onclick: () => {
-                            this.tab = tab;
-                            this.search.value = "";
-                            this.render();
-                        },
+        const item = (tab: SlicerSettingTab | typeof BASICS) => {
+            const changed = tab === BASICS ? 0 : this.changedIn(tab);
+            const name = tab === BASICS ? I18n.translate("print.tab.basics") : named(tab);
+            const element = button(
+                {
+                    className: style.tab,
+                    onclick: () => {
+                        this.tab = tab;
+                        this.search.value = "";
+                        this.render();
                     },
-                    span({ textContent: named(tab) }),
-                    ...(changed > 0 ? [span({ className: style.badge, textContent: String(changed) })] : []),
-                );
-                item.classList.toggle(style.current, !words && tab === this.tab);
-                return item;
-            }),
-        );
+                },
+                span({ textContent: name }),
+                ...(changed > 0 ? [span({ className: style.badge, textContent: String(changed) })] : []),
+            );
+            element.classList.toggle(style.current, !words && tab === this.tab);
+            return element;
+        };
+        this.tabs.replaceChildren(item(BASICS), ...SLICER_SETTING_TABS.map(item));
     }
 
     private changedIn(tab: SlicerSettingTab): number {
@@ -162,6 +152,7 @@ export class SlicerSettingsWindow {
     private renderCount() {
         const changed = Object.keys(this.process).length + Object.keys(this.filament).length;
         this.count.textContent = changed > 0 ? I18n.translate("print.allSettings.changed{0}", changed) : "";
+        this.resetButton.hidden = changed === 0;
     }
 
     private group(group: SlicerSettingGroup, words: string, tab: SlicerSettingTab): HTMLElement | undefined {

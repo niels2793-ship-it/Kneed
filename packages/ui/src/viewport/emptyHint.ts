@@ -30,6 +30,7 @@ export class EmptyHint {
         this.element = div(
             { className: style.emptyHint },
             div(
+                // drawing shortcuts have no place on the slicer's page; the drop line below stays
                 { className: style.emptyHintKeys },
                 ...START_KEYS.map(([key, name]) =>
                     span(
@@ -41,6 +42,8 @@ export class EmptyHint {
             ),
             div({ className: style.emptyHintDrop, textContent: new Localize("viewport.emptyHint.drop") }),
         );
+        const keys = this.element.firstElementChild;
+        if (keys instanceof HTMLElement) keys.dataset["designOnly"] = "";
     }
 
     /** Hidden while a tool runs, so it never sits under what is being drawn. */
