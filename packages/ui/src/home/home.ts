@@ -128,6 +128,7 @@ export class Home extends HTMLElement {
     }
 
     private leftSection() {
+        const [settingsToggle, settingsPanel] = this.foldedSettings();
         return div(
             { className: style.left },
             div(
@@ -135,9 +136,10 @@ export class Home extends HTMLElement {
                 this.logoSection(),
                 this.applicationCommands(),
                 this.currentDocument(),
+                settingsToggle,
             ),
 
-            this.settings(),
+            settingsPanel,
             this.links(),
         );
     }
@@ -183,6 +185,23 @@ export class Home extends HTMLElement {
                   span({ textContent: new Localize("common.back") }),
               )
             : "";
+    }
+
+    /** Settings are set once and then left alone: they wait behind one button, closed. */
+    private foldedSettings() {
+        const panel = this.settings();
+        panel.hidden = true;
+        const toggle = button(
+            {
+                className: `${style.button} ${style.back}`,
+                onclick: () => {
+                    panel.hidden = !panel.hidden;
+                },
+            },
+            svg({ icon: "icon-cog" }),
+            span({ textContent: new Localize("home.settings") }),
+        );
+        return [toggle, panel] as const;
     }
 
     private settings() {

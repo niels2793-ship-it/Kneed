@@ -61,8 +61,9 @@ export class PropertyView extends HTMLElement {
             return;
         }
         this.addModel(document, nodes);
-        this.addGeometry(nodes, document);
+        // how big it is comes first: that is what one looks a part up for
         this.addMeasures(nodes);
+        this.addGeometry(nodes, document);
         this.addFeatureList(document, nodes);
     };
 

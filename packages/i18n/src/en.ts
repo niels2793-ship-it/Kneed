@@ -822,6 +822,7 @@ export default {
         "home.recent": "Recent Projects",
         "home.recent.empty": "No recent documents yet. Start blank or with a ready-made part.",
         "home.starter.blank": "Blank design",
+        "home.settings": "Settings",
         "home.tips": "Tips",
         "home.tip1": "Draw a sketch with K, then pull it into a solid with E.",
         "home.tip2": "Double-click a part to push or pull its faces straight away.",

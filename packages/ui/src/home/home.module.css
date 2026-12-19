@@ -718,3 +718,8 @@
 :global(:root[theme="dark"]) .root .buttons > .button:not(:first-child) svg {
     filter: grayscale(1) brightness(1.15) opacity(0.8);
 }
+
+/* the folded settings stay out of the way until asked for */
+.settingsPanel[hidden] {
+    display: none !important;
+}

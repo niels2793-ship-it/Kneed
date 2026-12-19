@@ -984,6 +984,7 @@ export default {
         "home.recent": "Recente ontwerpen",
         "home.recent.empty": "Nog geen recente ontwerpen. Begin leeg of met een kant-en-klaar onderdeel.",
         "home.starter.blank": "Leeg ontwerp",
+        "home.settings": "Instellingen",
         "home.tips": "Tips",
         "home.tip1": "Teken een schets met K en trek hem met E tot een vorm.",
         "home.tip2": "Dubbelklik op een onderdeel om meteen vlakken te duwen of te trekken.",

@@ -27,7 +27,8 @@ describe("Home", () => {
         const home = new Home(app([]));
         await home.render();
         const starters = [...home.querySelectorAll("button")].filter((x) => x.querySelector("svg"));
-        const labels = starters.map((x) => x.textContent);
+        // the settings button sits beside them and is not a way to start
+        const labels = starters.map((x) => x.textContent).filter((x) => x !== "home.settings");
         const hinge = I18n.translate("command.create.hinge");
         expect(labels).toEqual(
             [

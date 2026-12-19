@@ -62,9 +62,9 @@ interface CubeLook {
 
 const LOOKS: Record<"light" | "dark", CubeLook> = {
     light: {
-        fill: "#f7f9fb",
-        shade: "#dde3ea",
-        edge: "#9aa7b4",
+        fill: "#ffffff",
+        shade: "#cdd6e0",
+        edge: "#b3bec9",
         text: "#4a5561",
         hover: "#d2e3fc",
         hoverText: "#1a73e8",
@@ -164,6 +164,7 @@ export class ViewGizmo extends HTMLElement implements IViewGizmo {
         this.style.top = "12px";
         this.style.right = "16px";
         this.style.cursor = "pointer";
+        this.style.filter = "drop-shadow(0 3px 6px rgba(20, 40, 70, 0.16))";
         this.style.userSelect = "none";
         this.style.webkitUserSelect = "none";
     }
@@ -346,7 +347,8 @@ export class ViewGizmo extends HTMLElement implements IViewGizmo {
         // a side turned away from the viewer reads a shade darker, so the cube looks solid
         ctx.fillStyle = hovered ? look.hover : mix(look.shade, look.fill, face.depth);
         ctx.fill();
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.5;
+        ctx.lineJoin = "round";
         ctx.strokeStyle = look.edge;
         ctx.stroke();
         if (face.depth < 0.25) return;
