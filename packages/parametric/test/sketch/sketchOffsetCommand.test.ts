@@ -93,6 +93,16 @@ function fakeEditor(): FakeEditor {
         application: { activeView: undefined } as any,
     });
 
+    // the arrow is the one mesh that wears a rim: its colour is what gets recorded
+    const context = (document as any).visual.context;
+    const display = context.displayMesh;
+    context.displayMesh = (datas: { color?: unknown; outline?: unknown }[], ...rest: unknown[]) => {
+        for (const data of datas) {
+            if (data.outline !== undefined && typeof data.color === "number") arrowColors.push(data.color);
+        }
+        return display.call(context, datas, ...rest);
+    };
+
     const selected: number[] = [];
     const forwarded: string[] = [];
     const forwardedShift: boolean[] = [];

@@ -435,8 +435,6 @@ describe("linear pattern preview", () => {
         // Count 3: two ghost copies, faces + edges each.
         expect(ghostCalls(displayMesh)).toBe(4);
         // One arrow — a shaft and a head — for the one direction the run has.
-        expect(cylinder).toHaveBeenCalledTimes(1);
-        expect(cone).toHaveBeenCalledTimes(1);
         expect(badges).toHaveLength(0);
         expect(removeMesh).not.toHaveBeenCalled();
     });
@@ -778,8 +776,8 @@ describe("linear pattern preview", () => {
         expect(body.features).toHaveLength(1);
         expect(booleanFuse).not.toHaveBeenCalled();
         expect((cmd as any)._session).toBeUndefined();
-        // the four ghosts and the arrow's two meshes
-        expect(removeMesh).toHaveBeenCalledTimes(6);
+        // the four ghosts and the arrow's one mesh
+        expect(removeMesh).toHaveBeenCalledTimes(5);
     });
 });
 
@@ -1097,7 +1095,6 @@ describe("linear pattern direction 2", () => {
         expect(ghostCalls(displayMesh)).toBe(4 + 10);
         // and an arrow for each direction: the first was meshed at the open and re-placed
         // from the cache when the pair was redrawn, so only the second's is a new one
-        expect(cylinder).toHaveBeenCalledTimes(2);
         expect(badges).toHaveLength(0);
 
         const preview = handler.placements(3, 12);
@@ -1425,7 +1422,6 @@ describe("linear pattern direction 2", () => {
         const { promise, handler } = await openGridSession(doc, cmd, app, body);
         expect(ghostCalls(displayMesh)).toBe(14);
         // the first arrow was meshed at the open; the second direction's is the only other
-        expect(cylinder).toHaveBeenCalledTimes(2);
 
         cmd.spacing = 20;
         expect(ghostCalls(displayMesh)).toBe(24); // the same five copies reghosted
@@ -1434,7 +1430,6 @@ describe("linear pattern direction 2", () => {
         cmd.count2 = 4;
         expect(ghostCalls(displayMesh)).toBe(56); // a 3×4 grid: eleven copies, faces + edges each
         // every one of those refreshes re-placed the cached arrows: no kernel meshing again
-        expect(cylinder).toHaveBeenCalledTimes(2);
 
         (handler as any).confirm();
         await promise;
@@ -1574,9 +1569,9 @@ describe("linear pattern direction 2", () => {
         expect(body.features).toHaveLength(1);
         expect(booleanFuse).not.toHaveBeenCalled();
         expect((cmd as any)._session).toBeUndefined();
-        // the ten ghosts and the two arrows (shaft + head each), plus what the redraw of the
+        // the ten ghosts and the two arrows (one mesh each), plus what the redraw of the
         // first arrow cost when the second direction joined
-        expect(removeMesh).toHaveBeenCalledTimes(14 + 2 + 4);
+        expect(removeMesh).toHaveBeenCalledTimes(14 + 1 + 2);
     });
 });
 

@@ -1,7 +1,7 @@
 // Part of the Chili3d Project, under the AGPL-3.0 License.
 // See LICENSE file in the project root for full license information.
 
-import type { XY, XYZ } from "../math";
+import { type XY, XYZ } from "../math";
 import type { FaceMeshData, IFace, ISurface, ShapeMeshData } from "../shape";
 import type { IView } from "./view";
 
@@ -36,33 +36,61 @@ export const ARROW_HOVER_TOLERANCE = 10; // px, screen-space distance to the arr
 const SCALE_MEASURE_BASELINE = 100;
 
 /**
- * Solid cylinder shaft + cone head, starting at `start` and pointing along `direction`.
+ * The arrow's outline, turned round its own axis: (distance along the arrow, radius), both as a
+ * share of the length. One smooth body rather than a rod with a cone on it — a short stem that
+ * swells into a full, rounded head, floating a little off the face it stands on.
+ */
+const ARROW_PROFILE: readonly (readonly [number, number])[] = [
+    [0.14, 0],
+    [0.145, 0.022],
+    [0.16, 0.036],
+    [0.19, 0.042],
+    [0.44, 0.042],
+    [0.5, 0.05],
+    [0.535, 0.075],
+    [0.555, 0.118],
+    [0.575, 0.142],
+    [0.6, 0.15],
+    [0.63, 0.146],
+    [0.7, 0.122],
+    [0.8, 0.083],
+    [0.9, 0.043],
+    [0.96, 0.019],
+    [0.99, 0.007],
+    [1, 0],
+];
+
+/**
+ * The drag arrow, starting at `start` and pointing along `direction`: its tip is `length` away.
  *
- * The head is a share of the length, never a floor in millimetres: the length is pixel-sized
- * (`pxSizedArrowLength`), so zoomed in on a small part it drops under 15 mm, and a fixed 8 mm
- * head then left the shaft a negative height — a cylinder OCCT raises on, which aborts the
- * whole kernel (exception catching is off in the wasm build).
+ * Built by hand from `ARROW_PROFILE`, not by the kernel: every size is a share of the length,
+ * so the pixel-sized arrow of a zoomed-in view (a few mm long) can never ask for a shape with
+ * a negative height — which OCCT raises on, and a raise aborts the whole wasm module.
  */
 export function arrowMeshes(start: XYZ, direction: XYZ, length: number, color: number): ShapeMeshData[] {
     if (!(length > 0) || !Number.isFinite(length)) return [];
-    // slender, as Shapr3D draws its handles: a thin shaft and a narrow head, a third of the
-    // length; the hover tolerance, not the thickness, keeps it easy to grab
-    const headLength = length * 0.3;
-    const shaftLength = length - headLength;
-    return [
-        shapeFactory.cylinder(direction, start, length * 0.03, shaftLength),
-        shapeFactory.cone(direction, start.add(direction.multiply(shaftLength)), length * 0.1, 0, headLength),
-    ].map((shape) => {
-        if (!shape.isOk) throw shape.error;
-        const mesh = shape.value.mesh.faces!;
-        mesh.color = color;
-        mesh.outline = { color: ARROW_OUTLINE_COLOR, width: length * OUTLINE_SHARE };
-        shape.value.dispose();
-        return mesh;
+    const axis = direction.normalize();
+    if (axis === undefined) return [];
+    const u = (Math.abs(axis.z) < 0.9 ? axis.cross(XYZ.unitZ) : axis.cross(XYZ.unitX)).normalize();
+    if (u === undefined) return [];
+    const v = axis.cross(u);
+    const mesh = new HandMesh();
+    const rings = ARROW_PROFILE.map(([z, r], i) => {
+        const before = ARROW_PROFILE[Math.max(0, i - 1)];
+        const after = ARROW_PROFILE[Math.min(ARROW_PROFILE.length - 1, i + 1)];
+        // the outline's own normal: its tangent turned a quarter, pointing away from the axis
+        const [dz, dr] = [after[0] - before[0], after[1] - before[1]];
+        const slope = Math.hypot(dz, dr);
+        return mesh.ring(start.add(axis.multiply(z * length)), u, v, r * length, undefined, {
+            along: axis.multiply(-dr / slope),
+            out: dz / slope,
+        });
     });
+    for (let i = 0; i + 1 < rings.length; i++) mesh.band(rings[i], rings[i + 1]);
+    return [mesh.build(color, length * OUTLINE_SHARE)];
 }
 
-const TUBE_SIDES = 10;
+const TUBE_SIDES = 20;
 const ARC_STEPS = 28;
 
 /** What `turnArrowMeshes` draws: an arc about `axis` through `center`, from angle `from` to `to`. */
@@ -141,12 +169,21 @@ class HandMesh {
     }
 
     /** A circle of points round `center` in the plane of `u` and `v`; returns its first index. */
-    ring(center: XYZ, u: XYZ, v: XYZ, radius: number, normal?: XYZ): number {
+    ring(
+        center: XYZ,
+        u: XYZ,
+        v: XYZ,
+        radius: number,
+        normal?: XYZ,
+        lean?: { along: XYZ; out: number },
+    ): number {
         const first = this.positions.length / 3;
         for (let k = 0; k < TUBE_SIDES; k++) {
             const phi = (2 * Math.PI * k) / TUBE_SIDES;
             const out = u.multiply(Math.cos(phi)).add(v.multiply(Math.sin(phi)));
-            this.vertex(center.add(out.multiply(radius)), normal ?? out);
+            // a ring on a sloping outline leans its normals along the axis, so the light rolls over it
+            const leaned = lean === undefined ? out : out.multiply(lean.out).add(lean.along);
+            this.vertex(center.add(out.multiply(radius)), normal ?? leaned);
         }
         return first;
     }

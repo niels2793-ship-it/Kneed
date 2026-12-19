@@ -496,8 +496,8 @@ describe("DraftDragHandler", () => {
 
         drag.dispose();
 
-        // The arrow's two meshes (shaft, head) and nothing after them.
-        expect((context.removeMesh as any).mock.calls.length).toBe(2);
+        // The arrow's one mesh and nothing after it.
+        expect((context.removeMesh as any).mock.calls.length).toBe(1);
     });
 });
 
