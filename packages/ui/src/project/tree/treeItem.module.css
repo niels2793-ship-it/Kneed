@@ -62,3 +62,8 @@
     background: var(--background-color);
     color: var(--foreground-color);
 }
+
+/* a hidden item (a used sketch, a switched-off part) steps back */
+.unseen {
+    opacity: 0.5;
+}

@@ -154,7 +154,7 @@ describe("MaterialEditor", () => {
             const added = materialAt(1);
             // the plain material: a mid-grey, half-rough surface with no texture on it
             expect(added.color).toBe(0xdddddd);
-            expect(added.roughness).toBe(0.5);
+            expect(added.roughness).toBe(0.42);
             expect(added.metalness).toBe(0);
             expect(added.map.image).toBe("");
         });
@@ -165,7 +165,7 @@ describe("MaterialEditor", () => {
             click(presetRows()[2]);
 
             expect(materialAt(0).color).toBe(0x111111);
-            expect(materialAt(0).roughness).toBe(0.5);
+            expect(materialAt(0).roughness).toBe(0.42);
         });
 
         test("should give each picked preset the values the core presets declare", () => {

@@ -116,7 +116,7 @@ export const hilightDashedEdgeMaterial = new LineMaterial({
 });
 
 export const selectedEdgeMaterial = new LineMaterial({
-    linewidth: 3,
+    linewidth: 2,
     color: ThreeHelper.fromColor(VisualConfig.selectedEdgeColor),
     side: DoubleSide,
     polygonOffset: true,

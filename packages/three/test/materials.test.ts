@@ -62,9 +62,9 @@ describe("materials", () => {
             expect(hilightDashedEdgeMaterial.gapSize).toBe(100);
         });
 
-        test("selectedEdgeMaterial has linewidth 3", () => {
+        test("selectedEdgeMaterial has linewidth 2", () => {
             expect(selectedEdgeMaterial).toBeInstanceOf(LineMaterial);
-            expect(selectedEdgeMaterial.linewidth).toBe(3);
+            expect(selectedEdgeMaterial.linewidth).toBe(2);
         });
     });
 

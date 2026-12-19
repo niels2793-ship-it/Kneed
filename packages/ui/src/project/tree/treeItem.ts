@@ -52,6 +52,7 @@ export abstract class TreeItem extends HTMLElement {
         });
         this.setVisibleStyle(node.parentVisible);
         this.refreshVisibleIcon();
+        this.dimWhenHidden();
         this.refreshWarningBadge();
     }
 
@@ -76,6 +77,7 @@ export abstract class TreeItem extends HTMLElement {
     private readonly onPropertyChanged = (property: string, model: INode) => {
         if (property === "visible") {
             setSVGIcon(this.visibleIcon, this.getVisibleIcon());
+            this.dimWhenHidden();
         } else if (property === "parentVisible") {
             this.setVisibleStyle(model.parentVisible);
         } else if (property === "warningCount") {
@@ -162,6 +164,11 @@ export abstract class TreeItem extends HTMLElement {
         this.visibleIcon.removeEventListener("click", this.onVisibleIconClick);
         this.document = null as any;
         this._node = null as any;
+    }
+
+    /** What is not on screen steps back in the list, so the parts you see are the ones you read. */
+    private dimWhenHidden() {
+        this.classList.toggle(style.unseen, !this.node.visible);
     }
 
     private getVisibleIcon() {
