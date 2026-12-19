@@ -60,7 +60,9 @@ rs.mock("../src/statusbar/index", () => {
 });
 
 rs.mock("../src/ribbon/index", () => {
-    class RibbonUIMock extends HTMLElement {}
+    class RibbonUIMock extends HTMLElement {
+        floatToolsOver() {}
+    }
     defineMock("test-ribbon-ui", RibbonUIMock);
     return { RibbonUI: RibbonUIMock };
 });

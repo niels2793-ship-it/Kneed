@@ -124,6 +124,10 @@ export class DropdownController {
 
     #position(dropdown: HTMLElement, anchor: HTMLElement): void {
         const rect = anchor.getBoundingClientRect();
+        if (anchor.closest(".ribbon-rail")) {
+            this.#positionBeside(dropdown, rect);
+            return;
+        }
         dropdown.style.top = `${rect.bottom + 2}px`;
         dropdown.style.left = `${rect.left}px`;
         dropdown.style.width = `${rect.width}px`;
@@ -135,6 +139,18 @@ export class DropdownController {
             dropdown.style.maxHeight = `${maxHeight}px`;
             dropdown.style.overflowY = "auto";
         }
+    }
+
+    /** From the floating tool list a menu opens to its side, level with its button. */
+    #positionBeside(dropdown: HTMLElement, rect: DOMRect): void {
+        const height = dropdown.getBoundingClientRect().height;
+        const top = Math.max(8, Math.min(rect.top, window.innerHeight - height - 8));
+        const right = rect.right + 8 + dropdown.getBoundingClientRect().width > window.innerWidth;
+        dropdown.style.top = `${top}px`;
+        dropdown.style.left = right ? "" : `${rect.right + 8}px`;
+        dropdown.style.right = right ? `${window.innerWidth - rect.left + 8}px` : "";
+        dropdown.style.maxHeight = `${window.innerHeight - top - 8}px`;
+        dropdown.style.overflowY = "auto";
     }
 
     readonly #onOutsideClick = (e: Event) => {

@@ -112,14 +112,15 @@ export class Editor extends HTMLElement {
         this.setSidebarHidden(localStorage.getItem(SIDEBAR_HIDDEN_KEY) === "1");
         this._contentEl = div({ className: style.content }, this._sidebarEl, this._viewportContainer);
         this.append(
-            div(
-                { className: style.root },
-                new RibbonUI(this.app, this.ribbonContent),
-                this._contentEl,
-                new Statusbar(style.statusbar),
-            ),
+            div({ className: style.root }, this.ribbon(), this._contentEl, new Statusbar(style.statusbar)),
         );
         this.app.mainWindow?.appendChild(this);
+    }
+
+    private ribbon() {
+        const ribbon = new RibbonUI(this.app, this.ribbonContent);
+        ribbon.floatToolsOver(this._viewportContainer);
+        return ribbon;
     }
 
     private ensureChatPanel(): ChatPanel {

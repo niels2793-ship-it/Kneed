@@ -5,3 +5,12 @@
     align-items: center;
     overflow: hidden;
 }
+
+/* the floating tool list: every tool one quiet row, icon then name */
+
+:global(.ribbon-rail) .root {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    overflow: visible;
+}

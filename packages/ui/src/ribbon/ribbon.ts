@@ -128,9 +128,44 @@ export class RibbonUI extends HTMLElement {
         if (this.tabsPanel) fitRibbon(this.tabsPanel);
     };
 
+    private railHost?: HTMLElement;
+
+    /**
+     * Where the tools float while Kneed is in its simple mode: over the model, as a short list at
+     * the left edge, instead of a bar across the window. The advanced mode keeps the classic bar.
+     */
+    floatToolsOver(host: HTMLElement) {
+        this.railHost = host;
+        if (typeof ResizeObserver !== "undefined") new ResizeObserver(this.followHost).observe(host);
+        window.addEventListener("resize", this.followHost);
+        this.placeTools(advancedMode());
+    }
+
+    private placeTools(advanced: boolean) {
+        const panel = this.tabsPanel;
+        if (!panel) return;
+        const rail = !advanced && this.railHost !== undefined;
+        panel.classList.toggle(style.rail, rail);
+        panel.classList.toggle(RAIL, rail);
+        this.followHost();
+        fitRibbon(panel);
+    }
+
+    /** The floating list covers exactly the model view, wherever the side panels leave it. */
+    private readonly followHost = () => {
+        const panel = this.tabsPanel;
+        if (!panel || !this.railHost) return;
+        const rail = panel.classList.contains(RAIL);
+        const box = this.railHost.getBoundingClientRect();
+        const edges = { left: box.left, top: box.top, width: box.width, height: box.height };
+        for (const [edge, value] of Object.entries(edges))
+            panel.style.setProperty(edge, rail ? `${value}px` : "");
+    };
+
     private applyAdvanced(on: boolean) {
         applyAdvancedMode(this.dataContent, on);
         this.classList.toggle(style.advanced, on);
+        this.placeTools(on);
     }
 
     private readonly showWorkspace = (workspace: Workspace) => {
@@ -341,6 +376,8 @@ customElements.define("chili-ribbon", RibbonUI);
 const COMPACT = "ribbon-compact";
 const ICONS = "ribbon-icons";
 const NARROW = "ribbon-narrow";
+/** Marks the tools panel while it floats over the model; a menu opened from it opens beside it. */
+export const RAIL = "ribbon-rail";
 
 const fits = (panel: HTMLElement) => panel.scrollWidth <= panel.clientWidth;
 
@@ -377,6 +414,7 @@ export function markScrollEdges(panel: HTMLElement) {
 function shrinkRibbon(panel: HTMLElement) {
     panel.classList.remove(COMPACT, NARROW);
     for (const group of panel.querySelectorAll(`.${ICONS}`)) group.classList.remove(ICONS);
+    if (panel.classList.contains(RAIL)) return;
     if (fits(panel)) return;
     panel.classList.add(COMPACT);
     const groups = [...panel.children]

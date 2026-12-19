@@ -397,3 +397,49 @@
 .emptyDesign [data-tab="ribbon.tab.design"] [data-group="ribbon.group.boolean"] {
     display: none;
 }
+
+/* the floating tool list: every tool one quiet row, icon then name */
+
+.tabContentPanel.rail {
+    position: fixed;
+    box-sizing: border-box;
+    padding: 56px 64px 12px 12px;
+    z-index: 4;
+    display: block;
+    background: none;
+    border: none;
+    box-shadow: none;
+    overflow: visible;
+    pointer-events: none;
+    mask-image: none;
+
+    & .groupPanel {
+        height: 100%;
+        flex-direction: column;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-content: space-between;
+        gap: 8px;
+    }
+
+    /* an empty full-height column between the two sides: what comes after it sits at the right */
+    & .groupPanel::before {
+        content: "";
+        flex-basis: 100%;
+        width: 0;
+        order: 1;
+    }
+
+    /* the sketch's rules sit across from its drawing tools */
+    & [data-tab="ribbon.tab.sketch"] [data-group="ribbon.group.constraint"],
+    & [data-tab="ribbon.tab.sketch"] [data-group="ribbon.group.dimension"],
+    & [data-tab="ribbon.tab.sketch"] [data-group="ribbon.group.other"] {
+        order: 2;
+    }
+
+    /* clear of the view cube in the corner */
+    & [data-tab="ribbon.tab.sketch"] {
+        padding-top: 80px;
+        box-sizing: border-box;
+    }
+}

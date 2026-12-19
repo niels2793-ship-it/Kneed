@@ -79,13 +79,18 @@ export const SketchRibbonProfiles: RibbonProfileExtra[] = [
             {
                 groupName: "ribbon.group.dimension",
                 items: [
-                    "dimension",
-                    ["dimension.distance", "dimension.radius", "dimension.angle"],
-                    [
-                        "dimension.pointLineDistance",
-                        "dimension.horizontalDistance",
-                        "dimension.verticalDistance",
-                    ],
+                    {
+                        type: "split",
+                        items: [
+                            "dimension",
+                            "dimension.distance",
+                            "dimension.radius",
+                            "dimension.angle",
+                            "dimension.pointLineDistance",
+                            "dimension.horizontalDistance",
+                            "dimension.verticalDistance",
+                        ],
+                    },
                 ],
             },
             {

@@ -5,7 +5,8 @@ helpen, en slicen en versturen naar de printer (werkruimte **Printen**).
 
 ## Het scherm
 
-Bovenin wissel je met **Ontwerpen | Printen** van werkruimte. In **Ontwerpen** staat de werkbalk
+Bovenin wissel je met **Ontwerpen | Printen** van werkruimte. In **Ontwerpen** zweeft het gereedschap
+als een korte lijst links over het model (in een schets: tekenen links, koppelingen en maten rechts),
 in vier groepen: **Schetsen**, **Vormen maken**, **Aanpassen** en **Combineren**. Alles wat minder
 vaak nodig is (spiegelen, patronen, meten, importeren, ...) staat onder **Meer** (`⋯`). Kun je
 een opdracht niet vinden, typ dan in **Zoek een opdracht…** rechtsboven (of druk op `/`).
