@@ -7,6 +7,7 @@ import {
     type CommandKeys,
     checkStl,
     copiesPerBed,
+    dropOverruledOverrides,
     filamentCost,
     fitsBed,
     floatingParts,
@@ -24,6 +25,7 @@ import {
     overhangTriangles,
     PRINT_SETTINGS_EVENT,
     PubSub,
+    panelProcessValues,
     partPrintSettings,
     printableNodes,
     publishBed,
@@ -34,6 +36,7 @@ import {
     SLICE_REQUEST_EVENT,
     type SliceDone,
     type SliceSummary,
+    slicerOverrides,
     storedBed,
     storePrintSettings,
     storeSliceSummary,
@@ -62,6 +65,7 @@ import {
     Slicer,
     type SlicerCatalog,
 } from "./slicer";
+import { SlicerSettingsWindow } from "./slicerSettingsWindow";
 import { build3mf, type ColorPart } from "./threeMf";
 import { modelThumbnails } from "./thumbnails";
 
@@ -109,6 +113,10 @@ export class PrintPanel extends HTMLElement {
     private readonly multiColorInput = input({ type: "checkbox" });
     private readonly colorSlots = new ColorSlots();
     private readonly sliceButton = button({ className: style.primary });
+    private readonly allSettingsButton = button({
+        className: style.secondary,
+        onclick: () => void this.openAllSettings(),
+    });
     private readonly saveButton = button({ className: style.secondary });
     private readonly previewButton = button({ className: style.secondary });
     private previewLayers?: GcodeLayer[];
@@ -212,6 +220,7 @@ export class PrintPanel extends HTMLElement {
             this.checkbox("print.multiColor", this.multiColorInput),
             this.colorSlots,
             this.more(),
+            this.allSettingsButton,
         );
     }
 
@@ -304,6 +313,7 @@ export class PrintPanel extends HTMLElement {
     }
 
     private showSettings() {
+        this.showOverrideCount();
         this.infillInput.value = String(this.settings.infillPercent);
         this.priceInput.value = String(this.settings.pricePerKg);
         this.copiesInput.value = String(this.settings.copies);
@@ -428,6 +438,7 @@ export class PrintPanel extends HTMLElement {
     }
 
     private save() {
+        const previous = this.settings;
         const infill = Number.parseInt(this.infillInput.value, 10);
         const price = Number.parseFloat(this.priceInput.value);
         const copies = Number.parseInt(this.copiesInput.value, 10);
@@ -451,9 +462,52 @@ export class PrintPanel extends HTMLElement {
             infillPattern: INFILL_PATTERNS.find((pattern) => pattern === this.patternSelect.value),
             seam: SEAM_POSITIONS.find((seam) => seam === this.seamSelect.value),
             supportsOnBedOnly: this.onBedInput.checked,
+            processOverrides: this.settings.processOverrides,
+            filamentOverrides: this.settings.filamentOverrides,
         };
+        // a panel control touched after the window overrules the window's value for it
+        this.settings = dropOverruledOverrides(previous, this.settings);
+        this.showOverrideCount();
         storePrintSettings(this.settings);
         this.publishBed();
+    }
+
+    /** The button says how many settings differ from the profile, so a change is never forgotten. */
+    private showOverrideCount() {
+        const changed =
+            Object.keys(this.settings.processOverrides ?? {}).length +
+            Object.keys(this.settings.filamentOverrides ?? {}).length;
+        const name = I18n.translate("print.allSettings");
+        this.allSettingsButton.textContent =
+            changed > 0 ? `${name} · ${I18n.translate("print.allSettings.changed{0}", changed)}` : name;
+    }
+
+    /** Opens every slicer setting, on top of the profiles chosen above. */
+    private async openAllSettings() {
+        this.save();
+        const read = async (file: string) => {
+            try {
+                return file ? await Slicer.profile(file) : undefined;
+            } catch {
+                return undefined;
+            }
+        };
+        const [process, filament] = await Promise.all([
+            read(this.settings.process),
+            read(this.settings.filament),
+        ]);
+        new SlicerSettingsWindow({
+            process,
+            filament,
+            panel: panelProcessValues(this.settings),
+            processOverrides: this.settings.processOverrides ?? {},
+            filamentOverrides: this.settings.filamentOverrides ?? {},
+            onChange: (processOverrides, filamentOverrides) => {
+                this.settings = { ...this.settings, processOverrides, filamentOverrides };
+                storePrintSettings(this.settings);
+                this.showOverrideCount();
+            },
+        }).open();
     }
 
     private publishBed() {
@@ -502,6 +556,8 @@ export class PrintPanel extends HTMLElement {
             const tower = this.towerSteps();
             this.lastResult = await Slicer.slice(modelPath, {
                 ...this.settings,
+                processOverrides: slicerOverrides(this.settings.processOverrides, "process"),
+                filamentOverrides: slicerOverrides(this.settings.filamentOverrides, "filament"),
                 filamentSlots: model.slots,
                 manualSupports: this.hasEnforcers(),
                 pauseHeights: parsePauseHeights(this.pauseInput.value),

@@ -7,6 +7,7 @@
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -59,6 +60,11 @@ pub struct SliceRequest {
     /// Pictures of the model for the printer's screen (PNG, base64), written into the G-code
     /// when OrcaSlicer left none: its command line renders no thumbnails without a display.
     thumbnails: Option<Vec<Thumbnail>>,
+    /// Any other setting of the quality profile, by OrcaSlicer's own key ("outer_wall_speed"),
+    /// from the "Alle instellingen" window. Applied last, so it wins over the fields above.
+    process_overrides: Option<BTreeMap<String, String>>,
+    /// The same for the filament profile ("nozzle_temperature"); every slot gets the value.
+    filament_overrides: Option<BTreeMap<String, String>>,
 }
 
 #[derive(Deserialize, Clone, Copy)]
@@ -167,6 +173,61 @@ const INFILL_PATTERNS: [&str; 5] = ["grid", "gyroid", "cubic", "honeycomb", "lig
 /// The seam positions Kneed offers, as OrcaSlicer names them; anything else is ignored.
 const SEAM_POSITIONS: [&str; 4] = ["nearest", "aligned", "back", "random"];
 
+/// Keys an override may never touch: they run programs, name files or decide which printer a
+/// profile belongs to. Everything else must already exist in the profile it changes.
+const LOCKED_KEYS: [&str; 14] = [
+    "post_process",
+    "filename_format",
+    "compatible_printers",
+    "compatible_printers_condition",
+    "inherits",
+    "name",
+    "type",
+    "from",
+    "instantiation",
+    "setting_id",
+    "filament_id",
+    "filament_start_gcode",
+    "filament_end_gcode",
+    "print_settings_id",
+];
+
+/// Puts each override in place of the profile's own value. Only a key the profile already has
+/// is changed, and it keeps its shape: text stays text, a list (one value per filament slot)
+/// gets the value in every place.
+fn apply_overrides(obj: &mut serde_json::Map<String, Value>, overrides: &BTreeMap<String, String>) {
+    for (key, value) in overrides {
+        if LOCKED_KEYS.contains(&key.as_str()) || key.contains("gcode") || value.len() > 200 {
+            continue;
+        }
+        let Some(current) = obj.get_mut(key) else { continue };
+        match current {
+            Value::String(_) => *current = Value::String(value.clone()),
+            Value::Array(items) if items.iter().all(Value::is_string) => {
+                let places = items.len().max(1);
+                *current = Value::Array(vec![Value::String(value.clone()); places]);
+            }
+            _ => {}
+        }
+    }
+}
+
+/// The filament profile with the user's changes, written beside the model; the profile itself
+/// when nothing was changed.
+fn write_filament(source: &Path, target: &Path, request: &SliceRequest) -> Result<PathBuf, String> {
+    let Some(overrides) = request.filament_overrides.as_ref().filter(|o| !o.is_empty()) else {
+        return Ok(source.to_path_buf());
+    };
+    let text = fs::read_to_string(source).map_err(|e| e.to_string())?;
+    let mut json: Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
+    if let Some(obj) = json.as_object_mut() {
+        apply_overrides(obj, overrides);
+    }
+    fs::write(target, serde_json::to_string_pretty(&json).map_err(|e| e.to_string())?)
+        .map_err(|e| e.to_string())?;
+    Ok(target.to_path_buf())
+}
+
 fn write_process(
     source: &Path,
     target: &Path,
@@ -227,6 +288,9 @@ fn write_process(
         }
         if let Some(brim) = request.brim {
             obj.insert("brim_type".into(), Value::String(if brim { "outer_only" } else { "no_brim" }.into()));
+        }
+        if let Some(overrides) = request.process_overrides.as_ref() {
+            apply_overrides(obj, overrides);
         }
     }
     fs::write(target, serde_json::to_string_pretty(&json).map_err(|e| e.to_string())?)
@@ -373,7 +437,11 @@ fn run_slice(slicer: &Path, profiles: &Path, request: &SliceRequest) -> Result<S
     let dir = model.parent().ok_or("Ongeldig model")?.to_path_buf();
 
     let printer = profile_path(profiles, &request.printer)?;
-    let filament = profile_path(profiles, &request.filament)?;
+    let filament = write_filament(
+        &profile_path(profiles, &request.filament)?,
+        &dir.join("filament.json"),
+        request,
+    )?;
     let process = dir.join("process.json");
     write_process(&profile_path(profiles, &request.process)?, &process, request)?;
 
@@ -651,6 +719,32 @@ mod tests {
     }
 
     #[test]
+    fn overrides_change_only_what_the_profile_has_and_never_a_locked_key() {
+        let mut json: Value = serde_json::from_str(
+            r#"{"outer_wall_speed":"200","nozzle_temperature":["220","220"],"post_process":"","filament_start_gcode":["x"],"layers":3}"#,
+        )
+        .unwrap();
+        let overrides: BTreeMap<String, String> = [
+            ("outer_wall_speed", "120"),
+            ("nozzle_temperature", "215"),
+            ("post_process", "evil.exe"),
+            ("filament_start_gcode", "M104 S300"),
+            ("not_in_profile", "1"),
+            ("layers", "9"),
+        ]
+        .into_iter()
+        .map(|(k, v)| (k.to_string(), v.to_string()))
+        .collect();
+        apply_overrides(json.as_object_mut().unwrap(), &overrides);
+        assert_eq!(json["outer_wall_speed"], "120");
+        assert_eq!(json["nozzle_temperature"], serde_json::json!(["215", "215"]));
+        assert_eq!(json["post_process"], "");
+        assert_eq!(json["filament_start_gcode"], serde_json::json!(["x"]));
+        assert!(json.get("not_in_profile").is_none());
+        assert_eq!(json["layers"], 3);
+    }
+
+    #[test]
     fn writes_walls_and_a_known_infill_pattern_only() {
         let dir = std::env::temp_dir().join(format!("kneed-process-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
@@ -680,6 +774,8 @@ mod tests {
             pause_heights: None,
             temperature_steps: None,
             thumbnails: None,
+            process_overrides: None,
+            filament_overrides: None,
         };
         let target = dir.join("process.json");
         write_process(&source, &target, &request("gyroid")).unwrap();
@@ -767,8 +863,20 @@ mod tests {
             pause_heights: Some(vec![10.0]),
             temperature_steps: None,
             thumbnails: None,
+            process_overrides: Some(
+                [("outer_wall_speed", "60"), ("top_surface_pattern", "monotonicline"), ("skirt_loops", "2")]
+                    .into_iter()
+                    .map(|(k, v)| (k.to_string(), v.to_string()))
+                    .collect(),
+            ),
+            filament_overrides: Some(
+                [("nozzle_temperature".to_string(), "215".to_string())].into_iter().collect(),
+            ),
         };
         let result = run_slice(Path::new(&orca), &profiles, &request).unwrap();
+        let sliced = fs::read_to_string(&result.gcode_path).unwrap();
+        assert!(sliced.contains("; outer_wall_speed = 60"));
+        assert!(sliced.contains("; nozzle_temperature = 215"));
         assert!(Path::new(&result.gcode_path).exists());
         assert_eq!(result.layers, Some(100));
         assert!(result.print_seconds.unwrap() > 60);

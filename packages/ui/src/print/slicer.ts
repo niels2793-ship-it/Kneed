@@ -115,6 +115,10 @@ export interface SliceOptions {
     seam?: string;
     /** Supports only where they stand on the bed. */
     supportsOnBedOnly?: boolean;
+    /** Any other quality setting by OrcaSlicer's key; written last, so it wins. */
+    processOverrides?: Record<string, string>;
+    /** Any filament setting by OrcaSlicer's key. */
+    filamentOverrides?: Record<string, string>;
     /** The model has support enforcers: with supports off they still get support there. */
     manualSupports?: boolean;
     /** Lay the parts out over the bed (several copies); by default only an STL is. */
@@ -162,6 +166,8 @@ async function call<T>(command: string, args?: unknown): Promise<T> {
 export const Slicer = {
     status: () => call<SlicerStatus>("slicer_status"),
     catalog: () => call<SlicerCatalog>("slicer_catalog"),
+    /** One profile of the catalog as OrcaSlicer reads it: every key with its value. */
+    profile: (file: string) => call<Record<string, unknown>>("slicer_profile", { file }),
     /** A Uint8Array argument travels as the raw request body, without JSON encoding. */
     storeModel: (stl: Uint8Array) => call<string>("slicer_store_model", stl),
     slice: (modelPath: string, options: SliceOptions) =>

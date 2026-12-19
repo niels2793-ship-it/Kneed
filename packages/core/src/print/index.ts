@@ -10,6 +10,7 @@ export * from "./plates";
 export * from "./printableNodes";
 export * from "./printCheck";
 export * from "./printSettings";
+export * from "./slicerSettings";
 export * from "./splitForBed";
 export * from "./spoolStock";
 export * from "./supportRole";

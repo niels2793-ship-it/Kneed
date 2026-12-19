@@ -236,6 +236,13 @@ vraag een afbeelding mee van wat je nu in beeld ziet, zodat de assistent kan mee
    vulling of aantal wanden, bijvoorbeeld een stevig deksel op een lichte bak. Een leeg vak volgt het
    Printen-paneel. Na het slicen staat onder het resultaat welke onderdelen eigen instellingen hadden.
    De AI kan het ook ("geef het deksel 80 % vulling").
+   **Alle instellingen** opent een venster met dezelfde instellingen als OrcaSlicer en Creality Print,
+   onder de tabbladen Kwaliteit, Sterkte, Snelheid, Ondersteuning, Overig en Filament (laaghoogte,
+   lijnbreedtes, snelheden, versnelling, patronen, naad, strijken, brim, afveegtoren, temperaturen,
+   koeling, terugtrekken). Elk vak toont grijs de waarde van het gekozen profiel; wat je intypt geldt
+   daar bovenop en wordt blauw. Met ↺ zet je één instelling terug, met **Alles terugzetten** allemaal.
+   Bovenin zoek je op naam. De knop toont hoeveel instellingen je gewijzigd hebt. Pas je daarna in het
+   paneel zelf iets aan (bijv. Brim), dan geldt dat weer.
    Onder **Meer instellingen** (gaat vanzelf open als daar iets anders dan standaard staat):
    **Aantal kopieën**, **Automatisch draaien voor minste ondersteuning**, **Overhangen rood tonen** en
    de **filamentprijs**, en verder:

@@ -52,6 +52,67 @@ export interface PrintSettings {
      * whose layer height is nearest the next time it fills its lists.
      */
     layerHeight?: number;
+    /**
+     * Changes from the "Alle instellingen" window to the quality profile, by OrcaSlicer's own
+     * key ("outer_wall_speed": "120"). They are written over the profile last, so they win.
+     */
+    processOverrides?: Record<string, string>;
+    /** The same for the filament profile ("nozzle_temperature": "215"). */
+    filamentOverrides?: Record<string, string>;
+}
+
+/** The panel's own controls, with the OrcaSlicer key each of them decides. */
+const PANEL_KEYS: readonly (readonly [keyof PrintSettings, string])[] = [
+    ["infillPercent", "sparse_infill_density"],
+    ["supports", "enable_support"],
+    ["brim", "brim_type"],
+    ["ironing", "ironing_type"],
+    ["vase", "spiral_mode"],
+    ["treeSupports", "support_type"],
+    ["fuzzySkin", "fuzzy_skin"],
+    ["walls", "wall_loops"],
+    ["infillPattern", "sparse_infill_pattern"],
+    ["seam", "seam_position"],
+    ["supportsOnBedOnly", "support_on_build_plate_only"],
+];
+
+/**
+ * What the panel's own controls write into the quality profile, as src-tauri/src/slicer.rs
+ * does it; the window shows these as the values in force, so the two never disagree.
+ */
+export function panelProcessValues(settings: PrintSettings): Record<string, string> {
+    const onOff = (value: boolean) => (value ? "1" : "0");
+    const values: Record<string, string> = {
+        sparse_infill_density: `${settings.infillPercent}%`,
+        enable_support: onOff(settings.supports),
+        brim_type: settings.brim ? "outer_only" : "no_brim",
+    };
+    if (settings.walls !== undefined) values["wall_loops"] = String(settings.walls);
+    if (settings.infillPattern !== undefined) values["sparse_infill_pattern"] = settings.infillPattern;
+    if (settings.ironing !== undefined) values["ironing_type"] = settings.ironing ? "top" : "no ironing";
+    if (settings.treeSupports !== undefined)
+        values["support_type"] = settings.treeSupports ? "tree(auto)" : "normal(auto)";
+    if (settings.vase !== undefined) values["spiral_mode"] = onOff(settings.vase);
+    if (settings.seam !== undefined) values["seam_position"] = settings.seam;
+    if (settings.supportsOnBedOnly !== undefined)
+        values["support_on_build_plate_only"] = onOff(settings.supportsOnBedOnly);
+    if (settings.fuzzySkin !== undefined) values["fuzzy_skin"] = settings.fuzzySkin ? "external" : "none";
+    return values;
+}
+
+/**
+ * `next` without the window's changes that a panel control has just overruled: whichever of
+ * the two was touched last decides, so a ticked box in the panel is never silently ignored.
+ */
+export function dropOverruledOverrides(previous: PrintSettings, next: PrintSettings): PrintSettings {
+    const overrides = next.processOverrides;
+    if (!overrides) return next;
+    const kept = { ...overrides };
+    for (const [field, key] of PANEL_KEYS) {
+        // an unticked box is stored as false or not at all: the same thing
+        if ((previous[field] || undefined) !== (next[field] || undefined)) delete kept[key];
+    }
+    return { ...next, processOverrides: kept };
 }
 
 export const DEFAULT_PRINT_SETTINGS: PrintSettings = {
