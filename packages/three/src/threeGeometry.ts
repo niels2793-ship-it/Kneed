@@ -301,6 +301,8 @@ export class ThreeGeometry extends ThreeVisualObject implements IVisualGeometry 
         if (data.groups.length > 1) buff.groups = data.groups;
         this._faces = new Mesh(buff, this._faceMaterial);
         this._faces.castShadow = true;
+        // a part shades itself and its neighbours: the inside of a box is darker than its rim
+        this._faces.receiveShadow = true;
         this._faces.layers.set(Constants.Layers.Solid);
         if (this._renderOnTop) this.applyOnTopMaterial(this._faces, this._faceMaterial);
         this.add(this._faces);

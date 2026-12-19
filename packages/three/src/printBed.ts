@@ -47,7 +47,7 @@ export const BED_LOOK = {
         grid: 0x8a96a3,
         gridOpacity: 0.5,
         edge: 0x9aa7b4,
-        shadow: 0.1,
+        shadow: 0.16,
     },
     dark: {
         plate: 0x8fa3b8,

@@ -117,10 +117,10 @@ export const MaterialPresets: readonly MaterialPreset[] = [
 export class Material extends HistoryObservable {
     /** What a surface starts out as when nothing says otherwise — a half-rough dielectric, the
      *  neutral plastic the CG side settled on (three.js defaults to fully rough, Blender to 0.5). */
-    static readonly DefaultRoughness = 0.5;
+    static readonly DefaultRoughness = 0.42;
     static readonly DefaultMetalness = 0;
     /** 1 = the amount of reflection the rest of the viewport gets. */
-    static readonly DefaultEnvMapIntensity = 0.45;
+    static readonly DefaultEnvMapIntensity = 0.7;
 
     @serialize()
     readonly id: string;

@@ -172,11 +172,13 @@ export class ThreeVisualContext implements IVisualContext {
         studio.castShadow = true;
         studio.shadow.mapSize.set(2048, 2048);
         studio.shadow.bias = -0.0005;
-        studio.shadow.radius = 4;
+        // parts take shadow too; without this a face lit at a shallow angle stripes itself
+        studio.shadow.normalBias = 0.6;
+        studio.shadow.radius = 6;
         // the parts draw on their own layer; the shadow camera must see every one
         studio.shadow.camera.layers.enableAll();
         // a soft fill so the sides turned from both lights stay light grey, not slate
-        const fill = new HemisphereLight(0xffffff, 0xb8c0c8, 0.35);
+        const fill = new HemisphereLight(0xffffff, 0xc4cbd3, 0.5);
         fill.position.set(0, 0, 1);
         this.scene.add(studio, studio.target, fill);
         this._studio = studio;

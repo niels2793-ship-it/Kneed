@@ -106,7 +106,7 @@ describe("Material classes", () => {
             test("should set default property values", () => {
                 expect(material.opacity).toBe(1);
                 expect(material.envMapIntensity).toBe(Material.DefaultEnvMapIntensity);
-                expect(material.roughness).toBe(0.5);
+                expect(material.roughness).toBe(0.42);
                 expect(material.metalness).toBe(0);
                 expect(material.normalScale.x).toBe(1);
                 expect(material.normalScale.y).toBe(1);
