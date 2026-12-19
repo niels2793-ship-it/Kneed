@@ -18,8 +18,23 @@
     display: none;
 }
 
+/* a quiet pill with a red dot: it asks for a look, it does not shout */
 .button:not([data-count="0"]) {
-    color: var(--error-color, #d93025);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    color: var(--foreground-secondary-color, var(--foreground-color));
+    background: color-mix(in srgb, var(--error-color, #d93025) 9%, transparent);
+
+    &::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--error-color, #d93025);
+    }
 }
 
 :global(chili3d-main-window:has(> chili-home)) .button:not([data-count="0"]) {

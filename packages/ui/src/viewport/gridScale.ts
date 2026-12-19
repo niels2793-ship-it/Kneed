@@ -8,10 +8,13 @@ import style from "./viewport.module.css";
 /** A cell reads as a cell from about this many pixels; finer lines are still fading in below that. */
 const CLEAR_CELL_PX = 18;
 
-/** The size of the smallest grid cell that reads clearly at this zoom: 0.1, 1, 10, 100 … mm. */
+/** The size of the smallest grid cell that reads clearly at this zoom: 0.5, 1, 5, 10, 50 … mm. */
 export function gridCell(mmPerPixel: number): number | undefined {
     if (!(mmPerPixel > 0) || !Number.isFinite(mmPerPixel)) return undefined;
-    return 10 ** Math.ceil(Math.log10(mmPerPixel * CLEAR_CELL_PX) - 1e-9);
+    const least = mmPerPixel * CLEAR_CELL_PX;
+    const decade = 10 ** Math.floor(Math.log10(least) + 1e-9);
+    if (least <= decade * (1 + 1e-9)) return decade;
+    return least <= decade * 5 * (1 + 1e-9) ? decade * 5 : decade * 10;
 }
 
 /** "10 mm", "0.1 mm", "1 m": the cell's size the way a ruler names it. */

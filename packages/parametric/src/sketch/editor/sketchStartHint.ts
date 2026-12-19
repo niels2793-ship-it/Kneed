@@ -45,6 +45,8 @@ export class SketchStartHint {
             ),
             div({ className: style.typing, textContent: new Localize("sketch.startHint.typing") }),
         );
+        // drawing keys mean nothing while printing
+        this.element.dataset["designOnly"] = "";
         host?.append(this.element);
         application.onPropertyChanged(this.onApplicationChanged);
         this.refresh();

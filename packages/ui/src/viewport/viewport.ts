@@ -94,7 +94,7 @@ export class Viewport extends HTMLElement {
                       this.createActionControls(),
                   )
                 : "",
-            this.createViewModeControl(),
+            this.designOnly(this.createViewModeControl()),
         );
     }
 
@@ -239,6 +239,12 @@ export class Viewport extends HTMLElement {
         if (e instanceof KeyboardEvent ? e.key !== "Escape" : control.contains(e.target as Node)) return;
         control.querySelector(`.${style.viewModeMenu}`)?.classList.remove(style.visible);
     };
+
+    /** Marks what belongs to designing, so the print workspace can leave it out. */
+    private designOnly(element: HTMLElement) {
+        element.dataset["designOnly"] = "";
+        return element;
+    }
 
     private createViewModeControl() {
         const label = span({

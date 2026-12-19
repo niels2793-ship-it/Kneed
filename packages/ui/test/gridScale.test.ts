@@ -9,16 +9,18 @@ describe("gridCell", () => {
         [0.05, 1],
         [0.005, 0.1],
         [5, 100],
-        [0.7, 100],
+        [0.7, 50],
+        [0.2, 5],
+        [0.02, 0.5],
     ])("at %f mm per pixel a square is %f mm", (mmPerPixel, cell) => {
         expect(gridCell(mmPerPixel)).toBeCloseTo(cell, 9);
     });
 
-    test("a square is always clear enough to count: at least 18 pixels, under 180", () => {
+    test("a square is always clear enough to count: at least 18 pixels, under 90", () => {
         for (const mmPerPixel of [0.003, 0.02, 0.07, 0.4, 0.72, 3, 19]) {
             const pixels = gridCell(mmPerPixel)! / mmPerPixel;
             expect(pixels).toBeGreaterThanOrEqual(18 - 1e-6);
-            expect(pixels).toBeLessThan(180 + 1e-6);
+            expect(pixels).toBeLessThan(90 + 1e-6);
         }
     });
 

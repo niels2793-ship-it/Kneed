@@ -20,7 +20,7 @@ gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer 
 
 ## Tekenen
 
-1. **Nieuw document** op het startscherm. Een leeg werkvlak (en een lege schets) laat onderin zien
+1. **Nieuw ontwerp** op het startscherm. Een leeg werkvlak (en een lege schets) laat onderin zien
    welke toets wat maakt.
 2. Kies **Vormen → Blok** (of druk op `B`) en klik op het printbed. Typ de maten: lengte `Tab`
    breedte `Enter`, dan hoogte `Enter` (bijv. `40` `Tab` `30` `Enter` `20` `Enter`). Eén getal

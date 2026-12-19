@@ -211,3 +211,8 @@
 .sidebar:has(> [data-empty]) > :first-child {
     flex-grow: 1 !important;
 }
+
+/* what only helps while designing stays out of the print workspace */
+.printWorkspace :global([data-design-only]) {
+    display: none !important;
+}
