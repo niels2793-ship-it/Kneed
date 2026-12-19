@@ -19,7 +19,7 @@ gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer 
 
 1. **Nieuw document** op het startscherm. Een leeg werkvlak (en een lege schets) laat onderin zien
    welke toets wat maakt.
-2. Kies **Blok** (of druk op `B`) en klik op het printbed. Typ de maten: lengte `Tab`
+2. Kies **Vormen → Blok** (of druk op `B`) en klik op het printbed. Typ de maten: lengte `Tab`
    breedte `Enter`, dan hoogte `Enter` (bijv. `40` `Tab` `30` `Enter` `20` `Enter`). Eén getal
    voor het grondvlak geeft een vierkant. Bij cilinder, kegel en bol typ je de diameter.
 3. Het raster op het printbed gaat mee met het zoomen: van ver om de 10 en 100 mm, dichtbij om de
@@ -54,7 +54,7 @@ gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer 
    **Referentie-afbeelding** (groep Schets): zet een foto of tekening plat op het bed om over te trekken.
    Hij komt 100 mm breed in het midden; met **Schalen** (tot een maat) zet je een bekende lengte goed. De
    afbeelding wordt nooit geprint.
-7. **Tekst** (in het menu onder **Blok**): typ een woord en het wordt een massief onderdeel,
+7. **Tekst** (onder **Vormen**): typ een woord en het wordt een massief onderdeel,
    bijvoorbeeld voor een naamplaatje. Zet het op een ander onderdeel en kies **Samenvoegen**
    (uitsteken) of **Uitsnijden** (graveren). Het standaardlettertype wordt de eerste keer via internet
    opgehaald; een lettertype van je eigen computer werkt ook zonder internet.
@@ -63,12 +63,12 @@ gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer 
    gewone schroefmaten (M3–M20) staan er maten voor 3D-prints: `heat insert` (gat voor een
    messing inzetmoer) en `self-tap` (de schroef draait direct in het plastic), M2 tot M6, en `magnet`
    (een uitsparing met vlakke bodem voor een ronde magneet, bijv. 6×3 mm; 0,2 mm ruimer zodat hij erin klemt).
-9. **Opbergdoos** (startscherm, of in het menu onder **Blok**): typ lengte, breedte, hoogte, wanddikte
+9. **Opbergdoos** (startscherm, of onder **Vormen**): typ lengte, breedte, hoogte, wanddikte
    ronde hoeken (0 = scherp) en het aantal vakken (sorteerbak); Kneed maakt een
    open doos en (als je dat aanvinkt) een deksel ernaast, ondersteboven, met een rand die met
    0,2 mm speling in de doos past. Beide zijn gewone onderdelen die je daarna nog kunt aanpassen.
    De AI-assistent kan het ook: "maak een doosje van 80 × 50 × 30 mm met 4 vakken".
-10. **Bout** (in het menu onder **Blok**): kies een draadmaat (M2–M30), de spoed en de lengte; Kneed maakt een
+10. **Bout** (onder **Vormen**): kies een draadmaat (M2–M30), de spoed en de lengte; Kneed maakt een
    zeskantbout met echte schroefdraad en/of de moer ernaast (0,2 mm speling). Vink **Linkse draad** aan voor linksom. Print de bout op
    zijn kop. Het maken duurt een paar seconden. De AI-assistent kan het ook ("maak een M8-bout van 30 mm").
 11. **Schroefdraad** (Kenmerken): klik op de binnenkant van een gat of de zijkant van een pen.
@@ -91,7 +91,7 @@ gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer 
     pen), dan het onderdeel waar het in moet. Kies **Klemmend** (0,1 mm), **Schuivend** (0,2 mm) of
     **Los** (0,3 mm): Kneed snijdt de vorm met die speling rondom eruit. Pas de speling aan wat jouw
     printer nodig heeft (zie Tolerantietest hieronder); Kneed onthoudt het.
-16. **Kalibratieprint** (onder **Blok**, of **Meer**): kleine testprints om printer en filament af te stellen.
+16. **Kalibratieprint** (onder **Meer**): kleine testprints om printer en filament af te stellen.
     *Temperatuurtoren*: blokjes met elk een temperatuur erop; bij het slicen zet Kneed zelf per blok de
     temperatuur (kies het materiaal, bijv. PLA 230 → 190 °C). Kies daarna de temperatuur van het mooiste blok.
     *Tolerantietest*: een plaatje met gaten van 10,1 tot 10,5 mm en een pen van 10 mm: het gat waar de pen
@@ -99,7 +99,7 @@ gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer 
 17. **Mijn onderdelen** (onder **Meer**): je eigen bibliotheek. Kies een onderdeel en **Naar bibliotheek**
     (rechtermuisknop) om het te bewaren; in **Mijn onderdelen** voeg je het in elk project weer in
     (dubbelklik, of **Invoegen**). De bibliotheek staat op deze computer.
-18. **Scharnier** (in het menu onder **Blok**): een scharnier dat in één keer geprint wordt, plat op
+18. **Scharnier** (onder **Vormen**): een scharnier dat in één keer geprint wordt, plat op
     het bed, met pen en 0,4 mm speling. Kies breedte, bladlengte, dikte en het aantal ogen. De
     AI-assistent kan het ook ("maak een scharnier van 60 mm breed").
 19. **Rechtermuisknop** in het werkvlak: op een onderdeel krijg je alles wat je ermee kunt doen

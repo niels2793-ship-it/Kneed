@@ -64,6 +64,7 @@ export class RibbonGroupElement extends HTMLElement {
     constructor(readonly group: RibbonGroup) {
         super();
         this.className = style.ribbonGroup;
+        this.dataset["group"] = group.groupName;
         this.initHTML();
     }
 

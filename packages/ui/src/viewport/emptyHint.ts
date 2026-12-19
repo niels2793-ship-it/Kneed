@@ -7,10 +7,9 @@ import style from "./viewport.module.css";
 
 /** The keys that start something on an empty bed, with what they make. */
 const START_KEYS = [
-    ["B", "command.feature.primitiveBox"],
+    ["K", "command.sketch.create"],
     ["R", "command.create.rect"],
     ["C", "command.create.circle"],
-    ["K", "command.sketch.create"],
 ] as const;
 
 /** True while the document holds nothing at all: the moment a first-time hint helps. */

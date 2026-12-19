@@ -1082,6 +1082,7 @@ export default {
         "ribbon.tab.parametric": "参数化",
         "ribbon.tab.plugin": "插件",
         "ribbon.searchCommand": "搜索命令…",
+        "ribbon.shapes": "Shapes",
         "ribbon.more": "更多",
         "ribbon.tab.sketch": "草图",
         "sketch.conflicting": "约束冲突",

@@ -11,6 +11,7 @@ import {
     type IApplication,
     type ICommand,
     type IConverter,
+    type IDocument,
     type IView,
     Localize,
     Logger,
@@ -23,6 +24,7 @@ import {
     type RibbonTabKeys,
 } from "@chili3d/core";
 import { collection, createIcon, div, label, span, svg } from "@chili3d/element";
+import { isEmptyDocument } from "../viewport/emptyHint";
 import { currentWorkspace, onWorkspaceChanged, setWorkspace, type Workspace } from "../workspace";
 import style from "./ribbon.module.css";
 import { RibbonPushButton } from "./ribbonButton";
@@ -108,6 +110,23 @@ export class RibbonUI extends HTMLElement {
         this.dataContent.tabs.onCollectionChanged?.(() => this.applyAdvanced(advancedMode()));
         this.showWorkspace(currentWorkspace());
     }
+
+    private watched?: IDocument;
+
+    /** Follows the open design: a tool that needs a shape shows once there is something to use it on. */
+    private readonly watchDocument = (view: IView | undefined) => {
+        this.watched?.modelManager.removeNodeObserver(this.showForContent);
+        this.watched = view?.document;
+        this.watched?.modelManager.addNodeObserver(this.showForContent);
+        this.showForContent();
+    };
+
+    private readonly showForContent = () => {
+        const empty = this.watched !== undefined && isEmptyDocument(this.watched);
+        if (this.classList.contains(style.emptyDesign) === empty) return;
+        this.classList.toggle(style.emptyDesign, empty);
+        if (this.tabsPanel) fitRibbon(this.tabsPanel);
+    };
 
     private applyAdvanced(on: boolean) {
         applyAdvancedMode(this.dataContent, on);
@@ -293,7 +312,11 @@ export class RibbonUI extends HTMLElement {
 
     connectedCallback(): void {
         Config.instance.onPropertyChanged(this.handleConfigChanged);
+        PubSub.default.sub("activeViewChanged", this.watchDocument);
+        this.watchDocument(this.app.activeView);
         this.stops.push(
+            () => PubSub.default.remove("activeViewChanged", this.watchDocument),
+            () => this.watchDocument(undefined),
             onWorkspaceChanged(this.showWorkspace),
             onAdvancedModeChanged((on) => this.applyAdvanced(on)),
         );

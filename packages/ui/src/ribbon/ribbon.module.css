@@ -390,3 +390,10 @@
         width: 150px;
     }
 }
+
+/* nothing made yet: only what starts a design shows; the tools for a shape come with the first one */
+.emptyDesign [data-tab="ribbon.tab.design"] [data-group="ribbon.group.create"],
+.emptyDesign [data-tab="ribbon.tab.design"] [data-group="ribbon.group.feature"],
+.emptyDesign [data-tab="ribbon.tab.design"] [data-group="ribbon.group.boolean"] {
+    display: none;
+}

@@ -1195,6 +1195,7 @@ export default {
         "ribbon.tab.manager": "Beheer",
         "ribbon.tab.plugin": "Plug-ins",
         "ribbon.searchCommand": "Zoek een opdracht…",
+        "ribbon.shapes": "Vormen",
         "ribbon.more": "Meer",
         "ribbon.tab.sketch": "Schets",
         "sketch.conflicting": "Tegenstrijdige beperkingen",

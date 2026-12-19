@@ -49,7 +49,7 @@ describe("EmptyHint", () => {
         const hint = new EmptyHint(document);
         hint.attach();
         expect(hint.element.style.display).toBe("");
-        expect(hint.element.textContent).toContain("B");
+        expect(hint.element.textContent).toContain("K");
 
         change(1);
         expect(hint.element.style.display).toBe("none");

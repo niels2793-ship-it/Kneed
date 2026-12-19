@@ -1104,6 +1104,7 @@ export default {
         "ribbon.tab.manager": "Manager",
         "ribbon.tab.plugin": "Plugin",
         "ribbon.searchCommand": "Find a command…",
+        "ribbon.shapes": "Shapes",
         "ribbon.more": "More",
         "ribbon.tab.sketch": "Sketch",
         "sketch.conflicting": "Conflicting constraints",

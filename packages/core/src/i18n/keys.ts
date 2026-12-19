@@ -1056,6 +1056,7 @@ export const I18N_KEYS = [
     "ribbon.tab.parametric",
     "ribbon.tab.plugin",
     "ribbon.more",
+    "ribbon.shapes",
     "ribbon.searchCommand",
     "ribbon.tab.sketch",
     "sketch.conflicting",

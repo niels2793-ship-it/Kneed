@@ -142,6 +142,21 @@ export const DefaultRibbon: RibbonTabProfile[] = [
     },
 ];
 
+/**
+ * Ready-made shapes, behind one button: a design starts from a sketch, and a block or a bolt is
+ * the shortcut for when it does not have to.
+ */
+export const DESIGN_SHAPES: CommandKeys[] = [
+    "feature.primitiveBox",
+    "feature.primitiveCylinder",
+    "feature.primitiveSphere",
+    "feature.primitiveCone",
+    "create.text",
+    "create.printBox",
+    "create.boltNut",
+    "create.hinge",
+];
+
 /** Ontwerpen's "Meer": the tools a design needs now and then, in the order of the old groups. */
 export const DESIGN_MORE: CommandKeys[] = [
     "sketch.enter",
@@ -162,6 +177,8 @@ export const DESIGN_MORE: CommandKeys[] = [
     "feature.elephantFoot",
     "modify.splitForBed",
     "modify.fit",
+    "feature.hole",
+    "feature.thread",
     "feature.faceText",
     "create.calibration",
     "library.open",
@@ -198,32 +215,12 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
                 groupName: "ribbon.group.create",
                 items: [
                     "feature.extrude",
-                    {
-                        type: "split",
-                        items: [
-                            "feature.primitiveBox",
-                            "feature.primitiveSphere",
-                            "feature.primitiveCone",
-                            "create.text",
-                            "create.printBox",
-                            "create.boltNut",
-                            "create.hinge",
-                            "create.calibration",
-                        ],
-                    },
-                    "feature.primitiveCylinder",
                     { type: "split", items: ["feature.revolve", "feature.loft", "feature.sweep"] },
                 ],
             },
             {
                 groupName: "ribbon.group.feature",
-                items: [
-                    "feature.pressPull",
-                    "feature.fillet",
-                    "feature.chamfer",
-                    { type: "split", items: ["feature.hole", "feature.thread", "feature.faceText"] },
-                    "feature.shell",
-                ],
+                items: ["feature.pressPull", "feature.fillet", "feature.chamfer", "feature.shell"],
             },
             {
                 groupName: "ribbon.group.boolean",
@@ -232,6 +229,12 @@ export const ParametricRibbonProfiles: RibbonProfileExtra[] = [
             {
                 groupName: "ribbon.group.other",
                 items: [
+                    {
+                        type: "pulldown",
+                        display: "ribbon.shapes",
+                        icon: "icon-box",
+                        items: DESIGN_SHAPES,
+                    },
                     {
                         type: "pulldown",
                         display: "ribbon.more",

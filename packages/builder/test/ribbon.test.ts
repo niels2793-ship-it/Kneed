@@ -290,6 +290,32 @@ describe("ParametricRibbonProfiles", () => {
     });
 });
 
+describe("the design tab", () => {
+    const tab = ParametricRibbonProfiles.find((t) => t.tabName === "ribbon.tab.design");
+    const itemsOf = (groupName: string) =>
+        flattenItems(tab!.groups.find((g) => g.groupName === groupName)!.items);
+
+    test("starts from a sketch: ready-made shapes and the hole wait behind a menu", () => {
+        const buttons = tab!.groups.filter((g) => g.groupName !== "ribbon.group.other");
+        const shown = flattenItems(buttons.flatMap((g) => g.items));
+        expect(shown.filter((key) => key.startsWith("feature.primitive"))).toEqual([]);
+        expect(shown).not.toContain("feature.hole");
+        expect(itemsOf("ribbon.group.other")).toEqual(
+            expect.arrayContaining(["feature.primitiveBox", "feature.hole"]),
+        );
+    });
+
+    test("keeps the tools that change a shape in groups of their own, so an empty design can hide them", () => {
+        expect(itemsOf("ribbon.group.sketch")[0]).toBe("sketch.create");
+        expect(itemsOf("ribbon.group.feature")).toEqual([
+            "feature.pressPull",
+            "feature.fillet",
+            "feature.chamfer",
+            "feature.shell",
+        ]);
+    });
+});
+
 describe("mergeRibbonProfiles", () => {
     test("should insert the parametric tab before the manager tab and append the sketch tab", () => {
         const merged = mergeRibbonProfiles(DefaultRibbon, SketchRibbonProfiles);
