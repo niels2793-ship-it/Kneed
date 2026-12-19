@@ -117,11 +117,27 @@ export class SketchPointSnapEventHandler extends PointSnapEventHandler {
         if (snapped?.type !== "onSurface" || snapped.point === undefined || step === undefined) return;
         const plane = editor.node.plane;
         if (Math.abs(snapped.point.sub(plane.origin).dot(plane.normal)) > 1e-6) return;
-        const [u, v] = roundToGrid(toUV(plane, snapped.point), step);
-        const point = toWorld(plane, u, v);
+        const point =
+            this.roundedSize(snapped.point, step) ??
+            toWorld(plane, ...roundToGrid(toUV(plane, snapped.point), step));
         if (this.data.validator !== undefined && !this.data.validator(point)) return;
         const distance = this.data.refPoint?.().distanceTo(point) ?? snapped.distance;
         this._snaped = { ...snapped, point, distance };
+    }
+
+    /**
+     * For a step that asks one size from its reference point: `point` moved along its own
+     * direction to where that size (as it is typed and shown, so a circle's diameter) is a
+     * whole number of grid steps. Undefined for any other step, or a size that rounds to nothing.
+     */
+    private roundedSize(point: XYZ, step: number): XYZ | undefined {
+        const ref = this.sketchData.roundDistance ? this.data.refPoint?.() : undefined;
+        if (ref === undefined) return undefined;
+        const scale = this.data.distanceScale ?? 1;
+        const distance = ref.distanceTo(point);
+        const size = Math.round(distance / scale / step) * step;
+        if (!(size > 0) || distance < 1e-9) return undefined;
+        return ref.add(point.sub(ref).multiply((size * scale) / distance));
     }
 
     /**

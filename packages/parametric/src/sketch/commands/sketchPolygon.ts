@@ -261,6 +261,7 @@ export class SketchPolygonCommand extends SketchMultistepCommand {
     private readonly getRadiusData = (): SketchPointSnapData => ({
         refPoint: () => this.stepDatas[0].point!,
         dimension: Dimensions.D1,
+        roundDistance: true,
         preview: this.polygonPreview,
     });
 

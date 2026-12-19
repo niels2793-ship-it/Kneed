@@ -380,7 +380,7 @@ export default {
             "Drag an arrow to set the step between copies, or type a value; the count is at the top",
         "prompt.moveArrows": "Drag an arrow (slide) or arc (turn), or type a value; Enter to finish",
         "home.tip7":
-            "Click a part, then click it again to pick a face or edge: the bar below shows what fits.",
+            "Click a face or edge directly: the bar below shows what fits. Double-click picks the whole part.",
         "home.tip8":
             "Right-click a part for everything you can do with it, or empty space to make something new.",
         "home.tip9":

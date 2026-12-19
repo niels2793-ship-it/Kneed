@@ -483,7 +483,7 @@ describe("ShowPropertyEventHandler dimension dragging", () => {
     });
 });
 
-describe("ShowPropertyEventHandler — drilling into a part", () => {
+describe("ShowPropertyEventHandler — picking faces and edges", () => {
     class Drill extends ShowPropertyEventHandler {
         pick(view: IView, x: number, y: number) {
             this.mouse = { isDown: false, x, y };
@@ -502,8 +502,9 @@ describe("ShowPropertyEventHandler — drilling into a part", () => {
                 setSelectedShapes,
             },
         });
-        const front = { shape: { shapeType: ShapeTypes.face } } as VisualShapeData;
-        const behind = { shape: { shapeType: ShapeTypes.edge } } as VisualShapeData;
+        const owner = { node: part };
+        const front = { shape: { shapeType: ShapeTypes.face }, owner } as unknown as VisualShapeData;
+        const behind = { shape: { shapeType: ShapeTypes.edge }, owner } as unknown as VisualShapeData;
         const masks: ShapeType[] = [];
         const view = createMockView({
             detectShapes: (mask: ShapeType) => {
@@ -515,7 +516,8 @@ describe("ShowPropertyEventHandler — drilling into a part", () => {
 
         new Drill(document).pick(view, 10, 10);
 
-        expect(masks).toEqual([(ShapeTypes.edge | ShapeTypes.face) as ShapeType]);
+        // the sketch-region check looks at faces alone; the pick itself asks for both at once
+        expect(masks).toEqual([ShapeTypes.face, (ShapeTypes.edge | ShapeTypes.face) as ShapeType]);
         expect(setSelectedShapes.mock.calls[0][0]).toEqual([front]);
     });
 
@@ -562,10 +564,16 @@ describe("ShowPropertyEventHandler — drilling into a part", () => {
         expect(setSelectedShapes.mock.calls[0][0]).toEqual([region]);
     });
 
-    test("a sketch behind a part is not picked through it", () => {
+    test("a sketch behind a part is not picked through it: the part's face is", () => {
         const face = hitOn(nodeOf("transform"), 0);
         const region = hitOn(nodeOf("none"), -5);
         const setSelectedShapes = pickWithNothingSelected([face, region]);
-        expect(setSelectedShapes).not.toHaveBeenCalled();
+        expect(setSelectedShapes.mock.calls[0][0]).toEqual([face]);
+    });
+
+    test("the first click on a part picks the face under the pointer, with nothing picked before", () => {
+        const face = hitOn(nodeOf("transform"), 0);
+        const setSelectedShapes = pickWithNothingSelected([face]);
+        expect(setSelectedShapes.mock.calls[0][0]).toEqual([face]);
     });
 });

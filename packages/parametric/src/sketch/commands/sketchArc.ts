@@ -69,6 +69,7 @@ export class SketchArcCommand extends SketchMultistepCommand {
     private readonly getStartData = (): SketchPointSnapData => ({
         refPoint: () => this.stepDatas[0].point!,
         dimension: Dimensions.D1,
+        roundDistance: true,
         preview: this.startPreview,
         // the sweep is still open here, so the arc is its whole circle (start = end)
         tentative: (probe) => tentativeArc(this.uvOf(0), probe, probe),

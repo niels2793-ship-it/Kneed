@@ -126,7 +126,7 @@ describe("SketchEditor session statics", () => {
             expect(camera.fitContent).toHaveBeenCalledTimes(1);
             expect(view.workplane).toBe(node.plane);
             expect(doc.visual.eventHandler).toBeInstanceOf(SketchEventHandler);
-            expect((doc.visual.viewHandler as any).canRotate).toBe(false);
+            expect((doc.visual.viewHandler as any).canRotate).toBe(true);
             editor.exit();
         } finally {
             SketchEditor.exit();

@@ -35,10 +35,10 @@ gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer 
    is (spiegelen, reeks, verbergen, verwijderen, ...) staat onder **Meer** (`⋯`) rechts in de balk.
    Kies je twee randen of punten, dan toont de balk hun kortste afstand (`↔ 30 mm`). Bij
    **Eigenschappen** links staat onder **Maten** ook het geschatte gewicht in PLA.
-5. **Duwen/trekken** (`Q`, of dubbelklik op een onderdeel): klik een vlak aan en sleep de pijl. De maat springt naar ronde
+5. **Duwen/trekken** (`Q`): klik een vlak aan en sleep de pijl. De maat springt naar ronde
    waarden die passen bij hoe ver je ingezoomd bent; houd `Shift` vast om vrij te slepen. Naast de pijl
    rijdt een vakje mee met de maat; typ daar een ander getal in om het precies te maken.
-   Of typ de maat en druk op `Enter`. Dubbelklik je op een **rand**, dan start **Afronden**: typ de straal
+   Of typ de maat en druk op `Enter`. Klik je een **rand** aan, dan staat **Afronden** in de balk onderin: typ de straal
    en druk op `Enter`. Bij **Uithollen** (`H`), **Verdikken** en **Vlak verschuiven**
    klik je de vlakken aan, typ je de dikte of afstand en druk je op `Enter`: klaar.
 6. **Schets** (`K`): teken een vorm op een vlak en maak er met **Extruderen** (`E`) een
@@ -107,8 +107,8 @@ gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer 
     AI-assistent kan het ook ("maak een scharnier van 60 mm breed").
 19. **Rechtermuisknop** in het werkvlak: op een onderdeel krijg je alles wat je ermee kunt doen
     (ook Olifantsvoet en Opdelen voor bed); op een lege plek wat je kunt maken (schets, blok, doos, bout, ...).
-20. **Doorklikken** (zoals Shapr3D): klik één keer op een onderdeel om het te kiezen, nog een keer om het
-    vlak of de rand eronder te kiezen. De balk onderin toont dan Duwen/trekken, Gat, Schroefdraad (vlak) of
+20. **Direct kiezen** (zoals Shapr3D): klik meteen op een vlak of een rand; dubbelklik kiest het hele
+    onderdeel (in **Printen** kiest één klik het onderdeel). De balk onderin toont dan Duwen/trekken, Gat, Schroefdraad (vlak) of
     Afronden en Afschuinen (rand). Shift+klik voegt toe; klik ernaast om terug te gaan.
     Beweeg over een rand en je ziet meteen zijn maat: lengte, ⌀ bij een cirkel of R bij een boog;
     over de wand van een gat of cilinder zie je de ⌀.

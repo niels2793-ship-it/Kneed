@@ -4,7 +4,7 @@
 // round numbers, with a step that follows the zoom so it never feels sticky or coarse.
 
 /** The grid's finest step on screen, in pixels: fine enough to land anywhere, coarse enough to feel. */
-export const GRID_PIXELS = 5;
+export const GRID_PIXELS = 8;
 
 /** The steps the grid takes, in millimetres: round numbers only. */
 export const GRID_STEPS = [0.1, 0.5, 1, 5, 10, 50, 100] as const;

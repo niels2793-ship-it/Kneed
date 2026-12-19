@@ -466,7 +466,9 @@ export class SketchEditor implements IDisposable {
         // (before the handler swap, so a throw here leaves the old handler in place)
         this.document.selection.clearSelection();
         this.document.visual.eventHandler = handler;
-        this.setCanRotate(false);
+        // As in Shapr3D the view stays free while sketching: a right-button drag turns it, and
+        // every pointer is mapped through a ray onto the plane, so drawing goes on at any angle.
+        this.setCanRotate(true);
         return handler;
     }
 

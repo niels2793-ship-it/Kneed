@@ -377,7 +377,7 @@ export default {
         "prompt.moveArrows":
             "Sleep een pijl (schuiven) of boogje (draaien), of typ een maat; Enter om af te ronden",
         "home.tip7":
-            "Klik een onderdeel, en nog een keer voor een vlak of rand: de balk onderin toont wat erbij past.",
+            "Klik direct op een vlak of rand: de balk onderin toont wat erbij past. Dubbelklik kiest het hele onderdeel.",
         "home.tip8":
             "Rechtermuisknop op een onderdeel: alles wat je ermee kunt. Op een lege plek: iets nieuws maken.",
         "home.tip9":

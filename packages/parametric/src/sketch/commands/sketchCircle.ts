@@ -49,6 +49,7 @@ export class SketchCircleCommand extends SketchMultistepCommand {
         dimension: Dimensions.D1,
         // Typed and shown as a diameter, as in Shapr3D: what a print's hole is measured by.
         distanceScale: 0.5,
+        roundDistance: true,
         prompt: (snaped) => {
             const radius =
                 snaped.refPoint?.distanceTo(snaped.point!) ??

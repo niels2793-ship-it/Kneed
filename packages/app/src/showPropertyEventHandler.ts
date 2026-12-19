@@ -3,6 +3,7 @@
 
 import {
     Config,
+    currentWorkspace,
     DimensionAnnotation,
     dimensionLayoutFor,
     type IDocument,
@@ -111,10 +112,10 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
     };
 
     /**
-     * Shapr3D's drill-down: the first click on a part picks the part, the next click on the same
-     * part picks the edge or face under the pointer (an edge when one is close), and from there
-     * clicks stay on that part's edges and faces. Shift adds to the pick. Anywhere else, or a
-     * drag, is the ordinary part selection.
+     * As in Shapr3D, a click picks what is under the pointer straight away: the edge when one is
+     * close, else the face. The whole part is a double-click (or a click in the parts list).
+     * Shift adds to the pick. Only the Printen workspace, where parts are slid over the bed,
+     * still picks the part first.
      */
     protected override select(view: IView, event: PointerEvent): number {
         const picked = this.selectSubShape(view, event);
@@ -142,11 +143,29 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
     }
 
     /**
-     * The edge (preferred) or face under the pointer on the one part being drilled into, if any —
-     * or, on a sketch, the region under the pointer straight away: in Shapr3D a sketch is picked
-     * by its regions, the one you mean to extrude, never as a whole on the first click.
+     * The edge (preferred) or face under the pointer. A sketch lying on a face answers first
+     * with its region: that is the one meant to be extruded.
      */
     private subShapeAt(view: IView, event: PointerEvent): VisualShapeData | undefined {
+        if (currentWorkspace() === "print") return this.drilledOrRegionAt(view, event);
+        return sketchRegionAt(view, event) ?? this.partSubShapeAt(view, event);
+    }
+
+    /** The edge or face of whichever part is under the pointer; sketches and planes are not parts. */
+    private partSubShapeAt(view: IView, event: PointerEvent): VisualShapeData | undefined {
+        const both = (ShapeTypes.edge | ShapeTypes.face) as ShapeType;
+        const hit = view.detectShapes(
+            both,
+            event.offsetX,
+            event.offsetY,
+            undefined,
+            NOT_REFERENCE_GEOMETRY_FILTER,
+        )[0];
+        return hit === undefined || isSketchNode(hit.owner.node) ? undefined : hit;
+    }
+
+    /** Printen: the part first, and only then its edges and faces. */
+    private drilledOrRegionAt(view: IView, event: PointerEvent): VisualShapeData | undefined {
         const selection = this.document.selection;
         const owners = new Set<INode>([
             ...selection.getSelectedNodes(),
@@ -165,7 +184,7 @@ export class ShowPropertyEventHandler extends NodeSelectionHandler {
         return view.detectShapes(both, event.offsetX, event.offsetY, undefined, onPart)[0];
     }
 
-    /** What the next click on the drilled-into part would pick, lit while the pointer is over it. */
+    /** What the next click would pick, lit while the pointer is over it. */
     private _subHighlight?: VisualShapeData;
 
     protected override setHighlight(view: IView, event: PointerEvent) {

@@ -14,7 +14,7 @@ export * from "./svgImport";
 
 import "./commands";
 
-import { getCurrentApplication, PubSub, ShapeTypes } from "@chili3d/core";
+import { PubSub, VisualNode, VisualStates } from "@chili3d/core";
 import { SketchEditor } from "./editor/sketchEditor";
 import { SketchNode } from "./sketchNode";
 
@@ -26,23 +26,17 @@ PubSub.default.sub("nodeDoubleClicked", (node) => {
 });
 
 /**
- * Double-clicking a part in the viewport starts Press Pull on it, as Shapr3D lets a face be
- * dragged straight away. A sketch opens its editing session instead (above).
+ * Double-clicking a part in the viewport picks the whole part, as in Shapr3D, where a single
+ * click picks the face or edge under the pointer. A sketch opens its editing session instead
+ * (above).
  */
-export function startPressPullOn(node: unknown): boolean {
+export function selectWholePart(node: unknown): boolean {
     if (node instanceof SketchNode || SketchEditor.getActive() !== undefined) return false;
-    // As in Shapr3D, a double-click on an edge rounds it instead of pushing a face.
-    PubSub.default.pub("executeCommand", edgeSelected() ? "feature.fillet" : "feature.pressPull");
+    if (!(node instanceof VisualNode)) return false;
+    const selection = node.document.selection;
+    selection.setSelectedShapes([], VisualStates.faceSelected, false);
+    selection.setSelectedNodes([node], false);
     return true;
 }
 
-function edgeSelected(): boolean {
-    try {
-        const shapes = getCurrentApplication().activeView?.document.selection.getSelectedShapes() ?? [];
-        return shapes.length > 0 && shapes.every((x) => x.shape.shapeType === ShapeTypes.edge);
-    } catch {
-        return false;
-    }
-}
-
-PubSub.default.sub("partDoubleClicked", startPressPullOn);
+PubSub.default.sub("partDoubleClicked", selectWholePart);

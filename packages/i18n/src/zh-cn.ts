@@ -368,7 +368,7 @@ export default {
         "prompt.arrayArrows": "拖动箭头设置副本间距，或输入数值；数量在上方",
         "prompt.moveArrows": "Drag an arrow (slide) or ring (turn), or type a value; Enter to finish",
         "home.tip7":
-            "Click a part, then click it again to pick a face or edge: the bar below shows what fits.",
+            "Click a face or edge directly: the bar below shows what fits. Double-click picks the whole part.",
         "home.tip8":
             "Right-click a part for everything you can do with it, or empty space to make something new.",
         "home.tip9":

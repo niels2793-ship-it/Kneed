@@ -13,6 +13,12 @@ import { SketchPointSnapEventHandler } from "./sketchPointSnapEventHandler";
  */
 export interface SketchPointSnapData extends PointSnapData {
     tentative?: (probe: [number, number]) => TentativeEntity | undefined;
+    /**
+     * The step's answer is one size measured from `refPoint` (a circle's diameter, a polygon's
+     * radius): a free point then lands where that size is a round number, not on a grid point
+     * whose diagonal distance reads Ø28.28.
+     */
+    roundDistance?: boolean;
 }
 
 /**
