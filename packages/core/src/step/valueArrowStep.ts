@@ -194,7 +194,8 @@ export class ValueArrowPickHandler extends SubshapeSelectionHandler {
             const length = this._arrowLength ?? ARROW_LENGTH;
             const start = data.anchor.add(data.direction.multiply(data.value));
             const color = this._hovered ? ARROW_HOVER_COLOR : ARROW_COLOR;
-            for (const mesh of arrowMeshes(start, data.direction, length, color)) {
+            const toward = (view ?? this.document.application.activeView)?.direction();
+            for (const mesh of arrowMeshes(start, data.direction, length, color, toward)) {
                 this._arrowIds.push(
                     this.document.visual.context.displayMesh([mesh], { meshOpacity: 1, onTop: true }),
                 );

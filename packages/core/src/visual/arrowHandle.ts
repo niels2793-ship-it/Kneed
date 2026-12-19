@@ -35,63 +35,60 @@ export const ARROW_HOVER_TOLERANCE = 10; // px, screen-space distance to the arr
 /** Baseline (world units) for the px/mm measurement; long enough to beat worldToScreen rounding. */
 const SCALE_MEASURE_BASELINE = 100;
 
-/**
- * The arrow's outline, turned round its own axis: (distance along the arrow, radius), both as a
- * share of the length. One smooth body rather than a rod with a cone on it — a short stem that
- * swells into a full, rounded head, floating a little off the face it stands on.
- */
-const ARROW_PROFILE: readonly (readonly [number, number])[] = [
-    [0.14, 0],
-    [0.145, 0.022],
-    [0.16, 0.036],
-    [0.19, 0.042],
-    [0.44, 0.042],
-    [0.5, 0.05],
-    [0.535, 0.075],
-    [0.555, 0.118],
-    [0.575, 0.142],
-    [0.6, 0.15],
-    [0.63, 0.146],
-    [0.7, 0.122],
-    [0.8, 0.083],
-    [0.9, 0.043],
-    [0.96, 0.019],
-    [0.99, 0.007],
-    [1, 0],
-];
+/** Half the width of the arrow's strokes, and the plate's thickness, as shares of its length. */
+const STROKE_SHARE = 0.06;
+const PLATE_SHARE = 0.05;
+/** How far each side of the head reaches back and out from the tip. */
+const HEAD_SHARE = 0.26;
 
 /**
  * The drag arrow, starting at `start` and pointing along `direction`: its tip is `length` away.
  *
- * Built by hand from `ARROW_PROFILE`, not by the kernel: every size is a share of the length,
- * so the pixel-sized arrow of a zoomed-in view (a few mm long) can never ask for a shape with
- * a negative height — which OCCT raises on, and a raise aborts the whole wasm module.
+ * A flat plate with round ends everywhere, like an arrow icon: a stem and the two sides of its
+ * head, each a stroke with round caps. `toward` is where the viewer is looking from (the view's
+ * direction); the plate turns about its own axis to lie flat to it, so it never shows its edge
+ * unless the arrow points straight at the camera.
+ *
+ * Built by hand, not by the kernel: every size is a share of the length, so the pixel-sized
+ * arrow of a zoomed-in view (a few mm long) can never ask for a shape with a negative height —
+ * which OCCT raises on, and a raise aborts the whole wasm module.
  */
-export function arrowMeshes(start: XYZ, direction: XYZ, length: number, color: number): ShapeMeshData[] {
+export function arrowMeshes(
+    start: XYZ,
+    direction: XYZ,
+    length: number,
+    color: number,
+    toward?: XYZ,
+): ShapeMeshData[] {
     if (!(length > 0) || !Number.isFinite(length)) return [];
     const axis = direction.normalize();
     if (axis === undefined) return [];
-    const u = (Math.abs(axis.z) < 0.9 ? axis.cross(XYZ.unitZ) : axis.cross(XYZ.unitX)).normalize();
-    if (u === undefined) return [];
-    const v = axis.cross(u);
+    const normal = plateNormal(axis, toward);
+    const side = normal.cross(axis);
+    const stroke = length * STROKE_SHARE;
+    const at = (along: number, out: number) =>
+        start.add(axis.multiply(along * length)).add(side.multiply(out * length));
+    const tip = at(1 - STROKE_SHARE, 0);
+    const back = 1 - STROKE_SHARE - HEAD_SHARE;
     const mesh = new HandMesh();
-    const rings = ARROW_PROFILE.map(([z, r], i) => {
-        const before = ARROW_PROFILE[Math.max(0, i - 1)];
-        const after = ARROW_PROFILE[Math.min(ARROW_PROFILE.length - 1, i + 1)];
-        // the outline's own normal: its tangent turned a quarter, pointing away from the axis
-        const [dz, dr] = [after[0] - before[0], after[1] - before[1]];
-        const slope = Math.hypot(dz, dr);
-        return mesh.ring(start.add(axis.multiply(z * length)), u, v, r * length, undefined, {
-            along: axis.multiply(-dr / slope),
-            out: dz / slope,
-        });
-    });
-    for (let i = 0; i + 1 < rings.length; i++) mesh.band(rings[i], rings[i + 1]);
+    const plate = { normal, halfWidth: stroke, thickness: length * PLATE_SHARE };
+    mesh.stroke(at(0.12, 0), tip, plate);
+    mesh.stroke(tip, at(back, HEAD_SHARE), plate);
+    mesh.stroke(tip, at(back, -HEAD_SHARE), plate);
     return [mesh.build(color, length * OUTLINE_SHARE)];
 }
 
-const TUBE_SIDES = 20;
-const ARC_STEPS = 28;
+/** The plate's face normal: square to `axis`, as near to facing the viewer as that allows. */
+function plateNormal(axis: XYZ, toward: XYZ | undefined): XYZ {
+    const facing = toward?.sub(axis.multiply(toward.dot(axis))).normalize();
+    if (facing !== undefined) return facing.multiply(-1);
+    const any = Math.abs(axis.z) < 0.9 ? XYZ.unitZ : XYZ.unitX;
+    return any.sub(axis.multiply(any.dot(axis))).normalize() ?? XYZ.unitY;
+}
+
+/** Points on each round end of a stroke. */
+const CAP_STEPS = 8;
+const ARC_STEPS = 14;
 
 /** What `turnArrowMeshes` draws: an arc about `axis` through `center`, from angle `from` to `to`. */
 export interface TurnArrowOptions {
@@ -122,11 +119,6 @@ export function turnArrowMeshes(options: TurnArrowOptions): FaceMeshData[] {
     if (!(size > 0) || !(radius > 0) || Math.abs(sweep) < 1e-6) return [];
     const side = axis.cross(ref);
     const sign = Math.sign(sweep);
-    // a head takes its length off the arc, never more than a third of it
-    const headLength = Math.min(size * 0.32, (Math.abs(sweep) * radius) / 3);
-    const headAngle = (sign * headLength) / radius;
-    const tubeFrom = options.heads === "both" ? from + headAngle : from;
-    const tubeTo = to - headAngle;
     const radial = (t: number) => ref.multiply(Math.cos(t)).add(side.multiply(Math.sin(t)));
     const at = (t: number) => center.add(radial(t).multiply(radius));
     const tangent = (t: number) =>
@@ -135,32 +127,47 @@ export function turnArrowMeshes(options: TurnArrowOptions): FaceMeshData[] {
             .sub(ref.multiply(Math.sin(t)))
             .multiply(sign);
     const mesh = new HandMesh();
-    const rings: number[] = [];
-    for (let i = 0; i <= ARC_STEPS; i++) {
-        const t = tubeFrom + ((tubeTo - tubeFrom) * i) / ARC_STEPS;
-        rings.push(mesh.ring(at(t), radial(t), axis, size * 0.03));
+    // the same flat, round-ended plate as the straight arrow, lying in the plane of the turn
+    const plate = { normal: axis, halfWidth: size * STROKE_SHARE, thickness: size * PLATE_SHARE };
+    for (let i = 0; i < ARC_STEPS; i++) {
+        mesh.stroke(at(from + (sweep * i) / ARC_STEPS), at(from + (sweep * (i + 1)) / ARC_STEPS), plate);
     }
-    for (let i = 0; i < ARC_STEPS; i++) mesh.band(rings[i], rings[i + 1]);
-    const headRadius = size * 0.08;
-    mesh.cone(at(tubeTo), tangent(tubeTo), radial(tubeTo), axis, headRadius, headLength);
-    if (options.heads === "both") {
-        mesh.cone(
-            at(tubeFrom),
-            tangent(tubeFrom).multiply(-1),
-            radial(tubeFrom),
-            axis,
-            headRadius,
-            headLength,
-        );
-    }
+    // a head reaches back along the arc and out to both sides, never over more than a third of it
+    const reach = Math.min(size * HEAD_SHARE, (Math.abs(sweep) * radius) / 3);
+    const head = (t: number, forward: XYZ) => {
+        for (const out of [1, -1]) {
+            mesh.stroke(
+                at(t),
+                at(t)
+                    .sub(forward.multiply(reach))
+                    .add(radial(t).multiply(out * reach)),
+                plate,
+            );
+        }
+    };
+    head(to, tangent(to));
+    if (options.heads === "both") head(from, tangent(from).multiply(-1));
     return [mesh.build(color, size * OUTLINE_SHARE)];
 }
 
-/** A face mesh put together vertex by vertex: rings of `TUBE_SIDES` points, joined into bands and cones. */
+/** How a stroke is laid: flat to `normal`, `halfWidth` to each side, `thickness` through. */
+interface Plate {
+    normal: XYZ;
+    halfWidth: number;
+    thickness: number;
+}
+
+/** A face mesh put together vertex by vertex, one round-ended stroke at a time. */
 class HandMesh {
     private readonly positions: number[] = [];
     private readonly normals: number[] = [];
-    private readonly indices: number[] = [];
+    /**
+     * The walls and the flat faces, kept apart: a handle is drawn with the depth test off, so
+     * triangles land in the order they are listed, and the flat faces must come last — or the
+     * wall of one stroke shows through the face of the stroke it runs into.
+     */
+    private readonly walls: number[] = [];
+    private readonly faces: number[] = [];
 
     private vertex(p: XYZ, n: XYZ): number {
         this.positions.push(p.x, p.y, p.z);
@@ -168,44 +175,39 @@ class HandMesh {
         return this.positions.length / 3 - 1;
     }
 
-    /** A circle of points round `center` in the plane of `u` and `v`; returns its first index. */
-    ring(
-        center: XYZ,
-        u: XYZ,
-        v: XYZ,
-        radius: number,
-        normal?: XYZ,
-        lean?: { along: XYZ; out: number },
-    ): number {
+    /** A bar from `a` to `b` with round ends: a top, a bottom and the wall between them. */
+    stroke(a: XYZ, b: XYZ, plate: Plate): void {
+        const along = b.sub(a).normalize();
+        if (along === undefined) return;
+        const across = plate.normal.cross(along);
+        const lift = plate.normal.multiply(plate.thickness / 2);
+        const rim: { point: XYZ; out: XYZ }[] = [];
+        for (const [end, turn] of [
+            [b, -Math.PI / 2],
+            [a, Math.PI / 2],
+        ] as const) {
+            for (let k = 0; k <= CAP_STEPS; k++) {
+                const angle = turn + (Math.PI * k) / CAP_STEPS;
+                const out = along.multiply(Math.cos(angle)).add(across.multiply(Math.sin(angle)));
+                rim.push({ point: end.add(out.multiply(plate.halfWidth)), out });
+            }
+        }
+        const middle = a.add(b).multiply(0.5);
+        const down = plate.normal.multiply(-1);
+        const top = this.vertex(middle.add(lift), plate.normal);
+        const bottom = this.vertex(middle.sub(lift), down);
         const first = this.positions.length / 3;
-        for (let k = 0; k < TUBE_SIDES; k++) {
-            const phi = (2 * Math.PI * k) / TUBE_SIDES;
-            const out = u.multiply(Math.cos(phi)).add(v.multiply(Math.sin(phi)));
-            // a ring on a sloping outline leans its normals along the axis, so the light rolls over it
-            const leaned = lean === undefined ? out : out.multiply(lean.out).add(lean.along);
-            this.vertex(center.add(out.multiply(radius)), normal ?? leaned);
+        for (const { point, out } of rim) {
+            this.vertex(point.add(lift), plate.normal);
+            this.vertex(point.sub(lift), down);
+            this.vertex(point.add(lift), out);
+            this.vertex(point.sub(lift), out);
         }
-        return first;
-    }
-
-    /** The strip of triangles between two rings. */
-    band(a: number, b: number): void {
-        for (let k = 0; k < TUBE_SIDES; k++) {
-            const next = (k + 1) % TUBE_SIDES;
-            this.indices.push(a + k, b + k, b + next, a + k, b + next, a + next);
-        }
-    }
-
-    /** A cone on the disc round `base` (in the plane of `u` and `v`), its tip `length` along `direction`. */
-    cone(base: XYZ, direction: XYZ, u: XYZ, v: XYZ, radius: number, length: number): void {
-        const rim = this.ring(base, u, v, radius);
-        const tip = this.vertex(base.add(direction.multiply(length)), direction);
-        const back = direction.multiply(-1);
-        const cap = this.ring(base, u, v, radius, back);
-        const middle = this.vertex(base, back);
-        for (let k = 0; k < TUBE_SIDES; k++) {
-            const next = (k + 1) % TUBE_SIDES;
-            this.indices.push(rim + k, rim + next, tip, cap + k, middle, cap + next);
+        for (let k = 0; k < rim.length; k++) {
+            const i = first + k * 4;
+            const j = first + ((k + 1) % rim.length) * 4;
+            this.faces.push(top, i, j, bottom, j + 1, i + 1);
+            this.walls.push(i + 2, i + 3, j + 3, i + 2, j + 3, j + 2);
         }
     }
 
@@ -213,7 +215,7 @@ class HandMesh {
         return {
             position: new Float32Array(this.positions),
             normal: new Float32Array(this.normals),
-            index: new Uint32Array(this.indices),
+            index: new Uint32Array([...this.walls, ...this.faces]),
             uv: new Float32Array((this.positions.length / 3) * 2),
             range: [],
             groups: [],

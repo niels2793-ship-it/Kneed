@@ -14,11 +14,18 @@ describe("arrowMeshes", () => {
         let top = 0;
         for (let i = 0; i < position.length; i += 3) {
             expect(Number.isFinite(position[i])).toBe(true);
-            expect(Math.hypot(position[i], position[i + 1])).toBeLessThan(length * 0.16);
+            expect(Math.hypot(position[i], position[i + 1])).toBeLessThan(length * 0.4);
             expect(position[i + 2]).toBeGreaterThan(0);
             top = Math.max(top, position[i + 2]);
         }
         expect(top).toBeCloseTo(length);
+    });
+
+    test("the plate turns its flat side to the viewer", () => {
+        const [mesh] = arrowMeshes(XYZ.zero, XYZ.unitZ, 40, 0xffffff, new XYZ({ x: 0, y: 1, z: -0.3 }));
+        const ys = [...mesh.position].filter((_, i) => i % 3 === 1);
+        // looking along +y: the plate lies in the x-z plane, only its thickness reaches in y
+        expect(Math.max(...ys) - Math.min(...ys)).toBeCloseTo(40 * 0.05);
     });
 
     test("no length, no arrow", () => {
@@ -64,8 +71,8 @@ describe("turnArrowMeshes", () => {
         expect(mesh.index.length).toBeGreaterThan(0);
         for (let i = 0; i < mesh.position.length; i += 3) {
             const radius = Math.hypot(mesh.position[i], mesh.position[i + 1]);
-            expect(Math.abs(radius - 20)).toBeLessThan(1.2);
-            expect(Math.abs(mesh.position[i + 2])).toBeLessThan(0.81);
+            expect(Math.abs(radius - 20)).toBeLessThan(4);
+            expect(Math.abs(mesh.position[i + 2])).toBeLessThan(0.26);
         }
     });
 

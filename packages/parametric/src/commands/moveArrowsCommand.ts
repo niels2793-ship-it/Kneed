@@ -129,12 +129,14 @@ function centerOf(nodes: readonly VisualNode[]): XYZ | undefined {
  * A turn handle is a quarter arc between two arrows, as in Shapr3D, inside the arrow tips so
  * the arrows stay the longest thing on screen; it stops short of the arrows on both ends.
  */
-const RING_SCALE = 0.7;
+const RING_SCALE = 0.74;
 const MOVE_HANDLE_SCALE = 1.5;
+/** Where along its axis a move arrow begins, as a share of the handle's length. */
+const ARROW_STANDOFF = 0.42;
 /** A turn handle is drawn a little finer than the arrows it sits between. */
-const TURN_HANDLE_SHARE = 0.5;
-const RING_FROM = (12 * Math.PI) / 180;
-const RING_TO = (78 * Math.PI) / 180;
+const TURN_HANDLE_SHARE = 0.42;
+const RING_FROM = (20 * Math.PI) / 180;
+const RING_TO = (70 * Math.PI) / 180;
 const RING_SEGMENTS = 64;
 /** A ring drag turns in steps of this many degrees (Shift for free). */
 const ANGLE_STEP = 5;
@@ -401,7 +403,14 @@ export class MoveArrowsHandler extends AxisDragHandler {
         const context = this.document.visual.context;
         const lit = (i: number) => i === this._hovered || (this.gestureActive && i === this._active);
         AXES.forEach((axis, i) => {
-            const meshes = this.arrowMeshesAt(start, axis, lit(i) ? AXIS_HOVER_COLORS[i] : AXIS_COLORS[i]);
+            // three arrows from one spot would pile their heads and stems up: each stands off the
+            // pivot instead, a short arrow at the far end of its axis
+            const meshes = this.arrowMeshesAt(
+                start.add(axis.multiply(this.handleLength * ARROW_STANDOFF)),
+                axis,
+                lit(i) ? AXIS_HOVER_COLORS[i] : AXIS_COLORS[i],
+                this.handleLength * (1 - ARROW_STANDOFF),
+            );
             for (const mesh of meshes) {
                 this._triadIds.push(context.displayMesh([mesh], { meshOpacity: 1, onTop: true }));
             }

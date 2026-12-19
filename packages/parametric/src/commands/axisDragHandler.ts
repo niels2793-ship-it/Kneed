@@ -18,7 +18,7 @@ import {
     pxSizedArrowLength,
     Result,
     type ShapeMeshData,
-    XYZ,
+    type XYZ,
 } from "@chili3d/core";
 import { PreviewConfirmHandler } from "./previewConfirmHandler";
 
@@ -72,7 +72,6 @@ export abstract class AxisDragHandler extends PreviewConfirmHandler {
     /** The view whose camera changes are tracked for arrow rescaling. */
     private _cameraView: IView | undefined;
     /** Canonical arrow geometry, keyed by direction and colour, re-placed on every rebuild. */
-    private readonly _arrowCache = new Map<string, ShapeMeshData[]>();
     /**
      * A preview rebuild coalesced onto the next animation frame (with the view it refreshes):
      * a pointermove storm would otherwise pay the full preview build — the sketch's profiles,
@@ -575,25 +574,18 @@ export abstract class AxisDragHandler extends PreviewConfirmHandler {
     }
 
     /**
-     * An arrow of `length` starting at `start`, pointing along `direction`. The canonical
-     * geometry is cached by direction and colour, so a hover, a drag frame or a panel edit
-     * re-places the same buffers rather than asking the kernel to build a cylinder and a
-     * cone again — a subclass that draws more than one arrow (the pattern preview's per
-     * direction) shares the cache through this method.
+     * An arrow of the handle's length starting at `start`, pointing along `direction`, its flat
+     * side turned to the viewer. A subclass that draws more than one arrow (the pattern
+     * preview's per direction) builds each through this method.
      */
-    protected arrowMeshesAt(start: XYZ, direction: XYZ, color: number): ShapeMeshData[] {
-        const key = `${direction.x},${direction.y},${direction.z},${color}`;
-        let arrow = this._arrowCache.get(key);
-        if (arrow === undefined) {
-            arrow = arrowMeshes(XYZ.zero, direction, ARROW_LENGTH, color);
-            this._arrowCache.set(key, arrow);
-        }
-        const scale = this.handleLength / ARROW_LENGTH;
-        return arrow.map((mesh) => ({
-            ...mesh,
-            position: scaleAndTranslate(mesh.position, start, scale),
-            outline: mesh.outline && { ...mesh.outline, width: mesh.outline.width * scale },
-        }));
+    protected arrowMeshesAt(
+        start: XYZ,
+        direction: XYZ,
+        color: number,
+        length = this.handleLength,
+    ): ShapeMeshData[] {
+        const toward = this.document.application.activeView?.direction();
+        return arrowMeshes(start, direction, length, color, toward);
     }
 
     /** Adapts the world-space arrow length so the arrow renders at a fixed pixel size. */
@@ -637,15 +629,4 @@ export abstract class AxisDragHandler extends PreviewConfirmHandler {
             this.onCameraChanged(this._cameraView);
         }
     };
-}
-
-/** Uniformly scales canonical arrow geometry and moves it to `offset`. */
-function scaleAndTranslate(data: Float32Array, offset: XYZ, scale: number): Float32Array {
-    const out = new Float32Array(data.length);
-    for (let i = 0; i < data.length; i += 3) {
-        out[i] = data[i] * scale + offset.x;
-        out[i + 1] = data[i + 1] * scale + offset.y;
-        out[i + 2] = data[i + 2] * scale + offset.z;
-    }
-    return out;
 }
