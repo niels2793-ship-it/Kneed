@@ -443,3 +443,15 @@
         box-sizing: border-box;
     }
 }
+
+/* The floating list holds what STARTS something. What changes a face, an edge or a part comes up
+   in the bar at the bottom once one is picked, and while a tool runs the list steps aside. */
+.rail [data-tab="ribbon.tab.design"] [data-group="ribbon.group.create"],
+.rail [data-tab="ribbon.tab.design"] [data-group="ribbon.group.feature"],
+.rail [data-tab="ribbon.tab.design"] [data-group="ribbon.group.boolean"] {
+    display: none;
+}
+
+.rail.busy [data-tab="ribbon.tab.design"] {
+    display: none !important;
+}

@@ -43,9 +43,9 @@ function outline(size: BedSize): BufferGeometry {
 export const BED_LOOK = {
     light: {
         plate: 0xffffff,
-        plateOpacity: 0.45,
+        plateOpacity: 0.6,
         grid: 0x8a96a3,
-        gridOpacity: 0.75,
+        gridOpacity: 0.5,
         edge: 0x9aa7b4,
         shadow: 0.1,
     },

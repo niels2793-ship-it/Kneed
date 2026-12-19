@@ -7,7 +7,9 @@ helpen, en slicen en versturen naar de printer (werkruimte **Printen**).
 
 Bovenin wissel je met **Ontwerpen | Printen** van werkruimte. In **Ontwerpen** zweeft het gereedschap
 als een korte lijst links over het model (in een schets: tekenen links, koppelingen en maten rechts),
-in vier groepen: **Schetsen**, **Vormen maken**, **Aanpassen** en **Combineren**. Alles wat minder
+De lijst toont alleen waarmee je iets begint; wat je met een vlak, rand of onderdeel kunt doen
+verschijnt onderin zodra je het aanklikt. Rechtsonder staat hoe groot één vakje van het raster is.
+In de geavanceerde modus staat alles in vier groepen: **Schetsen**, **Vormen maken**, **Aanpassen** en **Combineren**. Alles wat minder
 vaak nodig is (spiegelen, patronen, meten, importeren, ...) staat onder **Meer** (`⋯`). Kun je
 een opdracht niet vinden, typ dan in **Zoek een opdracht…** rechtsboven (of druk op `/`).
 **AI-assistent** rechtsboven opent de chat. In **Printen** verdwijnt de werkbalk en staan de

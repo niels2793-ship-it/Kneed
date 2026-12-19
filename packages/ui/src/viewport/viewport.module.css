@@ -378,3 +378,34 @@
     background: none;
     color: var(--foreground-color);
 }
+
+/* how large one square of the grid is at this zoom */
+.gridScale {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--foreground-secondary-color, var(--foreground-color));
+    background-color: color-mix(
+        in srgb,
+        var(--panel-background-color, var(--background-color)) 80%,
+        transparent
+    );
+    pointer-events: none;
+    user-select: none;
+}
+
+/* one square, as the grid draws it */
+.gridScaleMark {
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid currentColor;
+    border-radius: 2px;
+    opacity: 0.6;
+}

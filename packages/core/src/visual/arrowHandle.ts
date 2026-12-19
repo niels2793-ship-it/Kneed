@@ -22,7 +22,7 @@ export const ARROW_HOVER_COLOR = 0x93c5fd;
 export const ARROW_LENGTH = 40;
 
 /** Target on-screen arrow length (px); the world length adapts so zooming never resizes the arrow. */
-const ARROW_LENGTH_PX = 90;
+const ARROW_LENGTH_PX = 60;
 
 export const ARROW_HOVER_TOLERANCE = 10; // px, screen-space distance to the arrow shaft
 

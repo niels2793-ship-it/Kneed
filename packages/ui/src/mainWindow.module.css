@@ -96,7 +96,7 @@ chili3d-main-window {
     --bridge-muted-color: #59636e;
     --viewport-background-color: #e4e8ed;
     /* Shapr3D's studio: a light sky fading to a soft grey floor */
-    --viewport-background: linear-gradient(180deg, #f7f8fa 0%, #d8dde4 100%);
+    --viewport-background: linear-gradient(180deg, #fafbfc 0%, #e9ecf0 100%);
     --input-background-color: #ffffff;
     --input-border-color: #dddddd;
     --input-text-color: #333;

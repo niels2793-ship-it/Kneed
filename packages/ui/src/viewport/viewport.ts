@@ -20,6 +20,7 @@ import {
 import { collection, div, input, label, span, svg } from "@chili3d/element";
 import { EmptyHint } from "./emptyHint";
 import { Flyout } from "./flyout";
+import { GridScale } from "./gridScale";
 import { Tour } from "./tour";
 import style from "./viewport.module.css";
 
@@ -51,6 +52,7 @@ export class Viewport extends HTMLElement {
     private readonly _acts: HTMLElement;
     private readonly _emptyHint: EmptyHint;
     private readonly _tour: Tour;
+    private readonly _gridScale: GridScale;
 
     constructor(
         readonly view: IView,
@@ -62,6 +64,7 @@ export class Viewport extends HTMLElement {
         this._acts = this.createActs();
         this._emptyHint = new EmptyHint(view.document);
         this._tour = new Tour(view.document);
+        this._gridScale = new GridScale(view);
         this.render();
         view.setDom(this);
     }
@@ -78,6 +81,7 @@ export class Viewport extends HTMLElement {
         this.append(
             this._emptyHint.element,
             this._tour.element,
+            this._gridScale.element,
             this._acts,
             this.showViewControls
                 ? div(
@@ -291,6 +295,7 @@ export class Viewport extends HTMLElement {
         this.onActCollectionChanged();
         this._emptyHint.attach();
         this._tour.attach();
+        this._gridScale.attach();
         window.addEventListener("pointerdown", this.closeViewModeMenu, true);
         window.addEventListener("keydown", this.closeViewModeMenu);
     }
@@ -301,6 +306,7 @@ export class Viewport extends HTMLElement {
         this.view.document.acts.removeCollectionChanged(this.onActCollectionChanged);
         this._emptyHint.detach();
         this._tour.detach();
+        this._gridScale.detach();
         window.removeEventListener("pointerdown", this.closeViewModeMenu, true);
         window.removeEventListener("keydown", this.closeViewModeMenu);
     }

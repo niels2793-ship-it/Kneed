@@ -121,6 +121,11 @@ export class RibbonUI extends HTMLElement {
         this.showForContent();
     };
 
+    private readonly onApplicationChanged = (property: PropertyKey) => {
+        if (property !== "executingCommand") return;
+        this.tabsPanel?.classList.toggle(style.busy, this.app.executingCommand !== undefined);
+    };
+
     private readonly showForContent = () => {
         const empty = this.watched !== undefined && isEmptyDocument(this.watched);
         if (this.classList.contains(style.emptyDesign) === empty) return;
@@ -349,7 +354,9 @@ export class RibbonUI extends HTMLElement {
         Config.instance.onPropertyChanged(this.handleConfigChanged);
         PubSub.default.sub("activeViewChanged", this.watchDocument);
         this.watchDocument(this.app.activeView);
+        this.app.onPropertyChanged?.(this.onApplicationChanged);
         this.stops.push(
+            () => this.app.removePropertyChanged?.(this.onApplicationChanged),
             () => PubSub.default.remove("activeViewChanged", this.watchDocument),
             () => this.watchDocument(undefined),
             onWorkspaceChanged(this.showWorkspace),
