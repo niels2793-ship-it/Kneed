@@ -121,6 +121,13 @@
     cursor: default;
 }
 
+/* not yet possible reads as "off", not as a faded "go" */
+.primary:disabled {
+    opacity: 1;
+    background-color: color-mix(in srgb, var(--foreground-color) 9%, transparent);
+    color: color-mix(in srgb, var(--foreground-color) 42%, transparent);
+}
+
 .result {
     display: flex;
     flex-direction: column;
