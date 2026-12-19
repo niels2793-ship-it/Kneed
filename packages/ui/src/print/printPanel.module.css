@@ -319,3 +319,26 @@ kneed-print-history .slotRow > .secondary {
     background-color: #000;
     aspect-ratio: 16 / 9;
 }
+
+/* 1 Plaatsen, 2 Instellen, 3 Slicen: the order of printing, said out loud */
+.step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--foreground-color);
+}
+
+.stepNumber {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 11.5px;
+    color: #fff;
+    background-color: var(--primary-color);
+}

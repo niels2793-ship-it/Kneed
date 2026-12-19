@@ -199,8 +199,10 @@ export class PrintPanel extends HTMLElement {
         return div(
             { className: style.form },
             div({ className: style.hint, textContent: new Localize("print.hint") }),
+            this.step(1, "print.step.place"),
             this.bedTools(),
             new PlatePicker(),
+            this.step(2, "print.step.settings"),
             this.field("print.printer", this.printerSelect),
             this.field("print.quality", this.processSelect),
             this.field("print.filament", this.filamentSelect),
@@ -213,6 +215,15 @@ export class PrintPanel extends HTMLElement {
         );
     }
 
+    /** A numbered heading: printing is three things in a fixed order, and the panel says which. */
+    private step(number: number, title: I18nKeys) {
+        return div(
+            { className: style.step },
+            span({ className: style.stepNumber, textContent: String(number) }),
+            span({ textContent: new Localize(title) }),
+        );
+    }
+
     /** Slicen stays at the bottom of the panel, however far the settings above it scroll. */
     private actions() {
         this.sliceButton.append(span({ textContent: new Localize("print.slice") }));
@@ -222,6 +233,7 @@ export class PrintPanel extends HTMLElement {
         this.previewButton.disabled = true;
         return div(
             { className: style.actions },
+            this.step(3, "print.step.slice"),
             this.sliceButton,
             div({ className: style.buttons }, this.previewButton, this.saveButton),
         );
