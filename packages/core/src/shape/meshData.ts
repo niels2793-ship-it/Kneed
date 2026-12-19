@@ -114,6 +114,11 @@ export interface ShapeMeshData {
     position: Float32Array;
     range: ShapeMeshRange[];
     color?: number | number[];
+    /**
+     * A thin rim in `color`, `width` wide (world units), drawn under a face mesh shown on top:
+     * what keeps a white handle readable over a light model and a light background alike.
+     */
+    outline?: { color: number; width: number };
 }
 
 export interface MeshLike {

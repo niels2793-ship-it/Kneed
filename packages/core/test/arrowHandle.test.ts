@@ -2,7 +2,7 @@
 // See LICENSE file in the project root for full license information.
 
 import { afterEach, describe, expect, rs, test } from "@rstest/core";
-import { arrowMeshes, nearestHandle, Result, XYZ } from "../src";
+import { arrowMeshes, nearestHandle, Result, turnArrowMeshes, XYZ } from "../src";
 
 describe("arrowMeshes", () => {
     afterEach(() => {
@@ -51,5 +51,51 @@ describe("nearestHandle", () => {
     test("the tolerance edge still counts, one pixel past it does not", () => {
         expect(nearestHandle(handles, () => 10)).toBe("first");
         expect(nearestHandle(handles, () => 10.001)).toBeUndefined();
+    });
+});
+
+describe("turnArrowMeshes", () => {
+    const turn = (to: number, heads: "both" | "end" = "end") =>
+        turnArrowMeshes({
+            center: XYZ.zero,
+            axis: XYZ.unitZ,
+            ref: XYZ.unitX,
+            radius: 20,
+            from: 0,
+            to,
+            size: 10,
+            color: 0xffffff,
+            heads,
+        });
+
+    test("the arc stays on its circle, within the tube's and the head's thickness", () => {
+        const [mesh] = turn(Math.PI / 2);
+        expect(mesh.index.length).toBeGreaterThan(0);
+        for (let i = 0; i < mesh.position.length; i += 3) {
+            const radius = Math.hypot(mesh.position[i], mesh.position[i + 1]);
+            expect(Math.abs(radius - 20)).toBeLessThan(1.2);
+            expect(Math.abs(mesh.position[i + 2])).toBeLessThan(0.81);
+        }
+    });
+
+    test("a turn the other way ends on the other side", () => {
+        const tip = (mesh: { position: Float32Array }) =>
+            Math.min(...mesh.position.filter((_, i) => i % 3 === 1));
+        expect(tip(turn(-1)[0])).toBeLessThan(-15);
+        expect(tip(turn(1)[0])).toBeGreaterThan(-1);
+    });
+
+    test("no sweep or no size draws nothing", () => {
+        expect(turn(0)).toEqual([]);
+        expect(
+            turnArrowMeshes({
+                ...{ center: XYZ.zero, axis: XYZ.unitZ, ref: XYZ.unitX, radius: 20 },
+                from: 0,
+                to: 1,
+                size: 0,
+                color: 0,
+                heads: "both",
+            }),
+        ).toEqual([]);
     });
 });

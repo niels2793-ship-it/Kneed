@@ -669,8 +669,8 @@ describe("ExtrudeDragHandler", () => {
 
         handler.pointerMove(view, createPointerEvent({ offsetX: 405, offsetY: 280 }));
         expect((handler as any).arrowHovered).toBe(true);
-        // the mock view maps 1 world unit to 1 px, so 90 px needs 90 world units
-        expect((handler as any).arrowLength).toBeCloseTo(90);
+        // the mock view maps 1 world unit to 1 px, so 60 px needs 60 world units
+        expect((handler as any).arrowLength).toBeCloseTo(60);
 
         handler.pointerMove(view, createPointerEvent({ offsetX: 500, offsetY: 280 }));
         expect((handler as any).arrowHovered).toBe(false);
@@ -694,11 +694,11 @@ describe("ExtrudeDragHandler", () => {
         });
 
         handler.pointerMove(view, createPointerEvent());
-        expect((handler as any).arrowLength).toBeCloseTo(90);
+        expect((handler as any).arrowLength).toBeCloseTo(60);
 
         pxPerUnit = 0.5; // zoomed out: one world unit now covers half a pixel
         cameraChanged!();
-        expect((handler as any).arrowLength).toBeCloseTo(180);
+        expect((handler as any).arrowLength).toBeCloseTo(120);
     });
 
     test("Escape cancels the step", () => {

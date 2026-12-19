@@ -567,7 +567,7 @@ export abstract class AxisDragHandler extends PreviewConfirmHandler {
     }
 
     /** The arrow at its world position, reusing the canonical geometry for its direction. */
-    private buildArrowMeshes(): ShapeMeshData[] {
+    protected buildArrowMeshes(): ShapeMeshData[] {
         const { start, end } = this.arrowSegment();
         const direction = end.sub(start).normalize();
         if (direction === undefined) return [];
@@ -592,6 +592,7 @@ export abstract class AxisDragHandler extends PreviewConfirmHandler {
         return arrow.map((mesh) => ({
             ...mesh,
             position: scaleAndTranslate(mesh.position, start, scale),
+            outline: mesh.outline && { ...mesh.outline, width: mesh.outline.width * scale },
         }));
     }
 

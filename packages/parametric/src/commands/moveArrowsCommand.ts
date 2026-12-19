@@ -2,6 +2,8 @@
 // See LICENSE file in the project root for full license information.
 
 import {
+    ARROW_COLOR,
+    ARROW_HOVER_COLOR,
     ARROW_HOVER_TOLERANCE,
     AsyncController,
     CancelableCommand,
@@ -28,6 +30,7 @@ import {
     property,
     type ShapeMeshData,
     Transaction,
+    turnArrowMeshes,
     VisualNode,
     XYZ,
 } from "@chili3d/core";
@@ -35,12 +38,11 @@ import { AxisDragHandler, type DragPreview } from "./axisDragHandler";
 
 const AXES = [XYZ.unitX, XYZ.unitY, XYZ.unitZ];
 /**
- * The usual red/green/blue triad, so an arrow says which world axis it moves along — a shade
- * softer than pure red, green and blue, so it does not shout over the model.
+ * The handles are the same quiet white as every other arrow, lit in the accent while hovered or
+ * dragged; what tells a slide from a turn is the shape — a straight arrow or a curved one.
  */
-const AXIS_COLORS = [0xe5484d, 0x30a46c, 0x3e63dd];
-/** The same three, lit: hovering an arrow brightens its own colour rather than turning it blue. */
-const AXIS_HOVER_COLORS = [0xff8f92, 0x62d397, 0x8aa2f2];
+const AXIS_COLORS = [ARROW_COLOR, ARROW_COLOR, ARROW_COLOR];
+const AXIS_HOVER_COLORS = [ARROW_HOVER_COLOR, ARROW_HOVER_COLOR, ARROW_HOVER_COLOR];
 
 /** A part the gizmo may move: placed geometry, not a datum or a tool a body consumed. */
 export function movableByArrows(node: INode): node is VisualNode {
@@ -127,8 +129,10 @@ function centerOf(nodes: readonly VisualNode[]): XYZ | undefined {
  * A turn handle is a quarter arc between two arrows, as in Shapr3D, inside the arrow tips so
  * the arrows stay the longest thing on screen; it stops short of the arrows on both ends.
  */
-const RING_SCALE = 0.62;
+const RING_SCALE = 0.7;
 const MOVE_HANDLE_SCALE = 1.5;
+/** A turn handle is drawn a little finer than the arrows it sits between. */
+const TURN_HANDLE_SHARE = 0.5;
 const RING_FROM = (12 * Math.PI) / 180;
 const RING_TO = (78 * Math.PI) / 180;
 const RING_SEGMENTS = 64;
@@ -402,14 +406,18 @@ export class MoveArrowsHandler extends AxisDragHandler {
                 this._triadIds.push(context.displayMesh([mesh], { meshOpacity: 1, onTop: true }));
             }
             if (this.copies !== undefined) return;
-            const ring: EdgeMeshData = {
-                position: new Float32Array(this.ringAt(start, i)),
+            const turn = turnArrowMeshes({
+                center: start,
+                axis,
+                ref: RING_REFS[i],
+                radius: this.ringRadius,
+                from: RING_FROM,
+                to: RING_TO,
+                size: this.handleLength * TURN_HANDLE_SHARE,
                 color: lit(i + 3) ? AXIS_HOVER_COLORS[i] : AXIS_COLORS[i],
-                lineType: "solid",
-                lineWidth: lit(i + 3) ? 5 : 3,
-                range: [],
-            };
-            this._triadIds.push(context.displayMesh([ring], { onTop: true }));
+                heads: "both",
+            });
+            this._triadIds.push(context.displayMesh(turn, { meshOpacity: 1, onTop: true }));
         });
         this.document.visual.update();
     }

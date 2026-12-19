@@ -663,8 +663,8 @@ describe("linear pattern preview", () => {
         });
         (handler as any).refreshHandle(zoomed);
 
-        expect((handler as any).arrowLength).toBeCloseTo(9);
-        expect((handler as any).handleLength).toBeCloseTo(9);
+        expect((handler as any).arrowLength).toBeCloseTo(6);
+        expect((handler as any).handleLength).toBeCloseTo(6);
 
         controller.cancel();
         await promise;

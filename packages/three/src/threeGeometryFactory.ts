@@ -125,7 +125,32 @@ export class ThreeGeometryFactory {
         if (meshOption?.onTop) {
             mesh.renderOrder = TopRenderOrder;
         }
+        if (meshOption?.onTop && data.outline !== undefined) {
+            mesh.add(ThreeGeometryFactory.createOutline(data, data.outline, meshOption));
+        }
         return mesh;
+    }
+
+    /**
+     * The rim of an on-top mesh: the same triangles pushed out along their normals, in one flat
+     * colour, drawn just before the mesh itself — with the depth test off, what is left showing
+     * is the sliver round the silhouette.
+     */
+    private static createOutline(
+        data: FaceMeshData,
+        outline: { color: number; width: number },
+        meshOption: MeshOption,
+    ) {
+        const position = new Float32Array(data.position.length);
+        for (let i = 0; i < position.length; i++) {
+            position[i] = data.position[i] + (data.normal[i] ?? 0) * outline.width;
+        }
+        const buff = ThreeGeometryFactory.createFaceBufferGeometry({ ...data, position });
+        const material = ThreeGeometryFactory.createMeshMaterial({ ...meshOption, unlit: true });
+        material.color.set(outline.color);
+        const rim = new Mesh(buff, material);
+        rim.renderOrder = TopRenderOrder - 1;
+        return rim;
     }
 
     /**

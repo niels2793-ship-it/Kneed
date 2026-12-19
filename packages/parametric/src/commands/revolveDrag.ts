@@ -2,6 +2,8 @@
 // See LICENSE file in the project root for full license information.
 
 import {
+    ARROW_COLOR,
+    ARROW_HOVER_COLOR,
     ARROW_LENGTH,
     type AsyncController,
     BoundingBox,
@@ -13,16 +15,23 @@ import {
     type Line,
     MathUtils,
     Precision,
+    type ShapeMeshData,
     type SnapResult,
+    turnArrowMeshes,
     type XYZ,
 } from "@chili3d/core";
 import { AxisDragHandler, type DragPreview } from "./axisDragHandler";
 
 /** Where the angle handle sits: on the profile, pointing the way the profile turns. */
+/** The turn handle never curls further round than this (radians), however small the radius. */
+const MAX_TURN_ARROW = (3 * Math.PI) / 4;
+
 export interface RevolveLever {
     readonly anchor: XYZ;
     readonly tangent: XYZ;
     readonly radius: number;
+    /** The direction of the axis the profile turns about; with it the handle is drawn as a turn. */
+    readonly axis?: XYZ;
 }
 
 /**
@@ -38,7 +47,7 @@ export function revolveLever(faces: readonly IFace[], axis: Line): RevolveLever 
         const radius = anchor.distanceTo(foot);
         if (radius < Precision.Float || (best !== undefined && radius <= best.radius)) continue;
         const tangent = axis.direction.cross(anchor.sub(foot)).normalize();
-        if (tangent !== undefined) best = { anchor, tangent, radius };
+        if (tangent !== undefined) best = { anchor, tangent, radius, axis: axis.direction };
     }
     return best;
 }
@@ -111,6 +120,26 @@ export class RevolveDragHandler extends AxisDragHandler {
         const { anchor, tangent } = this.data.lever;
         const dir = this._angle < -Precision.Float ? tangent.multiply(-1) : tangent;
         return { start: anchor, end: anchor.add(dir.multiply(this.arrowLength ?? ARROW_LENGTH)) };
+    }
+
+    /** A turn is drawn as a turn: an arc about the axis from the lever, its head the way the drag goes. */
+    protected override buildArrowMeshes(): ShapeMeshData[] {
+        const { anchor, tangent, radius, axis } = this.data.lever;
+        const ref = axis === undefined ? undefined : tangent.cross(axis).normalize();
+        if (axis === undefined || ref === undefined) return super.buildArrowMeshes();
+        const size = this.handleLength;
+        const sign = this._angle < -Precision.Float ? -1 : 1;
+        return turnArrowMeshes({
+            center: anchor.sub(ref.multiply(radius)),
+            axis,
+            ref,
+            radius,
+            from: 0,
+            to: sign * Math.min(size / radius, MAX_TURN_ARROW),
+            size,
+            color: this.arrowHovered ? ARROW_HOVER_COLOR : ARROW_COLOR,
+            heads: "end",
+        });
     }
 
     protected override projectValue(view: IView, event: PointerEvent): number {
