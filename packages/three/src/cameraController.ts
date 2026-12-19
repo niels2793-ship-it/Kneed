@@ -40,6 +40,15 @@ const CAMERA_FOV = 30;
 const CAMERA_NEAR = 0.1;
 const CAMERA_FAR = 1e6;
 const MIN_CARME_TO_TARGET = 50;
+/**
+ * An orthographic view's size follows the camera's distance to its target, but its picture does not
+ * depend on where along the view the camera stands. So the camera is drawn this much further back
+ * than that distance: zooming in close then never takes it past a part or the sketch plane, which
+ * would leave everything behind it and the view empty.
+ */
+const ORTHO_STANDOFF = 5000;
+/** How close an orthographic view may zoom: the distance that sets its size, in mm. */
+const ORTHO_MIN_DISTANCE = 1;
 /** An empty scene frames the print bed (260 mm on the K2), not a field many times its size. */
 const SHAPE_EMPTY_SIZE = 180;
 /**
@@ -181,10 +190,21 @@ export class CameraController extends Observable implements ICameraController {
 
     updateCameraPosionTarget() {
         const oldValue = this.cameraPosition;
-        this._camera.position.copy(this._position);
+        this._camera.position.copy(this.drawnPosition());
         this._camera.lookAt(this._target);
         this._camera.updateProjectionMatrix();
+        // read back at once by mouseToWorld, before the next render would update it
+        this._camera.updateMatrixWorld();
         this.emitPropertyChanged("cameraPosition", oldValue);
+    }
+
+    /** Where the camera is drawn from: an orthographic one well back along its view (ORTHO_STANDOFF). */
+    private drawnPosition(): Vector3 {
+        if (!(this._camera instanceof OrthographicCamera)) return this._position.clone();
+        const back = this._position.clone().sub(this._target);
+        const length = back.length();
+        if (length === 0) return this._position.clone();
+        return this._target.clone().add(back.multiplyScalar((length + ORTHO_STANDOFF) / length));
     }
 
     setSize(width: number, height: number): void {
@@ -377,7 +397,15 @@ export class CameraController extends Observable implements ICameraController {
         const targetMoveVector = this._target.clone().sub(mouse).multiplyScalar(scale);
         this._target.add(targetMoveVector);
         this._position.copy(this._target.clone().sub(vector.clone().multiplyScalar(1 + scale)));
-        if (vector.length() < MIN_CARME_TO_TARGET) {
+        if (this._camera instanceof OrthographicCamera) {
+            // only the size changes: the camera never needs to fly through what it looks at
+            const length = this._position.distanceTo(this._target);
+            if (length < ORTHO_MIN_DISTANCE) {
+                this._position.copy(
+                    this._target.clone().sub(vector.clone().normalize().multiplyScalar(ORTHO_MIN_DISTANCE)),
+                );
+            }
+        } else if (vector.length() < MIN_CARME_TO_TARGET) {
             this._target = this._position
                 .clone()
                 .add(vector.clone().normalize().multiplyScalar(MIN_CARME_TO_TARGET));
@@ -401,8 +429,15 @@ export class CameraController extends Observable implements ICameraController {
     private updateCameraNearFar() {
         const distance = this._position.distanceTo(this._target);
 
-        const nearPlane = Math.max(0.01, Math.min(distance / 1000, distance / 10));
-        const farPlane = Math.max(1000, distance * 100);
+        // a near plane 1/200 of the way keeps enough depth precision to tell the bed's grid from
+        // its plate on a real graphics card (they lie 0.04 mm apart)
+        let nearPlane = Math.max(0.01, distance / 200);
+        let farPlane = Math.max(1000, distance * 100);
+        if (this._camera instanceof OrthographicCamera) {
+            // drawn from ORTHO_STANDOFF further back: depth is linear here, so precision is no issue
+            nearPlane = 1;
+            farPlane = ORTHO_STANDOFF * 2 + distance * 100;
+        }
 
         this.camera.near = nearPlane;
         this.camera.far = farPlane;
@@ -532,7 +567,7 @@ export class CameraController extends Observable implements ICameraController {
     private mouseToWorld(mx: number, my: number) {
         const x = (2.0 * mx) / this._width - 1;
         const y = (-2.0 * my) / this._height + 1;
-        const dist = this._position.distanceTo(this._target);
+        const dist = this._camera.position.distanceTo(this._target);
         const z = (this._camera.far + this._camera.near - 2 * dist) / (this._camera.near - this._camera.far);
 
         return new Vector3(x, y, z).unproject(this._camera);

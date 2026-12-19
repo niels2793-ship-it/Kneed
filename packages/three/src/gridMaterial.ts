@@ -74,6 +74,10 @@ export function createGridMaterial(options: GridOptions): ShaderMaterial {
         fragmentShader,
         transparent: true,
         depthWrite: false,
+        // drawn a hair in front of the plate it lies on, so the two never fight over a pixel
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -4,
         side: DoubleSide,
     });
 }

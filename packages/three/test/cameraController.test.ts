@@ -265,6 +265,21 @@ describe("CameraController — zoom", () => {
         // is scaled by (1 - 0.1) instead of staying unchanged.
         expect(cc.cameraPosition.distanceTo(cc.cameraTarget)).toBeCloseTo(origDist * 0.9);
     });
+    test("an orthographic view zooms in close without the camera passing the sketch plane", () => {
+        const view = createFakeView();
+        const cc = new CameraController(view);
+        cc.cameraType = "orthographic";
+        // looking down on a sketch at z = 10, as a sketch on a 10 mm block's top does
+        cc.lookAt({ x: 0, y: 0, z: 50 }, { x: 0, y: 0, z: 10 }, { x: 0, y: 1, z: 0 });
+        for (let i = 0; i < 80; i++) cc.zoom(400, 300, -120);
+        const size = cc.cameraPosition.distanceTo(cc.cameraTarget);
+        expect(size).toBeGreaterThanOrEqual(0.999);
+        expect(size).toBeLessThan(5);
+        // drawn from far above, so the block and the sketch stay in front of it
+        expect(cc.camera.position.z).toBeGreaterThan(1000);
+        expect(cc.camera.position.z - cc.camera.far).toBeLessThan(0);
+        expect(cc.cameraTarget.z).toBeCloseTo(10);
+    });
 });
 
 // ============================================================================
@@ -426,7 +441,7 @@ describe("CameraController — fitContent", () => {
         expect(cc.target.y).toBeCloseTo(0);
         expect(cc.target.z).toBeCloseTo(0);
         expect(cc.cameraPosition.distanceTo(cc.cameraTarget)).toBeCloseTo(expectedDistance);
-        expect(cc.camera.near).toBeCloseTo(expectedDistance / 1000);
+        expect(cc.camera.near).toBeCloseTo(expectedDistance / 200);
         expect(cc.camera.far).toBeCloseTo(expectedDistance * 100);
     });
 

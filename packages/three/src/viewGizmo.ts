@@ -252,7 +252,10 @@ export class ViewGizmo extends HTMLElement implements IViewGizmo {
     }
 
     private flyTo(face: CubeFace) {
-        const distance = this.cameraController.camera.position.distanceTo(this.cameraController.target);
+        // the controller's own distance: an orthographic camera is drawn from further back
+        const from = this.cameraController.cameraPosition;
+        const to = this.cameraController.target;
+        const distance = Math.hypot(from.x - to.x, from.y - to.y, from.z - to.z);
         const position = face.normal.clone().multiplyScalar(distance).add(this.cameraController.target);
         // looking down or up, the screen's up is the bed's back (or front): the top reads as a plan
         let up = new XYZ({ x: 0, y: 0, z: 1 });

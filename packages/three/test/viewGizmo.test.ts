@@ -97,6 +97,7 @@ afterEach(() => {
 interface MockController {
     camera: PerspectiveCamera;
     target: Vector3;
+    readonly cameraPosition: Vector3;
     rotate: ReturnType<typeof rs.fn>;
     setRotateCenterToSelected: ReturnType<typeof rs.fn>;
     lookAt: ReturnType<typeof rs.fn>;
@@ -107,6 +108,9 @@ function createGizmo(): { gizmo: ViewGizmo; cc: MockController; update: ReturnTy
     const cc: MockController = {
         camera: new PerspectiveCamera(),
         target: new Vector3(0, 0, 0),
+        get cameraPosition() {
+            return this.camera.position;
+        },
         rotate: rs.fn(),
         setRotateCenterToSelected: rs.fn(),
         lookAt: rs.fn(),
