@@ -123,6 +123,55 @@ describe("ExtrudeDragHandler", () => {
         pub.mockRestore();
     });
 
+    test.each([
+        ["a left click", 0],
+        ["a right click", 2],
+    ])("%s beside the model confirms the dragged depth", (_name, button) => {
+        const pub = rs.spyOn(PubSub.default, "pub").mockImplementation(() => {});
+        try {
+            const handler = new ExtrudeDragHandler(doc, controller, dragData());
+            const view = dragView();
+            handler.pointerDown(view, createPointerEvent({ offsetX: 100, offsetY: 200 }));
+            handler.pointerMove(view, createPointerEvent({ offsetX: 113, offsetY: 200 }));
+            handler.pointerMove(view, createPointerEvent({ offsetX: 120, offsetY: 200, shiftKey: true }));
+            handler.pointerUp(view, createPointerEvent({ offsetX: 120, offsetY: 200 }));
+            expect(controller.result).toBeUndefined();
+
+            // nothing under the pointer: the mock view detects no part there
+            handler.pointerDown(view, createPointerEvent({ offsetX: 600, offsetY: 50, button }));
+            handler.pointerUp(view, createPointerEvent({ offsetX: 600, offsetY: 50, button }));
+
+            expect(controller.result?.status).toBe("success");
+            expect(handler.state.dist).toBeCloseTo(7);
+        } finally {
+            pub.mockRestore();
+        }
+    });
+
+    test("a click on a part does not confirm, and neither does a right drag", () => {
+        const pub = rs.spyOn(PubSub.default, "pub").mockImplementation(() => {});
+        try {
+            const handler = new ExtrudeDragHandler(doc, controller, dragData());
+            const view = dragView();
+            (view as any).detectVisual = () => [{}];
+            handler.pointerDown(view, createPointerEvent({ offsetX: 100, offsetY: 200 }));
+            handler.pointerMove(view, createPointerEvent({ offsetX: 113, offsetY: 200 }));
+            handler.pointerMove(view, createPointerEvent({ offsetX: 120, offsetY: 200, shiftKey: true }));
+            handler.pointerUp(view, createPointerEvent({ offsetX: 120, offsetY: 200 }));
+
+            handler.pointerDown(view, createPointerEvent({ offsetX: 600, offsetY: 50, button: 2 }));
+            handler.pointerUp(view, createPointerEvent({ offsetX: 600, offsetY: 50, button: 2 }));
+            expect(controller.result).toBeUndefined();
+
+            (view as any).detectVisual = () => [];
+            handler.pointerDown(view, createPointerEvent({ offsetX: 600, offsetY: 50, button: 2 }));
+            handler.pointerUp(view, createPointerEvent({ offsetX: 640, offsetY: 90, button: 2 }));
+            expect(controller.result).toBeUndefined();
+        } finally {
+            pub.mockRestore();
+        }
+    });
+
     test("the dragged depth rides along in the floating box", () => {
         const pub = rs.spyOn(PubSub.default, "pub").mockImplementation(() => {});
         try {

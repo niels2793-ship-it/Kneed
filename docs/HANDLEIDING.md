@@ -38,7 +38,7 @@ gebouwd is (Basis, Parametrisch, Plug-ins); zet hem nog een keer aan om ze weer 
 5. **Duwen/trekken** (`Q`): klik een vlak aan en sleep de pijl. De maat springt naar ronde
    waarden die passen bij hoe ver je ingezoomd bent; houd `Shift` vast om vrij te slepen. Naast de pijl
    rijdt een vakje mee met de maat; typ daar een ander getal in om het precies te maken.
-   Of typ de maat en druk op `Enter`. Klik je een **rand** aan, dan staat **Afronden** in de balk onderin: typ de straal
+   Of typ de maat en druk op `Enter`. Klaar? Klik naast het model (links of rechts): dat bevestigt, net als `Enter` of het vinkje. Klik je een **rand** aan, dan staat **Afronden** in de balk onderin: typ de straal
    en druk op `Enter`. Bij **Uithollen** (`H`), **Verdikken** en **Vlak verschuiven**
    klik je de vlakken aan, typ je de dikte of afstand en druk je op `Enter`: klaar.
 6. **Schets** (`K`): teken een vorm op een vlak en maak er met **Extruderen** (`E`) een

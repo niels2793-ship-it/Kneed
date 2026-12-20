@@ -41,6 +41,9 @@ const MAGNET_PIXELS = 8;
 /** About this many pixels of pointer travel per step of a rounded drag. */
 const PIXELS_PER_STEP = 6;
 
+/** A right press that moves less than this (px) is a click, not the drag that turns the view. */
+const RIGHT_CLICK_SLOP = 4;
+
 /** The 1-2-5 step (0.01 mm at least) closest above `pixels` worth of model length. */
 export function dragStep(lengthPerPixel: number): number {
     const raw = lengthPerPixel * PIXELS_PER_STEP;
@@ -57,6 +60,7 @@ export function roundToStep(value: number, step: number): number {
 export abstract class AxisDragHandler extends PreviewConfirmHandler {
     /** World-space arrow length, adapted so the arrow renders at a fixed pixel size. */
     protected arrowLength: number | undefined;
+    private _rightDown: { x: number; y: number } | undefined;
 
     private _downX: number | undefined;
     private _downY: number | undefined;
@@ -191,6 +195,10 @@ export abstract class AxisDragHandler extends PreviewConfirmHandler {
     }
 
     override pointerDown(view: IView, event: PointerEvent): void {
+        if (event.pointerType === "mouse" && event.button === 2) {
+            this._rightDown = { x: event.offsetX, y: event.offsetY };
+            return;
+        }
         if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
         this.trackCamera(view);
         if (this._awaitingClick) return; // the release commits; nothing to track
@@ -204,6 +212,17 @@ export abstract class AxisDragHandler extends PreviewConfirmHandler {
     }
 
     override pointerUp(view: IView, event: PointerEvent): void {
+        if (event.pointerType === "mouse" && event.button === 2) {
+            // a right click (not the right drag that turns the view) beside the model says
+            // "that's it", as a left click there does
+            const down = this._rightDown;
+            this._rightDown = undefined;
+            const still =
+                down !== undefined &&
+                Math.hypot(event.offsetX - down.x, event.offsetY - down.y) <= RIGHT_CLICK_SLOP;
+            if (still && !this._awaitingClick) this.confirmBesideModel(view, event);
+            return;
+        }
         if (event.pointerType === "mouse" && event.button !== 0) return;
         if (this._awaitingClick) {
             this.finishMoveMode(view);
@@ -231,7 +250,19 @@ export abstract class AxisDragHandler extends PreviewConfirmHandler {
             this.enterMoveMode(view, event);
             return;
         }
+        if (this.confirmBesideModel(view, event)) return;
         this.onClick(view, event);
+    }
+
+    /**
+     * A click on nothing — beside the model, not on a part — settles a value that can be
+     * committed, as in Shapr3D: no Enter, no tick. True when it did.
+     */
+    private confirmBesideModel(view: IView, event: PointerEvent): boolean {
+        if (!this.canConfirm()) return false;
+        if (view.detectVisual(event.offsetX, event.offsetY).length > 0) return false;
+        this.confirm();
+        return true;
     }
 
     pointerOut(view: IView, _event: PointerEvent): void {
