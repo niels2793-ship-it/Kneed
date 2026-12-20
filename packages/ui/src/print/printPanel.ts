@@ -24,6 +24,7 @@ import {
     orcaPartSettings,
     overhangTriangles,
     PRINT_SETTINGS_EVENT,
+    type PrintSettings,
     PubSub,
     panelProcessValues,
     partPrintSettings,
@@ -51,6 +52,7 @@ import { GcodePreview } from "./gcodePreview";
 import { showLayerView } from "./layerView";
 import { NetworkSend } from "./networkSend";
 import { PlatePicker } from "./platePicker";
+import { PresetBar } from "./presetBar";
 import { PrintHistoryView } from "./printHistoryView";
 import style from "./printPanel.module.css";
 import {
@@ -111,6 +113,7 @@ export class PrintPanel extends HTMLElement {
     private readonly overhangInput = input({ type: "checkbox" });
     private readonly multiColorInput = input({ type: "checkbox" });
     private readonly colorSlots = new ColorSlots();
+    private readonly presetBar: PresetBar = new PresetBar(() => this.shownSettings());
     private readonly sliceButton = button({ className: style.primary });
     /** Every slicer setting under its tab, with the everyday ones under the first. */
     private readonly settingsView = new SlicerSettingsView(this.basics());
@@ -213,6 +216,7 @@ export class PrintPanel extends HTMLElement {
                 this.checkbox("print.multiColor", this.multiColorInput),
                 this.colorSlots,
             ),
+            this.section("print.section.presets", this.presetBar.element),
             this.section("print.section.process", this.processSelect, this.settingsView.element),
         );
     }
@@ -409,6 +413,15 @@ export class PrintPanel extends HTMLElement {
         if (chosen) target.value = chosen.file;
     }
 
+    /** The settings with the lists' choices in them, even before anything was changed. */
+    private shownSettings(): PrintSettings {
+        return {
+            ...this.settings,
+            process: this.processSelect.value || this.settings.process,
+            filament: this.filamentSelect.value || this.settings.filament,
+        };
+    }
+
     private save() {
         const previous = this.settings;
         const infill = Number.parseInt(this.infillInput.value, 10);
@@ -436,6 +449,7 @@ export class PrintPanel extends HTMLElement {
             supportsOnBedOnly: this.onBedInput.checked,
             processOverrides: this.settings.processOverrides,
             filamentOverrides: this.settings.filamentOverrides,
+            printerOverrides: this.settings.printerOverrides,
         };
         // a panel control touched after the window overrules the window's value for it
         this.settings = dropOverruledOverrides(previous, this.settings);
@@ -458,6 +472,7 @@ export class PrintPanel extends HTMLElement {
     /** Shows the tabs for the profiles now chosen, with the panel's own controls and the changes on top. */
     private async showOverrideCount() {
         const settings = this.settings;
+        this.presetBar.refresh();
         // the lists hold the choice once they are filled; before that, what was stored
         const [process, filament, printer] = await Promise.all([
             this.profile(this.processSelect.value || settings.process),
@@ -477,6 +492,7 @@ export class PrintPanel extends HTMLElement {
             onChange: (processOverrides, filamentOverrides, printerOverrides) => {
                 this.settings = { ...this.settings, processOverrides, filamentOverrides, printerOverrides };
                 storePrintSettings(this.settings);
+                this.presetBar.refresh();
             },
         });
     }
