@@ -5,8 +5,8 @@
 // infill, support, ...), a legend whose ticks hide a kind, a slider that shows the print up to a
 // chosen layer and a second one that plays the moves within that layer, a nozzle at the last.
 
-import { type BedSize, I18n, type I18nKeys } from "@chili3d/core";
-import { div, input, label, span } from "@chili3d/element";
+import { type BedSize, I18n, type I18nKeys, Localize } from "@chili3d/core";
+import { div, input, label, option, select, span } from "@chili3d/element";
 import {
     BufferGeometry,
     Color,
@@ -97,16 +97,84 @@ export function printedBounds(layers: GcodeLayer[]) {
     return Number.isFinite(model.min.x) ? model : grow(false);
 }
 
+/** What the colours of the preview tell: what is printed, or how. */
+export const COLOR_MODES = ["feature", "speed", "flow", "layerHeight", "tool"] as const;
+export type ColorMode = (typeof COLOR_MODES)[number];
+
+/** A colour per filament slot, for a print whose real colours the G-code does not carry. */
+export const TOOL_COLORS = [0x4f9cf9, 0xf97316, 0x34d399, 0xf472b6, 0xfacc15, 0xa78bfa, 0x94a3b8, 0xef4444];
+
+/** Cold to hot: blue for the low end of the scale, through green and yellow, to red. */
+export function rampColor(share: number): Color {
+    const t = Math.min(1, Math.max(0, share));
+    return new Color().setHSL((240 * (1 - t)) / 360, 0.85, 0.55);
+}
+
+/** The number a move is coloured by in a measuring mode: mm/s, mm³/s or mm. */
+function moveValue(layer: GcodeLayer, below: number, i: number, mode: ColorMode): number {
+    if (mode === "layerHeight") return Math.round((layer.z - below) * 1000) / 1000;
+    const s = layer.segments;
+    const seconds = layer.seconds[i];
+    if (!(seconds > 0)) return 0;
+    if (mode === "speed") return Math.hypot(s[i * 6 + 3] - s[i * 6], s[i * 6 + 4] - s[i * 6 + 1]) / seconds;
+    return (layer.filament[i] * Math.PI * 0.875 ** 2) / seconds;
+}
+
+export interface ColorScale {
+    /** The colour of move `i` of layer `layer`. */
+    colorOf(layer: number, i: number): Color;
+    /** For a measuring mode: the two ends of the scale. */
+    range?: { min: number; max: number };
+    /** For the filament mode: the slots the print uses. */
+    tools?: number[];
+}
+
+/**
+ * How `mode` colours the moves. A measuring mode runs its scale between the 1st and the 99th
+ * percentile, so one odd move (a slow first dot, a fast wipe) does not flatten the rest.
+ */
+export function colorScale(layers: GcodeLayer[], mode: ColorMode): ColorScale {
+    if (mode === "feature") {
+        const palette = FEATURE_KINDS.map((kind) => new Color(FEATURE_COLORS[kind]));
+        return { colorOf: (layer, i) => palette[layers[layer].kinds[i]] };
+    }
+    if (mode === "tool") {
+        const palette = TOOL_COLORS.map((color) => new Color(color));
+        const tools = [...new Set(layers.flatMap((layer) => [...layer.tools]))].sort((a, b) => a - b);
+        return { colorOf: (layer, i) => palette[layers[layer].tools[i] % palette.length], tools };
+    }
+    let below = 0;
+    const values = layers.map((layer) => {
+        const of = Float32Array.from(layer.kinds, (_, i) => moveValue(layer, below, i, mode));
+        below = layer.z;
+        return of;
+    });
+    const all = Float32Array.from(values.flatMap((of) => [...of])).sort();
+    const at = (share: number) => all[Math.min(all.length - 1, Math.floor(share * all.length))] ?? 0;
+    const [min, max] = [at(0.01), at(0.99)];
+    const span = max - min;
+    const steps = Array.from({ length: 65 }, (_, i) => rampColor(i / 64));
+    return {
+        colorOf: (layer, i) =>
+            steps[span > 0 ? Math.round(Math.min(1, Math.max(0, (values[layer][i] - min) / span)) * 64) : 32],
+        range: { min, max },
+    };
+}
+
 /** The segments of `layers` whose kind is not hidden, with a colour per vertex. */
-export function visibleLines(layers: GcodeLayer[], hidden: ReadonlySet<FeatureKind>) {
-    const colors = FEATURE_KINDS.map((kind) => new Color(FEATURE_COLORS[kind]));
+export function visibleLines(
+    layers: GcodeLayer[],
+    hidden: ReadonlySet<FeatureKind>,
+    scale: ColorScale = colorScale(layers, "feature"),
+    firstLayer = 0,
+) {
     const positions: number[] = [];
     const rgb: number[] = [];
-    for (const layer of layers) {
+    for (const [index, layer] of layers.entries()) {
         layer.kinds.forEach((kind, i) => {
             if (hidden.has(FEATURE_KINDS[kind])) return;
             for (let j = i * 6; j < i * 6 + 6; j++) positions.push(layer.segments[j]);
-            const { r, g, b } = colors[kind];
+            const { r, g, b } = scale.colorOf(firstLayer + index, i);
             rgb.push(r, g, b, r, g, b);
         });
     }
@@ -124,8 +192,11 @@ export const MAX_STRANDS = 1_500_000;
  * the width across, the layer's own height up, its top at the layer's z. `layerEnds[i]` counts
  * the instances up to and including layer i, so showing fewer layers is just a smaller count.
  */
-export function strandInstances(layers: GcodeLayer[], hidden: ReadonlySet<FeatureKind>) {
-    const palette = FEATURE_KINDS.map((kind) => new Color(FEATURE_COLORS[kind]));
+export function strandInstances(
+    layers: GcodeLayer[],
+    hidden: ReadonlySet<FeatureKind>,
+    scale: ColorScale = colorScale(layers, "feature"),
+) {
     const total = layers.reduce((sum, layer) => sum + layer.kinds.length, 0);
     const matrices = new Float32Array(total * 16);
     const colors = new Float32Array(total * 3);
@@ -133,7 +204,7 @@ export function strandInstances(layers: GcodeLayer[], hidden: ReadonlySet<Featur
     const layerEnds: number[] = [];
     let n = 0;
     let below = 0;
-    for (const layer of layers) {
+    for (const [index, layer] of layers.entries()) {
         const height = Math.min(1, Math.max(0.05, layer.z - below));
         below = layer.z;
         const s = layer.segments;
@@ -149,7 +220,7 @@ export function strandInstances(layers: GcodeLayer[], hidden: ReadonlySet<Featur
                 n * 16,
             );
             matrices.set([(x1 + x2) / 2, (y1 + y2) / 2, layer.z - height / 2, 1], n * 16 + 12);
-            const { r, g, b } = palette[kind];
+            const { r, g, b } = scale.colorOf(index, i);
             colors.set([r, g, b], n * 3);
             ends.set([x2, y2, layer.z], n * 3);
             n++;
@@ -179,8 +250,12 @@ interface ExtrusionView {
     dispose(): void;
 }
 
-function strandView(layers: GcodeLayer[], hidden: ReadonlySet<FeatureKind>): ExtrusionView {
-    const { matrices, colors, ends, layerEnds } = strandInstances(layers, hidden);
+function strandView(
+    layers: GcodeLayer[],
+    hidden: ReadonlySet<FeatureKind>,
+    scale: ColorScale,
+): ExtrusionView {
+    const { matrices, colors, ends, layerEnds } = strandInstances(layers, hidden, scale);
     const strand = new CylinderGeometry(0.5, 0.5, 1, 6, 1, true).rotateZ(-Math.PI / 2);
     const material = new MeshLambertMaterial();
     const count = layerEnds.at(-1) ?? 0;
@@ -208,14 +283,17 @@ function strandView(layers: GcodeLayer[], hidden: ReadonlySet<FeatureKind>): Ext
     };
 }
 
-function lineView(layers: GcodeLayer[], hidden: ReadonlySet<FeatureKind>): ExtrusionView {
+function lineView(layers: GcodeLayer[], hidden: ReadonlySet<FeatureKind>, scale: ColorScale): ExtrusionView {
     const material = new LineBasicMaterial({ vertexColors: true });
     const lines = new LineSegments(new BufferGeometry(), material);
     return {
         object: lines,
         showLayers: (shown, wanted) => {
-            const all = visibleLines(layers.slice(0, shown), hidden);
-            const of = shown > 0 ? visibleLines([layers[shown - 1]], hidden).positions.length / 6 : 0;
+            const all = visibleLines(layers.slice(0, shown), hidden, scale);
+            const of =
+                shown > 0
+                    ? visibleLines([layers[shown - 1]], hidden, scale, shown - 1).positions.length / 6
+                    : 0;
             const moves = Math.min(of, Math.max(0, wanted ?? of));
             const keep = (all.positions.length / 6 - of + moves) * 6;
             const positions = all.positions.subarray(0, keep);
@@ -262,6 +340,9 @@ export class GcodePreview extends HTMLElement {
     private readonly strands: boolean;
     private readonly bed?: Object3D;
     private readonly hiddenKinds = new Set<FeatureKind>();
+    private mode: ColorMode = "feature";
+    private scale: ColorScale;
+    private readonly scaleLegend = div({ className: style.scale });
     private shown = 0;
     private readonly slider = input({ className: style.slider, type: "range", min: "1" });
     private readonly label = span({ className: style.label });
@@ -281,6 +362,7 @@ export class GcodePreview extends HTMLElement {
     ) {
         super();
         this.className = style.root;
+        this.scale = colorScale(layers, this.mode);
         const canvasHost = div({ className: style.canvas });
         canvasHost.append(this.legend());
         this.append(
@@ -323,6 +405,8 @@ export class GcodePreview extends HTMLElement {
         const stats = featureStats(this.layers);
         return div(
             { className: style.legend },
+            this.modePicker(),
+            this.scaleLegend,
             ...kindsIn(this.layers).map((kind) => {
                 const tick = input({ type: "checkbox", checked: true });
                 tick.onchange = () => {
@@ -339,10 +423,56 @@ export class GcodePreview extends HTMLElement {
         );
     }
 
+    /** The list that chooses what the colours tell: the kind of line, its speed, its flow … */
+    private modePicker() {
+        const picker = select(
+            { className: style.mode },
+            ...COLOR_MODES.map((mode) =>
+                option({ value: mode, textContent: new Localize(`print.colorBy.${mode}` as I18nKeys) }),
+            ),
+        );
+        picker.onchange = () => {
+            this.mode = COLOR_MODES.find((mode) => mode === picker.value) ?? "feature";
+            this.scale = colorScale(this.layers, this.mode);
+            this.showScale();
+            this.rebuild();
+        };
+        return picker;
+    }
+
+    /** Under the list: what the colours of a measuring mode stand for. */
+    private showScale() {
+        const { range, tools } = this.scale;
+        const swatchOf = (color: number, text: string) => {
+            const swatch = span({ className: style.swatch });
+            swatch.style.background = `#${color.toString(16).padStart(6, "0")}`;
+            return div({ className: style.legendItem }, swatch, span({ textContent: text }));
+        };
+        if (tools) {
+            const name = I18n.translate("print.colorBy.slot");
+            this.scaleLegend.replaceChildren(
+                ...tools.map((tool) =>
+                    swatchOf(TOOL_COLORS[tool % TOOL_COLORS.length], `${name} ${tool + 1}`),
+                ),
+            );
+        } else if (range) {
+            const unit = { speed: "mm/s", flow: "mm³/s", layerHeight: "mm" }[this.mode as "speed"];
+            const digits = this.mode === "speed" ? 0 : 2;
+            this.scaleLegend.replaceChildren(
+                div({ className: style.ramp }),
+                div(
+                    { className: style.rampEnds },
+                    span({ textContent: range.min.toFixed(digits) }),
+                    span({ textContent: `${range.max.toFixed(digits)} ${unit}` }),
+                ),
+            );
+        } else this.scaleLegend.replaceChildren();
+    }
+
     private buildView() {
         return this.strands
-            ? strandView(this.layers, this.hiddenKinds)
-            : lineView(this.layers, this.hiddenKinds);
+            ? strandView(this.layers, this.hiddenKinds, this.scale)
+            : lineView(this.layers, this.hiddenKinds, this.scale);
     }
 
     /** A kind was hidden or shown: the instances change, so the view is built again. */

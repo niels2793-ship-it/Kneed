@@ -64,6 +64,8 @@ export interface GcodeLayer {
     /** Per segment, the filament it pushes, mm, and the time it takes at its feed rate, s. */
     filament: Float32Array;
     seconds: Float32Array;
+    /** Per segment, the filament slot that prints it (T0 = 0). */
+    tools: Uint8Array;
     /** The printer pauses once this layer is done (Kneed's "Pauze op hoogte"). */
     pauseAfter?: boolean;
 }
@@ -83,6 +85,8 @@ interface State {
     kind: number;
     /** Feed rate, mm/min. */
     feed: number;
+    /** The filament slot in use (T0 = 0). */
+    tool: number;
 }
 
 function readWord(line: string, letter: string): number | undefined {
@@ -110,6 +114,7 @@ export function parseGcode(text: string): GcodeLayer[] {
         printedZ: 0,
         kind: FEATURE_KINDS.indexOf("other"),
         feed: 1500,
+        tool: 0,
     };
     const byZ = new Map<number, LayerPoints>();
     const pausedAt = new Set<number>();
@@ -127,6 +132,10 @@ export function parseGcode(text: string): GcodeLayer[] {
             if (e !== undefined) state.e = e;
             continue;
         }
+        if (/^T\d{1,2}$/.test(code)) {
+            state.tool = Number.parseInt(code.slice(1), 10);
+            continue;
+        }
         if (!/^G[0-3]$/.test(code)) continue;
         moveTo(line, code, state, byZ);
     }
@@ -139,6 +148,7 @@ export function parseGcode(text: string): GcodeLayer[] {
             kinds: new Uint8Array(points.kinds),
             filament: new Float32Array(points.filament),
             seconds: new Float32Array(points.seconds),
+            tools: new Uint8Array(points.tools),
             ...(pausedAt.has(z) ? { pauseAfter: true } : {}),
         }));
 }
@@ -148,6 +158,7 @@ interface LayerPoints {
     kinds: number[];
     filament: number[];
     seconds: number[];
+    tools: number[];
 }
 
 function zKey(z: number): number {
@@ -216,7 +227,7 @@ function moveTo(line: string, code: string, state: State, byZ: Map<number, Layer
         const key = zKey(z);
         let points = byZ.get(key);
         if (!points) {
-            points = { segments: [], kinds: [], filament: [], seconds: [] };
+            points = { segments: [], kinds: [], filament: [], seconds: [], tools: [] };
             byZ.set(key, points);
         }
         const path: [number, number][] = arc
@@ -234,6 +245,7 @@ function moveTo(line: string, code: string, state: State, byZ: Map<number, Layer
             points.kinds.push(state.kind);
             points.filament.push((extruded * piece.length) / length);
             points.seconds.push(piece.length / (state.feed / 60));
+            points.tools.push(state.tool);
         }
         state.printedZ = z;
     }

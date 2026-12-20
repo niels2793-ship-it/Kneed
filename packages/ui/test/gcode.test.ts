@@ -161,4 +161,12 @@ describe("parseGcode — filament and time", () => {
     test("a metre of 1.75 mm PLA weighs about 3 g", () => {
         expect(filamentGrams(1000)).toBeCloseTo(2.98, 2);
     });
+
+    test("remembers which filament slot prints each move", () => {
+        const [layer] = parseGcode(
+            ["M83", "G1 Z0.2", "G1 X10 E1", "T2", "G1 X20 E1", "T0", "G1 X30 E1"].join("\n"),
+        );
+
+        expect([...layer.tools]).toEqual([0, 2, 0]);
+    });
 });

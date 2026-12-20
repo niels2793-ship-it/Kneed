@@ -80,3 +80,50 @@
     opacity: 0.65;
     font-variant-numeric: tabular-nums;
 }
+
+.mode {
+    padding: 3px 6px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 5px;
+    background: rgba(20, 22, 26, 0.9);
+    color: inherit;
+    font-size: 12px;
+}
+
+.scale {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-bottom: 4px;
+}
+
+.scale:empty {
+    display: none;
+}
+
+.ramp {
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(
+        to right,
+        hsl(240, 85%, 55%),
+        hsl(180, 85%, 55%),
+        hsl(120, 85%, 55%),
+        hsl(60, 85%, 55%),
+        hsl(0, 85%, 55%)
+    );
+}
+
+.rampEnds {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.8;
+}
+
+.legend .scale span,
+.legend .rampEnds span {
+    color: #e8eaed;
+    opacity: 1;
+}
