@@ -1307,6 +1307,11 @@ export default {
         "print.section.printer": "Printer",
         "print.section.filament": "Filament",
         "print.section.process": "Printinstellingen",
+        "print.place.pick":
+            "Klik een onderdeel aan om het met getallen te plaatsen, draaien, schalen of spiegelen.",
+        "print.place.x": "Midden X",
+        "print.place.y": "Midden Y",
+        "print.place.turn": "Draaien met",
         "print.parts.supports": "Ondersteuning",
         "print.parts.brim": "Brim",
         "print.parts.more": "Meer eigen instellingen",

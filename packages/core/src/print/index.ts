@@ -6,6 +6,7 @@ export * from "./fit";
 export * from "./hingeGeometry";
 export * from "./partSettings";
 export * from "./partsLibrary";
+export * from "./placement";
 export * from "./plates";
 export * from "./printableNodes";
 export * from "./printCheck";

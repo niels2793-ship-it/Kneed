@@ -53,6 +53,7 @@ import { showLayerView } from "./layerView";
 import { NetworkSend } from "./networkSend";
 import { PlateParts } from "./plateParts";
 import { PlatePicker } from "./platePicker";
+import { PlatePlacement } from "./platePlacement";
 import { PresetBar } from "./presetBar";
 import { PrintHistoryView } from "./printHistoryView";
 import style from "./printPanel.module.css";
@@ -210,7 +211,7 @@ export class PrintPanel extends HTMLElement {
         return div(
             { className: style.form },
             this.section("print.section.plate", this.bedTools(), new PlatePicker()),
-            this.section("print.section.parts", new PlateParts()),
+            this.section("print.section.parts", new PlateParts(), new PlatePlacement()),
             this.section("print.section.printer", this.printerSelect),
             this.section(
                 "print.section.filament",
