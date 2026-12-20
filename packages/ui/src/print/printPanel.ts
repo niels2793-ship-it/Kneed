@@ -459,20 +459,23 @@ export class PrintPanel extends HTMLElement {
     private async showOverrideCount() {
         const settings = this.settings;
         // the lists hold the choice once they are filled; before that, what was stored
-        const [process, filament] = await Promise.all([
+        const [process, filament, printer] = await Promise.all([
             this.profile(this.processSelect.value || settings.process),
             this.profile(this.filamentSelect.value || settings.filament),
+            this.profile(this.printerSelect.value || settings.printer),
         ]);
         // another choice was made while the profiles were read: that one draws
         if (settings !== this.settings) return;
         this.settingsView.update({
             process,
             filament,
+            printer,
             panel: panelProcessValues(settings),
             processOverrides: settings.processOverrides ?? {},
             filamentOverrides: settings.filamentOverrides ?? {},
-            onChange: (processOverrides, filamentOverrides) => {
-                this.settings = { ...this.settings, processOverrides, filamentOverrides };
+            printerOverrides: settings.printerOverrides ?? {},
+            onChange: (processOverrides, filamentOverrides, printerOverrides) => {
+                this.settings = { ...this.settings, processOverrides, filamentOverrides, printerOverrides };
                 storePrintSettings(this.settings);
             },
         });
@@ -526,6 +529,7 @@ export class PrintPanel extends HTMLElement {
                 ...this.settings,
                 processOverrides: slicerOverrides(this.settings.processOverrides, "process"),
                 filamentOverrides: slicerOverrides(this.settings.filamentOverrides, "filament"),
+                printerOverrides: slicerOverrides(this.settings.printerOverrides, "printer"),
                 filamentSlots: model.slots,
                 manualSupports: this.hasEnforcers(),
                 pauseHeights: parsePauseHeights(this.pauseInput.value),

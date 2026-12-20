@@ -119,6 +119,8 @@ export interface SliceOptions {
     processOverrides?: Record<string, string>;
     /** Any filament setting by OrcaSlicer's key. */
     filamentOverrides?: Record<string, string>;
+    /** The printer settings the Printer tab offers, by OrcaSlicer's key. */
+    printerOverrides?: Record<string, string>;
     /** The model has support enforcers: with supports off they still get support there. */
     manualSupports?: boolean;
     /** Lay the parts out over the bed (several copies); by default only an STL is. */

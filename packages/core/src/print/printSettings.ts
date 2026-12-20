@@ -59,6 +59,8 @@ export interface PrintSettings {
     processOverrides?: Record<string, string>;
     /** The same for the filament profile ("nozzle_temperature": "215"). */
     filamentOverrides?: Record<string, string>;
+    /** The same for the printer profile ("retraction_length": "0.6"). */
+    printerOverrides?: Record<string, string>;
 }
 
 /** The panel's own controls, with the OrcaSlicer key each of them decides. */

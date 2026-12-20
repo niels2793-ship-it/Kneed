@@ -6,6 +6,7 @@ import {
     DEFAULT_PRINT_SETTINGS,
     dropOverruledOverrides,
     normalizeSlicerValue,
+    PRINTER_OVERRIDE_KEYS,
     panelProcessValues,
     profileValue,
     type SlicerSetting,
@@ -33,6 +34,25 @@ describe("the slicer settings list", () => {
             "gcode_add_line_number",
         ]);
         expect(keys).not.toContain("post_process");
+    });
+
+    test("the printer tab offers exactly the keys the Rust side lets through, all in the K2 profile", () => {
+        const { readFileSync } = require("node:fs") as typeof import("node:fs");
+        const rust = readFileSync("src-tauri/src/slicer.rs", "utf8");
+        const list = rust.slice(
+            rust.indexOf("const PRINTER_KEYS"),
+            rust.indexOf("];", rust.indexOf("const PRINTER_KEYS")),
+        );
+        const allowed = [...list.matchAll(/^\s+"([a-z_]+)",$/gm)].map((match) => match[1]);
+        expect([...PRINTER_OVERRIDE_KEYS].sort()).toEqual(allowed.sort());
+
+        const profile = JSON.parse(
+            readFileSync("src-tauri/resources/profiles/machine/Creality K2 0.4 nozzle.json", "utf8"),
+        );
+        expect(PRINTER_OVERRIDE_KEYS.filter((key) => !(key in profile))).toEqual([]);
+        expect(slicerOverrides({ z_hop: "0,6", retraction_length: "x" }, "printer")).toEqual({
+            z_hop: "0.6",
+        });
     });
 
     test("every choice has options and nothing else does", () => {

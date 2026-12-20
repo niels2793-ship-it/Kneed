@@ -21,12 +21,18 @@ export interface SlicerSettingsSource {
     /** The chosen quality profile, as OrcaSlicer reads it; undefined when it could not be read. */
     process?: Record<string, unknown>;
     filament?: Record<string, unknown>;
+    printer?: Record<string, unknown>;
     /** What the panel's own controls write over the quality profile. */
     panel: Record<string, string>;
     processOverrides: Record<string, string>;
     filamentOverrides: Record<string, string>;
+    printerOverrides?: Record<string, string>;
     /** Called on every change, with the overrides as they now stand. */
-    onChange: (process: Record<string, string>, filament: Record<string, string>) => void;
+    onChange: (
+        process: Record<string, string>,
+        filament: Record<string, string>,
+        printer: Record<string, string>,
+    ) => void;
 }
 
 const dutch = () => I18n.currentLanguage().toLowerCase().startsWith("nl");
@@ -58,6 +64,7 @@ export class SlicerSettingsView {
     };
     private process: Record<string, string> = {};
     private filament: Record<string, string> = {};
+    private printer: Record<string, string> = {};
 
     /** `basics` is shown under the first tab, as it is: the panel owns those controls. */
     constructor(private readonly basics: HTMLElement) {
@@ -79,22 +86,29 @@ export class SlicerSettingsView {
         this.source = source;
         this.process = { ...source.processOverrides };
         this.filament = { ...source.filamentOverrides };
+        this.printer = { ...source.printerOverrides };
         this.render();
     }
 
     private overridesOf(setting: SlicerSetting) {
+        if (setting.profile === "printer") return this.printer;
         return setting.profile === "filament" ? this.filament : this.process;
+    }
+
+    private profileOf(setting: SlicerSetting) {
+        if (setting.profile === "printer") return this.source.printer;
+        return setting.profile === "filament" ? this.source.filament : this.source.process;
     }
 
     /** The value in force without the user's change: the profile's, or the panel's over it. */
     private baseValue(setting: SlicerSetting): string | undefined {
-        if (setting.profile === "filament") return profileValue(this.source.filament, setting.key);
+        if (setting.profile !== "process") return profileValue(this.profileOf(setting), setting.key);
         return this.source.panel[setting.key] ?? profileValue(this.source.process, setting.key);
     }
 
     /** A setting the chosen profile does not have cannot be changed, so it is not offered. */
     private offered(setting: SlicerSetting): boolean {
-        const profile = setting.profile === "filament" ? this.source.filament : this.source.process;
+        const profile = this.profileOf(setting);
         return profile === undefined || setting.key in profile;
     }
 
@@ -150,7 +164,10 @@ export class SlicerSettingsView {
     }
 
     private renderCount() {
-        const changed = Object.keys(this.process).length + Object.keys(this.filament).length;
+        const changed =
+            Object.keys(this.process).length +
+            Object.keys(this.filament).length +
+            Object.keys(this.printer).length;
         this.count.textContent = changed > 0 ? I18n.translate("print.allSettings.changed{0}", changed) : "";
         this.resetButton.hidden = changed === 0;
     }
@@ -237,14 +254,15 @@ export class SlicerSettingsView {
         const overrides = this.overridesOf(setting);
         if (value === undefined || value === this.baseValue(setting)) delete overrides[setting.key];
         else overrides[setting.key] = value;
-        this.source.onChange({ ...this.process }, { ...this.filament });
+        this.source.onChange({ ...this.process }, { ...this.filament }, { ...this.printer });
         if (redraw) this.render();
     }
 
     private resetAll() {
         for (const key of Object.keys(this.process)) delete this.process[key];
         for (const key of Object.keys(this.filament)) delete this.filament[key];
-        this.source.onChange({}, {});
+        for (const key of Object.keys(this.printer)) delete this.printer[key];
+        this.source.onChange({}, {}, {});
         this.render();
     }
 }

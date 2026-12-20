@@ -65,6 +65,8 @@ pub struct SliceRequest {
     process_overrides: Option<BTreeMap<String, String>>,
     /// The same for the filament profile ("nozzle_temperature"); every slot gets the value.
     filament_overrides: Option<BTreeMap<String, String>>,
+    /// The same for the printer profile, limited to `PRINTER_KEYS`.
+    printer_overrides: Option<BTreeMap<String, String>>,
 }
 
 #[derive(Deserialize, Clone, Copy)]
@@ -216,12 +218,77 @@ fn apply_overrides(obj: &mut serde_json::Map<String, Value>, overrides: &BTreeMa
     }
 }
 
+/// The only printer settings an override may change: retraction, lift, fan timing and the
+/// motion limits. The bed size, the nozzle and everything else stay as the profile has them.
+const PRINTER_KEYS: [&str; 40] = [
+    "retraction_length",
+    "retraction_speed",
+    "deretraction_speed",
+    "retract_restart_extra",
+    "retraction_minimum_travel",
+    "retract_when_changing_layer",
+    "wipe",
+    "wipe_distance",
+    "retract_before_wipe",
+    "retract_length_toolchange",
+    "retract_restart_extra_toolchange",
+    "z_hop",
+    "z_hop_types",
+    "retract_lift_enforce",
+    "retract_lift_above",
+    "retract_lift_below",
+    "min_layer_height",
+    "max_layer_height",
+    "auxiliary_fan",
+    "fan_speedup_time",
+    "fan_speedup_overhangs",
+    "fan_kickstart",
+    "machine_max_speed_x",
+    "machine_max_speed_y",
+    "machine_max_speed_z",
+    "machine_max_speed_e",
+    "machine_max_acceleration_x",
+    "machine_max_acceleration_y",
+    "machine_max_acceleration_z",
+    "machine_max_acceleration_e",
+    "machine_max_acceleration_extruding",
+    "machine_max_acceleration_retracting",
+    "machine_max_acceleration_travel",
+    "machine_max_jerk_x",
+    "machine_max_jerk_y",
+    "machine_max_jerk_z",
+    "machine_max_jerk_e",
+    "extruder_clearance_radius",
+    "extruder_clearance_height_to_rod",
+    "extruder_clearance_height_to_lid",
+];
+
+/// The printer profile with the user's changes (only `PRINTER_KEYS`), written beside the model;
+/// the profile itself when nothing was changed.
+fn write_printer(source: &Path, target: &Path, request: &SliceRequest) -> Result<PathBuf, String> {
+    let allowed: BTreeMap<String, String> = request
+        .printer_overrides
+        .iter()
+        .flatten()
+        .filter(|(key, _)| PRINTER_KEYS.contains(&key.as_str()))
+        .map(|(key, value)| (key.clone(), value.clone()))
+        .collect();
+    write_changed(source, target, &allowed)
+}
+
 /// The filament profile with the user's changes, written beside the model; the profile itself
 /// when nothing was changed.
 fn write_filament(source: &Path, target: &Path, request: &SliceRequest) -> Result<PathBuf, String> {
-    let Some(overrides) = request.filament_overrides.as_ref().filter(|o| !o.is_empty()) else {
+    match request.filament_overrides.as_ref() {
+        Some(overrides) => write_changed(source, target, overrides),
+        None => Ok(source.to_path_buf()),
+    }
+}
+
+fn write_changed(source: &Path, target: &Path, overrides: &BTreeMap<String, String>) -> Result<PathBuf, String> {
+    if overrides.is_empty() {
         return Ok(source.to_path_buf());
-    };
+    }
     let text = fs::read_to_string(source).map_err(|e| e.to_string())?;
     let mut json: Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
     if let Some(obj) = json.as_object_mut() {
@@ -440,7 +507,11 @@ fn run_slice(slicer: &Path, profiles: &Path, request: &SliceRequest) -> Result<S
     let model = PathBuf::from(&request.model_path);
     let dir = model.parent().ok_or("Ongeldig model")?.to_path_buf();
 
-    let printer = profile_path(profiles, &request.printer)?;
+    let printer = write_printer(
+        &profile_path(profiles, &request.printer)?,
+        &dir.join("printer.json"),
+        request,
+    )?;
     let filament = write_filament(
         &profile_path(profiles, &request.filament)?,
         &dir.join("filament.json"),
@@ -723,6 +794,35 @@ mod tests {
     }
 
     #[test]
+    fn printer_overrides_change_only_the_listed_keys() {
+        let dir = std::env::temp_dir().join(format!("kneed-printer-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let source = dir.join("source.json");
+        fs::write(
+            &source,
+            r#"{"retraction_length":["0.8"],"printable_height":"260","machine_start_gcode":"G28"}"#,
+        )
+        .unwrap();
+        let mut request: SliceRequest = serde_json::from_value(serde_json::json!({
+            "modelPath": "", "printer": "", "process": "", "filament": "",
+            "infillPercent": 15, "supports": false, "brim": false,
+        }))
+        .unwrap();
+        request.printer_overrides = Some(
+            [("retraction_length", "0.6"), ("printable_height", "999"), ("machine_start_gcode", "M104 S300")]
+                .into_iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect(),
+        );
+        let written = write_printer(&source, &dir.join("printer.json"), &request).unwrap();
+        let json: Value = serde_json::from_str(&fs::read_to_string(written).unwrap()).unwrap();
+        assert_eq!(json["retraction_length"], serde_json::json!(["0.6"]));
+        assert_eq!(json["printable_height"], "260");
+        assert_eq!(json["machine_start_gcode"], "G28");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
     fn overrides_change_only_what_the_profile_has_and_never_a_locked_key() {
         let mut json: Value = serde_json::from_str(
             r#"{"outer_wall_speed":"200","nozzle_temperature":["220","220"],"post_process":"","filament_start_gcode":["x"],"layers":3}"#,
@@ -780,6 +880,7 @@ mod tests {
             thumbnails: None,
             process_overrides: None,
             filament_overrides: None,
+            printer_overrides: None,
         };
         let target = dir.join("process.json");
         write_process(&source, &target, &request("gyroid")).unwrap();
@@ -875,6 +976,12 @@ mod tests {
             ),
             filament_overrides: Some(
                 [("nozzle_temperature".to_string(), "215".to_string())].into_iter().collect(),
+            ),
+            printer_overrides: Some(
+                [("retraction_length", "0.6"), ("printable_height", "999")]
+                    .into_iter()
+                    .map(|(k, v)| (k.to_string(), v.to_string()))
+                    .collect(),
             ),
         };
         let result = run_slice(Path::new(&orca), &profiles, &request).unwrap();

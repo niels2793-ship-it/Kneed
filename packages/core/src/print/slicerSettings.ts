@@ -17,7 +17,7 @@ export type SlicerSettingKind =
     /** One of a fixed list. */
     | "choice";
 
-export type SlicerProfile = "process" | "filament";
+export type SlicerProfile = "process" | "filament" | "printer";
 
 export interface SlicerSetting {
     key: string;
@@ -1195,7 +1195,159 @@ filamentTab.groups.push(
     },
 );
 
-/** The tabs in the order OrcaSlicer shows them, with the filament's own settings last. */
+const printer = (setting: SlicerSetting): SlicerSetting => ({ ...setting, profile: "printer" });
+
+/**
+ * The printer's own settings. Deliberately a short list: the bed size, the nozzle and anything
+ * that holds G-code stay as the profile has them (src-tauri/src/slicer.rs keeps the same list).
+ */
+const printerTab: SlicerSettingTab = {
+    id: "printer",
+    nl: "Printer",
+    en: "Printer",
+    groups: [
+        {
+            nl: "Terugtrekken",
+            en: "Retraction",
+            settings: [
+                n("retraction_length", "Lengte", "Length", "mm"),
+                n("retraction_speed", "Snelheid terugtrekken", "Retraction speed", "mm/s"),
+                n("deretraction_speed", "Snelheid terugduwen", "Deretraction speed", "mm/s"),
+                n("retract_restart_extra", "Extra lengte bij hervatten", "Extra length on restart", "mm"),
+                n(
+                    "retraction_minimum_travel",
+                    "Alleen bij verplaatsing langer dan",
+                    "Travel threshold",
+                    "mm",
+                ),
+                t("retract_when_changing_layer", "Terugtrekken bij laagwissel", "Retract on layer change"),
+                t("wipe", "Vegen tijdens terugtrekken", "Wipe while retracting"),
+                n("wipe_distance", "Veegafstand", "Wipe distance", "mm"),
+                n("retract_before_wipe", "Terugtrekken vóór het vegen", "Retract before wipe", "%"),
+                n(
+                    "retract_length_toolchange",
+                    "Lengte bij filamentwissel",
+                    "Length on filament change",
+                    "mm",
+                ),
+                n(
+                    "retract_restart_extra_toolchange",
+                    "Extra lengte na filamentwissel",
+                    "Extra length after filament change",
+                    "mm",
+                ),
+            ].map(printer),
+        },
+        {
+            nl: "Z-hop (optillen)",
+            en: "Z-hop",
+            settings: [
+                n("z_hop", "Hoogte", "Height", "mm"),
+                c("z_hop_types", "Soort", "Type", [
+                    ["Auto Lift", "Automatisch", "Auto"],
+                    ["Normal Lift", "Recht omhoog", "Normal"],
+                    ["Slope Lift", "Schuin", "Slope"],
+                    ["Spiral Lift", "Spiraal", "Spiral"],
+                ]),
+                c("retract_lift_enforce", "Optillen boven", "Lift on", [
+                    ["All Surfaces", "Alle vlakken", "All surfaces"],
+                    ["Top Only", "Alleen bovenvlakken", "Top only"],
+                    ["Bottom Only", "Alleen ondervlakken", "Bottom only"],
+                    ["Top and Bottom", "Boven- en ondervlakken", "Top and bottom"],
+                ]),
+                n("retract_lift_above", "Alleen boven hoogte", "Only above Z", "mm"),
+                n("retract_lift_below", "Alleen onder hoogte", "Only below Z", "mm"),
+            ].map(printer),
+        },
+        {
+            nl: "Laaghoogte",
+            en: "Layer height",
+            settings: [
+                n("min_layer_height", "Kleinste laaghoogte", "Min layer height", "mm"),
+                n("max_layer_height", "Grootste laaghoogte", "Max layer height", "mm"),
+            ].map(printer),
+        },
+        {
+            nl: "Koeling",
+            en: "Cooling",
+            settings: [
+                t("auxiliary_fan", "Zijventilator aanwezig", "Auxiliary fan"),
+                n("fan_speedup_time", "Ventilator eerder starten", "Fan speed-up time", "s"),
+                t("fan_speedup_overhangs", "Alleen eerder starten bij overhang", "Only for overhangs"),
+                n("fan_kickstart", "Aanloopstoot ventilator", "Fan kick-start time", "s"),
+            ].map(printer),
+        },
+        {
+            nl: "Grenzen: snelheid",
+            en: "Limits: speed",
+            settings: [
+                n("machine_max_speed_x", "Hoogste snelheid X", "Max speed X", "mm/s"),
+                n("machine_max_speed_y", "Hoogste snelheid Y", "Max speed Y", "mm/s"),
+                n("machine_max_speed_z", "Hoogste snelheid Z", "Max speed Z", "mm/s"),
+                n("machine_max_speed_e", "Hoogste snelheid extruder", "Max speed E", "mm/s"),
+            ].map(printer),
+        },
+        {
+            nl: "Grenzen: versnelling",
+            en: "Limits: acceleration",
+            settings: [
+                n("machine_max_acceleration_x", "Hoogste versnelling X", "Max acceleration X", "mm/s²"),
+                n("machine_max_acceleration_y", "Hoogste versnelling Y", "Max acceleration Y", "mm/s²"),
+                n("machine_max_acceleration_z", "Hoogste versnelling Z", "Max acceleration Z", "mm/s²"),
+                n(
+                    "machine_max_acceleration_e",
+                    "Hoogste versnelling extruder",
+                    "Max acceleration E",
+                    "mm/s²",
+                ),
+                n(
+                    "machine_max_acceleration_extruding",
+                    "Hoogste versnelling bij printen",
+                    "Max acceleration extruding",
+                    "mm/s²",
+                ),
+                n(
+                    "machine_max_acceleration_retracting",
+                    "Hoogste versnelling bij terugtrekken",
+                    "Max acceleration retracting",
+                    "mm/s²",
+                ),
+                n(
+                    "machine_max_acceleration_travel",
+                    "Hoogste versnelling bij verplaatsen",
+                    "Max acceleration travel",
+                    "mm/s²",
+                ),
+            ].map(printer),
+        },
+        {
+            nl: "Grenzen: ruk (jerk)",
+            en: "Limits: jerk",
+            settings: [
+                n("machine_max_jerk_x", "Hoogste ruk X", "Max jerk X", "mm/s"),
+                n("machine_max_jerk_y", "Hoogste ruk Y", "Max jerk Y", "mm/s"),
+                n("machine_max_jerk_z", "Hoogste ruk Z", "Max jerk Z", "mm/s"),
+                n("machine_max_jerk_e", "Hoogste ruk extruder", "Max jerk E", "mm/s"),
+            ].map(printer),
+        },
+        {
+            nl: "Vrije ruimte (onderdelen na elkaar printen)",
+            en: "Clearance (printing by object)",
+            settings: [
+                n("extruder_clearance_radius", "Straal rond de spuitmond", "Radius around the nozzle", "mm"),
+                n("extruder_clearance_height_to_rod", "Hoogte tot de stang", "Height to rod", "mm"),
+                n("extruder_clearance_height_to_lid", "Hoogte tot de kap", "Height to lid", "mm"),
+            ].map(printer),
+        },
+    ],
+};
+
+/** Every printer key an override may change; the Rust side holds the same list. */
+export const PRINTER_OVERRIDE_KEYS: readonly string[] = printerTab.groups.flatMap((group) =>
+    group.settings.map((setting) => setting.key),
+);
+
+/** The tabs in the order OrcaSlicer shows them, with the filament's and the printer's settings last. */
 export const SLICER_SETTING_TABS: readonly SlicerSettingTab[] = [
     quality,
     strength,
@@ -1204,6 +1356,7 @@ export const SLICER_SETTING_TABS: readonly SlicerSettingTab[] = [
     multi,
     others,
     filamentTab,
+    printerTab,
 ];
 
 /** Every setting the window offers, in tab order. */
