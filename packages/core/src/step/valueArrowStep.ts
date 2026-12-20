@@ -94,6 +94,9 @@ export interface ValueArrowPickOptions {
     readonly preselectionAnswers?: boolean | ((selected: VisualShapeData[]) => boolean);
 }
 
+/** A press that moves less than this (px) before its release is a click. */
+const CLICK_SLOP = 4;
+
 /**
  * Sub-shape picking with a draggable value arrow: behaves like the standard subshape
  * multi-pick, but a press on the arrow starts a drag that projects the mouse ray onto the
@@ -111,6 +114,7 @@ export class ValueArrowPickHandler extends SubshapeSelectionHandler {
     /** Projection of the grab point on the axis minus value at grab time; keeps dragging continuous. */
     private _grabOffset = 0;
     private _arrowLength: number | undefined;
+    private _rightDown: { x: number; y: number } | undefined;
     private _cameraView: IView | undefined;
 
     constructor(
@@ -144,6 +148,7 @@ export class ValueArrowPickHandler extends SubshapeSelectionHandler {
 
     override pointerDown(view: IView, event: PointerEvent): void {
         this.trackCamera(view);
+        if (event.button === 2) this._rightDown = { x: event.offsetX, y: event.offsetY };
         if (event.button === 0 && event.isPrimary && this.isOverArrow(view, event)) {
             // Skip super: no selection rect, no pick on release.
             this._dragging = true;
@@ -178,7 +183,29 @@ export class ValueArrowPickHandler extends SubshapeSelectionHandler {
             PubSub.default.pub("clearFloatTip");
             return;
         }
+        if (this.isClickBesideModel(view, event)) {
+            // a click on nothing settles what is picked, as Enter does: no tick needed
+            this.mouse.isDown = false;
+            this.removeRect(view);
+            this.pointerEventMap.delete(event.pointerId);
+            this.cleanHighlights();
+            this.controller?.success();
+            return;
+        }
         super.pointerUp(view, event);
+    }
+
+    /**
+     * A left or right click (not a drag: that draws the box, or turns the view) on empty
+     * space, while there is a value on the arrow to settle.
+     */
+    private isClickBesideModel(view: IView, event: PointerEvent): boolean {
+        if (this.callbacks.arrowData() === undefined) return false;
+        const down = event.button === 2 ? this._rightDown : this.mouse.isDown ? this.mouse : undefined;
+        if (event.button === 2) this._rightDown = undefined;
+        if (down === undefined || (event.button !== 0 && event.button !== 2)) return false;
+        if (Math.hypot(event.offsetX - down.x, event.offsetY - down.y) > CLICK_SLOP) return false;
+        return view.detectVisual(event.offsetX, event.offsetY).length === 0;
     }
 
     /** Rebuilds the arrow from the live arrow data; no data (nothing picked) removes it. */

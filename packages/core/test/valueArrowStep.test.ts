@@ -72,21 +72,36 @@ describe("ValueArrowPickHandler", () => {
             } as any,
         });
         const values: number[] = [];
+        const controller = new AsyncController();
+        let hasArrow = true;
         const handler = new ValueArrowPickHandler(
             document,
-            new AsyncController(),
+            controller,
             { shapeType: ShapeTypes.edge },
             { allow: () => true },
             {
-                arrowData: () => ({ anchor: XYZ.zero, direction: XYZ.unitX, value: 1 }),
+                arrowData: () =>
+                    hasArrow ? { anchor: XYZ.zero, direction: XYZ.unitX, value: 1 } : undefined,
                 setValue: (value) => values.push(value),
             },
         );
-        return { handler, view, displayMesh, removeMesh, removeCamera, values };
+        const done = rs.fn();
+        controller.onCompleted(done);
+        const noArrow = () => {
+            hasArrow = false;
+        };
+        return { handler, view, displayMesh, removeMesh, removeCamera, values, done, noArrow };
     }
 
     const pointer = (offsetX: number, offsetY: number) =>
-        ({ button: 0, isPrimary: true, pointerId: 1, offsetX, offsetY }) as unknown as PointerEvent;
+        ({
+            button: 0,
+            isPrimary: true,
+            pointerId: 1,
+            offsetX,
+            offsetY,
+            preventDefault: () => {},
+        }) as unknown as PointerEvent;
 
     test("dragging the arrow reports the value projected onto its axis", () => {
         const { handler, view, values } = scene();
@@ -122,5 +137,59 @@ describe("ValueArrowPickHandler", () => {
 
         expect(removeMesh).toHaveBeenCalled();
         expect(removeCamera).toHaveBeenCalled();
+    });
+
+    const rightPointer = (offsetX: number, offsetY: number) =>
+        ({
+            button: 2,
+            isPrimary: true,
+            pointerId: 1,
+            offsetX,
+            offsetY,
+            preventDefault: () => {},
+        }) as unknown as PointerEvent;
+
+    test("a click beside the model confirms", () => {
+        const { handler, view, done } = scene();
+        handler.refreshArrow(view);
+        (view as any).detectVisual = () => [];
+
+        handler.pointerDown(view, pointer(100, 100));
+        handler.pointerUp(view, pointer(101, 100));
+
+        expect(done).toHaveBeenCalledTimes(1);
+    });
+
+    test("a right click beside the model confirms, a right drag does not", () => {
+        const { handler, view, done } = scene();
+        handler.refreshArrow(view);
+        (view as any).detectVisual = () => [];
+
+        handler.pointerDown(view, rightPointer(100, 100));
+        handler.pointerUp(view, rightPointer(160, 100));
+        expect(done).not.toHaveBeenCalled();
+
+        handler.pointerDown(view, rightPointer(100, 100));
+        handler.pointerUp(view, rightPointer(100, 100));
+        expect(done).toHaveBeenCalledTimes(1);
+    });
+
+    test("a click on the model, a box drag or a click before anything is picked does not confirm", () => {
+        const { handler, view, done, noArrow } = scene();
+        handler.refreshArrow(view);
+        (view as any).detectVisual = () => [{}];
+        handler.pointerDown(view, pointer(100, 100));
+        handler.pointerUp(view, pointer(100, 100));
+
+        (view as any).detectVisual = () => [];
+        handler.pointerDown(view, pointer(100, 100));
+        handler.pointerMove(view, pointer(200, 200));
+        handler.pointerUp(view, pointer(200, 200));
+
+        noArrow();
+        handler.pointerDown(view, pointer(100, 100));
+        handler.pointerUp(view, pointer(100, 100));
+
+        expect(done).not.toHaveBeenCalled();
     });
 });
