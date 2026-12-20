@@ -89,7 +89,8 @@ export class SketchPointSnapEventHandler extends PointSnapEventHandler {
             return;
         }
 
-        const point = toWorld(editor.node.plane, position[0], position[1]);
+        const onLine = event.altKey ? undefined : this.roundedOnLine(editor, snap, position, tolerance);
+        const point = toWorld(editor.node.plane, ...(onLine ?? position));
         // honour the step's validator (e.g. a circle radius point must not land on its center)
         if (this.data.validator !== undefined && !this.data.validator(point)) {
             this.sketchTangentKind = undefined;
@@ -138,6 +139,43 @@ export class SketchPointSnapEventHandler extends PointSnapEventHandler {
         const size = Math.round(distance / scale / step) * step;
         if (!(size > 0) || distance < 1e-9) return undefined;
         return ref.add(point.sub(ref).multiply((size * scale) / distance));
+    }
+
+    /**
+     * The same for a probe held on a line (an axis, an edge): the spot on that line, nearest the
+     * probe, where the size from the reference point is a whole number of grid steps. Undefined
+     * when the step asks no such size, or the line has no such spot near the probe.
+     */
+    private roundedOnLine(
+        editor: SketchEditor,
+        snap: DragSnap,
+        position: [number, number],
+        tolerance: number,
+    ): [number, number] | undefined {
+        if (snap.kind !== "line" || snap.midpoint || !this.sketchData.roundDistance) return undefined;
+        const ref = this.data.refPoint?.();
+        const step = gridStep(tolerance * GRID_PIXELS_PER_SNAP_PIXELS);
+        if (ref === undefined || step === undefined) return undefined;
+        const [cu, cv] = toUV(editor.node.plane, ref);
+        const scale = this.data.distanceScale ?? 1;
+        const radius =
+            Math.round(Math.hypot(position[0] - cu, position[1] - cv) / scale / step) * step * scale;
+        const [x1, y1] = editor.solver.pointOf(snap.lineRefs[0]);
+        const [x2, y2] = editor.solver.pointOf(snap.lineRefs[1]);
+        const length = Math.hypot(x2 - x1, y2 - y1);
+        if (!(radius > 0) || length < 1e-9) return undefined;
+        const [dx, dy] = [(x2 - x1) / length, (y2 - y1) / length];
+        // the foot of the reference point on the line, and how far along it the circle crosses
+        const along = (cu - x1) * dx + (cv - y1) * dy;
+        const off = Math.hypot(cu - (x1 + along * dx), cv - (y1 + along * dy));
+        if (off >= radius) return undefined;
+        const reach = Math.sqrt(radius * radius - off * off);
+        const probe = (position[0] - x1) * dx + (position[1] - y1) * dy;
+        const t =
+            Math.abs(along + reach - probe) <= Math.abs(along - reach - probe)
+                ? along + reach
+                : along - reach;
+        return Math.abs(t - probe) <= step * scale + 1e-9 ? [x1 + t * dx, y1 + t * dy] : undefined;
     }
 
     /**
