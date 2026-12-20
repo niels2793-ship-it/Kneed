@@ -6,8 +6,10 @@
 import {
     getCurrentApplication,
     I18n,
+    type I18nKeys,
     type IDocument,
     Localize,
+    PART_SETTING_LIMITS,
     PLATE_EVENT,
     PubSub,
     partPrintSettings,
@@ -16,7 +18,7 @@ import {
     Transaction,
     type VisualNode,
 } from "@chili3d/core";
-import { div, input, label, span } from "@chili3d/element";
+import { button, div, input, label, option, select, span } from "@chili3d/element";
 import style from "./plateParts.module.css";
 
 const currentDocument = (): IDocument | undefined => getCurrentApplication().activeView?.document;
@@ -83,6 +85,7 @@ export class PlateParts extends HTMLElement {
                 span({ textContent: new Localize("print.parts.part") }),
                 span({ textContent: new Localize("print.parts.infill") }),
                 span({ textContent: new Localize("print.parts.walls") }),
+                span(),
             ),
             ...parts.map((part) => this.row(doc, part, picked.has(part))),
         );
@@ -101,28 +104,72 @@ export class PlateParts extends HTMLElement {
         };
         const name = span({ className: style.name, textContent: part.name, title: part.name });
         name.onclick = () => doc.selection.setSelectedNodes([part], false);
+        const extra = own.topLayers ?? own.bottomLayers ?? own.supports ?? own.brim;
+        const more = button({
+            className: style.more,
+            textContent: "⋯",
+            title: new Localize("print.parts.more"),
+            onclick: () => {
+                if (this.open.has(part)) this.open.delete(part);
+                else this.open.add(part);
+                this.render();
+            },
+        });
+        more.classList.toggle(style.set, extra !== undefined);
         const row = div(
             { className: style.row },
             label({ className: style.part }, shown, name),
             this.box(doc, part, "infill", own.infill, "%"),
             this.box(doc, part, "walls", own.walls, ""),
+            more,
         );
         row.classList.toggle(style.picked, picked);
         row.classList.toggle(style.off, !part.visible);
-        return row;
+        if (!this.open.has(part)) return row;
+        const field = (title: I18nKeys, control: HTMLElement) =>
+            label({ className: style.field }, span({ textContent: new Localize(title) }), control);
+        return div(
+            { className: style.block },
+            row,
+            div(
+                { className: style.extra },
+                field("print.parts.topLayers", this.box(doc, part, "topLayers", own.topLayers, "")),
+                field("print.parts.bottomLayers", this.box(doc, part, "bottomLayers", own.bottomLayers, "")),
+                field("print.parts.supports", this.choice(doc, part, "supports", own.supports)),
+                field("print.parts.brim", this.choice(doc, part, "brim", own.brim)),
+            ),
+        );
+    }
+
+    /** The rows whose extra settings are folded open. */
+    private readonly open = new Set<VisualNode>();
+
+    /** As set in the panel, on, or off. */
+    private choice(doc: IDocument, part: VisualNode, field: "supports" | "brim", value: number | undefined) {
+        const list = select(
+            { className: style.choice },
+            option({ value: "", textContent: new Localize("print.parts.asSet") }),
+            option({ value: "1", textContent: new Localize("print.parts.on") }),
+            option({ value: "0", textContent: new Localize("print.parts.off") }),
+        );
+        list.value = value === undefined ? "" : String(value);
+        list.onchange = () =>
+            setPartPrintSettings(doc, [part], { [field]: list.value === "" ? null : Number(list.value) });
+        return list;
     }
 
     private box(
         doc: IDocument,
         part: VisualNode,
-        field: "infill" | "walls",
+        field: "infill" | "walls" | "topLayers" | "bottomLayers",
         value: number | undefined,
         unit: string,
     ) {
         const box = input({ className: style.box, type: "text", inputMode: "numeric" });
         box.value = value === undefined ? "" : String(value);
         box.placeholder = I18n.translate("print.parts.same");
-        box.title = I18n.translate(field === "infill" ? "print.parts.infillTip" : "print.parts.wallsTip");
+        const { min, max } = PART_SETTING_LIMITS[field];
+        box.title = I18n.translate("print.parts.range{0}{1}", min, max);
         box.onchange = () => {
             const typed = ownSetting(box.value);
             box.classList.toggle(style.invalid, typed === undefined);

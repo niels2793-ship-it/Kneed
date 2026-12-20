@@ -245,7 +245,8 @@ vraag een afbeelding mee van wat je nu in beeld ziet, zodat de assistent kan mee
    In het **Lagenvoorbeeld** kies je linksboven wat de kleuren tonen: soort lijn, snelheid,
    volumestroom, laaghoogte of filament (CFS-vak).
    Onder **Onderdelen** staat wat er op de plaat ligt: vink een onderdeel uit om het niet mee te
-   printen, en geef het zo nodig een eigen vulling of aantal wanden.
+   printen, en geef het zo nodig een eigen vulling of aantal wanden. Achter **⋯** staan ook eigen
+   lagen boven en onder, ondersteuning en brim.
    Onder **Eigen profielen** bewaar je alles wat nu is ingesteld onder een naam (**Opslaan als…**)
    en haal je het later met één keuze terug.
    Bovenin zoek je op naam. Pas je daarna onder Basis iets aan (bijv. Brim), dan geldt dat weer.

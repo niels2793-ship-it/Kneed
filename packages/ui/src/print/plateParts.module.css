@@ -14,7 +14,7 @@
 .head,
 .row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 74px 58px;
+    grid-template-columns: minmax(0, 1fr) 70px 54px 24px;
     gap: 6px;
     align-items: center;
 }
@@ -82,4 +82,53 @@
     font-size: 11px;
     width: 10px;
     color: var(--foreground-secondary-color, var(--foreground-color));
+}
+
+.more {
+    padding: 0;
+    height: 22px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: none;
+    color: var(--foreground-color);
+    cursor: pointer;
+}
+
+.more:hover {
+    border-color: var(--border-color);
+}
+
+.set {
+    color: var(--primary-color, #3b82f6);
+    font-weight: 700;
+}
+
+.block {
+    border-radius: 6px;
+    background-color: var(--hover-background-color, rgba(127, 127, 127, 0.08));
+}
+
+.extra {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+    padding: 4px 8px 8px 26px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 11px;
+    min-width: 0;
+}
+
+.choice {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 3px 4px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background-color: var(--background-color);
+    color: var(--foreground-color);
 }

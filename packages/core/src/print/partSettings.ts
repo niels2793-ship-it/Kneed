@@ -15,18 +15,32 @@ export interface PartPrintSettings {
     infill?: number;
     /** Wall loops, 1–20. */
     walls?: number;
+    /** Solid layers on top and at the bottom, 0–50. */
+    topLayers?: number;
+    bottomLayers?: number;
+    /** Supports under this part: 1 on, 0 off. */
+    supports?: number;
+    /** A brim round this part: 1 on, 0 off. */
+    brim?: number;
 }
 
-const INFILL_KEY = "kneed.print.infill";
-const WALLS_KEY = "kneed.print.walls";
+export type PartSettingField = keyof PartPrintSettings;
 
 /** The limits a part's own setting must stay within; a value outside is dropped. */
 export const PART_SETTING_LIMITS = {
     infill: { min: 0, max: 100 },
     walls: { min: 1, max: 20 },
-} as const;
+    topLayers: { min: 0, max: 50 },
+    bottomLayers: { min: 0, max: 50 },
+    supports: { min: 0, max: 1 },
+    brim: { min: 0, max: 1 },
+} as const satisfies Record<PartSettingField, { min: number; max: number }>;
 
-function within(value: unknown, key: keyof PartPrintSettings): number | undefined {
+export const PART_SETTING_FIELDS = Object.keys(PART_SETTING_LIMITS) as PartSettingField[];
+
+const keyOf = (field: PartSettingField) => `kneed.print.${field}`;
+
+function within(value: unknown, key: PartSettingField): number | undefined {
     if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
     const { min, max } = PART_SETTING_LIMITS[key];
     return value >= min && value <= max ? Math.round(value) : undefined;
@@ -35,10 +49,10 @@ function within(value: unknown, key: keyof PartPrintSettings): number | undefine
 /** The part's own settings; an empty object when it follows the Printen panel. */
 export function partPrintSettings(node: INode): PartPrintSettings {
     const settings: PartPrintSettings = {};
-    const infill = within(node.userData.get(INFILL_KEY), "infill");
-    const walls = within(node.userData.get(WALLS_KEY), "walls");
-    if (infill !== undefined) settings.infill = infill;
-    if (walls !== undefined) settings.walls = walls;
+    for (const field of PART_SETTING_FIELDS) {
+        const value = within(node.userData.get(keyOf(field)), field);
+        if (value !== undefined) settings[field] = value;
+    }
     return settings;
 }
 
@@ -53,19 +67,16 @@ export function hasPartPrintSettings(node: INode): boolean {
 export function setPartPrintSettings(
     document: IDocument,
     nodes: INode[],
-    settings: { [K in keyof PartPrintSettings]?: number | null },
+    settings: { [K in PartSettingField]?: number | null },
 ): void {
     Transaction.execute(document, "part print settings", () => {
         for (const node of nodes) {
             let data = node.userData;
-            for (const [field, key] of [
-                ["infill", INFILL_KEY],
-                ["walls", WALLS_KEY],
-            ] as const) {
+            for (const field of PART_SETTING_FIELDS) {
                 const value = settings[field];
                 if (value === undefined) continue;
                 const kept = value === null ? undefined : within(value, field);
-                data = kept === undefined ? data.without(key) : data.with(key, kept);
+                data = kept === undefined ? data.without(keyOf(field)) : data.with(keyOf(field), kept);
             }
             if (data !== node.userData) node.userData = data;
         }
@@ -77,5 +88,9 @@ export function orcaPartSettings(settings: PartPrintSettings): Record<string, st
     const orca: Record<string, string> = {};
     if (settings.infill !== undefined) orca["sparse_infill_density"] = `${settings.infill}%`;
     if (settings.walls !== undefined) orca["wall_loops"] = String(settings.walls);
+    if (settings.topLayers !== undefined) orca["top_shell_layers"] = String(settings.topLayers);
+    if (settings.bottomLayers !== undefined) orca["bottom_shell_layers"] = String(settings.bottomLayers);
+    if (settings.supports !== undefined) orca["enable_support"] = String(settings.supports);
+    if (settings.brim !== undefined) orca["brim_type"] = settings.brim === 1 ? "outer_only" : "no_brim";
     return orca;
 }

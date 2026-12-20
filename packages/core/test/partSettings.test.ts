@@ -32,6 +32,22 @@ describe("part print settings", () => {
         expect(hasPartPrintSettings(a)).toBe(false);
     });
 
+    test("layers, supports and a brim go to OrcaSlicer under its own keys", () => {
+        const doc = new TestDocument();
+        const a = new FolderNode({ document: doc, name: "a" });
+        setPartPrintSettings(doc, [a], { topLayers: 6, bottomLayers: 0, supports: 1, brim: 0 });
+
+        expect(orcaPartSettings(partPrintSettings(a))).toEqual({
+            top_shell_layers: "6",
+            bottom_shell_layers: "0",
+            enable_support: "1",
+            brim_type: "no_brim",
+        });
+        expect(orcaPartSettings({ brim: 1 })).toEqual({ brim_type: "outer_only" });
+        setPartPrintSettings(doc, [a], { supports: 2, topLayers: 51 });
+        expect(partPrintSettings(a)).toEqual({ bottomLayers: 0, brim: 0 });
+    });
+
     test("drop a value out of range", () => {
         const doc = new TestDocument();
         const a = new FolderNode({ document: doc, name: "a" });
