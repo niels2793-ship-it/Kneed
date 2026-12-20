@@ -33,8 +33,12 @@ export function publishBed(bed: BedSize) {
 }
 
 function isSolidNode(node: INode): node is ShapeNode {
+    return hasVolume(node) && node.visible && node.parentVisible;
+}
+
+/** A solid part, shown or hidden. */
+function hasVolume(node: INode): node is ShapeNode {
     if (!(node instanceof ShapeNode) || node.isReferenceGeometry) return false;
-    if (!node.visible || !node.parentVisible) return false;
     const shape = node.shape;
     if (!shape.isOk) return false;
     const type = shape.value.shapeType;
@@ -53,6 +57,17 @@ export function printableNodes(document: IDocument, allPlates = false): VisualNo
             isSolidNode(node) &&
             supportRoleOf(document, node) === undefined &&
             (allPlates || plateOf(node) === plate),
+    ) as VisualNode[];
+}
+
+/**
+ * Every solid on the plate the Printen panel works on, hidden ones too: a hidden part stays on
+ * its plate and is simply not printed.
+ */
+export function plateParts(document: IDocument): VisualNode[] {
+    const plate = activePlate(document);
+    return document.modelManager.findNodes(
+        (node) => hasVolume(node) && supportRoleOf(document, node) === undefined && plateOf(node) === plate,
     ) as VisualNode[];
 }
 

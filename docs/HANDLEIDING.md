@@ -242,6 +242,8 @@ vraag een afbeelding mee van wat je nu in beeld ziet, zodat de assistent kan mee
    Multimateriaal, Overig, Filament en Printer (terugtrekken, Z-hop, machinegrenzen). **Basis** heeft de keuzes die je het vaakst nodig hebt. In de
    andere tabbladen toont elk vak grijs de waarde van het gekozen profiel; wat je intypt geldt daar
    bovenop en wordt blauw. Met ↺ zet je één instelling terug, met **Alles terugzetten** allemaal.
+   Onder **Onderdelen** staat wat er op de plaat ligt: vink een onderdeel uit om het niet mee te
+   printen, en geef het zo nodig een eigen vulling of aantal wanden.
    Onder **Eigen profielen** bewaar je alles wat nu is ingesteld onder een naam (**Opslaan als…**)
    en haal je het later met één keuze terug.
    Bovenin zoek je op naam. Pas je daarna onder Basis iets aan (bijv. Brim), dan geldt dat weer.
